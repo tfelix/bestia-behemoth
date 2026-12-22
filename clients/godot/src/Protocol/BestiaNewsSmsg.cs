@@ -155,8 +155,8 @@ namespace Protocol {
     public const int ReasonFieldNumber = 5;
     private string reason_ = "";
     /// <summary>
-    /// Why work stopped (a station pause, CHEST_FULL or NO_ORE), the job for NEW_ORDERS and FALLBACK_STARTED, or the
-    /// kind of event for EVENT_SENSED; empty if none.
+    /// Why work stopped (a station pause, CHEST_FULL, NO_CHEST or NO_ORE), the job for NEW_ORDERS and FALLBACK_STARTED, or
+    /// the kind of event for EVENT_SENSED; empty if none.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

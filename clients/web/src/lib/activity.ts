@@ -19,17 +19,21 @@ const DOING: Record<string, string> = {
 	RESTING_AT_HOME: 'Resting at home',
 	SLEEPING: 'Sleeping',
 	GUARDING: 'Guarding its area',
+	NOTHING_TO_GATHER: 'Finding nothing to gather',
+	CONTROLLED: 'Under your control, its orders wait',
 	IDLE: 'Idle'
 };
 
-/** Why a station waits, as its pause names it. */
+/** Why a station waits or a bestia stopped, as its pause names it. */
 export const PAUSE_TEXT: Record<string, string> = {
 	WORKER_AWAY: 'the worker is away',
 	WORKER_OFFLINE: 'the worker is not in the world',
 	BAG_FULL: 'bag full',
 	STATION_OUT: 'the fire is out',
 	CANNOT_CRAFT: 'cannot make the next one',
-	NO_FREE_CRAFTER: 'waiting for a free crafter'
+	NO_FREE_CRAFTER: 'waiting for a free crafter',
+	CHEST_FULL: 'chest full',
+	NO_CHEST: 'bag full, no chest near'
 };
 
 /** Why a device such as a Mana Harvester stands still. */

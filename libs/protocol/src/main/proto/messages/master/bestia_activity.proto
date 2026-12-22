@@ -8,7 +8,7 @@ option java_outer_classname = "BestiaActivityProto";
 // What an owned bestia is doing, for its status line. The same facts the web client shows.
 message BestiaActivity {
   // CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
-  // RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.
+  // RESTING_AT_HOME, SLEEPING, GUARDING, NOTHING_TO_GATHER, CONTROLLED (its player drives it) or IDLE.
   string kind = 1;
   // At a station: the item identifier it makes, empty otherwise.
   string item = 2;
@@ -17,6 +17,6 @@ message BestiaActivity {
   uint32 total = 4;
   // The station's kind, for example WORKBENCH.
   string station = 5;
-  // Why the station waits, for example STATION_OUT; empty while it works.
+  // Why the station waits or the bestia stopped, for example STATION_OUT or NO_CHEST; empty while it works.
   string pause = 6;
 }

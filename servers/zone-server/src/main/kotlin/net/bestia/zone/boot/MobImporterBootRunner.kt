@@ -159,6 +159,7 @@ class MobImporterBootRunner(
       require(attackPower > 0f) { "$identifier: attack-power must be > 0" }
       require(weight >= 0) { "$identifier: weight $weight must not be negative" }
       require(goreColour == null || COLOUR.matches(goreColour)) { "$identifier: gore-colour $goreColour is not #rrggbb" }
+      require(jobs.isNullOrEmpty() || ai != null) { "$identifier: names jobs but no ai profile, so it could follow no orders" }
       requireWindow("temperature", temperatureMin, temperatureMax)
       requireWindow("comfort", comfortMin, comfortMax)
     }

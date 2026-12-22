@@ -4,8 +4,9 @@ import net.bestia.protocol.BestiaActivityProto
 
 /**
  * What a bestia is doing, for its status line. [kind] is CRAFTING, MINING, GATHERING, HAULING, BUILDING, CARRYING, FOLLOWING, FETCHING_FOOD,
- * EATING, HEALING, FIGHTING, RETREATING, SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING or IDLE. At a station,
- * [item] is what it makes, [done] of [total], at [station] (its kind); [pause] says why the station waits, if it does.
+ * EATING, HEALING, FIGHTING, RETREATING, SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING, NOTHING_TO_GATHER, CONTROLLED
+ * (its player drives it, so its orders wait) or IDLE. At a station, [item] is what it makes, [done] of [total], at
+ * [station] (its kind). [pause] says why the station waits or the bestia stopped, if it did.
  */
 data class BestiaActivity(
   val kind: String,

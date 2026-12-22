@@ -1,6 +1,10 @@
 package net.bestia.zone.scenarios
 
 import net.bestia.worldgen.civ.SettlementSpawnPoints
+import net.bestia.zone.ai.domain.bestia.BestiaDomain
+import net.bestia.zone.ai.ecs.AiAgent
+import net.bestia.zone.ai.profile.AiConfig
+import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.account.persistence.Account
 import net.bestia.zone.account.AccountFactory
 import net.bestia.zone.account.BodyType
@@ -10,6 +14,7 @@ import net.bestia.zone.master.MasterErrorSMSG
 import net.bestia.zone.extensions.test
 import net.bestia.zone.master.AvailableMasterSMSG
 import net.bestia.zone.master.net.CreateMasterCMSG
+import net.bestia.zone.master.net.SetBestiaAiConfigCMSG
 import net.bestia.zone.master.MasterCreatedSMSG
 import net.bestia.zone.master.net.GetMasterCMSG
 import net.bestia.zone.battle.status.StatusEffectId
@@ -483,6 +488,36 @@ class MasterCreateScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Test
   @Order(14)
+  fun `the GM bestia takes the orders its master gives it`() {
+    val account = accountFactory.createAccount(16L)
+    val client = gameClientFactory.getGameClient(accountId = account.id)
+    var masterId = 0L
+
+    try {
+      client.connect()
+      client.sendMessage(CreateMasterCMSG.test(client.connectedPlayerId, "gmorders", anySpawnPointId()))
+      await { client.getLastReceived(MasterCreatedSMSG::class) }
+      masterId = masterRepository.findByName("gmorders")!!.id
+      client.sendMessage(SelectMasterCMSG(client.connectedPlayerId, masterId))
+      await { assertEquals(1, bestiaEntitiesOf(masterId).size) }
+      val bestia = bestiaEntitiesOf(masterId).single()
+
+      client.sendMessage(
+        SetBestiaAiConfigCMSG(client.connectedPlayerId, bestia.playerBestiaId, AiConfig(BestiaJob.GATHER))
+      )
+
+      await {
+        val job = worldView.modify(bestia.entityId) { get(it, AiAgent::class)?.memory?.get(BestiaDomain.MAIN_JOB) }
+        assertEquals(BestiaJob.GATHER, job)
+      }
+    } finally {
+      client.disconnect()
+      bestiaEntitiesOf(masterId).forEach { bestia -> worldView.modify(bestia.entityId) { id -> destroy(id) } }
+    }
+  }
+
+  @Test
+  @Order(15)
   fun `a master created on an ordinary account owns no bestia`() {
     val account = accountFactory.createAccount(12L)
     val client = gameClientFactory.getGameClient(accountId = account.id, authorities = emptySet())
@@ -505,7 +540,7 @@ class MasterCreateScenario : BestiaNoSocketScenario(autoClientConnect = false) {
    * Made out of order on purpose, so neither creation order nor the set the account keeps them in can pass this.
    */
   @Test
-  @Order(15)
+  @Order(16)
   fun `masters are listed in the slot they were created in, not in the order they were made`() {
     val account = accountFactory.createAccount(13L)
     val client = gameClientFactory.getGameClient(accountId = account.id)
@@ -531,7 +566,7 @@ class MasterCreateScenario : BestiaNoSocketScenario(autoClientConnect = false) {
   }
 
   @Test
-  @Order(16)
+  @Order(17)
   fun `creating a master in a slot that already holds one fails`() {
     val account = accountFactory.createAccount(14L)
     val client = gameClientFactory.getGameClient(accountId = account.id)
@@ -557,7 +592,7 @@ class MasterCreateScenario : BestiaNoSocketScenario(autoClientConnect = false) {
   }
 
   @Test
-  @Order(17)
+  @Order(18)
   fun `creating a master in a slot the account does not have fails`() {
     val account = accountFactory.createAccount(15L)
     val client = gameClientFactory.getGameClient(accountId = account.id)

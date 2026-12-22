@@ -86,9 +86,9 @@ sealed interface ZoneAnswer {
 
     /**
      * What a bestia is doing, for its status line. [kind] is CRAFTING, MINING, GATHERING, HAULING, BUILDING,
-     * FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING or IDLE. At
-     * a station, [item] is what it makes, [done] of [total], at [station] (its kind); [pause] says why the station
-     * waits, if it does.
+     * FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING,
+     * NOTHING_TO_GATHER, CONTROLLED (its player drives it) or IDLE. At a station, [item] is what it makes, [done] of
+     * [total], at [station] (its kind); [pause] says why the station waits or the bestia stopped, if it did.
      */
     data class Activity(
       val kind: String,
@@ -347,7 +347,7 @@ sealed interface ZoneAnswer {
      * [kind] is NEW_ORDERS, HAULED, WORK_PAUSED, QUEUE_FINISHED, ATTACKED, RETREATED, DIED, LOST, OUT_OF_FOOD,
      * LOW_FOOD, EVENT_SENSED, FIELD_EMPTY, FALLBACK_STARTED, FOLLOW_NO_HOME or STATE. [items] are item identifiers with amounts,
      * [place] a station's kind or, for HAULED, the chest's name, [reason] why work stopped (a station pause,
-     * CHEST_FULL or NO_ORE), for NEW_ORDERS and FALLBACK_STARTED the job, for EVENT_SENSED the kind of event, or for
+     * CHEST_FULL, NO_CHEST or NO_ORE), for NEW_ORDERS and FALLBACK_STARTED the job, for EVENT_SENSED the kind of event, or for
      * STATE what the bestia does now (WORKING, IDLE, RESTING, PAUSED, FIGHTING, SHELTERING, TRAVELLING).
      */
     data class DiaryEntry(
@@ -370,9 +370,9 @@ sealed interface ZoneAnswer {
      * [brought] are item identifiers with the amounts it hauled, [broughtTo] the named chests they went to and
      * [madeAt] the queues it finished per station kind. [timeIn] is seconds per state: WORKING, IDLE, RESTING,
      * PAUSED, FIGHTING, SHELTERING or TRAVELLING. [now] is an activity kind as in [Roster.Activity], NOT_IN_WORLD or
-     * DEAD, [nowAt] its station. [blocker] is why it stopped, if it still has: CHEST_FULL, NO_ORE, STATION_OUT,
-     * CANNOT_CRAFT, OUT_OF_FOOD or DIED; [hint] what gets it going again: EMPTY_CHEST, BUILD_SHAFT, FEED_FIRE,
-     * ADD_INGREDIENTS, BRING_FOOD or REVIVE.
+     * DEAD, [nowAt] its station. [blocker] is why it stopped, if it still has: CHEST_FULL, NO_CHEST, NO_ORE,
+     * STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED; [hint] what gets it going again: EMPTY_CHEST, BUILD_CHEST,
+     * BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.
      */
     data class BestiaReport(
       val playerBestiaId: Long,

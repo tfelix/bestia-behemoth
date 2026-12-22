@@ -230,6 +230,13 @@ object BestiaDomain : AiDomainCatalogue {
   val WORK_AREAS: List<StateKey<WorkArea>>
     get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA, TEND_AREA, COURIER_AREA)
 
+  /** What the senses found in [WORK_AREAS] and near them; worth nothing once those move. See [HomeGround]. */
+  val SEEN_IN_WORK_AREAS: List<StateKey<*>>
+    get() = listOf(
+      GATHERABLES, OPEN_STATIONS, OPEN_SHAFTS, OPEN_SITES, OPEN_REPAIRS, OPEN_DEVICES, MAIL_RUNS,
+      JOB_CHEST, NO_CHEST_NEAR, CHEST_HAS_ROOM, GOODS_TO_HAUL, FOOD_IN_CHEST, FOOD_STOCK_IN_CHEST,
+    )
+
   /** An owned bestia's rules, read from the top. See [ruleSays]. */
   val RULES = StateKey<List<OrderRule>>("orderRules", retain = Blackboard.PERMANENT)
 
@@ -254,6 +261,9 @@ object BestiaDomain : AiDomainCatalogue {
   /** The chest a gatherer fills; absent when its master has none near the area. See `JobChestSense`. */
   val JOB_CHEST = StateKey<JobChest>("jobChest", observed = true)
 
+  /** Whether its master has no chest near its area, so its own bag is all it can fill. Absent until it looked. */
+  val NO_CHEST_NEAR = StateKey<Boolean>("noChestNear", observed = true)
+
   /** Whether the job chest has a free slot, or takes some of what the bag holds. */
   val CHEST_HAS_ROOM = StateKey<Boolean>("chestHasRoom", observed = true)
 
@@ -267,8 +277,8 @@ object BestiaDomain : AiDomainCatalogue {
   /** Its station waits because the next product does not fit in its bag. Set by the station while it waits. */
   val NO_ROOM_FOR_PRODUCT = StateKey<Boolean>("noRoomForProduct", observed = true, retain = 10f)
 
-  /** Whether the master was told that the job chest takes nothing more. */
-  val CHEST_FULL_TOLD = StateKey<Boolean>("chestFullTold", retain = Blackboard.PERMANENT)
+  /** Why it stopped working, as its master was told; absent while it can work. See `JobChestSense`. */
+  val STOPPED_FOR = StateKey<WorkStop>("stoppedFor", retain = Blackboard.PERMANENT)
 
   /** Whether the bag holds goods for the job chest that still fit in it. */
   val GOODS_TO_HAUL = StateKey<Boolean>("goodsToHaul", observed = true)
@@ -473,7 +483,7 @@ object BestiaDomain : AiDomainCatalogue {
     healthPctOf(state) < healLineOf(state) || ruleSays(state, OrderRule.Action.HEAL)
 
   /** Full enough to carry its bag to the chest, or told by a rule to do so now. */
-  private fun bagFull(state: WorldState): Boolean =
+  fun bagFull(state: WorldState): Boolean =
     bagLoadOf(state) >= haulLineOf(state) || ruleSays(state, OrderRule.Action.HAUL_NOW) ||
       state.get(NO_ROOM_FOR_PRODUCT) == true
 
@@ -794,9 +804,10 @@ object BestiaDomain : AiDomainCatalogue {
     val GATHER = Goal(
       name = "Gather",
       priority = priority(base = 60f),
-      // Without room in its chest a gatherer stops, rather than gather what it could never put away.
+      // With a full chest a gatherer stops, rather than gather what it could never put away. With none, it fills its bag.
       availability = Precondition { s ->
-        !s.get(GATHERABLES).isNullOrEmpty() && !bagFull(s) && s.get(CHEST_HAS_ROOM) == true && !holdsWork(s)
+        val hasRoom = s.get(CHEST_HAS_ROOM) == true || s.get(NO_CHEST_NEAR) == true
+        !s.get(GATHERABLES).isNullOrEmpty() && !bagFull(s) && hasRoom && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(GATHERED, true)),
     )

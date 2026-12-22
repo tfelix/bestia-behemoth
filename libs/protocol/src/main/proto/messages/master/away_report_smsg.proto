@@ -31,9 +31,10 @@ message BestiaAwayReport {
   string now = 9;
   // The station it works at now, if any.
   string now_at = 10;
-  // Why it stopped, if it still has: CHEST_FULL, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED; empty if not.
+  // Why it stopped, if it still has: CHEST_FULL, NO_CHEST, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED;
+  // empty if not.
   string blocker = 11;
-  // What gets it going again: EMPTY_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.
+  // What gets it going again: EMPTY_CHEST, BUILD_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.
   string hint = 12;
 }
 

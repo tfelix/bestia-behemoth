@@ -306,6 +306,8 @@ BESTIA_PAUSE_BAG_FULL,bag full,Tasche voll
 BESTIA_PAUSE_STATION_OUT,the fire is out,das Feuer ist aus
 BESTIA_PAUSE_CANNOT_CRAFT,cannot make the next one,kann das nächste nicht herstellen
 BESTIA_PAUSE_NO_FREE_CRAFTER,waiting for a free crafter,wartet auf einen freien Handwerker
+BESTIA_PAUSE_CHEST_FULL,chest full,Truhe voll
+BESTIA_PAUSE_NO_CHEST,"bag full, no chest near","Tasche voll, keine Truhe in der Nähe"
 BESTIA_DOING_CRAFTING,Crafting,Stellt her
 BESTIA_DOING_MINING,Mining,Baut ab
 BESTIA_DOING_GATHERING,Gathering,Sammelt
@@ -322,6 +324,8 @@ BESTIA_DOING_SHELTERING,Sheltering from the storm,Sucht Schutz vor dem Sturm
 BESTIA_DOING_RESTING_AT_HOME,Resting at home,Ruht zu Hause
 BESTIA_DOING_SLEEPING,Sleeping,Schläft
 BESTIA_DOING_GUARDING,Guarding its area,Bewacht sein Gebiet
+BESTIA_DOING_NOTHING_TO_GATHER,Finding nothing to gather,Findet nichts zum Sammeln
+BESTIA_DOING_CONTROLLED,"Under your control, its orders wait","Von dir gesteuert, seine Befehle warten"
 BESTIA_DOING_IDLE,Idle,Untätig
 BESTIA_AT,at %s,bei %s
 BESTIA_THE_CHEST,the chest,der Truhe
@@ -353,6 +357,7 @@ BESTIA_NEWS_EVENT_SENSED,Felt something stir near the outpost,Hat etwas nahe dem
 BESTIA_STOPPED_STATION_OUT,its fire went out,sein Feuer ist ausgegangen
 BESTIA_STOPPED_CANNOT_CRAFT,it could not make the next one,es konnte das nächste nicht herstellen
 BESTIA_STOPPED_CHEST_FULL,the chest is full,die Truhe ist voll
+BESTIA_STOPPED_NO_CHEST,its bag is full and there is no chest near,seine Tasche ist voll und in der Nähe steht keine Truhe
 BESTIA_STOPPED_NO_ORE,there is no ore left in reach,in Reichweite ist kein Erz mehr
 BESTIA_STOPPED_TO_FULL,the end of its route takes nothing more,das Ende seiner Route nimmt nichts mehr auf
 BESTIA_STOPPED_NO_ROUTE,a chest of its route is gone,eine Truhe seiner Route ist verschwunden
@@ -389,6 +394,7 @@ BESTIA_REPORT_NOW_AWAY,It is not in the world now.,Es ist gerade nicht in der We
 BESTIA_REPORT_NOW,It is %s now.,Gerade: %s.
 BESTIA_REPORT_TO_GO_ON,To go on: %s.,Damit es weitermacht: %s.
 BESTIA_HINT_EMPTY_CHEST,make room in %s,schaffe Platz in %s
+BESTIA_HINT_BUILD_CHEST,build a chest near its area,baue eine Truhe nahe seinem Gebiet
 BESTIA_HINT_BUILD_SHAFT,build a new mining shaft in its area,baue einen neuen Minenschacht in seinem Gebiet
 BESTIA_HINT_FEED_FIRE,put fuel in the fire,lege Brennstoff ins Feuer
 BESTIA_HINT_ADD_INGREDIENTS,put what the next item needs in the chest by its station,"lege in die Truhe bei seiner Werkstation, was der nächste Gegenstand braucht"
@@ -409,7 +415,7 @@ ORDERS_JOB_9,Tend,Pflegen
 ORDERS_JOB_10,Courier,Kurier
 ORDERS_JOB_HINT_1,"Stays near home and fights wild monsters and, where that is allowed, other masters.","Bleibt nahe der Heimat und bekämpft wilde Monster und, wo erlaubt, andere Meister."
 ORDERS_JOB_HINT_2,Stays at home and rests.,Bleibt zu Hause und ruht.
-ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest.","Sammelt Beute, Kräuter, Holz und Kristalle in seinem Gebiet und bringt sie zu einer Truhe."
+ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest. With no chest near, it stops once its bag is full.","Sammelt Beute, Kräuter, Holz und Kristalle in seinem Gebiet und bringt sie zu einer Truhe. Ohne Truhe in der Nähe hört es auf, sobald seine Tasche voll ist."
 ORDERS_JOB_HINT_4,Works your crafting stations that have nobody at work.,"Bedient deine Werkstationen, an denen niemand arbeitet."
 ORDERS_JOB_HINT_5,Digs ore at your mining shafts.,Baut Erz in deinen Minenschächten ab.
 ORDERS_JOB_HINT_6,"Builds your construction sites in its area, then repairs your buildings there where repairs are allowed.","Errichtet deine Baustellen in seinem Gebiet und repariert dort dann deine Gebäude, wo Reparaturen erlaubt sind."

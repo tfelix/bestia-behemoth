@@ -8,6 +8,8 @@ import net.bestia.zone.ai.profile.GatherFilter
 import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.Stamina
+import net.bestia.zone.bestia.diary.BestiaHappened
+import net.bestia.zone.bestia.diary.BestiaState
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.battle.attack.AttackOutcome
 import net.bestia.zone.geometry.Vec3L
@@ -214,13 +216,60 @@ class GathererTest {
   }
 
   @Test
-  fun `a gatherer without a chest gathers nothing`() {
+  fun `a gatherer without a chest gathers into its own bag`() {
     bestia()
+    ai.spawnProp(StaticEntityKind.STICK, Vec3L(5, 0, 0), propId = 1L)
+
+    ai.tickUntil(describe = { "it never took the stick" }) { isTaken(1L) }
+
+    assertTrue(ai.told.none { it.kind == BestiaHappened.Kind.WORK_PAUSED })
+  }
+
+  @Test
+  fun `a gatherer without a chest stops once its bag is full and says so once`() {
+    val gatherer = bestia()
+    ai.world.add(gatherer, Inventory(mutableListOf(Inventory.Item(LOG, 8, weight = 1))))
+    ai.world.add(gatherer, CarryCapacity(8, 10))
     ai.spawnProp(StaticEntityKind.STICK, Vec3L(5, 0, 0), propId = 1L)
 
     ai.tick(times = 20 * 20)
 
     assertNull(ai.divergence.of(1L))
+    assertEquals(listOf("NO_CHEST"), ai.told.filter { it.kind == BestiaHappened.Kind.WORK_PAUSED }.map { it.reason })
+    assertEquals(BestiaState.PAUSED, OwnedBestiaStates().of(ai.world, gatherer))
+  }
+
+  @Test
+  fun `a gatherer waiting for a chest hauls to one built near it and goes on`() {
+    val gatherer = bestia()
+    ai.world.add(gatherer, Inventory(mutableListOf(Inventory.Item(LOG, 8, weight = 1))))
+    ai.world.add(gatherer, CarryCapacity(8, 10))
+    ai.tickUntil(describe = { "it never said why it stopped" }) { ai.told.any { it.reason == "NO_CHEST" } }
+
+    val chest = chest()
+
+    ai.tickUntil(describe = { "the chest holds ${itemsIn(chest)}" }) { itemsIn(chest)[LOG] == 8 }
+    ai.tickUntil(describe = { "it still waits for a chest" }) { OwnedBestiaStates().of(ai.world, gatherer) != BestiaState.PAUSED }
+  }
+
+  @Test
+  fun `a gatherer its player drove elsewhere works around where it was left`() {
+    val gatherer = bestia()
+    val leftAt = Vec3L(300, 0, 0)
+    ai.spawnProp(StaticEntityKind.STICK, Vec3L(305, 0, 0), propId = 1L)
+    ai.spawnProp(StaticEntityKind.STICK, Vec3L(25, 0, 0), propId = 2L)
+    ai.world.add(gatherer, PlayerControlled)
+    ai.tickUntil(describe = { "it never saw the stick at its old home" }) {
+      !ai.beliefOf(gatherer, BestiaDomain.GATHERABLES).isNullOrEmpty()
+    }
+
+    ai.teleport(gatherer, leftAt)
+    ai.world.remove(gatherer, PlayerControlled::class)
+
+    ai.tickUntil(describe = { "it works around ${ai.beliefOf(gatherer, BestiaDomain.GATHER_AREA)}" }) {
+      assertTrue(ai.positionOf(gatherer).x >= leftAt.x - 1, "it set off for the stick at its old home")
+      isTaken(1L)
+    }
   }
 
   @Test

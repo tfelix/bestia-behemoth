@@ -1,5 +1,6 @@
 package net.bestia.zone.bestia.diary
 
+import net.bestia.zone.ai.domain.bestia.WorkStop
 import net.bestia.zone.bestia.diary.AwayReport.Blocker
 import net.bestia.zone.bestia.diary.AwayReport.Hint
 import net.bestia.zone.bestia.diary.BestiaHappened.Kind
@@ -55,6 +56,15 @@ class AwayReportTest {
     assertEquals(Blocker.OUT_OF_FOOD, report.blocker)
     assertEquals(Hint.BRING_FOOD, report.hint)
     assertTrue(report.isEventful)
+  }
+
+  @Test
+  fun `a gatherer that stopped for want of a chest asks for one`() {
+    val lines = listOf(line(at(1), Kind.WORK_PAUSED, reason = WorkStop.NO_CHEST.name), state(at(1, 1), BestiaState.PAUSED))
+
+    val report = report(lines, pip.copy(now = "IDLE", state = BestiaState.PAUSED))
+
+    assertEquals(AwayReport.Hint.BUILD_CHEST, report.hint)
   }
 
   @Test

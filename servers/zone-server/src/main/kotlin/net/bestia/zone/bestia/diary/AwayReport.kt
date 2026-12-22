@@ -42,11 +42,12 @@ data class AwayReport(
 
   data class Incident(val kind: Kind, val at: Instant, val reason: String?, val place: String?)
 
-  enum class Hint { EMPTY_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD, REVIVE }
+  enum class Hint { EMPTY_CHEST, BUILD_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD, REVIVE }
 
   /** A stop that lasts until its master acts. Named like the diary's pause reasons, so a line names its own. */
   enum class Blocker(val hint: Hint) {
     CHEST_FULL(Hint.EMPTY_CHEST),
+    NO_CHEST(Hint.BUILD_CHEST),
     NO_ORE(Hint.BUILD_SHAFT),
     STATION_OUT(Hint.FEED_FIRE),
     CANNOT_CRAFT(Hint.ADD_INGREDIENTS),

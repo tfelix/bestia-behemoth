@@ -97,7 +97,7 @@ namespace Protocol {
     private string kind_ = "";
     /// <summary>
     /// CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
-    /// RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.
+    /// RESTING_AT_HOME, SLEEPING, GUARDING, NOTHING_TO_GATHER, CONTROLLED (its player drives it) or IDLE.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -169,7 +169,7 @@ namespace Protocol {
     public const int PauseFieldNumber = 6;
     private string pause_ = "";
     /// <summary>
-    /// Why the station waits, for example STATION_OUT; empty while it works.
+    /// Why the station waits or the bestia stopped, for example STATION_OUT or NO_CHEST; empty while it works.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

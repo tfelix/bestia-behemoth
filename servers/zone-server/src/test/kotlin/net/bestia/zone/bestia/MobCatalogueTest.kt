@@ -1,5 +1,7 @@
 package net.bestia.zone.bestia
 
+import net.bestia.zone.ai.domain.allAiDomains
+import net.bestia.zone.ai.profile.AiProfileRegistry
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
@@ -115,6 +117,15 @@ class MobCatalogueTest {
 
     assertTrue(speeds.getValue("stormstrider") > Speed.MASTER_SPEED)
     assertTrue(speeds.getValue("snapvine") < Speed.MASTER_SPEED)
+  }
+
+  @Test
+  fun `every species that takes orders has an AI profile to follow them with`() {
+    val profiles = AiProfileRegistry(allAiDomains()).apply { load() }
+
+    val mindless = species.filter { !it.jobs.isNullOrEmpty() && it.ai?.let(profiles::get) == null }
+
+    assertEquals(emptyList(), mindless.map { it.identifier })
   }
 
   /** A design decision: a new species replaces an old one rather than adding to the count. */

@@ -138,7 +138,10 @@ class BestiaAiConfigService(
    * it is constructed. Home is where the creature stands now, as at spawn: told to guard or rest, it does so here.
    */
   private fun rebuildAgent(entityId: Long, species: Bestia, config: AiConfig) {
-    val profile = species.aiProfile?.let(aiProfileRegistry::get) ?: return
+    val profile = species.aiProfile?.let(aiProfileRegistry::get) ?: run {
+      LOG.warn { "Bestia species ${species.identifier} has no usable AI profile (${species.aiProfile}); its orders do nothing" }
+      return
+    }
 
     world.modify(entityId) { id ->
       val home = get(id, Position::class)?.toVec3L() ?: return@modify

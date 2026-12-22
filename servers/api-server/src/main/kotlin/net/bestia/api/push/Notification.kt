@@ -68,6 +68,7 @@ data class Notification(val title: String, val body: String, val url: String, va
       "STATION_OUT" to "Its fire went out.",
       "CANNOT_CRAFT" to "It cannot make the next one.",
       "CHEST_FULL" to "The chest is full.",
+      "NO_CHEST" to "Its bag is full and there is no chest near.",
       "NO_ORE" to "There is no ore left in reach.",
     )
 
