@@ -26,7 +26,7 @@ import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.CombatTargetPromotion
 import net.bestia.zone.battle.attack.AttackExecutionService
-import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.care.BagCare
@@ -45,7 +45,7 @@ import kotlin.random.Random
 @Service
 class BestiaRuntime(
   navigation: NavigationService,
-  private val skills: SkillExecutionService,
+  private val skills: AiSkillCaster,
   private val attackExecution: AttackExecutionService,
   private val basicAttacks: BasicAttackResolver,
   private val care: BagCare,

@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.bt.leaves
 
+import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.behavior.BtContext
 import net.bestia.zone.ai.core.behavior.BtNode
 import net.bestia.zone.ai.core.behavior.Status
@@ -7,49 +8,36 @@ import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.battle.attack.AttackOutcome
 import net.bestia.zone.battle.attack.BasicAttackResolver
 import net.bestia.zone.battle.attack.BattleAttack
-import net.bestia.zone.casting.SkillExecutionService
-import net.bestia.zone.skill.ecs.KnownSkills
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.util.EntityId
 
 /**
- * Casts a catalogued skill on [targetId] through [skills]. For a plain bite or swing use [BasicAttack]
+ * Uses a catalogued skill on [targetId] through [skills]. For a plain bite or swing use [BasicAttack]
  * instead — a basic attack is not a catalogue row and needs neither `KnownSkills` nor a script.
  *
- * The skill's own range and mana are enforced downstream by `SkillExecutionService`. Its catalogued
- * cooldown is checked here as well, so the tree learns of it before the cast is handed off.
- *
- * SUCCESS once the skill has been handed off, FAILURE when the target is gone or the caster does not know
- * the skill — both of which the planner needs to hear so it can replan rather than keep swinging at
- * nothing.
+ * SUCCESS once the skill has landed, FAILURE when it cannot be used now, so the tree can fall back on something
+ * else. RUNNING while the cast bar of an area attack runs: the creature stands still, and the AI leaves it alone
+ * until the bar is gone, see `AiActSystem`.
  */
 class UseSkill(
   private val targetId: EntityId,
   private val skillId: Long,
-  private val skills: SkillExecutionService,
+  private val skills: AiSkillCaster,
+  private val locomotion: Locomotion,
 ) : BtNode {
 
   override fun tick(context: BtContext): Status {
     val world = context.world
     if (!world.isAlive(targetId)) return Status.FAILURE
 
-    // `levelOf` reports 0 for a skill the entity does not know, so 0 and a missing component are the
-    // same refusal: this mob cannot cast this.
-    val level = world.get(context.entityId, KnownSkills::class)?.levelOf(skillId) ?: 0
-    if (level <= 0) return Status.FAILURE
-
-    // A skill still cooling down fails, so the attack falls back to the default swing meanwhile.
-    if (!skills.isReady(world, context.entityId, skillId)) return Status.FAILURE
-
-    skills.execute(
-      world = world,
-      casterId = context.entityId,
-      skillId = skillId,
-      skillLevel = level,
-      targetEntityId = targetId,
-      targetPosition = null,
-    )
-
-    return Status.SUCCESS
+    return when (skills.cast(world, context.entityId, skillId, targetId)) {
+      AiSkillCaster.Result.REFUSED -> Status.FAILURE
+      AiSkillCaster.Result.LANDED -> Status.SUCCESS
+      AiSkillCaster.Result.CASTING -> {
+        locomotion.stopAfterStep(world, context.entityId)
+        Status.RUNNING
+      }
+    }
   }
 
   override fun toString(): String = "UseSkill(skill=$skillId, target=$targetId)"

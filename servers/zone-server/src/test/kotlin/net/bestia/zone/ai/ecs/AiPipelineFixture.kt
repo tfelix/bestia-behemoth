@@ -17,6 +17,7 @@ import net.bestia.zone.ai.core.planner.Planner
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.core.state.StateKey
 import net.bestia.zone.ai.domain.bestia.BestiaRuntime
+import net.bestia.zone.ai.domain.bestia.SkillAttack
 import net.bestia.zone.townsfolk.domain.Occupation
 import net.bestia.zone.townsfolk.domain.TownsfolkDomain
 import net.bestia.zone.townsfolk.domain.TownsfolkRuntime
@@ -82,7 +83,7 @@ import net.bestia.zone.townsfolk.perception.ShelterSense
 import net.bestia.zone.townsfolk.perception.ThiefSense
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.battle.attack.AttackExecutionService
-import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.identity.ecs.Master
@@ -112,7 +113,7 @@ import net.bestia.zone.session.ConnectionInfoService
 /**
  * The whole AI pipeline wired for a test, without a Spring context and without a generated world.
  *
- * Both attack services are mocked rather than built. Constructing a real `SkillExecutionService` means a skill
+ * Both attack services are mocked rather than built. Constructing a real `AiSkillCaster` means a skill
  * repository, a strategy factory, a context factory and a job executor — none of which an AI test has an
  * opinion about. What an AI test *does* have an opinion about is whether the creature decided to attack the
  * right target by the right route, and a mock records exactly that. Damage arithmetic is the battle system's
@@ -152,7 +153,7 @@ class AiPipelineFixture(
   private val visibility: EntityVisibility = mockk<EntityVisibility>().also {
     every { it.observersOf(any()) } answers { observers[firstArg()] ?: emptySet() }
   }
-  val skills: SkillExecutionService = mockk(relaxed = true)
+  val skills: AiSkillCaster = mockk(relaxed = true)
   val attackExecution: AttackExecutionService = mockk(relaxed = true)
   val sharedMemory = SharedMemoryService()
 
@@ -489,13 +490,14 @@ class AiPipelineFixture(
     defaultAttack: DefaultAttack = DefaultAttack.MELEE,
     /** An owned bestia's orders; null for a wild mob. */
     orders: AiConfig? = null,
+    skillAttacks: List<SkillAttack> = emptyList(),
   ): EntityId =
     world.createEntity { id ->
       world.add(id, Position.fromVec3(pos))
       world.add(id, Health(health, maxHealth))
       world.add(id, Speed())
       world.add(id, Animation())
-      world.add(id, agentFactory.create(profiles.getOrThrow(profileId), defaultAttack, AttackSpeed.DEFAULT_SPECIES_ASPD, homePosition = pos, config = orders, memory = memory))
+      world.add(id, agentFactory.create(profiles.getOrThrow(profileId).withSkillAttacks(skillAttacks), defaultAttack, AttackSpeed.DEFAULT_SPECIES_ASPD, homePosition = pos, config = orders, memory = memory))
     }
 
   /**

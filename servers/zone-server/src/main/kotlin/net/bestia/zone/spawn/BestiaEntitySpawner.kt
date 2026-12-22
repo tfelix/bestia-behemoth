@@ -209,7 +209,7 @@ class BestiaEntitySpawner(
   private fun activeSkillAttacks(bestia: Bestia, level: Int): List<SkillAttack> {
     return bestiaCatalogue.learnsetUpTo(bestia.id, level)
       .filter { it.active }
-      .map { SkillAttack(id = "skill-${it.skillId}", range = (it.range ?: 1).toLong(), skillId = it.skillId) }
+      .map { SkillAttack(id = "skill-${it.skillId}", range = it.reach, skillId = it.skillId) }
   }
 
   fun spawnMob(

@@ -57,7 +57,7 @@ import net.bestia.zone.ai.domain.bestia.action.WanderActionTemplate
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.CombatTargetPromotion
 import net.bestia.zone.battle.attack.AttackExecutionService
-import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.care.BagCare
 import net.bestia.zone.item.care.CareItems
@@ -977,11 +977,11 @@ object BestiaDomain : AiDomainCatalogue {
   /**
    * What a template needs beyond the planning contract, bundled so adding a collaborator does not widen
    * eight lambdas. Two services rather than one because a bestia can both bite and cast, and those are
-   * different pathways: see [AttackExecutionService] and [SkillExecutionService].
+   * different pathways: see [AttackExecutionService] and [AiSkillCaster].
    */
   data class Collaborators(
     val locomotion: Locomotion,
-    val skills: SkillExecutionService,
+    val skills: AiSkillCaster,
     val attackExecution: AttackExecutionService,
     val basicAttacks: BasicAttackResolver,
     val care: BagCare,

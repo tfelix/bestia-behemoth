@@ -10,6 +10,9 @@ class SkillCooldowns(
   private val readyAtMillis: MutableMap<Long, Long> = mutableMapOf()
 ) : Component {
 
+  /** The next moment an AI may start a cast bar, whichever skill it is for. */
+  var nextCastAtMillis: Long = 0L
+
   fun isReady(skillId: Long, nowMillis: Long): Boolean {
     return nowMillis >= (readyAtMillis[skillId] ?: 0L)
   }

@@ -7,7 +7,7 @@ import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.action.ActionResolver
 import net.bestia.zone.battle.attack.AttackExecutionService
-import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.navigation.TestNavigation
 import kotlin.random.Random
 
@@ -28,7 +28,7 @@ object BestiaDomainFixture {
   /** Arbitrary and fixed; see `AiPipelineFixture.DEFAULT_SEED` for why arbitrary is the point. */
   private const val SEED = 20260914L
 
-  fun skills(): SkillExecutionService = mockk(relaxed = true)
+  fun skills(): AiSkillCaster = mockk(relaxed = true)
 
   fun attackExecution(): AttackExecutionService = mockk(relaxed = true)
 

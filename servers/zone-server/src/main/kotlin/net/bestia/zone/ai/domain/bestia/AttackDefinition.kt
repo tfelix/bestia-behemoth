@@ -17,8 +17,8 @@ sealed interface AttackDefinition {
 }
 
 /**
- * An attack skill an AI profile lists. [skillId] is the `skills.yml` row `SkillExecutionService` resolves, so
- * the cast goes through the same pipeline a player's does - range, mana, line of sight and script included.
+ * An attack skill an AI profile lists. [skillId] is the `skills.yml` row `AiSkillCaster` casts, so it goes through
+ * the same pipeline a player's does - range, mana, line of sight and script included.
  */
 data class SkillAttack(
   override val id: String,

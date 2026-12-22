@@ -20,7 +20,7 @@ object Sides {
     return isPlayerSide(world, a) == isPlayerSide(world, b)
   }
 
-  private fun isPlayerSide(world: World, id: EntityId): Boolean {
+  fun isPlayerSide(world: World, id: EntityId): Boolean {
     return world.has(id, Master::class) || world.has(id, OwnedBestia::class) ||
         world.get(id, StatusEffects::class)?.hasEffect(StatusEffectId.CONTROLLED.id) == true
   }
