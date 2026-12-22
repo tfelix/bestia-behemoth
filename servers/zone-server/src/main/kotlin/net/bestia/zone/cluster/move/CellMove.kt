@@ -144,33 +144,41 @@ class CellMove(
     val leaving = cells.filter { it.nodeId == self.nodeId }.mapTo(HashSet()) { it.cell }
     val mine = table.cellsOf(self.nodeId)
 
-    owned.take(mine - leaving, worldCells.count)
-    val left = onTick { unload.unload(this, CellSet.Of(leaving)) }
-    if (!writes.awaitAllPending(SAVE_SECONDS)) {
-      // Nothing was given yet. The cells come back as they were saved so far, and the rest is still queued.
+    val given = adoption.whileLeaving(leaving) { saveAndGive(leaving, toNodeId) }
+    if (given == null) {
+      // The cells come back as they were saved so far, and the rest is still queued.
       failed.increment()
       LOG.error { "Move group $group was not saved in $SAVE_SECONDS s. It stays on zone node ${self.nodeId}" }
       takeBack(mine)
       return "The group was not saved in time. It stays on node ${self.nodeId}."
     }
 
-    val given = store.give(leaving, self.nodeId, toNodeId)
     // Read here only once the other node runs the cells: until then this node keeps the players on them.
     val loaded = tell(toNodeId, CellAdoption.GIVEN) && awaitLoaded(toNodeId)
     table.refresh()
 
-    moved.increment(given.toDouble())
+    moved.increment(given.cells.toDouble())
     seconds.record(System.nanoTime() - started, TimeUnit.NANOSECONDS)
     LOG.info {
-      "Zone node ${self.nodeId} gave move group $group ($given cells, ${left.evicted} entities, ${left.played} of " +
+      "Zone node ${self.nodeId} gave move group $group (${given.cells} cells, ${given.left.evicted} entities, ${given.left.played} of " +
         "players stay until handed over) to node $toNodeId"
     }
 
     return if (loaded) {
-      "Group $group ($given cells) now runs on node $toNodeId."
+      "Group $group (${given.cells} cells) now runs on node $toNodeId."
     } else {
-      "Group $group ($given cells) belongs to node $toNodeId, which did not confirm. It loads them at its next heartbeat."
+      "Group $group (${given.cells} cells) belongs to node $toNodeId, which did not confirm. It loads them at its next heartbeat."
     }
+  }
+
+  private class Given(val cells: Int, val left: CellUnload.Result)
+
+  /** @return null when the cells were not saved in time; the table then still names this node */
+  private fun saveAndGive(leaving: Set<Int>, toNodeId: Int): Given? {
+    val left = onTick { unload.unload(this, CellSet.Of(leaving)) }
+    if (!writes.awaitAllPending(SAVE_SECONDS)) return null
+
+    return Given(store.give(leaving, self.nodeId, toNodeId), left)
   }
 
   private fun refusalOf(group: Int, owners: Set<Int>, toNodeId: Int): String? {

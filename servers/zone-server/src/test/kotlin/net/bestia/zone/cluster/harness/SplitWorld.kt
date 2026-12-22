@@ -2,8 +2,7 @@ package net.bestia.zone.cluster.harness
 
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.CellUnload
-import net.bestia.zone.cluster.OwnedCells
-import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.cluster.move.CellAdoption
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.identity.ecs.Account
@@ -48,12 +47,13 @@ class SplitWorld : AutoCloseable {
    */
   fun eastTakes(cells: Set<Int>) {
     val table = west.bean<CellTable>()
-    west.bean<OwnedCells>().take(table.cellsOf(WEST_NODE_ID) - cells, west.bean<WorldCells>().count)
-    onTick(west) { west.bean<CellUnload>().unload(this, CellSet.Of(cells)) }
-    check(west.bean<AsyncJobExecutor>().awaitAllPending(SAVE_SECONDS)) { "The cells' state was not saved in time" }
+    west.bean<CellAdoption>().whileLeaving(cells) {
+      onTick(west) { west.bean<CellUnload>().unload(this, CellSet.Of(cells)) }
+      check(west.bean<AsyncJobExecutor>().awaitAllPending(SAVE_SECONDS)) { "The cells' state was not saved in time" }
 
-    west.bean<JdbcTemplate>()
-      .update("update cluster_cell set node_id = ?, epoch = epoch + 1 where cell in (${cells.joinToString()})", EAST_NODE_ID)
+      west.bean<JdbcTemplate>()
+        .update("update cluster_cell set node_id = ?, epoch = epoch + 1 where cell in (${cells.joinToString()})", EAST_NODE_ID)
+    }
     table.refresh()
 
     startEast()
