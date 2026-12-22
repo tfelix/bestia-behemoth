@@ -18,6 +18,9 @@ const REVEAL_SECONDS := 0.9
 ## The bar goes ahead of the picture, or it would hang in front of the world as the picture breaks up.
 const BAR_OUT_SECONDS := 0.2
 
+## Decay rate per second of the gap between the bar and its figure. Figures arrive in jumps, the bar glides.
+const BAR_CATCH_UP := 9.0
+
 ## The artworks to show behind the bar. Each raise of the screen picks one of them at random, so
 ## adding a picture to the loading screens is adding it to this list in LoadingScreen.tscn.
 @export var artworks: Array[Texture2D] = []
@@ -32,13 +35,24 @@ const BAR_OUT_SECONDS := 0.2
 @onready var _bottom: Control = %Bottom
 @onready var _bar: ProgressBar = %Progress
 @onready var _caption: Label = %Caption
+@onready var _percent: Label = %Percent
 
 var _tween: Tween = null
+
+## The figure last given, in percent. The bar itself may still be on its way there.
+var _target_percent := 0.0
 
 
 func _ready() -> void:
 	hide()
 	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if _bar.indeterminate:
+		return
+
+	_show_percent(lerpf(_bar.value, _target_percent, 1.0 - exp(-BAR_CATCH_UP * delta)))
 
 
 ## Raises the screen with no figure yet, for a wait whose length is not knowable.
@@ -58,8 +72,9 @@ func appear(caption: String) -> void:
 	_bottom.modulate.a = 1.0
 	_caption.text = caption
 	_bar.indeterminate = true
-	_bar.show_percentage = false
-	_bar.value = 0.0
+	_percent.hide()
+	_target_percent = 0.0
+	_show_percent(0.0)
 
 	_cancel_tween()
 	_fade.modulate.a = 0.0
@@ -73,8 +88,8 @@ func appear(caption: String) -> void:
 ## A figure between 0 and 1. The first call switches the bar from indeterminate to a percentage.
 func set_progress(value: float, caption: String) -> void:
 	_bar.indeterminate = false
-	_bar.show_percentage = true
-	_bar.value = clampf(value, 0.0, 1.0) * 100.0
+	_percent.show()
+	_target_percent = clampf(value, 0.0, 1.0) * 100.0
 	_caption.text = caption
 
 
@@ -84,6 +99,7 @@ func reveal() -> void:
 		return
 
 	set_process(false)
+	_show_percent(_target_percent)
 	_cancel_tween()
 	_letterbox.hide()
 	_tween = create_tween()
@@ -110,6 +126,11 @@ func _input(_event: InputEvent) -> void:
 	# Everything, so a click behind the screen cannot walk the player or open a window.
 	if visible:
 		get_viewport().set_input_as_handled()
+
+
+func _show_percent(percent: float) -> void:
+	_bar.value = percent
+	_percent.text = "%d%%" % roundi(percent)
 
 
 ## Leaves the scene's own texture in place when no artworks are declared.
