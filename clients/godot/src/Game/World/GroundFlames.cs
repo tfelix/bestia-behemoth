@@ -38,7 +38,7 @@ namespace BestiaBehemothClient.Game.World
     }
 
     public override void _Process(double delta) =>
-      _lights?.Animate(GroundFireClock.Now, 1f - (float)(Clock?.Daylight ?? 1.0));
+      _lights?.Animate(GroundFireClock.Now, (float)delta, 1f - (float)(Clock?.Daylight ?? 1.0));
 
     /// <summary>Replaces what is drawn for one column. An empty list removes it.</summary>
     public void Write(ChunkKey column, IReadOnlyList<FireCell> cells)
