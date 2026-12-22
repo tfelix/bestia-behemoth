@@ -1,15 +1,14 @@
 class_name MapView
 extends Control
 
-## Draws a window onto the world map, out of tiles fetched by a [MapSource].
+## Draws a window onto the world map, out of what a [MapSource] fetches.
 ##
 ## Used twice: as the minimap, following the player at a fixed close zoom, and as the full overlay, panned
 ## and zoomed by hand. The difference is entirely in [member interactive] and [member follow_player] - the
 ## drawing is one thing, because a minimap is a map view that happens to be small.
 ##
-## [b]Zoom is discrete.[/b] A level means a fixed metres-per-pixel, so a tile is always drawn at its native
-## size and the map stays crisp. Zooming changes which level is fetched rather than scaling what is
-## already here, which is what keeps hand-drawn line work from turning to mush.
+## The view rests on one zoom level at a time, where a tile is drawn pixel for pixel. Only on the way from one to
+## the next are tiles scaled, see [method _zoom]. Which symbols and names a level shows is [MapLayout]'s to say.
 ##
 ## [b]Uncharted ground is this view's own background.[/b] The server answers 404 for a tile the player has
 ## charted none of, and leaves the rest transparent where their charts stop - so the fog is simply whatever is
@@ -140,25 +139,38 @@ const _LABEL_SIZES := {
 }
 const _LABEL_SIZE_DEFAULT := 12
 
-## Pixels above the symbol the name sits, per tier, so a name clears the mark it belongs to.
-##
-## Mirrors the radii `PlaceInk` draws server-side - a city is a walled block under three towers and the widest
-## mark on the map, and a flat offset that cleared it would leave a hamlet's name floating. Kept in step by
-## hand rather than sent with the place: the numbers are a drawing decision on each side, and shipping them
-## per tile would put the atlas's pen sizes on the wire for every town.
-const _LABEL_OFFSETS := {
-	"CITY": 20.0,
-	"TOWN": 16.0,
-	"VILLAGE": 13.5,
-	"HAMLET": 10.0,
+## The settlement tiers, the first to get its name on the map first.
+const TIERS: Array[String] = ["CITY", "TOWN", "VILLAGE", "HAMLET"]
+
+## Radius in pixels of the symbol each tier has in the tiles of the atlas levels, as the server's `PlaceInk` draws it.
+const _SYMBOL_RADII := {
+	"CITY": 15.0,
+	"TOWN": 11.0,
+	"VILLAGE": 8.5,
+	"HAMLET": 5.0,
 }
 
-## For everything that is not a settlement: the site marks are all about the same size.
-const _LABEL_OFFSET := 11.3
+## The names of the country and the seas: spaced capitals in soft ink, sized by how wide the region is on screen. The
+## web client keeps to the same limits, so that both show the same names.
+const _REGION_INK := Color(0.25, 0.17, 0.10, 0.72)
+const _REGION_WATER_INK := Color(0.16, 0.29, 0.43, 0.8)
+const _REGION_HALO := Color(0.96, 0.91, 0.80, 0.45)
+const _REGION_MIN_PIXELS := 130.0
+const _REGION_OVERRUN := 1.1
+const _REGION_POINTS_PER_PIXEL := 0.07
+const _REGION_POINTS_MIN := 12
+const _REGION_POINTS_MAX := 22
+const _LETTER_SPACING := 0.28
+const _AREA_NAME_POINTS := 12
 
-## How near a click has to land to count as hitting a place. Generous next to the symbols, which are a few
-## pixels across: this is a click on a name, and the name is what the player is aiming at.
+## The number on an icon that stands for several services.
+const _COUNT_POINTS := 10
+
+## How near a click has to land to count as hitting a symbol. Generous next to the symbols themselves.
 const _PLACE_HIT_RADIUS := 14.0
+
+## How near the pointer has to be to a border to be told whose it is.
+const _BORDER_HIT_PIXELS := 6.0
 
 ## The service kinds there is a glyph for, in the order the legend lists them. The server's
 ## [code]MapService[/code] enum names; one it adds later still draws, as a plain dot, until it is given a
@@ -192,8 +204,8 @@ const _SERVICE_COLOURS := {
 ## The picture per service kind. A kind with none - one the server added since - is drawn as a plain coin in its
 ## ink.
 ##
-## Drawn by this view rather than baked into the tile like a town's symbol is, because a service is live: a
-## baked icon would outlive the building it marks, and could not be selected, filtered or shown as closed.
+## Drawn by this view rather than baked into the tile as a town's symbol is at the atlas levels, because a service is
+## live: a baked icon would outlive the building it marks.
 const _SERVICE_ICONS := {
 	"MERCHANT": preload("res://Game/UI/Map/Icons/service_merchant.png"),
 	"MARKET": preload("res://Game/UI/Map/Icons/service_market.png"),
@@ -228,19 +240,23 @@ const _SERVICE_SELECTED_GAP := 2.5
 ## the bakery is, and a player planning a trip wants to know that.
 const _SERVICE_CLOSED_ALPHA := 0.4
 
-## The finest-detail levels are the only ones the server lists services at. Asking at coarser levels would be
-## a request per tile that exists only to be answered with nothing - and drawing them coarser than this, from
-## the tiles underneath, piles a town's services into one heap of glyphs.
+## The coarsest level the server lists services at, landmarks aside. Below it the server draws a town plan, above it an
+## atlas in which a town is one symbol.
 const _SERVICES_MAX_LEVEL := 3
 
-## From this level out only settlements keep their names: the sites around a town crowd into one unreadable heap.
-const _SITE_LABELS_MAX_LEVEL := 3
+## The coarsest level sites have their names written out at. Further out a pointer resting on the symbol says it.
+const _SITE_NAMES_MAX_LEVEL := 3
+
+## How long the view takes from one zoom level to the next.
+const _ZOOM_SECONDS := 0.15
+
+## Player and companions are drawn anew once they have moved this many pixels.
+const _MARKER_STEP_PIXELS := 0.25
 
 ## How far ahead of its due time a tile's services may be re-asked for.
 ##
-## A tile is confirmed a moment after the redraw that asked for it, and the redraw that finds it stale again
-## comes exactly one interval after that redraw - so without some slack it is a few milliseconds short of
-## stale and waits a whole second interval, making every refresh twice as slow as it says.
+## A tile is confirmed a moment after the question went out, and the next one goes exactly one interval after that
+## question - so without some slack it finds the tile a few milliseconds short of stale and waits a second interval.
 const _SERVICES_SLACK_MSEC := 1000
 
 ## The grid: a firm line round each [constant GridRef.SQUARE_METRES] square, a faint one per kilometre where
@@ -272,12 +288,12 @@ const _GM_CORRUPTION := Color(0.42, 0.46, 0.3, 0.75)
 ## Below this many pixels a cell is too small to carry its density as a number.
 const _GM_NUMBER_MIN_PIXELS := 36.0
 
-## The player picked a place on the map. Carries the whole entry - see [method MapSource.places_of] - so a
+## The player picked a place on the map. Carries the whole entry - see [method MapSource.places_at] - so a
 ## listener can put it on the compass without asking anything back.
 signal place_selected(place: Dictionary)
 
 ## The player picked a service on the map, or the selected one went away - an empty [param service] says
-## that. Carries the whole entry, as [method MapSource.services_of] returns it.
+## that. Carries the whole entry, as [method MapSource.services_at] returns it.
 ##
 ## "Went away" covers a refresh that no longer lists it - its building has been knocked down - the player
 ## hiding its kind, and the player picking a place instead.
@@ -302,7 +318,7 @@ signal pointed(at: Vector2)
 ## The drafted stops changed; see [member draft].
 signal draft_changed
 
-## Metres per pixel is 2^level, so 0 is one metre to the pixel and 7 - the coarsest the server serves - is 128.
+## Metres per pixel at rest is 2^level, so 0 is one metre to the pixel and 7 - the coarsest the server serves - is 128.
 @export var level: int = 2
 
 ## Whether the wheel zooms and dragging pans. False for the minimap, which follows the player instead.
@@ -342,18 +358,17 @@ var route_mode: bool = false:
 		marker_scale = value
 		queue_redraw()
 
-## How old a tile's services may get before this view asks again, in seconds.
+## How old what stands on a tile may get before this view asks again, in seconds.
 ##
 ## Per view because the answer is: the overlay is being read and wants a building that burned down a minute
-## ago gone from it, the minimap is glanced at and can wait a couple. A re-ask is a conditional request, so
-## an unchanged tile costs a 304.
+## ago gone from it, the minimap is glanced at and can wait a couple.
 @export var services_refresh_seconds: float = 120.0
 
-## Service kinds the player has switched off in the legend. Filters both what is drawn and what a click can
-## hit, so a hidden kind cannot be selected by clicking where it would have been.
-var hidden_services: Array[String] = []:
+## What the player has switched off in the legend: service kinds, and the groups of [constant MapSites.GROUPS]. Filters
+## both what is drawn and what a click can hit.
+var hidden_kinds: Array[String] = []:
 	set(value):
-		hidden_services = value
+		hidden_kinds = value
 		if not _selected_service.is_empty() and _text_of(_selected_service, "kind") in value:
 			_deselect_service()
 		queue_redraw()
@@ -398,14 +413,16 @@ var _tile_pixels: int = 256
 var _world_width: float = 0.0
 var _world_height: float = 0.0
 
-## Where the player was the last time this view redrew on their account, which way they faced, and where their
-## other entities stood. Null until the first frame that sees them. Only [method _process] reads or writes them - see there for why a
-## view that does not follow the player still has to watch them.
-var _marker_at: Variant = null
-var _marker_forward := Vector2.ZERO
-var _owned_dots_drawn: Array[Dictionary] = []
-var _guild_dots_drawn: Array[Vector2] = []
-var _party_dots_drawn: Array[Vector2] = []
+## The zoom under way: how much of it is done, the level the view left and the scale it started at as a power of two,
+## and the point of the world that stays under one point of the screen meanwhile.
+var _zoom_done := 1.0
+var _zoom_from_level := 0
+var _zoom_from_scale := 0.0
+var _zoom_world := Vector2.ZERO
+var _zoom_screen := Vector2.ZERO
+
+## What moves by itself on the map, as it was last drawn; see [method _moving_marks].
+var _marks_drawn: Array = []
 
 var _dragging := false
 
@@ -423,31 +440,37 @@ var _hover_layer: Control
 var _dragged := false
 ## The release after a double click's second press: it ends the double click and is no click of its own.
 var _swallow_release := false
+## Whether the last click took the view a level closer.
+var _click_zoomed := false
 
-## The places drawn on the last frame, in the order they were collected. What [method _place_at] hit-tests
-## against, so a click can only reach something the player can actually see.
-var _visible_places: Array = []
+## The symbols and names of this level, and what they were worked out from; see [method _current_layout].
+var _layout: MapLayout = null
+var _layout_basis: Array = []
 
-## Feature id of the selected place, or 0. An id rather than the entry itself: the entries are rebuilt every
-## frame from the source's cache, so holding one would keep highlighting a copy after the real one moved.
-var _selected_id: int = 0
+## The markers of this level with their extent in world metres, as [code]{marker, style, box}[/code], broad shapes first.
+var _areas: Array[Dictionary] = []
 
-## The services drawn on the last frame, for [method _place_at] - the same reason [member _visible_places]
-## exists. Hidden kinds are already left out.
-var _visible_services: Array = []
+## The spots of the last frame: a click can only reach what the player sees.
+var _spots_shown: Array[MapLayout.Spot] = []
 
-## The selected service, or empty. The entry itself rather than only an id, unlike a place: it is what the
-## label and the compass are written from, and it may be off screen or at a level that lists no services while
-## it stays selected. Replaced by the fresh copy whenever its tile is answered again.
+## The tiles of this level that had ground drawn on the last frame. Names stay off the fog.
+var _ground_shown: Dictionary[Vector2i, bool] = {}
+
+## The selected place, or empty. Shown at every zoom, also where the server does not list it.
+var _selected_place: Dictionary = {}
+
+## The selected service, or empty. Replaced by the fresh copy whenever its tile is answered again.
 var _selected_service: Dictionary = {}
-var _selected_service_identity: String = ""
 
 ## Tiles whose services were confirmed before this are re-asked for, however recently. Moved by
 ## [method revalidate_services].
 var _services_since_msec: int = 0
 
-## When this view last asked after its services, so [method _process] can wake a still map to ask again.
-var _services_swept_msec: int = 0
+## When this view last said what it shows, so [method _process] can have a still map ask again.
+var _asked_msec: int = 0
+
+## The spaced-out font of the region names, by point size.
+var _lettering: Dictionary[int, FontVariation] = {}
 
 ## The player's own marks, or null for a view that does not show them. Assigned rather than fetched so
 ## that both views share one set without this knowing where it is stored.
@@ -478,12 +501,12 @@ func setup(map_source: MapSource, entities: Node) -> void:
 	source = map_source
 	entity_manager = entities
 
-	source.tile_ready.connect(func(_key: String) -> void: queue_redraw())
-	source.tile_absent.connect(func(_key: String) -> void: queue_redraw())
-	source.places_ready.connect(func(_key: String, _places: Array) -> void: queue_redraw())
-	source.habitat_ready.connect(func(_key: String) -> void: queue_redraw())
+	source.tile_ready.connect(_redraw_if_near)
+	source.tile_absent.connect(_redraw_if_near)
+	source.habitat_ready.connect(_redraw_if_near)
 	source.habitat_species_changed.connect(func(_species_id: int) -> void: queue_redraw())
-	source.services_ready.connect(_on_services_ready)
+	source.regions_changed.connect(queue_redraw)
+	source.layers_changed.connect(_on_layers_changed)
 	source.meta_ready.connect(_on_meta_ready)
 	entities.journey_changed.connect(_on_journey_changed)
 	ConnectionManager.on(JourneyEndedSMSG).connect(_on_journey_ended)
@@ -500,9 +523,8 @@ func _on_meta_ready(meta: Dictionary) -> void:
 	_tile_pixels = maxi(int(meta.get("tileSize", 256)), 1)
 	_world_width = float(meta.get("worldWidthMetres", 0.0))
 	_world_height = float(meta.get("worldHeightMetres", 0.0))
-	level = _nearest_level(level)
+	go_to_level(level)
 	_clamp_centre()
-	queue_redraw()
 
 
 ## Jumps to the level nearest [param to_level] that has tiles.
@@ -510,18 +532,9 @@ func _on_meta_ready(meta: Dictionary) -> void:
 ## What a caller opening a view should use rather than assigning [member level] itself: which levels exist
 ## is the server's choice, so a fixed number is a request and not a fact.
 func go_to_level(to_level: int) -> void:
-	level = _nearest_level(to_level)
+	level = MapSource.nearest_level(_levels, to_level)
+	_zoom_done = 1.0
 	queue_redraw()
-
-
-## The finer of two equally near levels: a map a step too close still shows where the player stands.
-func _nearest_level(wanted: int) -> int:
-	var nearest: int = _levels[0]
-	for served in _levels:
-		if absi(served - wanted) < absi(nearest - wanted):
-			nearest = served
-
-	return nearest
 
 
 ## Re-asks for the services of every tile in view from now on, however recently they were confirmed.
@@ -537,86 +550,76 @@ func revalidate_services() -> void:
 ## [param extent_pixels] across, with a tile of margin. Nearest the player first.
 ##
 ## For a view that is not on screen: it is what lets the overlay open onto a finished map. Returns the tile the
-## player stands on at this level, so a caller can tell when they have walked into a new one and a repeat would
-## ask for something new; null when there is no player or no meta yet, and nothing was asked.
+## player stands on at this level, or null when there is no player or no meta yet and nothing was asked.
 func prefetch_around_player(extent_pixels: Vector2) -> Variant:
 	var at: Variant = player_metres()
 	if source == null or source.meta.is_empty() or at == null:
 		return null
 
-	var span := _tile_pixels * _metres_per_pixel()
-	var last_x := _last_tile(_world_width, span)
-	var last_y := _last_tile(_world_height, span)
-	var home := Vector2i(floori(at.x / span), floori(at.y / span))
-	var reach := extent_pixels * 0.5 * _metres_per_pixel()
-	var margin := Vector2i(ceili(reach.x / span) + 1, ceili(reach.y / span) + 1)
-
+	var home := _tile_at(at)
+	var window := _window_of(level, at, extent_pixels * _level_metres()).grow(1).intersection(_all_tiles(level))
 	var wanted: Array[Vector2i] = []
-	for ty in range(maxi(home.y - margin.y, 0), mini(home.y + margin.y, last_y) + 1):
-		for tx in range(maxi(home.x - margin.x, 0), mini(home.x + margin.x, last_x) + 1):
+	for ty in range(window.position.y, window.end.y):
+		for tx in range(window.position.x, window.end.x):
 			wanted.append(Vector2i(tx, ty))
 
 	wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return (a - home).length_squared() < (b - home).length_squared()
+		return a.distance_squared_to(home) < b.distance_squared_to(home)
 	)
-	for tile in wanted:
-		source.prefetch(level, tile.x, tile.y)
-
+	source.prefetch(level, wanted)
 	return home
 
 
-## Whether this view draws services at its current zoom. What the overlay shows its legend by, so the legend
-## is only there when there is something on the map for it to switch.
+## Whether this view draws services at its current zoom, beside the landmarks it always draws.
 func draws_services() -> bool:
 	return level <= _SERVICES_MAX_LEVEL
+
+
+## Whether the tiles of this zoom carry a symbol for each town, as the atlas does; closer in the town itself is drawn.
+func draws_town_symbols() -> bool:
+	return level > _SERVICES_MAX_LEVEL
 
 
 ## Centres on the player, if there is one to centre on.
 func centre_on_player() -> void:
 	var at: Variant = player_metres()
 	if at != null:
+		_zoom_done = 1.0
 		centre = at
 		queue_redraw()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# In the tree, not merely this control's own flag: the minimap's panel hides itself when the player holds
-	# no chart, and its view underneath stays `visible` - so following would redraw a widget nobody can see.
+	# no chart, and its view underneath stays `visible`.
 	if not is_visible_in_tree():
 		return
 
-	# The services under a map left open on a standing player go stale with nothing on screen moving, so the
-	# refresh cannot wait for a redraw to happen for some other reason. A redraw is what asks.
-	if Time.get_ticks_msec() - _services_swept_msec >= int(services_refresh_seconds * 1000.0):
+	if _zoom_done < 1.0:
+		_zoom_done = minf(_zoom_done + delta / _ZOOM_SECONDS, 1.0)
+		_put_under(_zoom_world, _zoom_screen)
 		queue_redraw()
 
-	if follow_player:
-		centre_on_player()
-		return
+	# The services under a map left open on a standing player go stale with nothing on screen moving.
+	if Time.get_ticks_msec() - _asked_msec >= int(services_refresh_seconds * 1000.0):
+		_ask()
 
-	# A view that has stopped following still has the player's marker in it, and the player under it keeps
-	# walking. Nothing else here redraws on their account - tiles arrive once and then sit in the cache - so
-	# without this the arrow stays where it was when the map opened while the ground under it is live.
-	#
-	# Compared rather than redrawn every frame: a map left open on a standing character, which is most of the
-	# time one is open, then costs nothing.
+	if _moving_marks() != _marks_drawn:
+		queue_redraw()
+
+
+## Everything on the map that moves without anyone telling this view, rounded to what shows on screen.
+func _moving_marks() -> Array:
+	var step := _metres_per_pixel() * _MARKER_STEP_PIXELS
 	var at: Variant = player_metres()
-	var forward := _player_forward()
-	var owned_dots := _owned_dots()
-	var guild_dots := _guild_dots()
-	var party_dots := _party_dots()
-	if (
-		at == _marker_at and forward == _marker_forward and owned_dots == _owned_dots_drawn
-		and guild_dots == _guild_dots_drawn and party_dots == _party_dots_drawn
-	):
-		return
-
-	_marker_at = at
-	_marker_forward = forward
-	_owned_dots_drawn = owned_dots
-	_guild_dots_drawn = guild_dots
-	_party_dots_drawn = party_dots
-	queue_redraw()
+	var moving: Array = [
+		null if at == null else (at / step).round(), _player_forward().snappedf(0.02), floori(_hour_of_day()),
+	]
+	for dot in _owned_dots():
+		moving.append([dot["slot"], (dot["at"] / step).round()])
+	for dots: Array[Vector2] in [_guild_dots(), _party_dots()]:
+		moving.append(dots.map(func(dot: Vector2) -> Vector2: return (dot / step).round()))
+	return moving
 
 
 func _draw() -> void:
@@ -624,81 +627,31 @@ func _draw() -> void:
 	# it, or the map spends its first frames as a window onto the terrain.
 	draw_rect(Rect2(Vector2.ZERO, size), _FOG)
 
-	var now := Time.get_ticks_msec()
-	_services_swept_msec = now
+	_marks_drawn = _moving_marks()
+	if follow_player:
+		var at: Variant = player_metres()
+		if at != null:
+			centre = at
 
 	if source == null or source.meta.is_empty():
 		return
 
-	var mpp := _metres_per_pixel()
-	var span := _tile_pixels * mpp
-	var half := size * 0.5
-
-	var places: Array = []
-	var services: Array = []
-	# By id: a marker larger than a tile comes with every tile it touches.
-	var markers := {}
-
-	var lists_services := draws_services()
-	var services_since := maxi(
-		now - int(services_refresh_seconds * 1000.0) + _SERVICES_SLACK_MSEC, _services_since_msec
-	)
-
-	var west := centre.x - half.x * mpp
-	var east := centre.x + half.x * mpp
-	var south := centre.y - half.y * mpp
-	var north := centre.y + half.y * mpp
-
-	# Only the tiles the world actually has. The world wraps, and the server folds an out-of-world tile back
-	# onto a real one - so without this the map draws the same ground once per world width, which at the
-	# coarse levels fills the panel with copies of a chart a few pixels across.
-	var last_x := _last_tile(_world_width, span)
-	var last_y := _last_tile(_world_height, span)
-
-	for ty in range(maxi(floori(south / span), 0), mini(floori(north / span), last_y) + 1):
-		for tx in range(maxi(floori(west / span), 0), mini(floori(east / span), last_x) + 1):
-			var key := MapSource.key_of(level, tx, ty)
-			# Asked for on fogged ground too: a war zone shows wherever it is.
-			source.want_markers(level, tx, ty)
-			for marker in source.markers_of(key):
-				markers[_text_of(marker, "id")] = marker
-
-			var texture := source.cached(key)
-			if texture == null:
-				source.want(level, tx, ty)
-				if not source.is_absent(key):
-					_draw_enlarged(tx, ty, span)
-				continue
-
-			# The tile's north-west corner: world y grows north and screen y grows down, so the *top* edge
-			# of a tile is its ty+1 boundary.
-			var corner := _to_screen(Vector2(tx * span, (ty + 1) * span))
-			draw_texture_rect(texture, Rect2(corner, Vector2(_tile_pixels, _tile_pixels)), false)
-			_draw_habitat(key, corner, tx, ty)
-
-			# Asked for only once the picture is here. A tile the player has charted none of answers 404
-			# for both, so asking on the fog path would double the requests that exist to be refused.
-			source.want_places(level, tx, ty)
-			places.append_array(source.places_of(key))
-
-			# Every zoom asks, for the landmarks; only close in are the shops drawn as well.
-			source.want_services(level, tx, ty, services_since)
-			for service in source.services_of(key):
-				var kind := _text_of(service, "kind")
-				if kind not in hidden_services and (lists_services or kind in LANDMARK_KINDS):
-					services.append(service)
+	_ask()
+	_ground_shown.clear()
+	if _zoom_done < 1.0:
+		_draw_tiles(_zoom_from_level, 1.0)
+	_draw_tiles(level, _arrived())
 
 	_draw_border()
 	_draw_gm_mana_layer()
-
-	_visible_places = places
-	_visible_services = services
 	if show_grid:
-		_draw_grid(west, east, south, north)
-	_draw_places()
-	_draw_services()
+		var half := size * 0.5 * _metres_per_pixel()
+		_draw_grid(centre.x - half.x, centre.x + half.x, centre.y - half.y, centre.y + half.y)
+
+	var layout := _current_layout()
+	_draw_areas()
+	_draw_layout(layout)
 	_draw_marks()
-	_draw_markers(markers.values())
 	_draw_journeys()
 	_draw_draft()
 	_draw_failures()
@@ -712,6 +665,100 @@ func _draw() -> void:
 	_draw_player()
 	_draw_pin()
 	_draw_north()
+
+
+## Tells the source what is in view, or will be once the zoom under way is over.
+func _ask() -> void:
+	if source == null or source.meta.is_empty():
+		return
+
+	_asked_msec = Time.get_ticks_msec()
+	var middle := centre
+	if _zoom_done < 1.0:
+		middle = _centre_putting(_zoom_world, _zoom_screen, _level_metres())
+	var confirmed_since := maxi(
+		_asked_msec - int(services_refresh_seconds * 1000.0) + _SERVICES_SLACK_MSEC, _services_since_msec
+	)
+	source.show(self, level, _window_of(level, middle, size * _level_metres()), _tile_at(middle), confirmed_since)
+
+
+## The tiles of [param of_level] within [param extent] metres round [param middle], of those the world has.
+##
+## The world wraps and the server folds a tile outside it back onto a real one, so without the limit the same ground
+## would be drawn once per world width.
+func _window_of(of_level: int, middle: Vector2, extent: Vector2) -> Rect2i:
+	var span := _tile_pixels * pow(2.0, of_level)
+	var first := Vector2i(((middle - extent * 0.5) / span).floor())
+	var last := Vector2i(((middle + extent * 0.5) / span).floor())
+	return Rect2i(first, last - first + Vector2i.ONE).intersection(_all_tiles(of_level))
+
+
+func _all_tiles(of_level: int) -> Rect2i:
+	var span := _tile_pixels * pow(2.0, of_level)
+	return Rect2i(0, 0, maxi(ceili(_world_width / span), 1), maxi(ceili(_world_height / span), 1))
+
+
+## Draws the ground of [param of_level], which is this view's own or the one a zoom is leaving. While the own one is
+## still fading in, what it lacks is left to the other underneath.
+func _draw_tiles(of_level: int, opacity: float) -> void:
+	var span := _tile_pixels * pow(2.0, of_level)
+	var window := _window_of(of_level, centre, size * _metres_per_pixel())
+	for ty in range(window.position.y, window.end.y):
+		for tx in range(window.position.x, window.end.x):
+			var key := MapSource.key_of(of_level, tx, ty)
+			if source.is_absent(key):
+				continue
+
+			# World y grows north and screen y grows down, so the top edge of a tile is its ty+1 boundary.
+			var corner := _to_screen(Vector2(tx * span, (ty + 1) * span))
+			var box := Rect2(corner, Vector2.ONE * span / _metres_per_pixel())
+			# Nothing is read from disk for the level a zoom leaves, which is only here for the fade.
+			var texture := source.picture(key) if of_level == level else source.picture_in_memory(key)
+			var has_ground := texture != null or opacity < 1.0
+			if texture != null:
+				draw_texture_rect(texture, box, false, Color(1.0, 1.0, 1.0, opacity))
+			elif opacity >= 1.0:
+				has_ground = _draw_stand_in(of_level, tx, ty, box)
+
+			if of_level == level and has_ground:
+				_ground_shown[Vector2i(tx, ty)] = true
+				_draw_habitat(key, box)
+
+
+## Fills [param box], whose own tile is not here, with the same ground from the levels that are: a coarser tile
+## enlarged, and the finer ones shrunk over it. Returns whether there was any.
+func _draw_stand_in(of_level: int, tx: int, ty: int, box: Rect2) -> bool:
+	var drew := false
+	for coarser in _levels:
+		var up := coarser - of_level
+		if up <= 0:
+			continue
+		var texture := source.picture(MapSource.key_of(coarser, tx >> up, ty >> up))
+		if texture == null:
+			continue
+
+		# Which of the ancestor's (2^up)² parts this tile is. Image rows run north to south and world y runs
+		# south to north, so the row is counted down from the ancestor's northern edge.
+		var within := (1 << up) - 1
+		var part := float(_tile_pixels) / float(1 << up)
+		var region := Rect2((tx & within) * part, (within - (ty & within)) * part, part, part)
+		draw_texture_rect_region(texture, box, region)
+		drew = true
+		break
+
+	var at := _levels.find(of_level)
+	if at <= 0:
+		return drew
+	var finer: int = _levels[at - 1]
+	var each := 1 << (of_level - finer)
+	for row in each:
+		for column in each:
+			var texture := source.picture_in_memory(MapSource.key_of(finer, tx * each + column, ty * each + row))
+			if texture != null:
+				var edge := box.size / each
+				draw_texture_rect(texture, Rect2(box.position + Vector2(column, each - 1 - row) * edge, edge), false)
+				drew = true
+	return drew
 
 
 ## The sheet's margin: a band of paper round the world, ruled at the world's edge and again at its own.
@@ -845,18 +892,52 @@ func _draw_gm_mana_layer() -> void:
 		line += 1
 
 
-func _draw_markers(markers: Array) -> void:
-	var order := _MARKER_STYLES.keys()
-	markers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return order.find(_text_of(a, "style")) < order.find(_text_of(b, "style"))
-	)
+## The outlines of the war zones, protected ground and borders in view.
+func _draw_areas() -> void:
+	var half := size * 0.5 * _metres_per_pixel()
+	var view := Rect2(centre - half, half * 2.0)
+	for area in _areas:
+		if not view.intersects(area["box"]):
+			continue
+		if area["marker"].get("radius") != null:
+			_draw_marker_circle(area["marker"], area["style"])
+		else:
+			_draw_marker_polygon(area["marker"]["points"], area["style"])
 
-	for marker in markers:
-		var style: Dictionary = _MARKER_STYLES.get(_text_of(marker, "style"), _MARKER_STYLE_DEFAULT)
+
+## The markers of this level by their extent; a shape without one, or with a corner missing, is left out.
+func _measured_areas() -> Array[Dictionary]:
+	var areas: Array[Dictionary] = []
+	for marker: Dictionary in source.markers_at(level):
+		var box := Rect2()
 		if marker.get("radius") != null:
-			_draw_marker_circle(marker, style)
-		elif marker.get("points") is Array:
-			_draw_marker_polygon(marker["points"], style)
+			var reach := Vector2.ONE * float(marker["radius"])
+			box = Rect2(Vector2(float(marker["east"]), float(marker["north"])) - reach, reach * 2.0)
+		elif marker.get("points") is Array and marker["points"].size() >= 6:
+			var points := _corners_of(marker["points"])
+			box = Rect2(points[0], Vector2.ZERO)
+			for point in points:
+				box = box.expand(point)
+		else:
+			continue
+		areas.append({
+			"marker": marker, "style": _MARKER_STYLES.get(_text_of(marker, "style"), _MARKER_STYLE_DEFAULT), "box": box,
+		})
+
+	var order := _MARKER_STYLES.keys()
+	areas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var rank_a := order.find(_text_of(a["marker"], "style"))
+		var rank_b := order.find(_text_of(b["marker"], "style"))
+		return rank_a < rank_b if rank_a != rank_b else _text_of(a["marker"], "id") < _text_of(b["marker"], "id")
+	)
+	return areas
+
+
+static func _corners_of(flat: Array) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(0, flat.size() - 1, 2):
+		points.append(Vector2(float(flat[i]), float(flat[i + 1])))
+	return points
 
 
 func _draw_marker_circle(marker: Dictionary, style: Dictionary) -> void:
@@ -873,16 +954,51 @@ func _draw_marker_circle(marker: Dictionary, style: Dictionary) -> void:
 ## [param flat] is [code][east0, north0, east1, north1, ...][/code], closed back to its first point.
 func _draw_marker_polygon(flat: Array, style: Dictionary) -> void:
 	var outline := PackedVector2Array()
-	for i in range(0, flat.size() - 1, 2):
-		outline.append(_to_screen(Vector2(float(flat[i]), float(flat[i + 1]))))
-	if outline.size() < 3:
-		return
+	for corner in _corners_of(flat):
+		outline.append(_to_screen(corner))
 
 	var ink: Color = style["ink"]
 	if float(style["fill"]) > 0.0:
 		draw_colored_polygon(outline, Color(ink, float(style["fill"])))
 	outline.append(outline[0])
 	draw_polyline(outline, ink, float(style["width"]), true)
+
+
+## The marker under [param at], or an empty one: inside a filled one or a circle, and by its line for a mere border,
+## which would otherwise answer everywhere.
+func _area_under(at: Vector2) -> Dictionary:
+	var world := _to_world(at)
+	var by_line := _BORDER_HIT_PIXELS * _metres_per_pixel()
+	for i in range(_areas.size() - 1, -1, -1):
+		var area := _areas[i]
+		var marker: Dictionary = area["marker"]
+		if not (area["box"] as Rect2).grow(by_line).has_point(world):
+			continue
+		if marker.get("radius") != null:
+			if world.distance_to(Vector2(float(marker["east"]), float(marker["north"]))) <= float(marker["radius"]):
+				return marker
+			continue
+
+		var corners := _corners_of(marker["points"])
+		if float(area["style"]["fill"]) > 0.0:
+			if Geometry2D.is_point_in_polygon(world, corners):
+				return marker
+			continue
+		for corner in corners.size():
+			var next := corners[(corner + 1) % corners.size()]
+			if Geometry2D.get_closest_point_to_segment(world, corners[corner], next).distance_to(world) <= by_line:
+				return marker
+	return {}
+
+
+## What a marker is called: its own name, or for one without what it marks. Empty for a border without a name.
+func area_label(marker: Dictionary) -> String:
+	var named := _text_of(marker, "label")
+	if not named.is_empty():
+		return named
+	var key := "MAP_AREA_" + _text_of(marker, "style")
+	var text := tr(key)
+	return "" if text == key else text
 
 
 func _draw_pin() -> void:
@@ -892,12 +1008,13 @@ func _draw_pin() -> void:
 	draw_icon(self, _SEARCH_ICON, _to_screen(pin), _marker_pixels(), _SEARCH_ANCHOR)
 
 
-## [param world] metres as a grid reference with a cell no finer than a pixel at this zoom. Empty before [code]/meta[/code] has said how big the world is.
+## [param world] metres as a grid reference with a cell no finer than a pixel at this zoom. Empty before
+## [code]/meta[/code] has said how big the world is.
 func grid_ref_of(world: Vector2) -> String:
 	if _world_width <= 0.0 or _world_height <= 0.0:
 		return ""
 
-	var digits := clampi(GridRef.MAX_DIGITS - ceili(log(_metres_per_pixel()) / log(10.0)), 1, GridRef.MAX_DIGITS)
+	var digits := clampi(GridRef.MAX_DIGITS - ceili(log(_level_metres()) / log(10.0)), 1, GridRef.MAX_DIGITS)
 	return GridRef.format(world.x, world.y, _world_width, _world_height, digits)
 
 
@@ -909,9 +1026,11 @@ func world_under_mouse() -> Variant:
 	return _to_world(at)
 
 
-## The services drawn on the last frame that stand in [param settlement].
+## The services known in [param settlement], without the kinds switched off.
 func services_of_settlement(settlement: String) -> Array:
-	return _visible_services.filter(func(service: Dictionary) -> bool: return _text_of(service, "settlement") == settlement)
+	return source.services_at(level).filter(func(service: Dictionary) -> bool:
+		return _text_of(service, "settlement") == settlement and _text_of(service, "kind") not in hidden_kinds
+	)
 
 
 ## World width and height in metres, or zero before [code]/meta[/code].
@@ -921,6 +1040,7 @@ func world_size() -> Vector2:
 
 ## Moves the view to [param world] metres and stops following the player.
 func centre_on(world: Vector2) -> void:
+	_zoom_done = 1.0
 	centre = world
 	follow_player = false
 	_clamp_centre()
@@ -928,31 +1048,39 @@ func centre_on(world: Vector2) -> void:
 
 
 ## The species the player is hunting, over the tile it lives on. Under the names and marks, which stay readable.
-func _draw_habitat(key: String, corner: Vector2, tx: int, ty: int) -> void:
-	if source.habitat_species == 0:
-		return
-
-	var overlay := source.habitat_of(key)
-	if overlay == null:
-		source.want_habitat(level, tx, ty)
-		return
-
-	draw_texture_rect(overlay, Rect2(corner, Vector2(_tile_pixels, _tile_pixels)), false)
+func _draw_habitat(key: String, box: Rect2) -> void:
+	var overlay := source.habitat_of(key) if source.habitat_species != 0 else null
+	if overlay != null:
+		draw_texture_rect(overlay, box, false)
 
 
-## A left click that was not a pan: in route mode a stop, otherwise nothing but closing the open card.
+## A left click that was not a pan: in route mode a stop, and on an icon that stands for several services a step
+## closer to them, or the list of them where there is no closer. Else it only closes the open card.
 func _on_click(at: Vector2) -> void:
-	if not route_mode:
-		dismissed.emit()
+	if route_mode:
+		var stop := hit_at(at)
+		if not stop.is_empty():
+			add_stop(stop["world"])
 		return
 
+	dismissed.emit()
+	_click_zoomed = false
 	var hit := hit_at(at)
-	if not hit.is_empty():
-		add_stop(hit["world"])
+	if hit.get("kind") == "group":
+		if level > _levels[0]:
+			_click_zoomed = true
+			_zoom(-1, at)
+		else:
+			context_requested.emit(hit, at)
 
 
-## A double click: go there at once, to the middle of whatever is under it. Fog is no destination.
+## A double click: go there at once, to the middle of whatever is under it. Fog is no destination, and two quick
+## clicks on a group are two steps closer rather than an order.
 func _on_double_click(at: Vector2) -> void:
+	if _click_zoomed:
+		_on_click(at)
+		return
+
 	dismissed.emit()
 	var hit := hit_at(at)
 	if not hit.is_empty():
@@ -981,16 +1109,19 @@ func _on_right_click(at: Vector2) -> void:
 		mark_requested.emit(hit["world"])
 		return
 
-	if hit["kind"] == "place" or hit["kind"] == "service":
-		_select({"entry": hit["entry"], "service": hit["kind"] == "service"})
+	match hit["kind"]:
+		"place":
+			select_place(hit["entry"])
+		"service":
+			select_service(hit["entry"])
 	context_requested.emit(hit, at)
 
 
 ## What is under [param at], nearest and most specific first, as
-## [code]{kind, world, entry, index}[/code]: [code]kind[/code] is mark, bestia, place, service or ground;
-## [code]world[/code] the point in world metres - the thing's own position, so a click near a town means the
-## town; [code]entry[/code] the mark, place or service; [code]index[/code] the mark's, in [member marks].
-## Empty over fog.
+## [code]{kind, world, entry, index, members}[/code]: [code]kind[/code] is mark, bestia, place, service, group or
+## ground; [code]world[/code] the point in world metres - the thing's own position, so a click near a town means the
+## town; [code]entry[/code] the mark, place or service; [code]index[/code] the mark's, in [member marks];
+## [code]members[/code] the services of a group. Empty over fog.
 func hit_at(at: Vector2) -> Dictionary:
 	var world := _to_world(at)
 	if source != null and source.is_absent(_key_at(world)):
@@ -1006,12 +1137,16 @@ func hit_at(at: Vector2) -> Dictionary:
 		if _to_screen(dot["at"]).distance_to(at) < _PLACE_HIT_RADIUS:
 			return {"kind": "bestia", "world": dot["at"], "entry": dot}
 
-	var hit := _place_at(at)
-	if not hit.is_empty():
-		var entry: Dictionary = hit["entry"]
-		return {"kind": "service" if hit["service"] else "place", "world": _position_of(entry), "entry": entry}
-
-	return {"kind": "ground", "world": world}
+	var spot := _spot_under(at)
+	if spot == null:
+		return {"kind": "ground", "world": world}
+	if spot.members.size() > 1:
+		return {"kind": "group", "world": MapLayout.middle_of(spot.members), "entry": spot.entry, "members": spot.members}
+	return {
+		"kind": "service" if spot.role == MapLayout.Role.SERVICE else "place",
+		"world": _position_of(spot.entry),
+		"entry": spot.entry,
+	}
 
 
 ## Index of the drafted stop under [param at], or -1.
@@ -1022,31 +1157,19 @@ func _stop_at(at: Vector2) -> int:
 	return -1
 
 
-func _is_selected(hit: Dictionary) -> bool:
-	var entry: Dictionary = hit["entry"]
-	if hit["service"]:
-		return MapSource.service_identity(entry) == _selected_service_identity
+## Makes [param place] the one selected thing on the map. One selection across places and services: with a town and a
+## shop both highlighted, which of them an order goes to would be a guess.
+func select_place(place: Dictionary) -> void:
+	_deselect_service()
+	_selected_place = place
+	place_selected.emit(place)
+	queue_redraw()
 
-	return int(entry.get("id", 0)) == _selected_id
 
-
-## Makes [param hit] - a [method _place_at] answer - the one selected thing on the map.
-##
-## One selection across places and services, because there is one second click: with a town and a shop both
-## highlighted, which of them it travels to would be a guess.
-func _select(hit: Dictionary) -> void:
-	var entry: Dictionary = hit["entry"]
-
-	if hit["service"]:
-		_selected_id = 0
-		_selected_service = entry
-		_selected_service_identity = MapSource.service_identity(entry)
-		service_selected.emit(entry)
-	else:
-		_selected_id = int(entry.get("id", 0))
-		_deselect_service()
-		place_selected.emit(entry)
-
+func select_service(service: Dictionary) -> void:
+	_selected_place = {}
+	_selected_service = service
+	service_selected.emit(service)
 	queue_redraw()
 
 
@@ -1055,30 +1178,46 @@ func _deselect_service() -> void:
 		return
 
 	_selected_service = {}
-	_selected_service_identity = ""
 	service_selected.emit({})
 	queue_redraw()
 
 
-## A tile's services were answered again: drop the selection if its service is no longer among them.
+## Drops the selected service once its tile no longer lists it.
 ##
 ## Judged by where the service stands rather than by which key was asked: the minimap and the overlay list
 ## the same service under tiles of different levels, and whichever of them hears first that it is gone should
 ## be enough to let go of it.
-func _on_services_ready(key: String, services: Array) -> void:
-	if not _selected_service.is_empty() and _tile_holds(key, _position_of(_selected_service)):
-		var fresh := {}
-		for service in services:
-			if MapSource.service_identity(service) == _selected_service_identity:
-				fresh = service
-				break
+func _on_layers_changed(keys: Array[String]) -> void:
+	for key in keys:
+		if _selected_service.is_empty() or not _tile_holds(key, _position_of(_selected_service)):
+			continue
+		if int(key.get_slice("/", 0)) > _SERVICES_MAX_LEVEL and _text_of(_selected_service, "kind") not in LANDMARK_KINDS:
+			continue
 
+		var identity := MapSource.service_identity(_selected_service)
+		var fresh := {}
+		for service: Dictionary in source.services_on(key):
+			if MapSource.service_identity(service) == identity:
+				fresh = service
 		if fresh.is_empty():
 			_deselect_service()
 		else:
 			_selected_service = fresh
+			queue_redraw()
 
-	queue_redraw()
+	for key in keys:
+		_redraw_if_near(key)
+
+
+## Draws again when the tile [param key] is in view or next to it, from where a name may still reach in. The source
+## fetches for the other view and for later as well.
+func _redraw_if_near(key: String) -> void:
+	var parts := key.split("/")
+	var span := _tile_pixels * pow(2.0, int(parts[0]))
+	var tile := Rect2(Vector2(int(parts[1]), int(parts[2])) * span, Vector2.ONE * span)
+	var extent := size * _metres_per_pixel()
+	if Rect2(centre - extent * 0.5, extent).grow(span).intersects(tile):
+		queue_redraw()
 
 
 ## Whether the tile [param key] names - at its own level, not this view's - covers [param world].
@@ -1184,89 +1323,248 @@ func order_entity() -> Entity:
 
 ## The tile key covering a world position at this view's level.
 func _key_at(world: Vector2) -> String:
-	var span := _tile_pixels * _metres_per_pixel()
-	return MapSource.key_of(level, floori(world.x / span), floori(world.y / span))
+	var tile := _tile_at(world)
+	return MapSource.key_of(level, tile.x, tile.y)
 
 
-## Names over the symbols the tiles already carry.
-##
-## [b]Labels only, never a symbol.[/b] The served tile is drawn with every mark already on it - see the
-## server's `PlaceInk` - and is drawn without labels on purpose, because the client is the side with the font
-## and the locale. Drawing a mark here as well would put two of them on every town.
-func _draw_places() -> void:
+func _tile_at(world: Vector2) -> Vector2i:
+	return Vector2i((world / (_tile_pixels * _level_metres())).floor())
+
+
+## The symbols and names of this level, worked out anew only when something they depend on has changed.
+func _current_layout() -> MapLayout:
+	var basis := [
+		level, source.layers_version(level), _selected_place, _selected_service, hidden_kinds,
+		marks.all() if marks != null else [], TranslationServer.get_locale(),
+	]
+	if _layout == null or basis != _layout_basis:
+		_layout_basis = basis.duplicate()
+		_areas = _measured_areas()
+		_layout = _lay_out()
+	return _layout
+
+
+## Lays out this level, the most important first, since that is who gets the room: what the player chose, landmarks,
+## towns by size, their services, sites, and in what is left the names written across the country.
+func _lay_out() -> MapLayout:
+	var layout := MapLayout.new(_level_metres())
 	var font := get_theme_default_font()
-	if font == null:
+	var chosen_id := _text_of(_selected_place, "id")
+
+	var towns: Array = []
+	var sites: Array = []
+	for place: Dictionary in source.places_at(level):
+		if not _text_of(place, "tier").is_empty():
+			if draws_town_symbols():
+				layout.keep_clear(_position_of(place), _box_round(_SYMBOL_RADII.get(_text_of(place, "tier"), 5.0)))
+			if _text_of(place, "id") != chosen_id:
+				towns.append(place)
+		elif _text_of(place, "id") != chosen_id and not MapSites.is_hidden(_text_of(place, "kind"), hidden_kinds):
+			sites.append(place)
+	_lay_out_own_marks(layout, font)
+
+	if not _selected_place.is_empty():
+		_lay_out_place(layout, _selected_place, font, true)
+	if not _selected_service.is_empty():
+		var spot := layout.add_icon(
+			MapLayout.Role.SERVICE, _selected_service, _position_of(_selected_service), SERVICE_ICON_PIXELS
+		)
+		var lines: Array[String] = [service_label(_selected_service)]
+		if not service_hours(_selected_service).is_empty():
+			lines.append(service_hours(_selected_service))
+		var radius := SERVICE_ICON_PIXELS * 0.5 + _SERVICE_SELECTED_GAP
+		layout.try_name(spot, lines, font, _LABEL_SIZE_DEFAULT, radius, true)
+
+	var services: Array = []
+	for service: Dictionary in source.services_at(level):
+		var kind := _text_of(service, "kind")
+		if kind in hidden_kinds or MapSource.service_identity(service) == MapSource.service_identity(_selected_service):
+			continue
+		if kind in LANDMARK_KINDS:
+			layout.add_icon(MapLayout.Role.SERVICE, service, _position_of(service), SERVICE_ICON_PIXELS)
+		elif draws_services():
+			services.append(service)
+
+	towns.sort_custom(_comes_first.bind(func(place: Dictionary) -> int: return TIERS.find(_text_of(place, "tier"))))
+	for town: Dictionary in towns:
+		_lay_out_place(layout, town, font)
+	for members: Array[Dictionary] in MapLayout.grouped(services, _level_metres()):
+		var box := _box_round(SERVICE_ICON_PIXELS * 0.5)
+		if members.size() > 1:
+			box = box.merge(_count_box(members.size()))
+		layout.add_group(MapLayout.Role.SERVICE, members, box)
+	sites.sort_custom(_comes_first.bind(func(place: Dictionary) -> int: return MapSites.rank_of(_text_of(place, "kind"))))
+	for site: Dictionary in sites:
+		_lay_out_place(layout, site, font)
+
+	_lay_out_area_names(layout)
+	if level >= MapSource.REGIONS_MIN_LEVEL:
+		_lay_out_regions(layout)
+	return layout
+
+
+## By rank and then by id, so that the same places are always laid out in the same order.
+static func _comes_first(a: Dictionary, b: Dictionary, rank_of: Callable) -> bool:
+	var rank_a: int = rank_of.call(a)
+	var rank_b: int = rank_of.call(b)
+	return rank_a < rank_b if rank_a != rank_b else str(a.get("id")) < str(b.get("id"))
+
+
+## The player's marks are drawn by [method _draw_marks] over everything; here they only get their room.
+func _lay_out_own_marks(layout: MapLayout, font: Font) -> void:
+	if marks == null:
+		return
+	var edge := _marker_pixels()
+	for mark in marks.all():
+		var width := font.get_string_size(str(mark["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, _LABEL_SIZE_DEFAULT).x
+		var at := Vector2(float(mark["x"]), float(mark["y"]))
+		var height := MapLayout.line_height_of(_LABEL_SIZE_DEFAULT)
+		layout.keep_clear(at, Rect2(-_MARK_ANCHOR * edge, Vector2.ONE * edge))
+		layout.keep_clear(at, Rect2(-width * 0.5, -edge * _MARK_ANCHOR.y - height, width, height))
+
+
+## A town gets a name; a site its symbol, if that has room, and with it a name.
+func _lay_out_place(layout: MapLayout, place: Dictionary, font: Font, always := false) -> void:
+	var tier := _text_of(place, "tier")
+	var text: Array[String] = [label_of(place)]
+	if not tier.is_empty():
+		var town := layout.add_nameless(MapLayout.Role.TOWN, place, _position_of(place))
+		layout.try_name(
+			town, text, font, _LABEL_SIZES.get(tier, _LABEL_SIZE_DEFAULT), _SYMBOL_RADII.get(tier, 5.0), always
+		)
 		return
 
-	var bounds := Rect2(Vector2.ZERO, size)
-
-	for place in _visible_places:
-		var text := label_of(place)
-		if text.is_empty():
-			continue
-
-		var tier := _text_of(place, "tier")
-		if tier.is_empty() and level > _SITE_LABELS_MAX_LEVEL:
-			continue
-
-		var at := _to_screen(Vector2(float(place.get("x", 0.0)), float(place.get("y", 0.0))))
-		if not bounds.has_point(at):
-			continue
-
-		var points: int = _LABEL_SIZES.get(tier, _LABEL_SIZE_DEFAULT)
-		var lift: float = _LABEL_OFFSETS.get(tier, _LABEL_OFFSET)
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
-		var origin := Vector2(at.x - width * 0.5, at.y - lift)
-
-		var selected: bool = _selected_id != 0 and int(place.get("id", 0)) == _selected_id
-
-		# A halo behind the text rather than a box, the same trick the atlas uses: a name over hatching or a
-		# forest has to stay readable, and a plate behind every label would bury the map.
-		_draw_haloed(font, origin, text, points, _PLACE_SELECTED if selected else _PLACE_INK, _PLACE_HALO)
+	var site := layout.add_icon(MapLayout.Role.SITE, place, _position_of(place), MapSites.INK_PIXELS) if always \
+			else layout.try_icon(MapLayout.Role.SITE, place, _position_of(place), MapSites.INK_PIXELS)
+	if site != null and not text[0].is_empty() and (always or level <= _SITE_NAMES_MAX_LEVEL):
+		layout.try_name(site, text, font, _LABEL_SIZE_DEFAULT, MapSites.INK_PIXELS * 0.5, always)
 
 
-## A glyph per service in view, dimmed where it is shut, and the selected one's name and hours over it.
-func _draw_services() -> void:
-	var bounds := Rect2(Vector2.ZERO, size).grow(SERVICE_ICON_PIXELS)
+## The names of the marked areas across their middle, where they are wide enough for them.
+func _lay_out_area_names(layout: MapLayout) -> void:
+	for area in _areas:
+		var named := _text_of(area["marker"], "label")
+		var box: Rect2 = area["box"]
+		if not named.is_empty():
+			layout.try_lettering(
+				MapLayout.Role.AREA, area, box.get_center(), named, _spaced_font(_AREA_NAME_POINTS), _AREA_NAME_POINTS,
+				box.size.x / _level_metres()
+			)
+
+
+## The largest first, and smaller letters where the name does not fit at its proper size.
+func _lay_out_regions(layout: MapLayout) -> void:
+	var by_size := source.regions().duplicate()
+	by_size.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var wider := float(a["spanMetres"]) - float(b["spanMetres"])
+		return wider > 0.0 if wider != 0.0 else str(a["id"]) < str(b["id"])
+	)
+	for region: Dictionary in by_size:
+		var across := float(region["spanMetres"]) / _level_metres()
+		if across < _REGION_MIN_PIXELS:
+			return
+		var points := clampi(roundi(across * _REGION_POINTS_PER_PIXEL), _REGION_POINTS_MIN, _REGION_POINTS_MAX)
+		while points >= _REGION_POINTS_MIN:
+			var spot := layout.try_lettering(
+				MapLayout.Role.REGION, region, _position_of(region), str(region["name"]).to_upper(), _spaced_font(points),
+				points, across * _REGION_OVERRUN
+			)
+			if spot != null:
+				break
+			points -= 3
+
+
+func _spaced_font(points: int) -> Font:
+	if not _lettering.has(points):
+		var spaced := FontVariation.new()
+		spaced.base_font = get_theme_default_font()
+		spaced.spacing_glyph = roundi(points * _LETTER_SPACING)
+		_lettering[points] = spaced
+	return _lettering[points]
+
+
+static func _box_round(radius: float) -> Rect2:
+	return Rect2(-Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+
+
+## Draws what of the layout is in view and stands on drawn ground, the broad names under the rest.
+func _draw_layout(layout: MapLayout) -> void:
+	_spots_shown.clear()
+	var view := Rect2(Vector2.ZERO, size)
 	var hour := _hour_of_day()
-	var selected_at: Variant = null
 
-	for service in _visible_services:
-		var at := _to_screen(_position_of(service))
-		if not bounds.has_point(at):
-			continue
+	for spot in layout.spots:
+		var at := _screen_of(spot)
+		if spot.role in [MapLayout.Role.REGION, MapLayout.Role.AREA]:
+			if view.intersects(Rect2(at + spot.name_box.position, spot.name_box.size)):
+				_draw_name(spot, at)
+		elif view.grow(SERVICE_ICON_PIXELS).has_point(at) and _ground_shown.has(_tile_at(_position_of(spot.entry))):
+			_spots_shown.append(spot)
 
-		var selected := MapSource.service_identity(service) == _selected_service_identity
-		draw_service_glyph(self, at, _text_of(service, "kind"), SERVICE_ICON_PIXELS, is_open(service, hour), selected)
-		if selected:
-			selected_at = at
+	for spot in _spots_shown:
+		if spot.role == MapLayout.Role.SITE:
+			var icon := MapSites.icon_of(_text_of(spot.entry, "kind"))
+			draw_icon(self, icon, _screen_of(spot), MapSites.ICON_PIXELS, _ICON_CENTRE, Color(1.0, 1.0, 1.0, _arrived()))
+		elif spot.role == MapLayout.Role.SERVICE:
+			var is_any_open := spot.members.is_empty() and is_open(spot.entry, hour) \
+					or spot.members.any(func(service: Dictionary) -> bool: return is_open(service, hour))
+			draw_service_glyph(
+				self, _screen_of(spot), _text_of(spot.entry, "kind"), SERVICE_ICON_PIXELS, is_any_open,
+				spot.entry == _selected_service
+			)
+			if spot.members.size() > 1:
+				_draw_count(_screen_of(spot), spot.members.size())
+	for spot in _spots_shown:
+		if spot.has_name():
+			_draw_name(spot, _screen_of(spot))
 
-	if selected_at != null:
-		_draw_service_label(selected_at, _selected_service)
+
+## Where [param spot] is on screen. The layout is in the pixels of the level, which a zoom under way has yet to reach.
+func _screen_of(spot: MapLayout.Spot) -> Vector2:
+	return _to_screen(Vector2(spot.at.x, -spot.at.y) * _level_metres())
 
 
-## The selected service's name, and under it its hours, above its glyph.
-##
-## Only for the selected one. A town is a dozen services within a few pixels of each other, so a name on each
-## would be a pile of text over the town's own; the glyph says what kind it is, and a click says the rest.
-func _draw_service_label(at: Vector2, service: Dictionary) -> void:
-	var font := get_theme_default_font()
-	if font == null:
-		return
+func _draw_name(spot: MapLayout.Spot, at: Vector2) -> void:
+	var ink := _PLACE_INK
+	var halo := _PLACE_HALO
+	match spot.role:
+		MapLayout.Role.REGION:
+			ink = _REGION_WATER_INK if spot.entry.get("water", false) else _REGION_INK
+			halo = _REGION_HALO
+		MapLayout.Role.AREA:
+			ink = Color((spot.entry["style"]["ink"] as Color).darkened(0.3), 0.9)
+			halo = _REGION_HALO
+		MapLayout.Role.SERVICE:
+			ink = _LABEL_SELECTED
+			halo = _LABEL_HALO
+		_ when spot.entry == _selected_place:
+			ink = _PLACE_SELECTED
 
-	var lines: Array[String] = [service_label(service)]
-	var hours := service_hours(service)
-	if not hours.is_empty():
-		lines.append(hours)
+	# The names of the new level come up while the old one's ground makes way.
+	ink.a *= _arrived()
+	halo.a *= _arrived()
+	for i in spot.lines.size():
+		var width := spot.font.get_string_size(spot.lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, spot.points).x
+		var from := at + spot.name_box.position
+		from.x += (spot.name_box.size.x - width) * 0.5
+		from.y += spot.line_height * (i + 0.8)
+		_draw_haloed(spot.font, from, spot.lines[i], spot.points, ink, halo)
 
-	var line_height := font.get_height(_LABEL_SIZE_DEFAULT)
-	var baseline := at.y - SERVICE_ICON_PIXELS * 0.5 - _SERVICE_SELECTED_GAP - 3.0
-	baseline -= line_height * (lines.size() - 1)
 
-	for text in lines:
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _LABEL_SIZE_DEFAULT).x
-		_draw_haloed(font, Vector2(at.x - width * 0.5, baseline), text, _LABEL_SIZE_DEFAULT, _LABEL_SELECTED)
-		baseline += line_height
+## The badge with how many services an icon stands for, on its lower right corner, from the icon's middle.
+func _count_box(count: int) -> Rect2:
+	var width := get_theme_default_font().get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, _COUNT_POINTS).x
+	return Rect2(2.0, 1.0, width + 6.0, _COUNT_POINTS + 2.0)
+
+
+func _draw_count(at: Vector2, count: int) -> void:
+	var box := _count_box(count)
+	box.position += at.round()
+	get_theme_stylebox("panel", "CountBadge").draw(get_canvas_item(), box)
+	draw_string(
+		get_theme_default_font(), Vector2(box.position.x + 3.0, box.end.y - 2.5), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		_COUNT_POINTS, UiStyle.TEXT
+	)
 
 
 ## Text with a halo behind it, the fog colour unless [param halo] says otherwise.
@@ -1435,10 +1733,21 @@ func label_of(place: Dictionary) -> String:
 		return ""
 
 	# Untranslated keys come back as the key itself, which would print "FEATURE_LAVA_POOL" on the map. A kind
-	# nobody has written a line for is better left unlabelled: its symbol is already drawn.
+	# nobody has written a line for is better left unlabelled beside its symbol.
 	var key := "FEATURE_" + kind
 	var text := tr(key)
 	return "" if text == key else text
+
+
+## What a place is, as opposed to what it is called: a town, a shrine, a hot spring.
+func kind_of(place: Dictionary) -> String:
+	var key := "FEATURE_" + _text_of(place, "kind")
+	if not _text_of(place, "tier").is_empty():
+		key = "SETTLEMENT_TIER_" + _text_of(place, "tier")
+	elif not _text_of(place, "poi").is_empty():
+		key = "POI_" + _text_of(place, "poi")
+	var text := tr(key)
+	return _text_of(place, "kind").capitalize() if text == key else text
 
 
 ## One of a place's optional string fields, or "" when it has none.
@@ -1452,28 +1761,18 @@ static func _text_of(place: Dictionary, key: String) -> String:
 	return "" if value == null else str(value)
 
 
-## The place or service under [param at], as [code]{"entry": Dictionary, "service": bool}[/code], or an
-## empty [Dictionary]. Nearest wins, across both, so overlapping labels are reachable and a shop beside a
-## town's name is as easy to hit as the name.
-func _place_at(at: Vector2) -> Dictionary:
-	var best := {}
+## The symbol nearest [param at], or one whose name is under it when no symbol is near. Null over open ground.
+func _spot_under(at: Vector2) -> MapLayout.Spot:
+	var best: MapLayout.Spot = null
 	var best_distance := _PLACE_HIT_RADIUS
-
-	for place in _visible_places:
-		if label_of(place).is_empty():
-			continue
-
-		var distance := _to_screen(_position_of(place)).distance_to(at)
+	for spot in _spots_shown:
+		var from := _screen_of(spot)
+		var distance := from.distance_to(at)
+		if spot.has_name() and Rect2(from + spot.name_box.position, spot.name_box.size).has_point(at):
+			distance = minf(distance, _PLACE_HIT_RADIUS - 1.0)
 		if distance < best_distance:
 			best_distance = distance
-			best = {"entry": place, "service": false}
-
-	for service in _visible_services:
-		var distance := _to_screen(_position_of(service)).distance_to(at)
-		if distance < best_distance:
-			best_distance = distance
-			best = {"entry": service, "service": true}
-
+			best = spot
 	return best
 
 
@@ -1833,6 +2132,8 @@ func _gui_input(event: InputEvent) -> void:
 		var mpp := _metres_per_pixel()
 		centre.x -= event.relative.x * mpp
 		centre.y += event.relative.y * mpp
+		# A zoom under way goes on around the same ground, which is under the pointer still.
+		_zoom_screen += event.relative
 		follow_player = false
 		_clamp_centre()
 		queue_redraw()
@@ -1845,6 +2146,8 @@ func _gui_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and not _hover_lines.is_empty():
 		_set_hover([], _hover_at)
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and source != null and not is_visible_in_tree():
+		source.stop_showing(self)
 
 
 ## Redraws only when what is under the pointer changed, or the card has to follow the pointer across it.
@@ -1900,12 +2203,23 @@ func _hover_lines_at(at: Vector2) -> Array[String]:
 				lines.assign([tr("MAP_HOVER_GUILD") if name_of.is_empty() else name_of, beacon.AreaName, grid_ref_of(beacon_at)])
 				return lines
 
-	var hit := _place_at(at)
-	if hit.is_empty():
+	var hit := _spot_under(at)
+	if hit == null:
+		var area := area_label(_area_under(at))
+		if not area.is_empty():
+			lines.append(area)
 		return lines
 
-	var entry: Dictionary = hit["entry"]
-	if hit["service"]:
+	var entry := hit.entry
+	if hit.members.size() > 1:
+		lines.assign([tr("MAP_HOVER_GROUP") % [service_label(entry), hit.members.size()]])
+		var hour := _hour_of_day()
+		var open := hit.members.filter(func(service: Dictionary) -> bool: return is_open(service, hour)).size()
+		if hit.members.any(func(service: Dictionary) -> bool: return not service_hours(service).is_empty()):
+			lines.append(tr("MAP_HOVER_GROUP_OPEN") % open)
+		return lines
+
+	if hit.role == MapLayout.Role.SERVICE:
 		lines.append(service_label(entry))
 		var hours := service_hours(entry)
 		if not hours.is_empty():
@@ -1913,14 +2227,16 @@ func _hover_lines_at(at: Vector2) -> Array[String]:
 			lines.append(tr("MAP_HOVER_OPEN") if is_open(entry, _hour_of_day()) else tr("MAP_HOVER_CLOSED"))
 		return lines
 
-	lines.append(label_of(entry))
-	var tier := _text_of(entry, "tier")
-	if not tier.is_empty():
-		lines.append(tr("SETTLEMENT_TIER_" + tier))
+	var what := kind_of(entry)
+	var named := label_of(entry)
+	lines.append(what if named.is_empty() else named)
+	if not named.is_empty() and what != named:
+		lines.append(what)
 	lines.append(grid_ref_of(_position_of(entry)))
-	var services := _visible_services.filter(func(s: Dictionary) -> bool: return _text_of(s, "settlement") == label_of(entry))
-	if not services.is_empty():
-		lines.append(tr("MAP_HOVER_SERVICES") % services.size())
+	if hit.role == MapLayout.Role.TOWN:
+		var services := services_of_settlement(named)
+		if not services.is_empty():
+			lines.append(tr("MAP_HOVER_SERVICES") % services.size())
 	return lines
 
 
@@ -1952,60 +2268,49 @@ func _draw_hover() -> void:
 		baseline += font.get_descent(points)
 
 
-## Zooms a step, keeping the world point under the cursor where it is - so zooming follows what the player
-## was looking at rather than drifting towards the middle.
+## Moves the view a level closer or further out, keeping the world point under the cursor where it is.
+##
+## The view gets there over [constant _ZOOM_SECONDS], with the old level's tiles scaled under the new one's coming up.
+## [method _to_screen] and [method _to_world] hold for what is drawn at every moment of it, so a click means what is
+## under it and a pan can start at once.
 func _zoom(steps: int, at: Vector2) -> void:
 	var at_step := _levels.find(level)
 	var next: int = _levels[clampi(at_step + steps, 0, _levels.size() - 1)]
 	if at_step < 0 or next == level:
 		return
 
-	var anchor := _to_world(at)
+	_zoom_world = _to_world(at)
+	_zoom_screen = at
+	_zoom_from_scale = log(_metres_per_pixel()) / log(2.0)
+	_zoom_from_level = level
+	_zoom_done = 0.0
 	level = next
 	follow_player = false
-
-	var mpp := _metres_per_pixel()
-	centre.x = anchor.x - (at.x - size.x * 0.5) * mpp
-	centre.y = anchor.y + (at.y - size.y * 0.5) * mpp
-	_clamp_centre()
 	queue_redraw()
 
 
-func _metres_per_pixel() -> float:
+## How far the zoom under way has come, eased out: 1 at rest.
+func _arrived() -> float:
+	return _zoom_done * (2.0 - _zoom_done)
+
+
+func _level_metres() -> float:
 	return pow(2.0, level)
 
 
-## Fills the tile at [param tx], [param ty], which is not here, with its part of the nearest coarser one that is.
-##
-## Blurred, but the ground where it belongs rather than fog: what a zoom past the levels the source keeps whole
-## shows while the finer tile is on its way - and for good while the api-server is down.
-func _draw_enlarged(tx: int, ty: int, span: float) -> void:
-	for coarser in _levels:
-		var up := coarser - level
-		if up <= 0:
-			continue
-
-		var texture := source.cached(MapSource.key_of(level + up, tx >> up, ty >> up))
-		if texture == null:
-			continue
-
-		# Which of the ancestor's (2^up)² parts this tile is. Image rows run north to south and world y runs
-		# south to north, so the row is counted down from the ancestor's northern edge.
-		var within := (1 << up) - 1
-		var part := float(_tile_pixels) / float(1 << up)
-		var region := Rect2((tx & within) * part, (within - (ty & within)) * part, part, part)
-
-		var corner := _to_screen(Vector2(tx * span, (ty + 1) * span))
-		draw_texture_rect_region(texture, Rect2(corner, Vector2(_tile_pixels, _tile_pixels)), region)
-		return
+## Metres per pixel as drawn now, between two levels while a zoom is under way.
+func _metres_per_pixel() -> float:
+	return _level_metres() if _zoom_done >= 1.0 else pow(2.0, lerpf(_zoom_from_scale, level, _arrived()))
 
 
-## Index of the last tile the world has along an axis, or a bound past any screen when the extent is unknown.
-func _last_tile(metres: float, span: float) -> int:
-	if metres <= 0.0:
-		return 1 << 30
+## The centre that has [param world] under the pixel [param at] at [param mpp] metres per pixel.
+func _centre_putting(world: Vector2, at: Vector2, mpp: float) -> Vector2:
+	return world - (at - size * 0.5) * Vector2(mpp, -mpp)
 
-	return maxi(ceili(metres / span), 1) - 1
+
+func _put_under(world: Vector2, at: Vector2) -> void:
+	centre = _centre_putting(world, at, _metres_per_pixel())
+	_clamp_centre()
 
 
 ## Holds the view over the world.

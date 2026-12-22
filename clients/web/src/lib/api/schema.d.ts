@@ -756,14 +756,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/web-client/masters/{masterId}/map/s/{level}/{x}/{y}": {
+    "/v1/web-client/masters/{masterId}/map/regions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["services"];
+        get: operations["regions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -788,22 +788,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/web-client/masters/{masterId}/map/p/{level}/{x}/{y}.json": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["places"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/web-client/masters/{masterId}/map/meta": {
         parameters: {
             query?: never;
@@ -820,14 +804,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/web-client/masters/{masterId}/map/m/{level}/{x}/{y}": {
+    "/v1/web-client/masters/{masterId}/map/layers/{level}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["markers"];
+        get: operations["layers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1729,27 +1713,23 @@ export interface components {
             /** Format: int64 */
             slotId: number;
         };
-        Service: {
-            /** Format: int64 */
+        MapRegion: {
+            /** Format: int32 */
             id: number;
-            kind: string;
-            business?: string;
+            name: string;
             /** Format: double */
             x: number;
             /** Format: double */
             y: number;
-            settlement?: string;
-            /** Format: int32 */
-            openFrom?: number;
-            /** Format: int32 */
-            openTo?: number;
+            water: boolean;
+            /** Format: double */
+            spanMetres: number;
         };
-        Services: {
-            services: components["schemas"]["Service"][];
+        MapRegions: {
+            regions: components["schemas"]["MapRegion"][];
         };
         Place: {
-            /** Format: int64 */
-            id: number;
+            id: string;
             kind: string;
             /** Format: double */
             x: number;
@@ -1763,6 +1743,20 @@ export interface components {
             place: components["schemas"]["Place"];
             region?: string;
             services: components["schemas"]["Service"][];
+        };
+        Service: {
+            id: string;
+            kind: string;
+            business?: string;
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            settlement?: string;
+            /** Format: int32 */
+            openFrom?: number;
+            /** Format: int32 */
+            openTo?: number;
         };
         MapMeta: {
             worldMapVersion: string;
@@ -1780,6 +1774,9 @@ export interface components {
             /** Format: double */
             metresPerVoxel: number;
         };
+        MapLayers: {
+            tiles: components["schemas"]["TileLayers"][];
+        };
         Marker: {
             id: string;
             style: string;
@@ -1791,6 +1788,17 @@ export interface components {
             /** Format: double */
             radius?: number;
             points?: number[];
+        };
+        TileLayers: {
+            /** Format: int64 */
+            x: number;
+            /** Format: int64 */
+            y: number;
+            charted: boolean;
+            shared: boolean;
+            places: components["schemas"]["Place"][];
+            services: components["schemas"]["Service"][];
+            markers: components["schemas"]["Marker"][];
         };
         Letter: {
             /** Format: int64 */
@@ -3589,7 +3597,7 @@ export interface operations {
             };
         };
     };
-    services: {
+    regions: {
         parameters: {
             query?: never;
             header?: {
@@ -3597,9 +3605,6 @@ export interface operations {
             };
             path: {
                 masterId: number;
-                level: number;
-                x: number;
-                y: number;
             };
             cookie?: never;
         };
@@ -3611,7 +3616,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Services"];
+                    "*/*": components["schemas"]["MapRegions"];
                 };
             };
         };
@@ -3622,7 +3627,7 @@ export interface operations {
             header?: never;
             path: {
                 masterId: number;
-                placeId: number;
+                placeId: string;
             };
             cookie?: never;
         };
@@ -3635,33 +3640,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlaceDetail"];
-                };
-            };
-        };
-    };
-    places: {
-        parameters: {
-            query?: never;
-            header?: {
-                "If-None-Match"?: string;
-            };
-            path: {
-                masterId: number;
-                level: number;
-                x: number;
-                y: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Place"][];
                 };
             };
         };
@@ -3688,9 +3666,10 @@ export interface operations {
             };
         };
     };
-    markers: {
+    layers: {
         parameters: {
-            query?: {
+            query: {
+                tiles: string;
                 rev?: number;
             };
             header?: {
@@ -3699,8 +3678,6 @@ export interface operations {
             path: {
                 masterId: number;
                 level: number;
-                x: number;
-                y: number;
             };
             cookie?: never;
         };
@@ -3712,7 +3689,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Marker"][];
+                    "*/*": components["schemas"]["MapLayers"];
                 };
             };
         };

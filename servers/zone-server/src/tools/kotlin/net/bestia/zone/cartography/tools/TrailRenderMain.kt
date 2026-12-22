@@ -107,7 +107,7 @@ object TrailRenderMain {
 
     val towns = generated.world.features.query(generated.config.worldBounds)
       .filterIsInstance<PointMarker>()
-      .filter { it.kind == FeatureKind.SETTLEMENT && PlaceNames.wasFounded(chronicle, it) }
+      .filter { it.kind == FeatureKind.SETTLEMENT && PlaceNames.isStanding(chronicle, it) }
 
     val best = towns.maxByOrNull { town ->
       val streets = generated.world.features.query(Aabb(town.position.x - 1500, town.position.y - 1500, town.position.x + 1500, town.position.y + 1500))

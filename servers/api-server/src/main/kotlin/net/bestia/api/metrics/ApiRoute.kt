@@ -7,9 +7,8 @@ package net.bestia.api.metrics
 enum class ApiRoute {
   MAP_TILE,
   MAP_HABITAT,
-  MAP_PLACES,
-  MAP_SERVICES,
-  MAP_MARKERS,
+  MAP_LAYERS,
+  MAP_REGIONS,
   MAP_META,
   MAP_FIND,
   MAP_PLACE,
@@ -33,7 +32,7 @@ enum class ApiRoute {
   val cached: Boolean get() = this in CACHED
 
   companion object {
-    private val CACHED = setOf(MAP_TILE, MAP_HABITAT, MAP_PLACES, MAP_SERVICES, MAP_MARKERS, MAP_META, EMBLEM, TEXT)
+    private val CACHED = setOf(MAP_TILE, MAP_HABITAT, MAP_LAYERS, MAP_REGIONS, MAP_META, EMBLEM, TEXT)
 
     private const val PREFIX = "/v1/web-client/"
     private val MAP = Regex("""^/v1/web-client/masters/[^/]+/map/([a-z]+)(/.*)?$""")
@@ -47,9 +46,8 @@ enum class ApiRoute {
         return when (match.groupValues[1]) {
           "t" -> MAP_TILE
           "h" -> MAP_HABITAT
-          "p" -> MAP_PLACES
-          "s" -> MAP_SERVICES
-          "m" -> MAP_MARKERS
+          "layers" -> MAP_LAYERS
+          "regions" -> MAP_REGIONS
           "meta" -> MAP_META
           "find" -> MAP_FIND
           "places" -> MAP_PLACE

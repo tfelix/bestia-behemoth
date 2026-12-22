@@ -14,7 +14,6 @@ import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.world.WorldService
-import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import net.bestia.zone.cartography.persistence.MapChart
@@ -40,16 +39,7 @@ import net.bestia.zone.cartography.persistence.MapChartRepository
  *
  * ### No cache, deliberately
  *
- * [inventoryCoverage] reads rows every time it is asked, and the tile service will ask it often. The reason it
- * is not memoised here is that this class cannot see every event that would invalidate it: minting, merging and
- * copying all pass through here, but dropping a chart, looting one and eventually trading one do not. A cache
- * with three of its five invalidation points would serve a player ground they had sold. It belongs with the
- * tile service, which can watch inventory changes as a whole.
- *
- * What this class *can* see, it says: every write publishes a [ChartsChangedEvent], because the tile service's
- * own cache being stale here is not the ordinary cost of a cache. A tile of uncharted ground is a 404, and the
- * client remembers a 404 for as long as it holds the same charts - so a tile refused in the seconds after a
- * survey stays fog until the next one.
+ * [inventoryCoverage] reads rows every time it is asked. [ChartedGround] is the short-lived cache the map asks.
  */
 @Service
 class ChartService(
@@ -58,7 +48,6 @@ class ChartService(
   private val inventoryService: InventoryService,
   private val itemRepository: ItemRepository,
   private val masterRepository: MasterRepository,
-  private val events: ApplicationEventPublisher,
   private val cartographyConfig: CartographyConfig,
 ) {
 
@@ -199,7 +188,6 @@ class ChartService(
   private fun write(masterId: Long, chartItem: Item, coverage: Coverage): Long {
     val instance = inventoryService.mintInstanceForMaster(masterId, chartItem)
     charts.save(MapChart(instance, CoverageCodec.encode(coverage), worldService.record.shapeVersion))
-    events.publishEvent(ChartsChangedEvent(this, masterId))
 
     return instance.id
   }

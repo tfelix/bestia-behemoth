@@ -116,12 +116,14 @@ object GlyphScatter {
       minCell = if (closeUp) MIN_CLOSE_UP_CLEARANCE_METRES else MIN_CLEARANCE_METRES
     )
 
+    val water = MapWater.Probe(inputs, WATER_BLOCK_PIXELS * view.metresPerPixel)
+    val footprint = sizePixels * view.metresPerPixel
     for (cellY in fromY..toY) {
       for (cellX in fromX..toX) {
         placed[(cellY - fromY).toInt() * cols + (cellX - fromX).toInt()] =
           place(
-            inputs, family, salt, cellX, cellY, pitch, clearance,
-            sizePixels * view.metresPerPixel, openGround, closeUp
+            inputs, water, family, salt, cellX, cellY, pitch, clearance,
+            footprint, openGround, closeUp
           )
       }
     }
@@ -156,7 +158,10 @@ object GlyphScatter {
           worldY = candidate.worldY,
           size = sizePixels * scale * kindScale(candidate.kind, candidate.site),
           lean = leanOf(candidate.kind, candidate.site, salt, cellX, cellY),
-          variant = GenRng.hash(salt, cellX, cellY, VARIANT_SALT)
+          variant = GenRng.hash(salt, cellX, cellY, VARIANT_SALT),
+          snow = isSnowy(candidate.site),
+          twin = candidate.kind == GlyphKind.HILL && GenRng.hashUnit(salt, cellX, cellY, TWIN_SALT) < TWIN_HILL_SHARE &&
+              standsOnLand(inputs, water, candidate.worldX, candidate.worldY, footprint * Glyphs.TWIN_HILL_REACH)
         )
         onTile += bounds.contains(candidate.worldX, candidate.worldY)
       }
@@ -186,6 +191,7 @@ object GlyphScatter {
 
   private fun place(
     inputs: TileInputs,
+    water: MapWater.Probe,
     family: GlyphKind.Family,
     salt: Long,
     cellX: Long,
@@ -199,8 +205,12 @@ object GlyphScatter {
     val jitterX = GenRng.hashUnit(salt, cellX, cellY, JITTER_X_SALT) - 0.5
     val jitterY = GenRng.hashUnit(salt, cellX, cellY, JITTER_Y_SALT) - 0.5
 
-    var worldX = (cellX + 0.5 + jitterX * JITTER) * pitch
-    var worldY = (cellY + 0.5 + jitterY * JITTER) * pitch
+    // A square lattice leaves straight lanes through a wood, whose crowns all but fill their cells.
+    val stagger = if (family == GlyphKind.Family.COVER) COVER_STAGGER else 0.0
+    val staggerX = if (cellY and 1L == 0L) stagger else -stagger
+    val staggerY = if (cellX and 1L == 0L) stagger else -stagger
+    var worldX = (cellX + 0.5 + staggerX + jitterX * JITTER) * pitch
+    var worldY = (cellY + 0.5 + staggerY + jitterY * JITTER) * pitch
 
     if (family == GlyphKind.Family.RELIEF) {
       val crest = snapToCrest(inputs, worldX, worldY, pitch)
@@ -209,10 +219,13 @@ object GlyphScatter {
     }
 
     if (clearance.blocks(worldX, worldY)) return null
-    if (!standsOnLand(inputs, worldX, worldY, footprint)) return null
+    if (!standsOnLand(inputs, water, worldX, worldY, footprint)) return null
+
+    // Dry by the water the map draws, which is the water the chunks fill: see [MapWater].
+    if (water.isWetAt(worldX, worldY)) return null
 
     val fray = if (closeUp && family == GlyphKind.Family.COVER) closeUpFray(salt, cellX, cellY, inputs.seed, worldX, worldY) else null
-    val site = siteAt(inputs, worldX, worldY, fray) ?: return null
+    val site = siteAt(inputs, worldX, worldY, family, fray) ?: return null
     val kind = when (family) {
       GlyphKind.Family.RELIEF -> reliefKind(site)
       GlyphKind.Family.COVER -> coverKind(site, salt, cellX, cellY, openGround, closeUp)
@@ -230,7 +243,7 @@ object GlyphScatter {
    * the symbol will occupy asks the question the drawing actually poses - is there land here to stand on -
    * rather than the one the point happens to answer.
    */
-  private fun standsOnLand(inputs: TileInputs, worldX: Double, worldY: Double, footprint: Double): Boolean {
+  private fun standsOnLand(inputs: TileInputs, water: MapWater.Probe, worldX: Double, worldY: Double, footprint: Double): Boolean {
     val elevation = inputs.elevation
     val reach = footprint * FOOTPRINT_PROBE
 
@@ -238,7 +251,7 @@ object GlyphScatter {
       val angle = step * 2.0 * Math.PI / FOOTPRINT_PROBES
       val x = worldX + cos(angle) * reach
       val y = worldY + sin(angle) * reach
-      if (elevation.sampleBicubic(x, y).isNaN() || MapWater.isWetAt(inputs, x, y)) return false
+      if (elevation.sampleBicubic(x, y).isNaN() || water.isWetAt(x, y)) return false
     }
 
     return true
@@ -486,17 +499,10 @@ object GlyphScatter {
   }
 
   /**
-   * What the world is like at a candidate position, or null where nothing may be drawn.
-   *
-   * Sampled straight from the layers rather than through [TerrainRaster], because a glyph may sit outside the
-   * tile - and therefore outside even the halo - while still reaching into it. Placement is a world-space
-   * question, so answering it in world space costs a few interpolations per glyph and removes the coupling.
-   */
-  /**
    * How far a town-plan tree reads its cover from where it stands, in metres.
    *
    * Cover is decided on kilometre rasters, and some of its edges are on/off: a biome boundary, the treeline.
-   * At country zoom [WARP_AMPLITUDE] bends them, but across the few hundred metres a plan shows that warp is
+   * At country zoom [CoverWarp] bends them, but across the few hundred metres a plan shows that warp is
    * nearly straight and a wood stops along a ruled line. A finer warp bends the line again, and a random offset
    * per tree turns it into a band where trees thin out, so every edge fades whatever made it.
    */
@@ -504,7 +510,7 @@ object GlyphScatter {
     val warped = Noise.warp(
       GenRng.hash(seed, FINE_WARP_SALT),
       worldX / FINE_WARP_WAVELENGTH, worldY / FINE_WARP_WAVELENGTH,
-      FINE_WARP_AMPLITUDE / FINE_WARP_WAVELENGTH, octaves = WARP_OCTAVES
+      FINE_WARP_AMPLITUDE / FINE_WARP_WAVELENGTH, octaves = CoverWarp.OCTAVES
     )
     val angle = 2.0 * PI * GenRng.hashUnit(salt, cellX, cellY, FADE_ANGLE_SALT)
     val reach = FADE_METRES * sqrt(GenRng.hashUnit(salt, cellX, cellY, FADE_REACH_SALT))
@@ -514,8 +520,18 @@ object GlyphScatter {
     )
   }
 
-  /** @param fray where cover is read from, relative to the point, for the town plan; see [closeUpFray]. */
-  private fun siteAt(inputs: TileInputs, worldX: Double, worldY: Double, fray: DoubleArray? = null): Site? {
+  /**
+   * What the world is like at a candidate position, or null where nothing may be drawn.
+   *
+   * Sampled straight from the layers rather than through [TerrainRaster], because a glyph may sit outside the
+   * tile - and therefore outside even the halo - while still reaching into it. Placement is a world-space
+   * question, so answering it in world space costs a few interpolations per glyph and removes the coupling.
+   *
+   * @param fray where cover is read from, relative to the point, for the town plan; see [closeUpFray].
+   */
+  private fun siteAt(
+    inputs: TileInputs, worldX: Double, worldY: Double, family: GlyphKind.Family, fray: DoubleArray?
+  ): Site? {
     val region = inputs.elevation.region
     val metresPerCell = region.resolution.metresPerCell
     if (!region.contains(floor(worldX / metresPerCell).toInt(), floor(worldY / metresPerCell).toInt())) {
@@ -523,8 +539,7 @@ object GlyphScatter {
     }
 
     val ground = inputs.elevation.sampleBicubic(worldX, worldY)
-    // Dry by the water the map draws, which is the water the chunks fill: see [MapWater].
-    if (ground.isNaN() || MapWater.isWetAt(inputs, worldX, worldY)) return null
+    if (ground.isNaN()) return null
 
     // Over a quarter of a cell rather than a whole one: the gradient a range's shape follows is the local
     // one, and a full-cell difference smooths a scarp into the plain beside it.
@@ -541,16 +556,9 @@ object GlyphScatter {
       inputs.biome[floor(worldX / metresPerCell).toInt(), floor(worldY / metresPerCell).toInt()]
     )
 
-    // Vegetation is read at a warped point, so a wood's outline wanders instead of tracing the kilometre cells
-    // its rasters are stored on. Seeded from the world alone, never the level's salt: the wood has to keep the
-    // same edge at every zoom and on every tile, only its symbols are drawn again per level.
-    val warped = Noise.warp(
-      GenRng.hash(inputs.seed, WARP_SALT),
-      worldX / WARP_WAVELENGTH, worldY / WARP_WAVELENGTH,
-      WARP_AMPLITUDE / WARP_WAVELENGTH, octaves = WARP_OCTAVES
-    )
-    val coverX = warped[0] * WARP_WAVELENGTH + (fray?.get(0) ?: 0.0)
-    val coverY = warped[1] * WARP_WAVELENGTH + (fray?.get(1) ?: 0.0)
+    val warped = CoverWarp.at(inputs.seed, worldX, worldY)
+    val coverX = warped[0] + (fray?.get(0) ?: 0.0)
+    val coverY = warped[1] + (fray?.get(1) ?: 0.0)
     val coverBiome = Biome.entries.getOrNull(
       inputs.biome[floor(coverX / metresPerCell).toInt(), floor(coverY / metresPerCell).toInt()]
     )
@@ -571,8 +579,9 @@ object GlyphScatter {
       GenRng.hash(inputs.seed, EDGE_SALT), worldX / EDGE_WAVELENGTH, worldY / EDGE_WAVELENGTH, EDGE_OCTAVES
     )
     val canopy = inputs.canopyCover.sampleBilinear(coverX, coverY).let { if (it.isNaN()) 0.0 else it } + edgeNoise
-    val ice = inputs.iceThickness.sampleBilinear(worldX, worldY).let { if (it.isNaN()) 0.0 else it }
-    val curvature = ridgeAt(inputs, worldX, worldY)?.get(0) ?: 0.0
+    val ice = inputs.iceThickness.sampleBilinear(warped[0], warped[1]).let { if (it.isNaN()) 0.0 else it }
+    // Nine more reads of the ground, and only relief asks whether it stands on a crest.
+    val curvature = if (family == GlyphKind.Family.RELIEF) ridgeAt(inputs, worldX, worldY)?.get(0) ?: 0.0 else 0.0
 
     return Site(
       ground, dzdx, dzdy, hypot(dzdx, dzdy), curvature, biome,
@@ -598,6 +607,10 @@ object GlyphScatter {
     site.ground < RELIEF_MIN_ELEVATION && site.slope < HILL_SLOPE -> null
     isMountainous(site) -> GlyphKind.MOUNTAIN
     else -> GlyphKind.HILL
+  }
+
+  private fun isSnowy(site: Site): Boolean {
+    return site.ice > 0.0 || site.ground >= SNOW_ELEVATION || site.biome == Biome.ALPINE || site.biome == Biome.ICE_SHEET
   }
 
   /**
@@ -722,18 +735,14 @@ object GlyphScatter {
   }
 
   /**
-   * Cover is thinned by its own density rather than cut off at a threshold.
+   * The cover symbol for one cell, or null.
    *
-   * A canopy cut-off draws a hard edge around every wood at exactly the contour where cover crosses it, which
-   * is the one thing a scattered symbol is supposed to avoid. Comparing a per-cell hash against the cover
-   * share instead makes the wood thin out towards its margin, so the edge is ragged and reads as a treeline.
+   * Thinned by the cover's own density rather than cut off at a threshold: comparing a per-cell hash against the
+   * cover share makes the wood thin out towards its margin, so the edge is ragged and reads as a treeline.
    *
    * Which symbol stands comes from [Site.coverBiome], the warped lookup, so a wood's kind and its extent change
    * along the same wandering line. Whether anything may stand still comes from the unwarped [Site.biome]: the
    * warp would otherwise carry a forest cell out over the lake beside it and plant trees in the water.
-   */
-  /**
-   * The cover symbol for one cell, or null.
    *
    * [closeUp] changes two things for the town plan. A marsh tuft is drawn in only some cells, because at that
    * scale a tuft per cell is a carpet that hides the ground it names. And a wood fades out over a wider band of
@@ -748,8 +757,8 @@ object GlyphScatter {
 
     when (site.coverBiome) {
       Biome.BOG, Biome.SWAMP -> {
-        val drawn = !closeUp || GenRng.hashUnit(salt, cellX, cellY, MARSH_SALT) < CLOSE_UP_MARSH_SHARE
-        return if (drawn) GlyphKind.MARSH else null
+        val share = if (closeUp) CLOSE_UP_MARSH_SHARE else MARSH_SHARE
+        return if (GenRng.hashUnit(salt, cellX, cellY, MARSH_SALT) < share) GlyphKind.MARSH else null
       }
       Biome.DESERT -> return if (site.slope < DUNE_MAX_SLOPE) GlyphKind.DUNE else null
       else -> Unit
@@ -793,6 +802,14 @@ object GlyphScatter {
     else -> null
   }
 
+  /** [canopyShare] for the town plan: a wider ramp, curved so the outer part of it is a scatter of single trees. */
+  private fun fadingCanopyShare(canopy: Double): Double {
+    if (canopy < CLOSE_UP_CANOPY_FLOOR) return 0.0
+
+    val share = ((canopy - CLOSE_UP_CANOPY_FLOOR) / (CANOPY_CLOSED - CLOSE_UP_CANOPY_FLOOR)).coerceAtMost(1.0)
+    return share * share
+  }
+
   /**
    * How much of a lattice cell a wood fills, from the cover underneath it.
    *
@@ -810,14 +827,6 @@ object GlyphScatter {
    * read and frays it with [EDGE_NOISE] before it gets here, and the ramp itself stays narrow. The treeline,
    * the other edge a wood has, is read at the same warped point - see [isAboveTreeline].
    */
-  /** [canopyShare] for the town plan: a wider ramp, curved so the outer part of it is a scatter of single trees. */
-  private fun fadingCanopyShare(canopy: Double): Double {
-    if (canopy < CLOSE_UP_CANOPY_FLOOR) return 0.0
-
-    val share = ((canopy - CLOSE_UP_CANOPY_FLOOR) / (CANOPY_CLOSED - CLOSE_UP_CANOPY_FLOOR)).coerceAtMost(1.0)
-    return share * share
-  }
-
   private fun canopyShare(canopy: Double): Double {
     if (canopy < CANOPY_FLOOR) return 0.0
 
@@ -897,8 +906,14 @@ object GlyphScatter {
   /** How far a glyph may reach beyond its own half-width, as a multiple of it. */
   private const val GLYPH_REACH_FACTOR = 3.0
 
+  /** Edge of the square whose water is looked up at once, in pixels: see [MapWater.Probe]. */
+  private const val WATER_BLOCK_PIXELS = 32
+
   /** Share of a lattice cell a candidate may wander from its centre. Under one, so cells cannot swap order. */
   private const val JITTER = 0.8
+
+  /** How far every other row and column of cover is shifted out of line, as a share of a cell. */
+  private const val COVER_STAGGER = 0.25
 
   private const val SLOPE_STEP_CELLS = 0.25
 
@@ -919,8 +934,8 @@ object GlyphScatter {
   /** Where the wood stops and bare rock begins - see [isAboveTreeline], which is not [isMountainous]. */
   private const val TREELINE_SLOPE = 0.15
   private const val TREELINE_ELEVATION = 1500.0
+  private const val SNOW_ELEVATION = 1900.0
   private const val HILL_SLOPE = 0.042
-  private const val HILL_ELEVATION = 1250.0
 
   /**
    * How negative the cross-ridge curvature must be before a crest is drawn at all, and where a peak reaches
@@ -984,22 +999,9 @@ object GlyphScatter {
   /** Furthest a town-plan tree reads its cover from where it stands: half the width of a wood's fading edge. */
   private const val FADE_METRES = 45.0
 
-  /** Share of marsh cells that carry a tuft on the town plan. */
+  /** Share of marsh cells that carry a tuft: a tuft in each is a carpet that hides the ground it names. */
+  private const val MARSH_SHARE = 0.6
   private const val CLOSE_UP_MARSH_SHARE = 0.12
-
-  /** Wavelength of the cover warp: under the 1 km raster cell, so every cell edge gets bent within itself. */
-  private const val WARP_WAVELENGTH = 800.0
-
-  /**
-   * The warp's amplitude, which is not how far it moves a lookup: [Noise.warp] scales fbm, whose median is near
-   * a quarter, so this moves the median lookup about 170 m. 300 m moved an edge 70 m and left the staircase
-   * standing. Large enough against [WARP_WAVELENGTH] that the warp folds at a wood's edge, which draws as
-   * outlying stands and clearings, and the interior of a wood is uniform enough not to show it.
-   */
-  private const val WARP_AMPLITUDE = 700.0
-
-  /** Octaves of the warp: three, so the bent edge has a wobble on it and not one smooth swing per cell. */
-  private const val WARP_OCTAVES = 3
 
   /** Cover added or taken at the edge. Near the ramp's width, so the edge frays without the wood dissolving. */
   private const val EDGE_NOISE = 0.07
@@ -1050,8 +1052,8 @@ object GlyphScatter {
    */
   private const val RELIEF_NEIGHBOUR_CELLS = 2
 
-  /** One ring of slack is all the cover filter needs, since it only ever looks at its eight neighbours. */
-  private const val COVER_NEIGHBOUR_CELLS = 1
+  /** One ring for the cover filter, which looks at its eight neighbours, and one because a symbol may leave its cell. */
+  private const val COVER_NEIGHBOUR_CELLS = 2
 
   /** Neighbours a symbol needs before it is drawn: one for a range, two for a stand of trees. */
   private const val MIN_RELIEF_COMPANY = 1
@@ -1089,10 +1091,13 @@ object GlyphScatter {
   private const val LEAN_SALT = 4L
   private const val COVER_SALT = 5L
   private const val VARIANT_SALT = 6L
-  private const val WARP_SALT = 7L
   private const val EDGE_SALT = 8L
   private const val MARSH_SALT = 9L
   private const val FINE_WARP_SALT = 10L
   private const val FADE_ANGLE_SALT = 11L
   private const val FADE_REACH_SALT = 12L
+  private const val TWIN_SALT = 13L
+
+  /** Share of the hills with a second one behind them. */
+  private const val TWIN_HILL_SHARE = 0.5
 }

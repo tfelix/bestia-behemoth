@@ -20,19 +20,16 @@ import net.bestia.worldgen.vector.FeatureKind
  *
  * ### The bands
  *
- * [minMetresPerPixel] is the coarsest zoom a kind survives to, not the finest. Drawing a hamlet at 512 m per
+ * [coarsestMetresPerPixel] is the furthest out a kind survives. Drawing a hamlet at 512 m per
  * pixel costs a dot the size of a county and tells the reader nothing; drawing every street at that zoom
  * costs a grey wash over the whole map. The thresholds are the same generalisation
  * `viewer/RenderOptions.HIDDEN_BY_DEFAULT` performs by hand, expressed as scale instead of as a list.
  */
 enum class MapVisibility(
   /**
-   * Coarsest scale, in metres per pixel, at which this may be drawn. Zero means every zoom.
-   *
-   * Read as "hide when `metresPerPixel` exceeds this", so a larger number means the feature survives further
-   * out. [SECRET] and [OMITTED] ignore it entirely.
+   * Coarsest scale at which this may still be drawn. [SECRET] and [OMITTED] ignore it.
    */
-  val minMetresPerPixel: Double
+  val coarsestMetresPerPixel: Double
 ) {
 
   /** Rivers, lakes and the shapes water leaves. Drawn at every zoom; the map's skeleton. */
@@ -52,7 +49,7 @@ enum class MapVisibility(
 
   /**
    * Somewhere a player can use - a shop, an inn, a temple. Never baked into a tile and never a [isPlace]: the
-   * client draws these from `MapTileService.services`, because the building can be knocked down and a symbol
+   * client draws these from `MapLayerService.layers`, because the building can be knocked down and a symbol
    * in an immutable tile would outlive it. Finer than [TOWN_DETAIL], because a town is a few hundred metres
    * across and a glyph per shop needs room the streets do not.
    */
@@ -78,7 +75,7 @@ enum class MapVisibility(
    *
    * Separate from [draws] because they answer different questions. `draws` is disclosure - may a player
    * learn this is here - and a road, a river and a street all pass it. A place is what [PlaceInk] marks
-   * with a symbol and what `MapTileService.places` lists for the client to label; the ways and the water
+   * with a symbol and what `MapLayerService.layers` lists for the client to label; the ways and the water
    * are drawn as themselves by [RouteInk] and [WaterInk], and naming them is not the same act.
    */
   val isPlace: Boolean get() = this == PLACE || this == LANDMARK
@@ -188,7 +185,7 @@ enum class MapVisibility(
       val visibility = of(kind)
       if (visibility == SECRET || visibility == OMITTED) return false
 
-      return metresPerPixel <= visibility.minMetresPerPixel
+      return metresPerPixel <= visibility.coarsestMetresPerPixel
     }
   }
 }

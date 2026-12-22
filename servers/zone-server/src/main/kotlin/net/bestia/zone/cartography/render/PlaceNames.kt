@@ -17,7 +17,7 @@ import net.bestia.worldgen.vector.PointMarker
  * ### Why this is not inside [PlaceInk]
  *
  * It was, and it was private there, which was fine for exactly as long as the drawn tile was the only thing
- * that wanted a name. It is not any more: `MapTileService.features` answers the same question over HTTP so the
+ * that wanted a name. It is not any more: `MapLayerService.layers` answers the same question over HTTP so the
  * client can label the symbols a served tile carries without labels of its own. Two copies of "which channel
  * holds the name seed" would drift, and the drift would be silent - a town labelled one thing on the atlas and
  * another in the client is not an error anybody's build catches.
@@ -52,16 +52,16 @@ object PlaceNames {
   }
 
   /**
-   * Whether history ever founded the settlement this marker stands on.
+   * Whether people live at the settlement this marker stands on.
    *
-   * A `SETTLEMENT` marker means "somebody would live here"; whether anybody did is the chronicle's answer.
-   * `TownStage.read` calls itself the one place that distinction is acted on, and the map is the second:
-   * an unfounded site has no streets, no buildings and no name seed, so a symbol there marks bare ground
-   * and the label beside it has nothing to say.
+   * A `SETTLEMENT` marker means "somebody would live here"; whether anybody does is the chronicle's answer. A site
+   * nobody founded is bare ground. One that was abandoned has a `RUIN` marker of its own on the same spot, with the
+   * name the ruin goes by.
    */
-  fun wasFounded(chronicle: Chronicle, marker: PointMarker): Boolean {
+  fun isStanding(chronicle: Chronicle, marker: PointMarker): Boolean {
     val index = marker.optionalAttribute(SettlementChannels.INDEX)?.toInt() ?: return false
-    return chronicle.settlements.getOrNull(index)?.wasFounded == true
+    val record = chronicle.settlements.getOrNull(index) ?: return false
+    return record.wasFounded && !record.isRuin
   }
 
   /** [PoiKind] of a `POI` marker, or null for anything else. */

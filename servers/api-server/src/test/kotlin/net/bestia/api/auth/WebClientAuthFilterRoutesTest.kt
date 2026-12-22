@@ -12,7 +12,7 @@ class WebClientAuthFilterRoutesTest {
   @Test
   fun `a ticket opens every map path the game client asks for`() {
     val paths = listOf(
-      "meta", "find", "places/7", "t/3/-12/40.png", "p/3/12/40.json", "s/3/12/40", "m/3/12/40", "h/3/2/12/40.png",
+      "meta", "find", "regions", "layers/3", "places/7", "places/-9223372036854775808", "t/3/-12/40.png", "h/3/2/12/40.png",
     )
 
     for (path in paths) {

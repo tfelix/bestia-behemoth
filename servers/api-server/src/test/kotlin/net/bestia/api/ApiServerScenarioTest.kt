@@ -9,6 +9,9 @@ import io.lettuce.core.RedisURI
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.BusRequest
 import net.bestia.bus.contract.LastWorld
+import net.bestia.bus.contract.MapMarker
+import net.bestia.bus.contract.MapMarkerStyle
+import net.bestia.bus.contract.MapShape
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.MapPoint
 import net.bestia.bus.contract.ZoneEvent
@@ -44,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -302,23 +306,129 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
-  fun `services are a live answer, never cached for keeps`() {
+  fun `the layers of many tiles are one answer, of the zone's places and services and this service's markers`() {
+    val town = ZoneAnswer.MapPlace(HUGE_ID, "SETTLEMENT", 3.0, 4.0, "Ashfen", "TOWN", null)
+    val inn = ZoneAnswer.MapService(-HUGE_ID, "INN", "The Boar", 1.0, 2.0, "Ashfen", 6, 22)
+    val layers = listOf(
+      ZoneAnswer.MapLayers.TileLayers(1, 1, charted = true, shared = false, listOf(town), listOf(inn)),
+      ZoneAnswer.MapLayers.TileLayers(0, 0, charted = false, shared = false, emptyList(), emptyList()),
+    )
+    answer = { answerForLayers(it, "\"z1\"", layers, markerRevision = 7) }
+
+    val response = rest.exchange("$MAP/layers/2?tiles=1.1,0.0", HttpMethod.GET, entity(48), String::class.java)
+
+    assertEquals(200, response.statusCode.value())
+    assertTrue(response.headers.cacheControl!!.contains("no-cache") && response.headers.cacheControl!!.contains("private"))
+    val (first, second) = json(response)["tiles"].toList()
+    assertEquals(listOf(1, 1), listOf(first["x"].asInt(), first["y"].asInt()))
+    assertTrue(first["charted"].asBoolean())
+    assertTrue(first["markers"].isEmpty)
+    assertEquals(HUGE_ID.toString(), first["places"][0]["id"].textValue())
+    assertEquals((-HUGE_ID).toString(), first["services"][0]["id"].textValue())
+    assertFalse(second["charted"].asBoolean())
+    assertEquals(listOf("war:1"), second["markers"].map { it["id"].asText() })
+    val query = asked.map { it.query }.filterIsInstance<ZoneQuery.MapLayers>().single()
+    assertEquals(listOf(ZoneQuery.MapLayers.TileAt(1, 1), ZoneQuery.MapLayers.TileAt(0, 0)), query.tiles)
+  }
+
+  @Test
+  fun `the ETag of the layers changes with the zone's part and with the markers, and a current one is a 304`() {
+    val path = "$MAP/layers/2?tiles=1.1"
+    answer = { answerForLayers(it, "\"z1\"", emptyList(), markerRevision = 7) }
+    val etag = rest.exchange(path, HttpMethod.GET, entity(58), String::class.java).headers.eTag!!
+
+    val again = rest.exchange(path, HttpMethod.GET, entity(58, mapOf(HttpHeaders.IF_NONE_MATCH to etag)), String::class.java)
+    assertEquals(304, again.statusCode.value())
+    assertEquals(etag, again.headers.eTag)
+    assertEquals("\"z1\"", asked.map { it.query }.filterIsInstance<ZoneQuery.MapLayers>().last().ifNoneMatch)
+
+    answer = { answerForLayers(it, "\"z2\"", emptyList(), markerRevision = 7) }
+    val zoneMoved = rest.exchange(path, HttpMethod.GET, entity(58, mapOf(HttpHeaders.IF_NONE_MATCH to etag)), String::class.java)
+    assertEquals(200, zoneMoved.statusCode.value())
+    assertNotEquals(etag, zoneMoved.headers.eTag)
+
+    answer = { answerForLayers(it, "\"z1\"", emptyList(), markerRevision = 9_000) }
+    val markersMoved = rest.exchange(
+      "$path&rev=9000", HttpMethod.GET, entity(58, mapOf(HttpHeaders.IF_NONE_MATCH to etag)), String::class.java
+    )
+    assertEquals(200, markersMoved.statusCode.value())
+    assertNotEquals(etag, markersMoved.headers.eTag)
+  }
+
+  @Test
+  fun `layers of no tile, of too many or of nonsense are a bad request`() {
+    val tooMany = (0..64).joinToString(",") { "$it.0" }
+
+    for (tiles in listOf("", "1", "1.2.3", "a.b", "1.2,", "1.2;3.4", tooMany)) {
+      assertEquals(400, get("$MAP/layers/2?tiles=$tiles", accountId = 59).statusCode.value(), tiles)
+    }
+    assertEquals(400, get("$MAP/layers/2", accountId = 59).statusCode.value())
+    assertTrue(asked.isEmpty())
+  }
+
+  @Test
+  fun `the regions are revalidated against the zone`() {
+    val region = ZoneAnswer.MapRegions.Region(12, "Harrow Fells", 81_530.0, 17_407.0, water = false, spanMetres = 14_000.0)
     answer = { request ->
-      val query = request.query as ZoneQuery.MapServices
-      if (query.ifNoneMatch == "\"s1\"") {
-        BusReply(request.correlationId, BusReply.Status.NOT_MODIFIED, ZoneAnswer.Services("\"s1\"", emptyList()))
+      val query = request.query as ZoneQuery.MapRegions
+      if (query.ifNoneMatch == "\"r1\"") {
+        BusReply(request.correlationId, BusReply.Status.NOT_MODIFIED, ZoneAnswer.MapRegions("\"r1\"", emptyList()))
       } else {
-        BusReply.ok(request.correlationId, ZoneAnswer.Services("\"s1\"", listOf(ZoneAnswer.Services.Service(9, "INN", "The Boar", 1.0, 2.0, "Ashfen", 6, 22))))
+        BusReply.ok(request.correlationId, ZoneAnswer.MapRegions("\"r1\"", listOf(region)))
       }
     }
 
-    val first = rest.exchange("/v1/web-client/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48), String::class.java)
+    val first = rest.exchange("$MAP/regions", HttpMethod.GET, entity(60), String::class.java)
     assertEquals(200, first.statusCode.value())
-    assertEquals("INN", json(first)["services"][0]["kind"].asText())
     assertTrue(first.headers.cacheControl!!.contains("no-cache") && first.headers.cacheControl!!.contains("private"))
+    val listed = json(first)["regions"].single()
+    assertEquals("Harrow Fells", listed["name"].asText())
+    assertEquals(14_000.0, listed["spanMetres"].asDouble())
 
-    val again = rest.exchange("/v1/web-client/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s1\"")), String::class.java)
+    val again = rest.exchange("$MAP/regions", HttpMethod.GET, entity(60, mapOf(HttpHeaders.IF_NONE_MATCH to first.headers.eTag!!)), String::class.java)
     assertEquals(304, again.statusCode.value())
+  }
+
+  @Test
+  fun `a place found by name is asked for by the text of its id`() {
+    val town = ZoneAnswer.MapPlace(-HUGE_ID, "SETTLEMENT", 3.0, 4.0, "Ashfen", "TOWN", null)
+    answer = { request ->
+      when (val query = request.query) {
+        is ZoneQuery.MapFind -> BusReply.ok(request.correlationId, ZoneAnswer.Found(listOf(town)))
+        is ZoneQuery.MapPlace ->
+          if (query.placeId == -HUGE_ID) BusReply.ok(request.correlationId, ZoneAnswer.PlaceDetail(town, "Harrow Fells", emptyList()))
+          else BusReply.of(request.correlationId, BusReply.Status.NOT_FOUND)
+        else -> BusReply.of(request.correlationId, BusReply.Status.NOT_FOUND)
+      }
+    }
+
+    val id = json(get("$MAP/find?q=ash", accountId = 61))[0]["id"].textValue()
+    val detail = json(get("$MAP/places/$id", accountId = 61))
+
+    assertEquals("Ashfen", detail["place"]["name"].asText())
+    assertEquals(id, detail["place"]["id"].textValue())
+    assertEquals(400, get("$MAP/places/ashfen", accountId = 61).statusCode.value())
+  }
+
+  /** One marker, on tile 0.0 of level 2. */
+  private fun answerForLayers(
+    request: BusRequest,
+    etag: String,
+    tiles: List<ZoneAnswer.MapLayers.TileLayers>,
+    markerRevision: Long,
+  ): BusReply {
+    val marker = MapMarker("war:1", MapMarkerStyle.WAR_ZONE, MapShape.Circle(100.0, 100.0, 50.0))
+    val id = request.correlationId
+
+    return when (val query = request.query) {
+      is ZoneQuery.MapLayers ->
+        if (query.ifNoneMatch == etag) BusReply(id, BusReply.Status.NOT_MODIFIED, ZoneAnswer.MapLayers(etag, emptyList()))
+        else BusReply.ok(id, ZoneAnswer.MapLayers(etag, tiles))
+      ZoneQuery.MapMarkers -> BusReply.ok(id, ZoneAnswer.Markers(markerRevision, listOf(marker)))
+      is ZoneQuery.MapCoverage -> BusReply.ok(id, ZoneAnswer.ChartedBlocks(4096.0, emptySet()))
+      ZoneQuery.MapMeta -> BusReply.ok(id, ZoneAnswer.MapInfo("w", 256, 0, 9, (0..9).toList(), 128000.0, 128000.0, 1.0))
+      else -> BusReply.of(id, BusReply.Status.NOT_FOUND)
+    }
   }
 
   @Test
@@ -682,5 +792,12 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       .expiration(Date(System.currentTimeMillis() + 600_000))
       .signWith(key)
       .compact()
+  }
+
+  private companion object {
+    const val MAP = "/v1/web-client/masters/5/map"
+
+    /** More than a JSON number keeps in a browser, as the generator's ids are. */
+    const val HUGE_ID = 4_611_716_599_668_334_592L
   }
 }

@@ -19,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * A chart's ground never changes once written (see [ChartService]), so each chart is loaded once by its instance
  * id and kept while its master is played. Which charts count is read from the live [Inventory] every time, so a
- * chart dropped, sold or looted stops counting at once. A chart that arrived by a way that publishes no
- * [ChartsChangedEvent], such as a trade, is loaded the first time it is asked about, and counts from then on.
+ * chart dropped, sold or looted stops counting at once. A chart asked about before its load is done does not count
+ * yet.
  */
 @Service
 class HeldCharts(

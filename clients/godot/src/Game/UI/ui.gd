@@ -90,11 +90,10 @@ const _COMPASS_REFRESH_SECONDS := 0.5
 const _COMPASS_PLACE_COLOUR := Color(0.97, 0.93, 0.85)
 const _COMPASS_MARK_COLOUR := Color(0.62, 0.85, 1.0)
 
-## The charts the player was last seen holding, as a sorted signature. Compared rather than counted, so
-## swapping one chart for another - which changes what is visible without changing how many are held -
-## still drops the cache.
 ## Whether opening a storage brought the inventory up, so walking away from the storage puts it away again.
 var _inventory_opened_by_storage := false
+## The charts the player was last seen holding, as a sorted signature. Compared rather than counted: swapping one
+## chart for another changes what is visible as well.
 var _chart_signature: String = ""
 var _holds_treasure_map := false
 ## `items.yml` id of an undug treasure map.
@@ -346,8 +345,8 @@ func _ready() -> void:
 
 	# The legend and the grid are the master's, kept in their notebook beside their marks: the overlay reports a
 	# change, the notebook keeps it, and whatever it holds - set here or in the web client - is what is drawn.
-	_map_overlay.hidden_services_changed.connect(_map_marks.set_hidden_services)
-	_map_marks.hidden_services_changed.connect(_on_hidden_services_changed)
+	_map_overlay.hidden_kinds_changed.connect(_map_marks.set_hidden_kinds)
+	_map_marks.hidden_kinds_changed.connect(_on_hidden_kinds_changed)
 	_map_overlay.grid_overlay_changed.connect(_map_marks.set_grid_overlay)
 	_map_marks.grid_overlay_changed.connect(_map_overlay.set_grid_overlay)
 
@@ -580,21 +579,17 @@ func _on_service_selected(service: Dictionary) -> void:
 	_update_compass_marks()
 
 
-func _on_hidden_services_changed(kinds: Array[String]) -> void:
-	_map_overlay.set_hidden_services(kinds)
-	_minimap.set_hidden_services(kinds)
+func _on_hidden_kinds_changed(kinds: Array[String]) -> void:
+	_map_overlay.set_hidden_kinds(kinds)
+	_minimap.set_hidden_kinds(kinds)
 
 
-## Shows or hides both map views, and drops the tiles that depended on the old charts.
+## Shows or hides both map views, and tells the map which charts are held.
 ##
 ## Charts are the only source of map knowledge, so a player holding none would have a minimap of solid fog -
 ## which reads as a broken widget rather than as something to go and earn. The overlay is gated on the same
 ## thing for the same reason, and because an ungated one goes on asking the server for tiles of ground the
 ## player has no way to see.
-##
-## Only the personal tiles go. A fully charted tile is the same picture for everybody and does not become a
-## different one when its owner charts more land, so charting does not throw away the part of the map that
-## was already complete.
 func _on_inventory_updated(inventory: Inventory) -> void:
 	# The master's bag whoever is driven: the server reads charts off the master's container.
 	var entities := EntityManager.get_instance()
@@ -617,7 +612,7 @@ func _on_inventory_updated(inventory: Inventory) -> void:
 	_minimap.set_has_chart(not held.is_empty() or _holds_treasure_map)
 	_map_overlay.set_has_chart(not held.is_empty() or _holds_treasure_map)
 	(_compendium_win.get_content() as CompendiumPanel).set_has_chart(not held.is_empty())
-	_map_source.set_chart_signature(signature)
+	_map_source.set_charts(held)
 
 
 ## A treasure map in the bag opens both maps even without a chart; its circle comes as a map marker.

@@ -1167,11 +1167,12 @@ cartography:
   #
   # Keep at least one of the levels 0 to 3 in the list, better two: both clients draw shops, inns and other
   # services only on those. With [0, 4, 7] a player sees them at level 0 alone, where a screen shows one street.
+  # A list with gaps is stretched to twice its size or more between two levels, which blurs the drawing.
   # Houses and streets are drawn up to 8 m per pixel (levels 0 to 3); coarser levels show terrain.
-  levels: [0, 2, 4, 6]
+  levels: [0, 1, 2, 3, 4, 5, 6, 7]
   # Renders every tile of every level into cache-dir in the background after boot. Off, a tile is rendered when
   # it is first asked for and kept from then on. Off here, so a local run does not write gigabytes of tiles on
-  # every new world: the four levels above are 267,000 tiles on a 128 km world. Turn it on for a real server.
+  # every new world: the levels above are 333,000 tiles on a 128 km world. Turn it on for a real server.
   prerender: false
   prerender-threads: 1
   starter-chart-radius-metres: 5000

@@ -21,9 +21,9 @@ signal mark_requested(at: Vector2)
 signal place_selected(place: Dictionary)
 signal service_selected(service: Dictionary)
 
-## The player switched a service kind on or off in the legend. Carries every kind now off, so a listener can
-## store the answer rather than replay the clicks.
-signal hidden_services_changed(kinds: Array[String])
+## The player switched something on or off in the legend. Carries everything now off, as
+## [member MapView.hidden_kinds], so a listener can store the answer rather than replay the clicks.
+signal hidden_kinds_changed(kinds: Array[String])
 
 ## The player switched the grid on or off.
 signal grid_overlay_changed(on: bool)
@@ -34,6 +34,14 @@ signal mark_rename_requested(index: int)
 
 const _ROUTES := "routes"
 
+## The symbols the tiles of the wider zooms carry for the towns, see [constant MapView.TIERS].
+const _TIER_ICONS: Dictionary[String, Texture2D] = {
+	"CITY": preload("res://Game/UI/Map/Icons/tier_city.png"),
+	"TOWN": preload("res://Game/UI/Map/Icons/tier_town.png"),
+	"VILLAGE": preload("res://Game/UI/Map/Icons/tier_village.png"),
+	"HAMLET": preload("res://Game/UI/Map/Icons/tier_hamlet.png"),
+}
+
 @export var notebook: Notebook
 
 @onready var _view: MapView = $Panel/Margin/Rows/Body/View
@@ -41,28 +49,24 @@ const _ROUTES := "routes"
 @onready var _title: Label = $Panel/Margin/Rows/Header/Title
 @onready var _scale_label: Label = $Panel/Margin/Rows/Footer/Scale
 @onready var _legend: HBoxContainer = $Panel/Margin/Rows/Legend
+@onready var _site_legend: HBoxContainer = $Panel/Margin/Rows/SiteLegend
 
 ## How often an open overlay re-asks after the services in view. It is being read, so a shop knocked down a
 ## minute ago should be gone from it.
 const _SERVICES_REFRESH_SECONDS := 30.0
 
-## The legend's toggles, by kind.
-var _toggles: Dictionary = {}
+## Most lines of a card that lists services.
+const _LISTED_SERVICES := 10
 
-## Level the map opens at [i]the first time[/i]; after that the view keeps whatever the wheel left it on.
-## Level 3 is 8 m to the pixel, so the panel shows about 8 km of ground across - room for the widest single
-## survey with some of its surroundings.
-##
-## Deliberately not the whole world, which was the first answer and the wrong one. Charts are the only source
-## of map knowledge, so the whole world at a glance is almost entirely fog: the widest single survey is 5 km,
-## which at world scale is a couple of dozen pixels and reads as a broken window rather than as an unexplored
-## one. This opens at a zoom where the ground a player actually has is legible, and leaves the wheel to go out
-## from there.
-##
-## Level 3 rather than the 16 km of level 4 because it is the coarsest level that draws services (see
-## [method MapView.draws_services]): opening one step further out would open on a map with its shops, inns and
-## ward stones missing, and the legend for them hidden.
-const _OPEN_LEVEL := 3
+## The legend's toggles, by the service kind or the group of sites each one hides.
+var _toggles: Dictionary[String, CheckBox] = {}
+
+## The parts of the legend that belong to some zooms only: what the closer ones draw, and what the wider ones do.
+var _close_legend: Array[Control] = []
+var _wide_legend: Array[Control] = []
+
+## Stored as hidden, but nothing this legend has a toggle for - the web client may be newer. Kept as it is.
+var _hidden_elsewhere: Array[String] = []
 
 var _has_chart: bool = false
 
@@ -84,7 +88,7 @@ var _card: MapContextCard
 var _route_toggle: Button
 
 ## The place the card shows and where it was opened, so its detail can fill the card in when it arrives.
-var _card_place_id := 0
+var _card_place_id := ""
 var _card_at := Vector2.ZERO
 
 
@@ -98,7 +102,7 @@ func setup(source: MapSource, entities: Node) -> void:
 	_view.can_travel = true
 	_view.services_refresh_seconds = _SERVICES_REFRESH_SECONDS
 	_view.setup(source, entities)
-	_view.go_to_level(_OPEN_LEVEL)
+	_view.go_to_level(MapSource.OPENING_LEVEL)
 	_wire_travel(entities)
 
 	_habitat_chip.pressed.connect(func() -> void: source.set_habitat_species(0))
@@ -202,30 +206,62 @@ func _ready() -> void:
 	($Panel/Margin/Rows/Footer/Help as Label).text = tr("MAP_HELP")
 
 
-## One toggle per service kind, each beside the glyph the map draws for it.
+## A row with a toggle per service kind, and one with a toggle per group of sites and the symbols of the towns.
 ##
 ## Built here rather than laid out in the scene so the legend cannot list a different set of kinds from the one
-## [MapView] draws: both read [constant MapView.SERVICE_KINDS].
+## the map draws: both read [constant MapView.SERVICE_KINDS] and [constant MapSites.GROUPS].
 func _build_legend() -> void:
 	for kind in MapView.SERVICE_KINDS:
-		var swatch := Control.new()
-		swatch.custom_minimum_size = Vector2(MapView.SERVICE_ICON_PIXELS, MapView.SERVICE_ICON_PIXELS)
-		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		swatch.draw.connect(func() -> void:
-			MapView.draw_service_glyph(swatch, swatch.size * 0.5, kind, MapView.SERVICE_ICON_PIXELS)
+		var swatch := _swatch(MapView.SERVICE_ICON_PIXELS, func(canvas: Control) -> void:
+			MapView.draw_service_glyph(canvas, canvas.size * 0.5, kind, MapView.SERVICE_ICON_PIXELS)
 		)
-
-		var check := CheckBox.new()
-		check.text = tr("SERVICE_" + kind)
-		check.button_pressed = true
-		check.focus_mode = Control.FOCUS_NONE
-		check.add_theme_font_size_override("font_size", 12)
-		check.toggled.connect(func(_on: bool) -> void: _on_legend_toggled())
-
 		_legend.add_child(swatch)
-		_legend.add_child(check)
-		_toggles[kind] = check
+		var toggle := _add_toggle(_legend, kind, tr("SERVICE_" + kind))
+		if kind not in MapView.LANDMARK_KINDS:
+			_close_legend.append_array([swatch, toggle])
+
+	for group in MapSites.GROUPS:
+		for kind: String in MapSites.GROUPS[group]:
+			_site_legend.add_child(_icon_swatch(MapSites.icon_of(kind), MapSites.ICON_PIXELS, tr("FEATURE_" + kind)))
+		_add_toggle(_site_legend, group, tr("MAP_" + group))
+
+	for tier in MapView.TIERS:
+		var swatch := _icon_swatch(_TIER_ICONS[tier], MapSites.ICON_PIXELS)
+		var caption := Label.new()
+		caption.text = tr("SETTLEMENT_TIER_" + tier)
+		caption.theme_type_variation = &"SmallLabel"
+		_site_legend.add_child(swatch)
+		_site_legend.add_child(caption)
+		_wide_legend.append_array([swatch, caption])
+
+
+func _add_toggle(row: Control, hides: String, text: String) -> CheckBox:
+	var check := CheckBox.new()
+	check.text = text
+	check.button_pressed = true
+	check.focus_mode = Control.FOCUS_NONE
+	check.add_theme_font_size_override("font_size", 12)
+	check.toggled.connect(func(_on: bool) -> void: _on_legend_toggled())
+	row.add_child(check)
+	_toggles[hides] = check
+	return check
+
+
+static func _icon_swatch(icon: Texture2D, edge: float, hint := "") -> Control:
+	var swatch := _swatch(edge, func(canvas: Control) -> void: MapView.draw_icon(canvas, icon, canvas.size * 0.5, edge))
+	swatch.tooltip_text = hint
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE if hint.is_empty() else Control.MOUSE_FILTER_PASS
+	return swatch
+
+
+## A square that [param draw_on] draws the symbol on, called with the square itself.
+static func _swatch(edge: float, draw_on: Callable) -> Control:
+	var swatch := Control.new()
+	swatch.custom_minimum_size = Vector2.ONE * edge
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	swatch.draw.connect(func() -> void: draw_on.call(swatch))
+	return swatch
 
 
 func _build_habitat_chip() -> void:
@@ -317,6 +353,7 @@ func _on_places_found(text: String, places: Array) -> void:
 
 func _go_to_place(place: Dictionary) -> void:
 	_search.placeholder_text = tr("MAP_SEARCH_HINT")
+	_view.select_place(place)
 	_show_pin(_position_of(place))
 
 
@@ -338,22 +375,23 @@ func _show_habitat_chip(species_id: int) -> void:
 
 
 func _on_legend_toggled() -> void:
-	var hidden_kinds: Array[String] = []
+	var hidden_kinds := _hidden_elsewhere.duplicate()
 	for kind in _toggles:
 		if not _toggles[kind].button_pressed:
 			hidden_kinds.append(kind)
 
-	_view.hidden_services = hidden_kinds
-	hidden_services_changed.emit(hidden_kinds)
+	_view.hidden_kinds = hidden_kinds
+	hidden_kinds_changed.emit(hidden_kinds)
 
 
-## Shows the kinds the player had switched off, as stored. Sets the toggles without them reporting back, so
-## loading the setting does not also save it again.
-func set_hidden_services(kinds: Array[String]) -> void:
+## Shows what the player had switched off, as stored. Sets the toggles without them reporting back, so loading the
+## setting does not also save it again.
+func set_hidden_kinds(kinds: Array[String]) -> void:
 	for kind in _toggles:
 		_toggles[kind].set_pressed_no_signal(kind not in kinds)
 
-	_view.hidden_services = kinds.duplicate()
+	_hidden_elsewhere = kinds.filter(func(kind: String) -> bool: return not _toggles.has(kind))
+	_view.hidden_kinds = kinds.duplicate()
 
 
 ## Shows the grid as the notebook has it, without reporting back, so loading the setting does not save it again.
@@ -411,8 +449,7 @@ func open() -> void:
 	var entities := EntityManager.get_instance()
 	if entities != null:
 		_show_travellers(entities)
-	# The zoom is deliberately left alone - see [constant _OPEN_LEVEL]. It is set once in [method setup] and
-	# is the view's own from then on.
+	# The zoom is deliberately left alone: [method setup] sets it once, and it is the view's own from then on.
 	_view.centre_on_player()
 	# Deliberately after centring: it follows for exactly one frame, so a player who opens the map while
 	# running gets it centred on where they are rather than where they were when the scene loaded.
@@ -460,28 +497,35 @@ func _on_context(hit: Dictionary, at: Vector2, services: Array = []) -> void:
 	var actions: Array[Dictionary] = [{"label": tr("MAP_GO"), "run": func() -> void: _view.travel_to(world)}]
 	actions.append({"label": tr("MAP_ADD_TO_ROUTE"), "run": func() -> void: _add_to_route(world)})
 
-	_card_place_id = 0
+	_card_place_id = ""
 	match hit["kind"]:
 		"place":
+			var what := _view.kind_of(entry)
 			title = _view.label_of(entry)
-			var tier := str(entry.get("tier", "")) if entry.get("tier") != null else ""
-			if not tier.is_empty():
-				lines.append(tr("SETTLEMENT_TIER_" + tier))
+			if title.is_empty():
+				title = what
+			elif what != title:
+				lines.append(what)
 			if entry.get("region") != null:
 				lines.append(str(entry["region"]))
 			# What the view has drawn at once, and the whole town from the server a moment later - see
 			# [method _on_place_detail] - since at coarse zooms no service is drawn at all.
 			if services.is_empty():
 				services = _view.services_of_settlement(title)
-				_card_place_id = int(entry.get("id", 0))
+				_card_place_id = str(entry.get("id", ""))
 				_card_at = at
 				_view.source.place_detail(_card_place_id)
-			for service in services:
+			for service: Dictionary in _nearest_of_each(services, world):
 				var at_service := _position_of(service)
 				actions.append({
 					"label": tr("MAP_GO_TO") % _view.service_label(service),
 					"run": func() -> void: _view.travel_to(at_service),
 				})
+		"group":
+			title = tr("MAP_HOVER_GROUP") % [_view.service_label(entry), hit["members"].size()]
+			actions = _choices_among(hit["members"], at)
+			if hit["members"].size() > actions.size():
+				lines.append(tr("MAP_GROUP_MORE") % (hit["members"].size() - actions.size()))
 		"service":
 			title = _view.service_label(entry)
 			lines.append(_view.service_hours(entry))
@@ -508,8 +552,37 @@ func _on_context(hit: Dictionary, at: Vector2, services: Array = []) -> void:
 	_card.present(at, title, lines, actions, grid_ref)
 
 
+## One button per service of a group, the nearest first, each opening the card of that one.
+func _choices_among(members: Array[Dictionary], at: Vector2) -> Array[Dictionary]:
+	var from: Vector2 = _view.order_entity_metres() if _view.order_entity_metres() != null else _view.centre
+	var by_distance := members.duplicate()
+	by_distance.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _position_of(a).distance_squared_to(from) < _position_of(b).distance_squared_to(from)
+	)
+	var choices: Array[Dictionary] = []
+	for member: Dictionary in by_distance.slice(0, _LISTED_SERVICES):
+		choices.append({
+			"label": "%s  ·  %s" % [_view.service_label(member), _distance_text(_position_of(member).distance_to(from))],
+			"run": func() -> void:
+				_view.select_service(member)
+				_on_context({"kind": "service", "world": _position_of(member), "entry": member}, at),
+		})
+	return choices
+
+
+## Of [param services] the one nearest [param to] of everything that reads the same: a city has dozens of merchants.
+func _nearest_of_each(services: Array, to: Vector2) -> Array:
+	var nearest := {}
+	for service: Dictionary in services:
+		var label := _view.service_label(service)
+		var distance := _position_of(service).distance_squared_to(to)
+		if not nearest.has(label) or distance < _position_of(nearest[label]).distance_squared_to(to):
+			nearest[label] = service
+	return nearest.values()
+
+
 ## Fills the open card in with every service of its town, once the server has said what they are.
-func _on_place_detail(place_id: int, detail: Dictionary) -> void:
+func _on_place_detail(place_id: String, detail: Dictionary) -> void:
 	if place_id != _card_place_id or not _card.visible or detail.is_empty():
 		return
 
@@ -537,16 +610,15 @@ func _process(_delta: float) -> void:
 		_travel.show_origin(_view.order_entity_metres())
 
 
-## Shows the legend only at the zooms that draw services, so it never offers toggles for icons the map is
-## not showing.
+## Shows only what this zoom draws, so the legend never offers toggles for icons the map is not showing.
 ##
-## The entries are hidden rather than the row: the row keeps its height, so zooming across the boundary does
+## The entries are hidden rather than a row: the rows keep their height, so zooming across the boundary does
 ## not resize the map under the cursor and shift the ground the player was zooming towards.
 func _update_legend() -> void:
-	var shown := _view.draws_services()
-	for entry in _legend.get_children():
-		if entry is CanvasItem and entry.visible != shown:
-			entry.visible = shown
+	for entry in _close_legend:
+		entry.visible = _view.draws_services()
+	for entry in _wide_legend:
+		entry.visible = _view.draws_town_symbols()
 
 
 ## The scale, and the grid reference under the cursor - or of the middle of the map while the cursor is off it.

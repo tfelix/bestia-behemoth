@@ -66,6 +66,9 @@ class AtlasPalette(
    */
   val crown: Int,
 
+  /** A fir's needles: colder and darker than [crown], so taiga is told from a temperate wood at a glance. */
+  val needles: Int,
+
   /** How far a biome stain may pull the land tone, 0 = no stain, 1 = full [biomeTone]. */
   val biomeStain: Double,
 
@@ -104,6 +107,11 @@ class AtlasPalette(
 
     val wash = MAX_ICE_WASH * (iceThicknessMetres / FULL_WASH_ICE_METRES).coerceAtMost(1.0)
     return Colors.mix(shaded, ice, wash)
+  }
+
+  /** [rgb] as this palette shows it: a symbol's own colour, or its grey where no hues are kept. */
+  fun paint(rgb: Int): Int {
+    return if (coloured) rgb else desaturate(rgb)
   }
 
   /** The tone a biome stains its ground with, before [biomeStain] scales how much of it lands. */
@@ -211,6 +219,7 @@ class AtlasPalette(
       ice = Colors.rgb(244, 246, 246),
       forest = Colors.rgb(150, 170, 128),
       crown = Colors.rgb(118, 148, 90),
+      needles = Colors.rgb(92, 126, 100),
       biomeStain = 0.55,
       coloured = true
     )
@@ -227,6 +236,7 @@ class AtlasPalette(
       ice = Colors.rgb(252, 252, 252),
       forest = Colors.rgb(186, 186, 184),
       crown = Colors.rgb(150, 150, 148),
+      needles = Colors.rgb(124, 124, 122),
       biomeStain = 0.35,
       coloured = false
     )
@@ -246,10 +256,11 @@ class AtlasPalette(
       waterDeep = Colors.rgb(150, 180, 200),
       land = Colors.rgb(222, 214, 190),
       waterInk = Colors.rgb(74, 96, 116),
-      roadInk = Colors.rgb(118, 92, 60),
+      roadInk = Colors.rgb(104, 62, 34),
       ice = Colors.rgb(246, 248, 250),
       forest = Colors.rgb(138, 168, 112),
       crown = Colors.rgb(96, 134, 66),
+      needles = Colors.rgb(66, 112, 80),
       biomeStain = 0.85,
       chroma = 2.1,
       coloured = true

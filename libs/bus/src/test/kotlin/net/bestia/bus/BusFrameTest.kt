@@ -25,6 +25,8 @@ class BusFrameTest {
       ZoneQuery.Covenant,
       ZoneQuery.MapTile(masterId = 7, level = 3, x = -2, y = 9, ifNoneMatch = "\"w1-3/-2/9\""),
       ZoneQuery.HabitatTile(masterId = 7, speciesId = 1, level = 3, x = -2, y = 9, ifNoneMatch = null),
+      ZoneQuery.MapLayers(7, level = 3, tiles = listOf(ZoneQuery.MapLayers.TileAt(-2, 9)), ifNoneMatch = "\"l1\""),
+      ZoneQuery.MapRegions(masterId = 7, ifNoneMatch = null),
       ZoneQuery.SetOrders(masterId = 7, playerBestiaId = 11, job = "GUARD", courage = "BOLD"),
       ZoneQuery.SetOrders(7, 11, "GATHER", "STEADY", fallbackJob = "CRAFT", overrides = OrderNumbers(haulAtLoadPct = 60),
         rules = listOf(OrderRuleLine("STAMINA_BELOW", 30, "EAT"), OrderRuleLine("NIGHT", null, "REST_AT_HOME"))),
@@ -124,8 +126,17 @@ class BusFrameTest {
         listOf(ZoneAnswer.CatalogData.Species(1, "blob", "FORMLESS", "WATER", 1, listOf("GRASSLAND"), true, "SMALL", 15))),
       ZoneAnswer.CompendiumData(listOf(ZoneAnswer.CompendiumData.Entry(speciesId = 1, caught = true, firstSeenEpochMs = 5))),
       ZoneAnswer.MapInfo("w", 256, 0, 9, (0..9).toList(), 128000.0, 128000.0, 1.0),
-      ZoneAnswer.Places("\"e\"", false, listOf(ZoneAnswer.Places.Place(1, "SETTLEMENT", 3.5, 4.5, "Ashfen", "TOWN", null))),
-      ZoneAnswer.Services("\"s\"", listOf(ZoneAnswer.Services.Service(9, "INN", "The Boar", 1.0, 2.0, "Ashfen", 6, 22))),
+      ZoneAnswer.MapLayers(
+        "\"l\"",
+        listOf(
+          ZoneAnswer.MapLayers.TileLayers(
+            -2, 9, charted = true, shared = false,
+            places = listOf(ZoneAnswer.MapPlace(Long.MIN_VALUE, "SETTLEMENT", 3.5, 4.5, "Ashfen", "TOWN", null)),
+            services = listOf(ZoneAnswer.MapService(9, "INN", "The Boar", 1.0, 2.0, "Ashfen", 6, 22)),
+          )
+        ),
+      ),
+      ZoneAnswer.MapRegions("\"r\"", listOf(ZoneAnswer.MapRegions.Region(12, "Harrow Fells", 1.5, 2.5, water = false, spanMetres = 640.0))),
       ZoneAnswer.TicketOwner(42),
       ZoneAnswer.Orders(2, "GUARD", "BOLD"),
       ZoneAnswer.BestiaPlaces(

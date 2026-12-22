@@ -71,7 +71,7 @@ object TrailSceneSource {
     val buildings = houses.map { it.center }
 
     val settlements = features.filterIsInstance<PointMarker>()
-      .filter { it.kind == FeatureKind.SETTLEMENT && PlaceNames.wasFounded(chronicle, it) }
+      .filter { it.kind == FeatureKind.SETTLEMENT && PlaceNames.isStanding(chronicle, it) }
       .mapNotNull { marker ->
         val tier = PlaceNames.tierOf(marker) ?: return@mapNotNull null
         // History can found a town and burn it again: then an ash ruin stands there and no house does.

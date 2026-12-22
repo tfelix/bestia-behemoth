@@ -234,23 +234,61 @@ sealed interface ZoneAnswer {
   /** A written text. [locale] is the language of [body]: English when the one asked for is not written yet. */
   data class Text(val textId: String, val locale: String, val body: String) : ZoneAnswer
 
-  data class Places(val etag: String, val shared: Boolean, val places: List<Place>) : ZoneAnswer {
-    data class Place(
-      val id: Long,
-      val kind: String,
+  data class MapPlace(
+    val id: Long,
+    val kind: String,
+    val x: Double,
+    val y: Double,
+    val name: String?,
+    val tier: String?,
+    val poi: String?,
+  )
+
+  /** A shop, inn, market or ward stone that stands now. [openFrom] and [openTo] are game hours, null for no hours. */
+  data class MapService(
+    val id: Long,
+    val kind: String,
+    val business: String?,
+    val x: Double,
+    val y: Double,
+    val settlement: String?,
+    val openFrom: Int?,
+    val openTo: Int?,
+  )
+
+  /** In the order asked. */
+  data class MapLayers(val etag: String, val tiles: List<TileLayers>) : ZoneAnswer {
+    /** Not [charted]: nothing of the tile is. [shared]: all of it is, so its [places] never change in this world. */
+    data class TileLayers(
+      val x: Long,
+      val y: Long,
+      val charted: Boolean,
+      val shared: Boolean,
+      val places: List<MapPlace>,
+      val services: List<MapService>,
+    )
+  }
+
+  /**
+   * [Region.x] and [Region.y] are a spot deep inside the part the asker has charted, [Region.spanMetres] the side of a
+   * square of that part's area.
+   */
+  data class MapRegions(val etag: String, val regions: List<Region>) : ZoneAnswer {
+    data class Region(
+      val id: Int,
+      val name: String,
       val x: Double,
       val y: Double,
-      val name: String?,
-      val tier: String?,
-      val poi: String?,
+      val water: Boolean,
+      val spanMetres: Double,
     )
   }
 
   /** A place, the named region it lies in, and its standing services the asker has charted, by kind. */
-  data class PlaceDetail(val place: Places.Place, val region: String?, val services: List<Services.Service>) : ZoneAnswer
+  data class PlaceDetail(val place: MapPlace, val region: String?, val services: List<MapService>) : ZoneAnswer
 
   /** A name search's matches, best first. */
-  data class Found(val places: List<Places.Place>) : ZoneAnswer
+  data class Found(val places: List<MapPlace>) : ZoneAnswer
 
   /** Every marker of the world map at [revision]; see [ZoneEvent.MapMarkersChanged] for what follows it. */
   data class Markers(val revision: Long, val markers: List<MapMarker>) : ZoneAnswer
@@ -281,23 +319,6 @@ sealed interface ZoneAnswer {
         return (blockX.toLong() shl 32) or (blockY.toLong() and 0xFFFF_FFFFL)
       }
     }
-  }
-
-  /**
-   * What a tile's services are: shops, inns, markets, ward stones, as they stand now. [openFrom] and [openTo] are
-   * game hours, null for something with no hours.
-   */
-  data class Services(val etag: String, val services: List<Service>) : ZoneAnswer {
-    data class Service(
-      val id: Long,
-      val kind: String,
-      val business: String?,
-      val x: Double,
-      val y: Double,
-      val settlement: String?,
-      val openFrom: Int?,
-      val openTo: Int?,
-    )
   }
 
   data class TicketOwner(val accountId: Long) : ZoneAnswer

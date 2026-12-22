@@ -39,6 +39,11 @@ import kotlin.math.abs
  * Nothing. They are a convention for "this edge is water", they read as depth without claiming a depth, and
  * they are the single strongest cue that a map was drawn rather than rendered. [FADE_PER_LINE] thins each one
  * after the first so the family reads as receding.
+ *
+ * ### Narrow water
+ *
+ * An oxbow is a few pixels across, and two dark strokes that close together are a black bar with no water in it.
+ * Water too narrow to hold open water is stroked in the rivers' ink instead, so it reads as the old river it is.
  */
 object Coastline {
 
@@ -48,6 +53,12 @@ object Coastline {
   fun apply(into: IntArray, view: Viewport, terrain: TerrainRaster, palette: AtlasPalette) {
     val distance = DistanceTransform.euclidean(terrain.width, terrain.height) { x, y ->
       isShoreSeed(terrain, x, y)
+    }
+    if (distance.data.none { it < Double.MAX_VALUE }) return
+
+    val toOpenWater = DistanceTransform.euclidean(terrain.width, terrain.height) { x, y ->
+      val t = y * terrain.width + x
+      terrain.shore[t] > 0.0 && distance.data[t] >= OPEN_WATER_PIXELS
     }
 
     for (py in 0 until view.heightPx) {
@@ -63,7 +74,8 @@ object Coastline {
         // The stroke straddles the sign change, so it is inked from the land side as well as the water side.
         val onShore = 1.0 - d / SHORE_REACH_PIXELS
         if (onShore > 0.0) {
-          into[i] = Colors.mix(into[i], palette.ink, onShore * SHORE_STRENGTH)
+          val narrow = (toOpenWater.data[t] - OPEN_WATER_PIXELS - SHORE_REACH_PIXELS).coerceIn(0.0, 1.0)
+          into[i] = Colors.mix(into[i], Colors.mix(palette.ink, palette.waterInk, narrow), onShore * SHORE_STRENGTH)
           continue
         }
 
@@ -115,6 +127,9 @@ object Coastline {
   /** Distance at which the shore stroke has faded out, giving a line a little over one pixel wide. */
   private const val SHORE_REACH_PIXELS = 1.35
   private const val SHORE_STRENGTH = 0.95
+
+  /** Water this far from every shore is open. Together with the stroke's reach it stays inside [REACH_PIXELS]. */
+  private const val OPEN_WATER_PIXELS = 3.0
 
   private const val LINES = 3
   private const val LINE_SPACING_PIXELS = 3.1

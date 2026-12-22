@@ -5,7 +5,6 @@ import net.bestia.worldgen.fields.Noise
 import net.bestia.worldgen.render.Colors
 import net.bestia.worldgen.render.Viewport
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.roundToLong
 
 /**
@@ -84,17 +83,6 @@ object Parchment {
     val above = abs(ridged) - STAIN_THRESHOLD
     return if (above <= 0.0) 0.0 else above / (1.0 - STAIN_THRESHOLD)
   }
-
-  /** Deterministic per-pixel dither amplitude, for the grain that noise at these scales cannot give. */
-  fun speck(seed: Long, paperX: Long, paperY: Long): Double =
-    GenRng.hashUnit(seed, paperX, paperY) - 0.5
-
-  /** Whole-pixel paper coordinate of a viewport pixel, for anything that needs the lattice directly. */
-  fun paperOrigin(view: Viewport): Pair<Long, Long> =
-    (view.minX / view.metresPerPixel).roundToLong() to (view.minY / view.metresPerPixel).roundToLong()
-
-  /** The paper lattice a world span occupies, for callers reasoning in cells rather than pixels. */
-  fun paperCell(value: Double, metresPerPixel: Double): Long = floor(value / metresPerPixel).toLong()
 
   private const val GRAIN_SALT = 0x1E37_79B9_7F4A_7C15L
   private const val FIBRE_SALT = 0x6A09_E667_F3BC_C909L

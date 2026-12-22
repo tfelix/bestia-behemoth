@@ -110,12 +110,14 @@ object PlanContours {
         val values = FloatArray(width * height)
         val sea = BooleanArray(width * height)
         for (gy in 0 until height) {
-          val y = view.worldY(gy - HALO)
           for (gx in 0 until width) {
-            val x = view.worldX(gx - HALO)
-            values[gy * width + gx] = inputs.baseHeight.heightAt(x, y).toFloat()
-            // The water the map draws. [HALO] is inside the raster's own halo, so every grid point has a pixel there.
-            sea[gy * width + gx] = terrain.shore[terrain.index(gx - HALO, gy - HALO)] > 0.0
+            // [HALO] is inside the raster's own halo, so every grid point has a pixel there.
+            val pixel = terrain.index(gx - HALO, gy - HALO)
+            val base = terrain.base[pixel].takeUnless { it.isNaN() }
+              ?: inputs.baseHeight.heightAt(view.worldX(gx - HALO), view.worldY(gy - HALO))
+            values[gy * width + gx] = base.toFloat()
+            // The water the map draws.
+            sea[gy * width + gx] = terrain.shore[pixel] > 0.0
           }
         }
         return Grid(view, width, height, values, sea)

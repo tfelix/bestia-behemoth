@@ -63,6 +63,8 @@
 		z-index: 700;
 		transform: translateX(-50%);
 		width: min(22rem, calc(100% - 1rem));
+		max-height: calc(100% - 4rem);
+		overflow-y: auto;
 		padding: 0.6rem 0.8rem;
 	}
 

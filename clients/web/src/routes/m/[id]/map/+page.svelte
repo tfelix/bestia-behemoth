@@ -14,11 +14,14 @@
 	import { live } from '#lib/live.svelte.ts';
 	import { carryRouteOf, headingOf } from '#lib/map/carryRoute.ts';
 	import { ChartCache } from '#lib/map/chartCache.ts';
-	import { chartLayer, habitatLayer, placeLabels } from '#lib/map/chartLayer.ts';
+	import { chartLayer, habitatLayer, type ChartLayer } from '#lib/map/chartLayer.ts';
+	import { LayerSource } from '#lib/map/layerSource.ts';
 	import { keepToSteps, zoomsOf } from '#lib/map/zoomSteps.ts';
 	import { gridLayer } from '#lib/map/gridLayer.ts';
 	import { markersLayer } from '#lib/map/markersLayer.ts';
-	import { serviceHours, serviceName, servicesLayer } from '#lib/map/servicesLayer.ts';
+	import { overlayLayer } from '#lib/map/overlayLayer.ts';
+	import { nearestOfEachTrade, serviceHours, serviceKindName, serviceName, tradeName } from '#lib/map/services.ts';
+	import { siteKindName } from '#lib/map/sites.ts';
 	import { formatGridRef, MAX_DIGITS, parseGridRef } from '#lib/map/gridRef.ts';
 	import { bestiaColor, MASTER_COLOR } from '#lib/map/slotColors.ts';
 	import { speciesName } from '#lib/names.ts';
@@ -29,9 +32,11 @@
 	/** The notebook collection of the master's own map marks, shared with the game. */
 	const MARKS = 'marks';
 	type MarkValue = { name: string; east: number; north: number; icon: string; note?: string | null };
-	/** How the master likes their map, kept with the game's: the service kinds its legend hides, and the grid. */
+	/** How the master likes their map, kept with the game's: the services and groups of sites its legend hides, and the grid. */
 	const MAP_PREFS = 'map-prefs';
 	type MapPrefs = { hiddenServiceKinds: string[]; gridOverlay: boolean };
+	/** How often a map that is only looked at asks for what is missing or old. */
+	const REFRESH_MILLIS = 60_000;
 
 	const masterId = $derived(Number(page.params.id));
 	/** The species whose habitat is laid over the map, picked in the compendium; 0 for none. */
@@ -46,8 +51,7 @@
 	const routes = $derived(notebook ? notebook.entries<RouteValue>(ROUTES).map(routeOf) : []);
 	const marks = $derived(notebook ? notebook.entries<MarkValue>(MARKS) : []);
 	const prefs = $derived(notebook?.document<MapPrefs>(MAP_PREFS) ?? null);
-	let services: { restart: () => void } | null = null;
-	let zones: { changed: (revision: number) => void } | null = null;
+	let overlay: { redraw: () => void } | null = null;
 	let selectedId = $state<number | null>(null);
 	/** The master as the map draws it; its sheet comes apart from the roster, so its marker is kept here. */
 	let master = $state<{ name: string; position: Position } | null>(null);
@@ -113,8 +117,10 @@
 
 		let leaflet: L.Map | null = null;
 		let gone = false;
-		// Per visit: tiles and place lists already asked for, so zooming and panning back over them costs nothing.
+		// Per visit: what was already asked for, so zooming and panning back over it costs nothing.
 		const cache = new ChartCache();
+		let source: LayerSource | null = null;
+		const pictures: ChartLayer[] = [];
 
 		const placeMarkers = async () => {
 			const [sheet, roster] = await Promise.all([
@@ -122,6 +128,8 @@
 				getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`)
 			]);
 			const named = (await getJson<BestiaPlaces>(`/v1/web-client/masters/${id}/places`)).places;
+			// The page may show another master by now.
+			if (gone) return sheet;
 			workAreas = named.filter((p) => p.kind === 'AREA');
 			chests = named.filter((p) => p.kind === 'CHEST');
 			bestias = roster;
@@ -151,16 +159,16 @@
 			});
 			keepToSteps(leaflet, zooms);
 			map = leaflet;
-			chartLayer(id, meta, cache).addTo(leaflet);
-			if (species !== 0) habitatLayer(id, species, meta, cache).addTo(leaflet);
-			placeLabels(id, leaflet, meta, cache, openPlace).addTo(leaflet);
-			// Under the services, so a shop inside a war zone can still be tapped.
-			const marked = markersLayer(id, leaflet, meta);
-			marked.group.addTo(leaflet);
-			zones = marked;
-			const shown = servicesLayer(id, leaflet, meta, () => prefs?.hiddenServiceKinds ?? [], openService);
-			shown.group.addTo(leaflet);
-			services = shown;
+			pictures.push(chartLayer(id, meta, cache));
+			if (species !== 0) pictures.push(habitatLayer(id, species, meta, cache));
+			for (const layer of pictures) layer.addTo(leaflet);
+			source = new LayerSource(`/v1/web-client/masters/${id}/map`, meta);
+			markersLayer(source).addTo(leaflet);
+			overlay = overlayLayer(leaflet, meta, source, () => prefs?.hiddenServiceKinds ?? [], {
+				onPlace: openPlace,
+				onService: openService,
+				onServices: openServices
+			});
 			leaflet.on('click', (e: L.LeafletMouseEvent) => tapMap({ eastMetres: e.latlng.lng, northMetres: e.latlng.lat }));
 			// A right click, where there is one, goes at once: the shortcut for what the card's Go does.
 			leaflet.on('contextmenu', (e: L.LeafletMouseEvent) => goNow({ eastMetres: e.latlng.lng, northMetres: e.latlng.lat }));
@@ -191,24 +199,32 @@
 		const unsubscribe = live.on((event) => {
 			// Names no master: a public marker changes everybody's map.
 			if (event.type === 'MapMarkersChanged') {
-				zones?.changed(Number(event.data.revision));
+				source?.markersChanged(Number(event.data.revision));
 				return;
 			}
 			if (event.data.masterId !== id) return;
 			// A notebook write changes what the notebook holds and nothing on the map, so the roster is not asked again.
 			if (notebook?.receive(event)) return;
 			if (event.type === 'ChartsChanged' || event.type === 'CompendiumChanged') cache.clear();
+			if (event.type === 'ChartsChanged') source?.chartsChanged();
 			if (event.type === 'JourneyEnded') noteJourneyEnded(event.data);
 			void placeMarkers().catch(() => {});
 		});
 
+		const refresh = setInterval(() => {
+			if (document.hidden) return;
+			source?.refresh();
+			for (const layer of pictures) layer.fetchMissing();
+		}, REFRESH_MILLIS);
+
 		return () => {
 			gone = true;
+			clearInterval(refresh);
 			unsubscribe();
 			travelLayers = null;
 			notebook = null;
-			services = null;
-			zones = null;
+			overlay = null;
+			source?.close();
 			map = null;
 			grid = null;
 			pinMarker = null;
@@ -233,7 +249,7 @@
 	// The legend is the game's, so a kind switched off there is gone here as well, and the grid follows it too.
 	$effect(() => {
 		void prefs?.hiddenServiceKinds;
-		services?.restart();
+		overlay?.redraw();
 	});
 
 	$effect(() => {
@@ -360,7 +376,7 @@
 		keepPrefs({ hiddenServiceKinds: prefs?.hiddenServiceKinds ?? [], gridOverlay: showGrid });
 	}
 
-	/** Kept with the grid, so the game's legend has the same kinds switched off. */
+	/** Kept with the grid, so the game's legend has the same switched off. [kind] is a service's or a group of sites. */
 	function toggleKind(kind: string) {
 		const off = prefs?.hiddenServiceKinds ?? [];
 		keepPrefs({ hiddenServiceKinds: off.includes(kind) ? off.filter((it) => it !== kind) : [...off, kind], gridOverlay: showGrid });
@@ -506,27 +522,38 @@
 		};
 	}
 
-	/** The card for a town at once, then every service it has as the world tells it - none are drawn at coarse zooms. */
+	/** The card for a place at once, then what trades it has as the world tells it - none are drawn at coarse zooms. */
 	function openPlace(place: Place) {
-		const tier = place.tier ? place.tier.charAt(0) + place.tier.slice(1).toLowerCase() : '';
+		const kind = place.tier ? place.tier.charAt(0) + place.tier.slice(1).toLowerCase() : siteKindName(place);
+		const title = place.name ?? kind;
+		const lines = place.name ? [kind] : [];
 		const at = { eastMetres: place.x, northMetres: place.y };
-		openCard(place.name ?? 'A place', at, [], [tier]);
+		openCard(title, at, [], lines);
 		const opened = card;
 
 		void getJson<PlaceDetail>(`/v1/web-client/masters/${masterId}/map/places/${place.id}`)
 			.then((detail) => {
 				if (card !== opened) return;
-				const goTo = detail.services.map((service) => ({
-					label: `Go: ${serviceName(service)}`,
+				const goTo = nearestOfEachTrade(detail.services, selected?.position ?? at).map((service) => ({
+					label: `Go: ${tradeName(service)}`,
 					run: () => goNow({ eastMetres: service.x, northMetres: service.y })
 				}));
-				openCard(place.name ?? 'A place', at, goTo, [tier, detail.region ?? '']);
+				openCard(title, at, goTo, [...lines, detail.region ?? '']);
 			})
 			.catch(() => {});
 	}
 
 	function openService(service: Service) {
 		openCard(serviceName(service), { eastMetres: service.x, northMetres: service.y }, [], [serviceHours(service)]);
+	}
+
+	/** Several of one kind on the same few steps of ground: which one is meant. */
+	function openServices(services: Service[]) {
+		card = {
+			title: `${services.length} × ${serviceKindName(services[0].kind)}`,
+			lines: [],
+			actions: services.map((service) => ({ label: serviceName(service), run: () => openService(service) }))
+		};
 	}
 
 	function openMark(mark: NotebookEntry<MarkValue>) {
@@ -537,7 +564,6 @@
 		], ['Your mark', mark.value.note ?? '']);
 	}
 
-	/** Asks what to call a mark at [at] - a new one, or [mark] renamed - and keeps it in the notebook. */
 	/** A named circle of [AREA_RADIUS] tiles that Bestias' orders can name; its radius is changed on the Bestia page. */
 	function askAreaName(at: Position) {
 		card = {
@@ -560,6 +586,7 @@
 		};
 	}
 
+	/** Asks what to call a mark at [at] - a new one, or [mark] renamed - and keeps it in the notebook. */
 	function askMarkName(at: Position, mark?: NotebookEntry<MarkValue>) {
 		card = {
 			title: mark ? 'Rename mark' : 'Mark this place',
@@ -660,7 +687,8 @@
 
 	/** The roster again after an order, so the way just ordered is drawn without waiting for an event. */
 	async function placeMarkersFor(id: number) {
-		bestias = await getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`);
+		const roster = await getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`);
+		if (id === masterId) bestias = roster;
 	}
 
 	function chestMarker(chest: BestiaPlace, ways: string[]): L.Marker {
@@ -797,16 +825,37 @@
 		background: transparent;
 	}
 
-	.map :global(.place-label) {
-		width: auto !important;
-		height: auto !important;
+	.map :global(.place-name span) {
+		position: absolute;
+		transform: translateX(-50%);
 		white-space: nowrap;
-		transform: translate(-50%, 0.6rem);
 		font-family: var(--display);
-		font-size: 0.75rem;
 		font-weight: 600;
+		line-height: 1;
 		color: #2a1d10;
-		text-shadow: 0 0 3px #f4e6c8, 0 0 3px #f4e6c8;
+		text-shadow: 0 0 2px #f4e6c8, 0 0 3px #f4e6c8, 0 0 4px #f4e6c8;
+	}
+
+	.map :global(.region-name .lines) {
+		width: max-content;
+		transform: translate(-50%, -50%);
+		text-align: center;
+		font-family: var(--display);
+		font-weight: 600;
+		color: #4a3823;
+		text-shadow: 0 0 4px rgb(244 230 200 / 70%);
+		opacity: 0.65;
+	}
+
+	.map :global(.region-name.water .lines) {
+		color: #35536b;
+		text-shadow: none;
+		opacity: 0.75;
+	}
+
+	/* A border is not something to tap: the tap goes to the ground under it. */
+	.map :global(.marker-hover) {
+		cursor: inherit;
 	}
 
 	.map :global(.pin span) {
@@ -839,6 +888,11 @@
 		font: 700 0.7rem var(--label);
 	}
 
+	.map :global(.site) {
+		display: grid;
+		place-items: center;
+	}
+
 	.map :global(.service img) {
 		display: block;
 		width: 100%;
@@ -848,6 +902,21 @@
 	.map :global(.service img),
 	.map :global(.game-icon) {
 		image-rendering: pixelated;
+	}
+
+	/* How many of a kind stand too close together to be drawn on their own. */
+	.map :global(.service b) {
+		position: absolute;
+		right: -0.25rem;
+		bottom: -0.2rem;
+		min-width: 0.95rem;
+		padding: 0 0.2rem;
+		border: 1px solid #f4e6c8;
+		border-radius: 0.5rem;
+		background: #2a1d10;
+		color: #f4e6c8;
+		font: 700 0.62rem/0.85rem var(--label);
+		text-align: center;
 	}
 
 	.map :global(.service span) {

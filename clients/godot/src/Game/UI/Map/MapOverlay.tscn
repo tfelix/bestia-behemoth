@@ -97,6 +97,11 @@ custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_constants/separation = 4
 
+[node name="SiteLegend" type="HBoxContainer" parent="Panel/Margin/Rows"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_constants/separation = 4
+
 [node name="Footer" type="HBoxContainer" parent="Panel/Margin/Rows" unique_id=1106611452]
 layout_mode = 2
 

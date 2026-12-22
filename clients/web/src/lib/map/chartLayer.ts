@@ -1,9 +1,9 @@
 import L from 'leaflet';
-import { call, SignedOut } from '#lib/api/client.ts';
-import type { MapMeta, Place } from '#lib/api/model.ts';
+import { call } from '#lib/api/client.ts';
+import type { MapMeta } from '#lib/api/model.ts';
 import type { ChartCache } from './chartCache';
-import { isTransient, MAX_ATTEMPTS, retryDelayMillis } from './retry';
-import { inWorld, serverTileOf, type ServerTile } from './tiles';
+import { askPatiently } from './retry';
+import { inWorld, picturePath, serverTileOf, type ServerTile } from './tiles';
 import { zoomsOf } from './zoomSteps';
 
 /**
@@ -12,9 +12,11 @@ import { zoomsOf } from './zoomSteps';
  * tile already fetched is taken from the [cache], a failure that may pass (over budget, a busy world) is asked
  * again, and a tile that has left the view stops being asked for. Only a 404 is uncharted ground, drawn as fog.
  */
-class ChartLayer extends L.GridLayer {
+export class ChartLayer extends L.GridLayer {
 	private readonly urls = new Map<string, string>();
 	private readonly requests = new Map<string, AbortController>();
+	/** For each tile in view whose answer never came, what asks for it again. */
+	private readonly missing = new Map<string, () => void>();
 
 	constructor(
 		/** The server path of a tile, such as `/v1/web-client/masters/5/map/t/3/1/2.png`. */
@@ -69,32 +71,26 @@ class ChartLayer extends L.GridLayer {
 			return;
 		}
 
-		for (let attempt = 1; ; attempt++) {
-			let retryAfter: string | null = null;
-			try {
-				const response = await call(path, { signal });
-				if (response.ok) {
-					const blob = await response.blob();
-					this.cache.tiles.set(path, blob);
-					// Gone from the view while the bytes came in: nobody will revoke a URL made now.
-					if (!signal.aborted) this.show(img, coords, blob);
-					return;
-				}
-				if (response.status === 404) {
-					this.cache.tiles.set(path, null);
-					this.show(img, coords, null);
-					return;
-				}
-				if (!isTransient(response.status)) return;
-				retryAfter = response.headers.get('Retry-After');
-			} catch (e) {
-				if (signal.aborted || e instanceof SignedOut) return;
-			}
-
-			if (attempt >= MAX_ATTEMPTS) return;
-			await sleep(retryDelayMillis(attempt, retryAfter), signal);
-			if (signal.aborted) return;
+		const blob = await askPatiently(
+			() => call(path, { signal }),
+			(response) => bytesOf(response),
+			signal
+		);
+		// Undefined after a failure that may pass, which is neither kept nor drawn as fog.
+		if (blob === undefined) {
+			if (!signal.aborted) this.missing.set(key(coords), () => void this.fetchTile(tile, coords, img, signal));
+			return;
 		}
+		this.cache.tiles.set(path, blob);
+		// Gone from the view while the bytes came in: nobody would revoke a URL made now.
+		if (!signal.aborted) this.show(img, coords, blob);
+	}
+
+	/** Asks again for the tiles in view whose answer never came, which nothing else does while the view stays. */
+	fetchMissing(): void {
+		const again = [...this.missing.values()];
+		this.missing.clear();
+		for (const fetch of again) fetch();
 	}
 
 	/** The tile's bytes, or null for ground that is not charted. */
@@ -111,18 +107,19 @@ class ChartLayer extends L.GridLayer {
 	private release(coords: L.Coords): void {
 		this.requests.get(key(coords))?.abort();
 		this.requests.delete(key(coords));
+		this.missing.delete(key(coords));
 		const url = this.urls.get(key(coords));
 		if (url) URL.revokeObjectURL(url);
 		this.urls.delete(key(coords));
 	}
 }
 
-export function chartLayer(masterId: number, meta: MapMeta, cache: ChartCache): L.GridLayer {
-	return new ChartLayer((t) => `/v1/web-client/masters/${masterId}/map/t/${t.level}/${t.x}/${t.y}.png`, meta, cache);
+export function chartLayer(masterId: number, meta: MapMeta, cache: ChartCache): ChartLayer {
+	return new ChartLayer((t) => picturePath(masterId, t, meta.worldMapVersion), meta, cache);
 }
 
 /** Where a species the master has seen lives, over the charted tiles. Uncharted ground stays empty. */
-export function habitatLayer(masterId: number, speciesId: number, meta: MapMeta, cache: ChartCache): L.GridLayer {
+export function habitatLayer(masterId: number, speciesId: number, meta: MapMeta, cache: ChartCache): ChartLayer {
 	const layer = new ChartLayer(
 		(t) => `/v1/web-client/masters/${masterId}/map/h/${speciesId}/${t.level}/${t.x}/${t.y}.png`,
 		meta,
@@ -131,107 +128,12 @@ export function habitatLayer(masterId: number, speciesId: number, meta: MapMeta,
 	return layer.setZIndex(2);
 }
 
-/** The named places of the tiles in view, as labels over the symbols the tiles already draw. */
-/** The names of the places the master has charted; a tap on one is [onPlace]'s. */
-export function placeLabels(
-	masterId: number,
-	map: L.Map,
-	meta: MapMeta,
-	cache: ChartCache,
-	onPlace: (place: Place) => void
-): L.LayerGroup {
-	const group = L.layerGroup();
-	const loaded = new Set<string>();
-	// Bumped at every zoom, so an answer for the level just left does not add its labels to the new one.
-	let generation = 0;
-
-	const show = (places: Place[]) => {
-		for (const place of places) {
-			if (!place.name) continue;
-			L.marker([place.y, place.x], {
-				icon: L.divIcon({ className: 'place-label', html: escape(place.name), iconSize: undefined })
-			})
-				.bindTooltip(place.tier ? `${place.name} · ${place.tier.toLowerCase()}` : place.name, { direction: 'top' })
-				.on('click', (e: L.LeafletMouseEvent) => {
-					L.DomEvent.stopPropagation(e);
-					onPlace(place);
-				})
-				.addTo(group);
-		}
-	};
-
-	const refresh = () => {
-		const current = generation;
-		const level = Math.min(Math.max(Math.round(-map.getZoom()), meta.minLevel), meta.maxLevel);
-		const span = meta.tileSize * 2 ** level;
-		const bounds = map.getBounds();
-
-		for (let x = Math.floor(bounds.getWest() / span); x <= Math.floor(bounds.getEast() / span); x++) {
-			for (let y = Math.floor(bounds.getSouth() / span); y <= Math.floor(bounds.getNorth() / span); y++) {
-				const tile = { level, x, y };
-				const id = `${level}/${x}/${y}`;
-				if (loaded.has(id) || !inWorld(tile, meta.tileSize, meta.worldWidthMetres, meta.worldHeightMetres)) continue;
-				loaded.add(id);
-
-				const known = cache.places.get(id);
-				if (known) {
-					show(known);
-					continue;
-				}
-
-				call(`/v1/web-client/masters/${masterId}/map/p/${id}.json`)
-					.then((r) => {
-						if (r.ok) return r.json() as Promise<Place[]>;
-						// Only a 404 is "no places here"; anything else is asked again at the next move.
-						if (r.status === 404) return [];
-						throw new Error(`Places of ${id}: ${r.status}`);
-					})
-					.then((places) => {
-						cache.places.set(id, places);
-						if (current === generation) show(places);
-					})
-					.catch(() => {
-						if (current === generation) loaded.delete(id);
-					});
-			}
-		}
-	};
-
-	// Labels are drawn per level, so a zoom, or charts that changed, starts them over: from the cache where it can.
-	const restart = () => {
-		generation++;
-		group.clearLayers();
-		loaded.clear();
-		refresh();
-	};
-
-	map.on('zoomend', restart);
-	map.on('moveend', refresh);
-	map.on('unload', cache.onClear(restart));
-	// The map may not have a view yet, and getBounds() throws until it has one.
-	map.whenReady(refresh);
-	return group;
-}
-
-/** Resolves after [millis], or at once when [signal] aborts. */
-function sleep(millis: number, signal: AbortSignal): Promise<void> {
-	return new Promise((resolve) => {
-		const timer = setTimeout(resolve, millis);
-		signal.addEventListener(
-			'abort',
-			() => {
-				clearTimeout(timer);
-				resolve();
-			},
-			{ once: true }
-		);
-	});
+/** The picture, null for ground that is not charted, or undefined for any other answer. */
+async function bytesOf(response: Response): Promise<Blob | null | undefined> {
+	if (response.ok) return response.blob();
+	return response.status === 404 ? null : undefined;
 }
 
 function key(coords: L.Coords): string {
 	return `${coords.z}/${coords.x}/${coords.y}`;
-}
-
-function escape(text: string): string {
-	return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }

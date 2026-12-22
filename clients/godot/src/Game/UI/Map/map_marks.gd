@@ -1,7 +1,7 @@
 class_name MapMarks
 extends Node
 
-## The marks a master has put on their own map, and how they like the map drawn - the hidden service kinds and the
+## The marks a master has put on their own map, and how they like the map drawn - the hidden kinds and the
 ## grid. Kept in the player's [code]Notebook[/code] on the server, so the web client shows and edits the same
 ## ones, and a change made there arrives here as it happens.
 ##
@@ -11,8 +11,8 @@ extends Node
 ## The set changed: added, renamed, removed - here or in the web client - or loaded for another master.
 signal marks_changed()
 
-## The hidden service kinds changed, here, in the web client, or loaded for another master.
-signal hidden_services_changed(kinds: Array[String])
+## The hidden kinds changed, here, in the web client, or loaded for another master.
+signal hidden_kinds_changed(kinds: Array[String])
 
 ## Whether the grid is drawn changed.
 signal grid_overlay_changed(on: bool)
@@ -28,7 +28,7 @@ const ICONS: Array[String] = ["pin", "star", "danger", "treasure", "camp", "reso
 @export var notebook: Notebook
 
 var _marks: Array[Dictionary] = []
-var _hidden_services: Array[String] = []
+var _hidden_kinds: Array[String] = []
 var _grid_overlay := false
 
 
@@ -42,13 +42,14 @@ func watch() -> void:
 	notebook.watch(PREFS)
 
 
-## The service kinds switched off in the legend. Empty - everything shown - for a master who never touched it.
-func hidden_services() -> Array[String]:
-	return _hidden_services
+## What is switched off in the legend, see [member MapView.hidden_kinds]. Empty - everything shown - for a master who
+## never touched it.
+func hidden_kinds() -> Array[String]:
+	return _hidden_kinds
 
 
-func set_hidden_services(kinds: Array[String]) -> void:
-	if kinds == _hidden_services:
+func set_hidden_kinds(kinds: Array[String]) -> void:
+	if kinds == _hidden_kinds:
 		return
 	_write_prefs(kinds, _grid_overlay)
 
@@ -59,12 +60,12 @@ func grid_overlay() -> bool:
 
 func set_grid_overlay(on: bool) -> void:
 	if on != _grid_overlay:
-		_write_prefs(_hidden_services, on)
+		_write_prefs(_hidden_kinds, on)
 
 
 ## Every mark, as [code]{key, revision, name, x, y, icon, note}[/code] with the position in world metres.
 ##
-## The same [code]x[/code]/[code]y[/code] shape [MapView] gets from [method MapSource.places_of], so one drawing
+## The same [code]x[/code]/[code]y[/code] shape [MapView] gets from [method MapSource.places_at], so one drawing
 ## path can take both.
 func all() -> Array[Dictionary]:
 	return _marks
@@ -174,9 +175,9 @@ func _read_prefs() -> void:
 		for kind in kinds:
 			if kind is String and kind not in hidden:
 				hidden.append(kind)
-	if hidden != _hidden_services:
-		_hidden_services = hidden
-		hidden_services_changed.emit(_hidden_services)
+	if hidden != _hidden_kinds:
+		_hidden_kinds = hidden
+		hidden_kinds_changed.emit(_hidden_kinds)
 
 	var grid := bool(prefs.get("gridOverlay", false))
 	if grid != _grid_overlay:

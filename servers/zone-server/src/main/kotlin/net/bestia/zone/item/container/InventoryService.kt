@@ -18,6 +18,7 @@ import net.bestia.zone.item.persistence.ItemInstanceRepository
 import net.bestia.zone.item.persistence.findByIdOrThrow
 import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.beans.factory.ObjectProvider
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -45,9 +46,10 @@ class InventoryService(
   private val itemStats: ItemStatCatalog,
   // A provider, because some slices that keep such rows sit above `item` and use this service themselves.
   private val dependents: ObjectProvider<ItemInstanceDependents>,
+  events: ApplicationEventPublisher,
   gameLog: GameLog = GameLog.SILENT,
 ) {
-  private val movements = ItemMovements(gameLog)
+  private val movements = ItemMovements(gameLog, events)
 
   /**
    * Adds an item directly to a master's container (e.g. during DB seeding). Does not touch any ECS
@@ -769,6 +771,7 @@ class InventoryService(
   private fun logBetweenOwnHolders(masterId: Long, from: ItemHolder, to: ItemHolder, goods: Goods) {
     if (from.isStorage) movements.gained(masterId, listOf(goods), note = "from $from")
     if (to.isStorage) movements.lost(masterId, listOf(goods), note = "into $to")
+    if (!from.isStorage && !to.isStorage) movements.movedBetweenBags(masterId, goods)
   }
 
   private val ItemHolder.isStorage: Boolean

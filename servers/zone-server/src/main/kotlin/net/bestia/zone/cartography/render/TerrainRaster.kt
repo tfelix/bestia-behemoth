@@ -19,7 +19,7 @@ import kotlin.math.min
  * ### The halo
  *
  * The grid is [HALO] pixels larger than the viewport on every side, and the width is set by the widest thing
- * that reads a neighbour rather than by the commonest. Relief and the biome blend want one pixel;
+ * that reads a neighbour rather than by the commonest. Contours want two pixels;
  * [Coastline] runs a distance transform and rules lines out to [Coastline.REACH_PIXELS], so it wants that
  * many. A pixel whose true distance to the shore is within reach has its nearest shore pixel within reach as
  * well, so a halo of that width makes the transform exact for every distance the drawing can use - and a
@@ -39,15 +39,19 @@ import kotlin.math.min
  * shore here is the zero crossing of [shore], so it resolves at whatever zoom asks.
  *
  * The biome raster is still what colours the land, but as a *bilinear blend of its neighbours' tones*
- * rather than a nearest lookup, so an ecotone reads as a gradient instead of a cell wall. Water cells are
+ * rather than a nearest lookup, read where [CoverWarp] says, so an ecotone reads as a wandering gradient instead of
+ * a cell wall. Water cells are
  * dropped from that blend and the weights renormalised - otherwise every coastal pixel is a quarter sea
  * colour and the whole coast goes muddy, which is the one thing the crisp [shore] contour exists to avoid.
  */
-class TerrainRaster private constructor(
+class TerrainRaster internal constructor(
   val width: Int,
   val height: Int,
 
-  /** The ground a chunk builds, in metres: base heightfield plus every height feature. NaN outside the world. */
+  /** The base heightfield, before any feature is stamped on it, in metres. NaN outside the world. */
+  val base: DoubleArray,
+
+  /** The ground a chunk builds, in metres: [base] plus every height feature. NaN outside the world. */
   val ground: DoubleArray,
 
   /**
@@ -58,13 +62,11 @@ class TerrainRaster private constructor(
    * [WaterInk], which strokes each at its own width: most channels are a few metres across, so sampled here
    * at pixel centres they would come out as a dotted line at every zoom but the closest.
    *
-   * [Coastline] seeds its distance transform on this field's sign changes. A raster lake's level is constant
-   * per kilometre cell, as the chunks read it, so where its water stands above the ground of the next cell the
-   * shore runs straight along the cell edge - on the map because it does in the world.
+   * [Coastline] seeds its distance transform on this field's sign changes.
    */
   val shore: DoubleArray,
 
-  /** Biome tint per pixel, already blended and already washed with ice. */
+  /** Biome tint per pixel, already blended and already washed with ice. Left at zero in the halo. */
   val landTone: IntArray
 ) {
 
@@ -97,11 +99,14 @@ class TerrainRaster private constructor(
       val h = view.heightPx + 2 * HALO
       val n = w * h
 
+      val base = DoubleArray(n)
       val ground = DoubleArray(n)
       val shore = DoubleArray(n)
       val landTone = IntArray(n)
 
       val elevation = inputs.elevation
+      val warp = CoverWarpField(inputs.seed, view.bounds.expanded(view.metresPerPixel), view.metresPerPixel)
+      val cover = DoubleArray(2)
 
       for (blockY in 0 until h step BLOCK_PIXELS) {
         val endY = min(blockY + BLOCK_PIXELS, h)
@@ -116,25 +121,33 @@ class TerrainRaster private constructor(
               val i = py * w + px
 
               if (inRange(elevation, worldX, worldY)) {
-                val g = water.groundAt(worldX, worldY)
+                base[i] = inputs.baseHeight.heightAt(worldX, worldY)
+                val g = water.groundAt(worldX, worldY, base[i])
                 ground[i] = g
                 shore[i] = water.levelAt(worldX, worldY) - g
               } else {
+                base[i] = Double.NaN
                 ground[i] = Double.NaN
                 shore[i] = NO_DATA_SHORE
               }
 
+              if (px - HALO !in 0 until view.widthPx || py - HALO !in 0 until view.heightPx) continue
+
+              warp.at(worldX, worldY, cover)
               landTone[i] = palette.landTone(
-                blendedBiomeTone(inputs, palette, worldX, worldY),
-                sampleOrZero(inputs.canopyCover, worldX, worldY),
-                sampleOrZero(inputs.iceThickness, worldX, worldY)
+                blendedBiomeTone(inputs, palette, cover[0], cover[1])
+                  // The bent lookup can end among water cells, which have no land tone, where the point itself does not.
+                  ?: blendedBiomeTone(inputs, palette, worldX, worldY)
+                  ?: palette.biomeTone(Biome.GRASSLAND),
+                sampleOrZero(inputs.canopyCover, cover[0], cover[1]),
+                sampleOrZero(inputs.iceThickness, cover[0], cover[1])
               )
             }
           }
         }
       }
 
-      return TerrainRaster(w, h, ground, shore, landTone)
+      return TerrainRaster(w, h, base, ground, shore, landTone)
     }
 
     /** World bounds of the pixel centres from ([x0], [y0]) to ([x1], [y1]), and half a pixel round them. */
@@ -153,14 +166,14 @@ class TerrainRaster private constructor(
      *
      * Interpolating the *colour* is legitimate where interpolating the ordinal is not: the result is a
      * tone between two land covers, which is what an ecotone looks like, rather than an ordinal that
-     * denotes a third biome nobody classified.
+     * denotes a third biome nobody classified. Null where all four cells are water.
      */
     private fun blendedBiomeTone(
       inputs: TileInputs,
       palette: AtlasPalette,
       worldX: Double,
       worldY: Double
-    ): Int {
+    ): Int? {
       val layer = inputs.biome
       val metresPerCell = layer.region.resolution.metresPerCell
 
@@ -198,7 +211,7 @@ class TerrainRaster private constructor(
         }
       }
 
-      if (total <= 0.0) return palette.biomeTone(Biome.GRASSLAND)
+      if (total <= 0.0) return null
 
       val inv = 1.0 / total
       return (((r * inv).toInt() and 0xFF) shl 16) or

@@ -3,7 +3,7 @@ package net.bestia.zone.cartography.render
 /**
  * What a point a player can *use* is drawn as on their map: somewhere to buy, sleep, pray or come back to life.
  *
- * Sent as the enum name, for the reason `MapTileService.Place.poi` is: the set is closed and hand-authored, so
+ * Sent as the enum name, for the reason `MapPlace.poi` is: the set is closed and hand-authored, so
  * the client can translate it, but only if it is told which kind rather than handed an English word.
  *
  * ### A decision per trade, not a default

@@ -184,6 +184,8 @@ FEATURE_SEAL,Seal,Siegel
 FEATURE_ROADSIDE_INN,Roadside Inn,Rasthaus
 FEATURE_VOLCANIC_VENT,Volcano,Vulkan
 FEATURE_WOUND,The Wound,Die Wunde
+FEATURE_LAVA_POOL,Lava Pool,Lavabecken
+FEATURE_POI,Curiosity,Kuriosität
 SERVICE_MERCHANT,Merchant,Händler
 SERVICE_MARKET,Market,Markt
 SERVICE_INN,Inn,Gasthaus
@@ -1162,7 +1164,17 @@ MAP_HOVER_BESTIA,Your Bestia,Deine Bestia
 MAP_HOVER_GUILD,Guild member,Gildenmitglied
 MAP_HOVER_OPEN,Open now,Jetzt geöffnet
 MAP_HOVER_CLOSED,Closed now,Jetzt geschlossen
-MAP_HOVER_SERVICES,%d services in view,%d Dienste in Sicht
+MAP_HOVER_SERVICES,%d services,%d Dienste
+MAP_HOVER_GROUP,%s ×%d,%s ×%d
+MAP_HOVER_GROUP_OPEN,%d open now,%d jetzt geöffnet
+MAP_GROUP_MORE,and %d more further away,und %d weitere in größerer Entfernung
+MAP_AREA_WAR_ZONE,War Zone,Kriegsgebiet
+MAP_AREA_PROTECTED_ZONE,Protected Ground,Geschütztes Gebiet
+MAP_AREA_TREASURE,Your treasure map points here,Hierhin weist deine Schatzkarte
+MAP_SITES_BUILT,Buildings,Bauwerke
+MAP_SITES_SACRED,Shrines and curiosities,Schreine und Kuriositäten
+MAP_SITES_REMAINS,Ruins and graves,Ruinen und Gräber
+MAP_SITES_NATURE,Natural dangers,Naturgefahren
 MAP_HELP,drag: pan · wheel: zoom · right-click: details · double-click: go · R: route · G: grid,Ziehen: verschieben · Rad: zoomen · Rechtsklick: Details · Doppelklick: hingehen · R: Route · G: Gitter
 MAP_ROUTE,Route,Route
 MAP_ROUTE_TIP,Plan a route: each click adds a stop (R),Route planen: Jeder Klick fügt einen Halt hinzu (R)

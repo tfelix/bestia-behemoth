@@ -146,7 +146,8 @@ class PlanStyle(
   }
 
   private fun streets(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
-    g.color = WaterInk.rgba(palette.street, STREET_ALPHA)
+    // Opaque, or every crossing would show as a brighter blot where two streets lie over each other.
+    g.color = WaterInk.rgba(palette.street, 1.0)
 
     for (feature in features) {
       if (feature.kind != FeatureKind.STREET || feature !is PolylineFeature) continue
@@ -306,7 +307,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 15
+    const val VERSION = 16
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
@@ -331,7 +332,6 @@ class PlanStyle(
 
     private const val ROAD_CASING_PIXELS = 1.0f
     private const val ROAD_CASING_ALPHA = 0.7
-    private const val STREET_ALPHA = 0.9
     private const val WALL_ALPHA = 0.95
 
     private const val MIN_STREET_PIXELS = 1.4

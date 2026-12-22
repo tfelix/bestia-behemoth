@@ -1,6 +1,4 @@
-import type { Place } from '#lib/api/model.ts';
-
-/** How long a tile or a place list is trusted without asking again. Charting also clears it at once, see [ChartCache.clear]. */
+/** How long a tile is trusted without asking again. Charting also clears it at once, see [ChartCache.clear]. */
 const TTL_MILLIS = 120_000;
 
 /** Entries, not bytes: a tile is tens of kilobytes, so this stays in the low tens of megabytes. */
@@ -50,7 +48,7 @@ export class TtlMap<V> {
 }
 
 /**
- * What the map has already asked the api-server this visit, so that zooming out and back in, or panning over
+ * The pictures the map has already asked the api-server for this visit, so that zooming out and back in, or panning over
  * ground just left, does not spend the account's request budget again. A tile is the bytes, or null for ground
  * that is not charted (a 404); a failure is never stored.
  *
@@ -59,18 +57,15 @@ export class TtlMap<V> {
  */
 export class ChartCache {
 	readonly tiles: TtlMap<Blob | null>;
-	readonly places: TtlMap<Place[]>;
 	private readonly listeners = new Set<() => void>();
 
 	constructor(ttlMillis = TTL_MILLIS, capacity = CAPACITY, now: () => number = Date.now) {
 		this.tiles = new TtlMap(ttlMillis, capacity, now);
-		this.places = new TtlMap(ttlMillis, capacity, now);
 	}
 
 	/** Forgets everything and tells the subscribers, which draw again from the server. */
 	clear(): void {
 		this.tiles.clear();
-		this.places.clear();
 		for (const listener of [...this.listeners]) listener();
 	}
 

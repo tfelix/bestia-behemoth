@@ -51,6 +51,9 @@ class ChartServiceTest {
   private lateinit var chartService: ChartService
 
   @Autowired
+  private lateinit var chartedGround: ChartedGround
+
+  @Autowired
   private lateinit var inventoryService: InventoryService
 
   @Autowired
@@ -232,6 +235,19 @@ class ChartServiceTest {
 
     assertFalse(chartService.inventoryCoverage(master.id).contains(30_000.0, 30_000.0))
     assertNotNull(mapChartRepository.findByItemInstanceId(chart.uniqueId), "the stale chart was thrown away")
+  }
+
+  @Test
+  fun `the map follows a chart out of the bag and back into it at once`() {
+    val master = givenMaster()
+    val chart = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 40_000.0, 40_000.0, 1_000.0))
+    assertTrue(chartedGround.of(master.id).contains(40_000.0, 40_000.0))
+
+    inventoryService.removeOneFromOwner(master.id, null, chart.item.id, 1, chart.uniqueId)
+    assertFalse(chartedGround.of(master.id).contains(40_000.0, 40_000.0), "a chart given away still shows its ground")
+
+    inventoryService.grantToOwner(master.id, null, chart.item.id, 1, chart.uniqueId)
+    assertTrue(chartedGround.of(master.id).contains(40_000.0, 40_000.0), "a chart received shows nothing")
   }
 
   /** Blanks in the master's bag, read off the container so a spent stack simply reports zero. */
