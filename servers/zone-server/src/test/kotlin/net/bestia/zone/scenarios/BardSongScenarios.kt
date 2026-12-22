@@ -18,7 +18,6 @@ import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.battle.gear.WeaponType
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -90,9 +89,6 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var inventoryService: InventoryService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   @Autowired
   private lateinit var visibility: EntityVisibility
@@ -230,7 +226,7 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     await {
       SONG_FIELDS.forEach { assertFalse(has(bard(), it), "$it still plays") }
     }
-    awaitReady(skillId("M_BATTLE_HYMN"))
+    clearCooldowns(bard())
     client.clearMessages()
     cast("M_BATTLE_HYMN")
 
@@ -275,10 +271,6 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       get(id, Stamina::class)!!.apply { current = max }
     }
     client.sendMessage(ActivateSkillCMSG(accountId, skillId, SKILLS.toMap().getValue(identifier), positionOf(bard()), bard()))
-  }
-
-  private fun awaitReady(skillId: Long) {
-    await { assertTrue(world.read { cooldowns.isReady(this, bard(), skillId) }) }
   }
 
   private fun equipLute() {

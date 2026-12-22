@@ -19,7 +19,6 @@ import net.bestia.zone.battle.gear.WeaponType
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -91,9 +90,6 @@ class HunterArcherScenarios : BestiaNoSocketScenario(autoClientConnect = false) 
 
   @Autowired
   private lateinit var statusEffects: StatusEffectService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   @Autowired
   private lateinit var visibility: EntityVisibility
@@ -246,7 +242,7 @@ class HunterArcherScenarios : BestiaNoSocketScenario(autoClientConnect = false) 
     val target = blobs.first()
     client.sendMessage(SetQuiverCMSG(accountId, emptyList()))
     await { assertTrue(world.read { getOrThrow(hunter(), Equipment::class).getQuiver().isEmpty() }) }
-    awaitReady(skillId("M_DOUBLE_STRAFE"))
+    clearCooldowns(hunter())
     client.clearMessages()
 
     cast("M_DOUBLE_STRAFE", target = target)
@@ -296,10 +292,6 @@ class HunterArcherScenarios : BestiaNoSocketScenario(autoClientConnect = false) 
     await { refusal = assertNotNull(client.tryGetLastReceived(OperationErrorSMSG::class)) }
 
     return refusal!!.code
-  }
-
-  private fun awaitReady(skillId: Long) {
-    await { assertTrue(world.read { cooldowns.isReady(this, hunter(), skillId) }) }
   }
 
   private fun equip(identifier: String, itemId: Long) {

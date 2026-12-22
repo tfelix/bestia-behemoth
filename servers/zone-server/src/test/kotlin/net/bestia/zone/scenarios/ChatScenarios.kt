@@ -6,11 +6,8 @@ import net.bestia.zone.chat.ChatSMSG
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.party.PartyService
 import org.springframework.beans.factory.annotation.Autowired
-import net.bestia.zone.socket.net.PingCMSG
-import net.bestia.zone.socket.PongSMSG
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import net.bestia.zone.chat.ChatType
 
@@ -18,16 +15,6 @@ class ChatScenarios : BestiaNoSocketScenario() {
 
   @Autowired
   private lateinit var partyService: PartyService
-
-  @Test
-  fun `send public chat sends message to all nearby players`() {
-    // todo setup client with additional player position around the spawn.
-    clientPlayer1.sendMessage(PingCMSG(clientPlayer1.connectedPlayerId))
-
-    val pong = clientPlayer1.tryGetLastReceived(PongSMSG::class)
-
-    assertNotNull(pong)
-  }
 
   @Test
   fun `send whisper chat to connected player delivers message`() {

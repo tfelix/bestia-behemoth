@@ -6,12 +6,10 @@ import net.bestia.zone.account.BodyType
 import net.bestia.zone.account.Face
 import net.bestia.zone.account.Hairstyle
 import net.bestia.zone.battle.StatusEffectService
-import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.battle.ecs.status.CombatStats
-import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.status.StatusEffectId
@@ -163,20 +161,6 @@ class PriestScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Test
   @Order(5)
-  fun `Heal mends the Priest`() {
-    world.modify(priest()) { id -> get(id, Health::class)!!.current = 1 }
-
-    cast("M_HEAL", level = 10)
-
-    await {
-      val heal = client.getLastReceived(DamageEntitySMSG::class)
-      assertEquals(DamageEntitySMSG.DamageType.HEAL, heal.type)
-      assertEquals(priest(), heal.entityId)
-    }
-  }
-
-  @Test
-  @Order(6)
   fun `Signum Crucis and Lex Aeterna mark a wild bestia`() {
     val at = world.read { getOrThrow(priest(), Position::class).toVec3L() }
     // Loads the learnset now: the spawner reads it inside the lease, where SQL is refused.

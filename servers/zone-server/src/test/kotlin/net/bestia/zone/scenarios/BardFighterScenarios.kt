@@ -18,7 +18,6 @@ import net.bestia.zone.battle.gear.WeaponType
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -85,9 +84,6 @@ class BardFighterScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var inventoryService: InventoryService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   @Autowired
   private lateinit var visibility: EntityVisibility
@@ -230,7 +226,7 @@ class BardFighterScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   @Test
   @Order(8)
   fun `with a lute in hand Hobbling Lash is refused`() {
-    awaitReady(skillId("M_HOBBLING_LASH"))
+    clearCooldowns(bard())
     client.clearMessages()
 
     cast("M_HOBBLING_LASH", target = blobs.first())
@@ -264,10 +260,6 @@ class BardFighterScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     await { refusal = assertNotNull(client.tryGetLastReceived(OperationErrorSMSG::class)) }
 
     return refusal!!.code
-  }
-
-  private fun awaitReady(skillId: Long) {
-    await { assertTrue(world.read { cooldowns.isReady(this, bard(), skillId) }) }
   }
 
   private fun equip(identifier: String, itemId: Long) {
