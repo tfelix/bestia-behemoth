@@ -17,6 +17,7 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.Pong] = _ => new Pong(),
       [Envelope.MessageOneofCase.Master] = e => Master.MasterSMSG.FromProto(e.Master),
       [Envelope.MessageOneofCase.DamageEntity] = e => Entity.DamageEntitySMSG.FromProto(e.DamageEntity),
+      [Envelope.MessageOneofCase.SkillFx] = e => Entity.SkillFxSMSG.FromProto(e.SkillFx),
       [Envelope.MessageOneofCase.Self] = e => Master.SelfSMSG.FromProto(e.Self),
       [Envelope.MessageOneofCase.OwnedBestias] = e => Master.OwnedBestiasSMSG.FromProto(e.OwnedBestias),
       [Envelope.MessageOneofCase.BestiaActivity] = e => Master.BestiaActivitySMSG.FromProto(e.BestiaActivity),

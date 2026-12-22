@@ -71,6 +71,9 @@ data class SkillMechanics(
   /** Each channel tick strikes one random tile of the area instead of all of it. */
   val pillars: Boolean = false,
 
+  /** An area's burst lands as one hit per skill level, as a bolt does. The damage is the same in total. */
+  val hitPerLevel: Boolean = false,
+
   /** Percent chance the impact sets the ground alight. */
   val igniteChance: Int = 0,
 

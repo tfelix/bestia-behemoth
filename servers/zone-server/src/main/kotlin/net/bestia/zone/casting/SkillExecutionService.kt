@@ -3,6 +3,7 @@ package net.bestia.zone.casting
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.battle.damage.HitForm
 import net.bestia.zone.battle.damage.HitKind
+import net.bestia.zone.battle.damage.SkillFxSMSG
 import net.bestia.zone.skill.SkillTargetType
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Stamina
@@ -255,6 +256,8 @@ class SkillExecutionService(
       // skill that hides its own caster is not undone by its own cast.
       if (strategy.isReportedAsAction) actionReactions.notifyActed(world, casterId, EntityAction.CAST)
       world.get(casterId, Facing::class)?.turnTowards(ctx.battle.attacker.position, ctx.aimedAt)
+      // Ahead of the script, so a dash is drawn from where it began and the effect precedes its damage.
+      showResolved(world, strategy, ctx)
       val result = strategy.execute(ctx)
       if (paid) cooldowns.start(world, casterId, skill.id, cost.cooldownSeconds)
       if (paid) plagiarism?.onCast(world, casterId, skill.id, skillLevel)
@@ -304,6 +307,24 @@ class SkillExecutionService(
     val stamina = world.get(casterId, Stamina::class)?.current ?: Int.MAX_VALUE
 
     return mana >= cost.manaCost && stamina >= reducedStamina(world, casterId, cost)
+  }
+
+  private fun showResolved(world: World, strategy: SkillStrategy, ctx: SkillContext) {
+    val target = strategy.landsOn(ctx)
+    val isAroundCaster = ctx.skill.mechanics.selfCentred || target == ctx.casterId
+
+    messages?.sendToObserversOf(
+      world,
+      ctx.casterId,
+      SkillFxSMSG(
+        sourceEntityId = ctx.casterId,
+        skillId = ctx.skillId,
+        skillLevel = ctx.skillLevel,
+        targetEntityId = target,
+        at = if (isAroundCaster) ctx.battle.attacker.position else ctx.aimedAt,
+        moment = SkillFxSMSG.Moment.RESOLVED,
+      )
+    )
   }
 
   /**

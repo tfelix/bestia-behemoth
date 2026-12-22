@@ -37,12 +37,14 @@ data class DamageEntitySMSG(
   }
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
+    // The client splits the damage evenly over the hits. More hits than damage would show zeros.
+    val shownHits = div.coerceAtMost(damage.coerceAtLeast(1))
     val damageEntitySMSG = DamageEntitySMSGProto.DamageEntitySMSG.newBuilder()
       .setEntityId(entityId)
       .setSourceEntityId(sourceEntityId)
       .setAttackId(attackId)
       .setDamage(damage)
-      .setDiv(div)
+      .setDiv(shownHits)
       .setSkillLevel(skillLevel)
       .setType(mapDamageTypeToProto(type))
       .setProjectileItemId(projectileItemId.toInt())

@@ -308,10 +308,16 @@ class RecordingSkillWorld(
 
   override fun stationNear(around: Vec3L, kind: StaticEntityKind): EntityId? = stations[kind]
 
-  override fun spawnAreaEffect(centre: Vec3L, visualId: Long, effect: AreaEffect): EntityId {
+  override fun spawnAreaEffect(centre: Vec3L, visualId: Long?, effect: AreaEffect): EntityId {
     spawnedAreaEffects += SpawnedAreaEffect(centre, visualId, effect)
 
     return spawnedAreaEffects.size.toLong()
+  }
+
+  val shownStrikes = mutableListOf<Vec3L>()
+
+  override fun showStrike(at: Vec3L) {
+    shownStrikes += at
   }
 
   /** What a script asked to set light to, so `Ember`'s two separate effects can be told apart in a test. */
@@ -780,7 +786,7 @@ class RecordingSkillWorld(
     return tracks
   }
 
-  data class SpawnedAreaEffect(val centre: Vec3L, val visualId: Long, val effect: AreaEffect)
+  data class SpawnedAreaEffect(val centre: Vec3L, val visualId: Long?, val effect: AreaEffect)
 
   data class AppliedEffect(
     val targetEntityId: EntityId,

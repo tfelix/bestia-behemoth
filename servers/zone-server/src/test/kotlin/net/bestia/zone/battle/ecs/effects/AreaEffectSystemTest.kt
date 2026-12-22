@@ -7,7 +7,10 @@ import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ecs.status.Nature
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import net.bestia.zone.aoi.EntityAOIService
+import net.bestia.zone.battle.damage.DamageEntitySMSG
+import net.bestia.zone.battle.damage.SkillFxSMSG
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.status.CombatStats
@@ -28,6 +31,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import net.bestia.zone.ecs.core.EcsWorld
+import kotlin.math.abs
 
 class AreaEffectSystemTest {
 
@@ -56,7 +60,7 @@ class AreaEffectSystemTest {
     return id
   }
 
-  private fun emberAt(center: Vec3L, caster: EntityId = CASTER_ID): EntityId {
+  private fun emberAt(center: Vec3L, caster: EntityId = CASTER_ID, hitsPerTick: Int = 1): EntityId {
     val id = world.createEntity { entityId ->
       add(entityId, Position.fromVec3(center))
       add(
@@ -68,7 +72,8 @@ class AreaEffectSystemTest {
           radiusTiles = 1,
           damagePerTick = DAMAGE_PER_TICK,
           tickIntervalSeconds = TICK_INTERVAL,
-          durationSeconds = DURATION
+          durationSeconds = DURATION,
+          hitsPerTick = hitsPerTick
         )
       )
     }
@@ -328,6 +333,64 @@ class AreaEffectSystemTest {
     world.tick(TICK_INTERVAL)
 
     assertEquals(2 * DAMAGE_PER_TICK, stagedDamage(victim))
+  }
+
+  @Test
+  fun `every random strike is shown where it lands, the last one too`() {
+    val shown = mutableListOf<SkillFxSMSG>()
+    val storm = patchAt(CENTER, AreaMechanics(strikeRadiusTiles = 1), radius = 2)
+    var isSeen = true
+    every { outMessageProcessor.sendToObserversOf(world, storm, capture(shown)) } answers {
+      isSeen = isSeen && world.isAlive(storm)
+    }
+
+    repeat(4) { world.tick(TICK_INTERVAL) }
+
+    assertFalse(world.isAlive(storm))
+    assertEquals(3, shown.size)
+    assertTrue(isSeen, "nobody is told about an area that is gone")
+    assertTrue(shown.all { it.moment == SkillFxSMSG.Moment.STRUCK && it.skillId == SKILL_ID })
+    assertTrue(shown.all { abs(it.at.x - CENTER.x) <= 2 && abs(it.at.y - CENTER.y) <= 2 })
+  }
+
+  @Test
+  fun `a strike hits whoever stands where it is shown`() {
+    val shown = mutableListOf<SkillFxSMSG>()
+    val storm = patchAt(CENTER, AreaMechanics(strikeRadiusTiles = 1), radius = 2)
+    every { outMessageProcessor.sendToObserversOf(world, storm, capture(shown)) } returns Unit
+    val victims = (-4L..4L).flatMap { dx -> (-4L..4L).map { dy -> Vec3L(CENTER.x + dx, CENTER.y + dy, CENTER.z) } }
+      .associateWith { victimAt(it) }
+
+    world.tick(TICK_INTERVAL)
+
+    val at = shown.single().at
+    victims.forEach { (tile, victim) ->
+      val isStruck = abs(tile.x - at.x) <= 1 && abs(tile.y - at.y) <= 1
+      assertEquals(if (isStruck) DAMAGE_PER_TICK else 0, stagedDamage(victim), "at $tile, struck at $at")
+    }
+  }
+
+  @Test
+  fun `an area that covers all of its ground shows no strikes`() {
+    victimAt(CENTER)
+    emberAt(CENTER)
+
+    world.tick(TICK_INTERVAL)
+
+    verify(exactly = 0) { outMessageProcessor.sendToObserversOf(any(), any(), ofType<SkillFxSMSG>()) }
+  }
+
+  @Test
+  fun `a tick of several hits is staged once and shown as that many`() {
+    val shown = mutableListOf<DamageEntitySMSG>()
+    val victim = victimAt(CENTER)
+    every { outMessageProcessor.sendToObserversOf(world, victim, capture(shown)) } returns Unit
+    emberAt(CENTER, hitsPerTick = 5)
+
+    world.tick(TICK_INTERVAL)
+
+    assertEquals(DAMAGE_PER_TICK, stagedDamage(victim))
+    assertEquals(5, shown.single().div)
   }
 
   @Test

@@ -27,6 +27,15 @@ fun Damage.weighedTo(amount: Int): Damage {
   }
 }
 
+/** The same blow as the sum of [hits]. Only a blow is split: a heal, a miss and true damage come back unchanged. */
+fun Damage.splitInto(hits: Int): Damage {
+  return when (this) {
+    is HitDamage -> copy(hits = hits)
+    is CriticalHit -> copy(hits = hits)
+    is Heal, is TrueDamage, Miss, Blocked -> this
+  }
+}
+
 /**
  * Normal hit damage.
  */

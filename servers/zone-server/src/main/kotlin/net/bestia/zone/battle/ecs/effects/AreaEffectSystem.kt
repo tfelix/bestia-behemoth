@@ -14,6 +14,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.Sides
 import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.damage.DamageGate
+import net.bestia.zone.battle.damage.SkillFxSMSG
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
@@ -259,6 +260,8 @@ class AreaEffectSystem(
     // in the same tick each create their own IncomingDamage component and lose one of them. Inside a deferred
     // block structural changes apply immediately, making the get-or-create below sound.
     world.defer {
+      if (strike != null) showStrike(world, effectEntityId, effect, strike)
+
       for (victimId in inside) {
         if (victimId == effectEntityId) continue
         if (!world.isAlive(victimId)) continue
@@ -313,7 +316,7 @@ class AreaEffectSystem(
             entityId = victimId,
             sourceEntityId = effect.casterId,
             attackId = effect.skillId.toInt(),
-            div = 1,
+            div = effect.hitsPerTick,
             damage = dealt,
             skillLevel = effect.skillLevel,
             type = DamageEntitySMSG.DamageType.NORMAL
@@ -321,6 +324,22 @@ class AreaEffectSystem(
         )
       }
     }
+  }
+
+  /** Told to who sees the area, since its caster may be gone by now. */
+  private fun showStrike(world: World, effectEntityId: EntityId, effect: AreaEffect, at: Vec3L) {
+    outMessageProcessor.sendToObserversOf(
+      world,
+      effectEntityId,
+      SkillFxSMSG(
+        sourceEntityId = effect.casterId,
+        skillId = effect.skillId,
+        skillLevel = effect.skillLevel,
+        targetEntityId = null,
+        at = at,
+        moment = SkillFxSMSG.Moment.STRUCK,
+      )
+    )
   }
 
   /** An area with lifesteal heals its caster for its share of what a tick dealt, while the caster still lives. */

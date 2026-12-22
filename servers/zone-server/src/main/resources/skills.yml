@@ -76,7 +76,9 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      [i]A spark leaps from the fingertips, swells into a spear of flame and bursts against its target in a gout of heat.[/i]
+      [i]The sky above the target glows, and spears of flame drop out of it one after another, each bursting in a gout of heat.[/i]
+
+      Drops one bolt per level out of the sky onto a foe. The damage is their total:
 
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -1797,7 +1799,9 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      [i]Frost gathers on the fingertips and leaves them as one shard of ice, whistling as it flies.[/i]
+      [i]Frost gathers high above the target and comes down as shards of ice, whistling as they fall.[/i]
+
+      Drops one bolt per level out of the sky onto a foe. The damage is their total:
 
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -1818,7 +1822,9 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      [i]The air tightens, every hair stands on end, and a white crack of lightning drops onto the target.[/i]
+      [i]The air tightens, every hair stands on end, and white cracks of lightning drop onto the target, one on the heels of the other.[/i]
+
+      Lightning out of the sky strikes a foe once per level. The damage is the total:
 
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -1839,7 +1845,9 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      [i]Stone remembers being a mountain. For a heartbeat it rises under the target as a jagged spar.[/i]
+      [i]Stone remembers being a mountain. For a heartbeat it rises under the target in jagged spars.[/i]
+
+      Drives one spike per level out of the ground under a foe. The damage is their total:
 
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -4709,8 +4717,9 @@ skills:
     aoeRadius: 2.0
     mechanics:
       igniteChance: 35
+      hitPerLevel: true
     description: |-
-      [i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
+      [i]Roaring as it falls out of the sky, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
       35% chance to set the ground alight at the centre.

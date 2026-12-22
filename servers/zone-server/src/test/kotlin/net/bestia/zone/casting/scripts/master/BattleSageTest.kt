@@ -84,6 +84,7 @@ class BattleSageTest {
 
     LandProtector().execute(ctx)
 
+    assertEquals(35L, world.spawnedAreaEffects.single().visualId)
     val zone = world.spawnedAreaEffects.single().effect
     assertTrue(zone.mechanics.blocksGroundSpells)
     assertEquals(5L, zone.radiusTiles)

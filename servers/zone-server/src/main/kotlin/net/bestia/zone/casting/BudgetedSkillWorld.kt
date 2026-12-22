@@ -31,6 +31,7 @@ import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.damage.DamageGate
 import net.bestia.zone.battle.damage.Heal
 import net.bestia.zone.battle.damage.Miss
+import net.bestia.zone.battle.damage.SkillFxSMSG
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.status.RemovalReason
@@ -138,10 +139,27 @@ class BudgetedSkillWorld(
     return services.structures.stationNear(world, around, kind)
   }
 
-  override fun spawnAreaEffect(centre: Vec3L, visualId: Long, effect: AreaEffect): EntityId {
+  override fun spawnAreaEffect(centre: Vec3L, visualId: Long?, effect: AreaEffect): EntityId {
     budget.charge(SPAWN_OPS)
 
     return services.areaEffectSpawner.spawn(world, centre, visualId, effect)
+  }
+
+  override fun showStrike(at: Vec3L) {
+    budget.charge()
+
+    services.messages.sendToObserversOf(
+      world,
+      casterId,
+      SkillFxSMSG(
+        sourceEntityId = casterId,
+        skillId = skillId,
+        skillLevel = skillLevel,
+        targetEntityId = null,
+        at = at,
+        moment = SkillFxSMSG.Moment.STRUCK,
+      )
+    )
   }
 
   override fun say(text: String) {

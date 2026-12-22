@@ -9,6 +9,7 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.damage.Heal
 import net.bestia.zone.battle.damage.HitDamage
 import net.bestia.zone.battle.damage.Miss
+import net.bestia.zone.battle.damage.splitInto
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.util.EntityId
@@ -16,8 +17,8 @@ import org.springframework.stereotype.Component
 
 /**
  * The bolt archetype: the Firebolt formula `((lv/4 + INT) * skillLv + MATK) * coef - SoftMDEF`
- * from `bestia_blueprint.yaml`, weighed by the skill's element against the target's. A chaining bolt then jumps
- * on to further foes, each jump a little weaker.
+ * from `bestia_blueprint.yaml`, weighed by the skill's element against the target's and split into one hit per skill
+ * level. A chaining bolt then jumps on to further foes, each jump a single hit and a little weaker.
  */
 @Component
 open class BestiaMagicSkill(
@@ -41,7 +42,8 @@ open class BestiaMagicSkill(
       return landed
     }
 
-    val damage = BestiaSkillMechanics.strike(mechanics, random) { landed }
+    val rolled = BestiaSkillMechanics.strike(mechanics, random) { landed }
+    val damage = rolled.splitInto(rolled.hits * ctx.skillLevel)
     BestiaSkillMechanics.afterHit(ctx, target, damage, random)
     chain(ctx, target, damage)
 

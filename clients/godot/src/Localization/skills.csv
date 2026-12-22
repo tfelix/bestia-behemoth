@@ -90,7 +90,9 @@ Heilt einen Gefährten oder dich selbst um ein Vielfaches von (BaseLv + INT) / 8
 
 Fügt einem untoten Feind halb so viel heiligen Schaden zu. Halte Shift gedrückt, um ein Monster anzuvisieren."
 SKILL_4_NAME,Fire Bolt,Feuerbolzen
-SKILL_4_DESC,"[i]A spark leaps from the fingertips, swells into a spear of flame and bursts against its target in a gout of heat.[/i]
+SKILL_4_DESC,"[i]The sky above the target glows, and spears of flame drop out of it one after another, each bursting in a gout of heat.[/i]
+
+Drops one bolt per level out of the sky onto a foe. The damage is their total:
 
 [table=3]
 [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -99,7 +101,9 @@ SKILL_4_DESC,"[i]A spark leaps from the fingertips, swells into a spear of flame
 [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
 [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
 [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
-[/table]","[i]Ein Funke springt von den Fingerspitzen, schwillt zu einem Flammenspeer an und zerbirst am Ziel in einer Welle aus Hitze.[/i]
+[/table]","[i]Der Himmel über dem Ziel glüht auf, und Flammenspeere stürzen einer nach dem anderen herab und zerbersten in einer Welle aus Hitze.[/i]
+
+Lässt pro Stufe einen Bolzen vom Himmel auf einen Feind fallen. Der Schaden gilt für alle zusammen:
 
 [table=3]
 [cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
@@ -2014,7 +2018,9 @@ Schützt dich 5 min lang vor Schlägen und Zaubern. Jeder Treffer kostet 2 % d
 [cell]3[/cell][cell]-30 %[/cell]
 [/table]"
 SKILL_87_NAME,Ice Bolt,Eisbolzen
-SKILL_87_DESC,"[i]Frost gathers on the fingertips and leaves them as one shard of ice, whistling as it flies.[/i]
+SKILL_87_DESC,"[i]Frost gathers high above the target and comes down as shards of ice, whistling as they fall.[/i]
+
+Drops one bolt per level out of the sky onto a foe. The damage is their total:
 
 [table=3]
 [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -2023,7 +2029,9 @@ SKILL_87_DESC,"[i]Frost gathers on the fingertips and leaves them as one shard o
 [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
 [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
 [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
-[/table]","[i]Frost sammelt sich an den Fingerspitzen und verlässt sie als einzelner Eissplitter, der pfeifend durch die Luft schneidet.[/i]
+[/table]","[i]Hoch über dem Ziel sammelt sich Frost und fährt in pfeifenden Eissplittern herab.[/i]
+
+Lässt pro Stufe einen Bolzen vom Himmel auf einen Feind fallen. Der Schaden gilt für alle zusammen:
 
 [table=3]
 [cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
@@ -2034,7 +2042,9 @@ SKILL_87_DESC,"[i]Frost gathers on the fingertips and leaves them as one shard o
 [cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
 [/table]"
 SKILL_88_NAME,Thunder Bolt,Blitzbolzen
-SKILL_88_DESC,"[i]The air tightens, every hair stands on end, and a white crack of lightning drops onto the target.[/i]
+SKILL_88_DESC,"[i]The air tightens, every hair stands on end, and white cracks of lightning drop onto the target, one on the heels of the other.[/i]
+
+Lightning out of the sky strikes a foe once per level. The damage is the total:
 
 [table=3]
 [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -2043,7 +2053,9 @@ SKILL_88_DESC,"[i]The air tightens, every hair stands on end, and a white crack 
 [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
 [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
 [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
-[/table]","[i]Die Luft spannt sich, jedes Haar stellt sich auf, und ein weißer Blitz kracht auf das Ziel herab.[/i]
+[/table]","[i]Die Luft spannt sich, jedes Haar stellt sich auf, und weiße Blitze krachen dicht hintereinander auf das Ziel herab.[/i]
+
+Schlägt pro Stufe einmal vom Himmel in einen Feind ein. Der Schaden gilt für alle zusammen:
 
 [table=3]
 [cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
@@ -2054,7 +2066,9 @@ SKILL_88_DESC,"[i]The air tightens, every hair stands on end, and a white crack 
 [cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
 [/table]"
 SKILL_89_NAME,Earth Spike,Erdstachel
-SKILL_89_DESC,"[i]Stone remembers being a mountain. For a heartbeat it rises under the target as a jagged spar.[/i]
+SKILL_89_DESC,"[i]Stone remembers being a mountain. For a heartbeat it rises under the target in jagged spars.[/i]
+
+Drives one spike per level out of the ground under a foe. The damage is their total:
 
 [table=3]
 [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
@@ -2063,7 +2077,9 @@ SKILL_89_DESC,"[i]Stone remembers being a mountain. For a heartbeat it rises und
 [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
 [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
 [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
-[/table]","[i]Stein erinnert sich daran, ein Berg gewesen zu sein. Einen Herzschlag lang bricht er unter dem Ziel als gezackter Dorn hervor.[/i]
+[/table]","[i]Stein erinnert sich daran, ein Berg gewesen zu sein. Einen Herzschlag lang bricht er unter dem Ziel in gezackten Dornen hervor.[/i]
+
+Treibt pro Stufe einen Stachel unter einem Feind aus dem Boden. Der Schaden gilt für alle zusammen:
 
 [table=3]
 [cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
@@ -4732,10 +4748,10 @@ Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft 
 Setzt das Gras unter der Fläche in Brand.
 Jeder Treffer hat 3 % Chance auf den Zustand Brennend für 8 s."
 SKILL_2028_NAME,Fire Ball,Feuerball
-SKILL_2028_DESC,"[i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
+SKILL_2028_DESC,"[i]Roaring as it falls out of the sky, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
 
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-35% chance to set the ground alight at the centre.","[i]Brausend fliegt die Feuerkugel heran, birst in einem Hitzeschwall und verstreut glühende Funken über den Boden.[/i]
+35% chance to set the ground alight at the centre.","[i]Brausend stürzt die Feuerkugel vom Himmel, birst in einem Hitzeschwall und verstreut glühende Funken über den Boden.[/i]
 
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
 35 % Chance, den Boden in der Mitte in Brand zu setzen."
