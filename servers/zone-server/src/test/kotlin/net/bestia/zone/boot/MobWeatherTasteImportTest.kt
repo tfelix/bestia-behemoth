@@ -22,6 +22,7 @@ class MobWeatherTasteImportTest {
       kind: ELEMENTAL
       level-min: 1
       level-max: 3
+      move-speed: 4.0
       health: 10
       mana: 5
       experience: 4
