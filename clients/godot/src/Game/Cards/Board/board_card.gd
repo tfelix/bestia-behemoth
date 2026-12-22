@@ -67,7 +67,7 @@ func show_numbers(attack: int, health: int, printed_health: int) -> void:
 
 ## Exhausted cards are dimmed: they cannot attack, guard or give mana until their master's next Dawn.
 func show_state(exhausted: bool, drowsy: bool, venomed: bool) -> void:
-	_face.modulate = Color(0.55, 0.55, 0.6) if exhausted else Color.WHITE
+	_face.dimmed = Color(0.55, 0.55, 0.6) if exhausted else Color.WHITE
 	for child in _badges.get_children():
 		child.queue_free()
 	if exhausted:
@@ -80,7 +80,7 @@ func show_state(exhausted: bool, drowsy: bool, venomed: bool) -> void:
 
 ## A card the master sends to the bottom of the deck while arranging.
 func show_sent_down(down: bool) -> void:
-	_face.modulate = Color(0.5, 0.5, 0.55) if down else Color.WHITE
+	_face.dimmed = Color(0.5, 0.5, 0.55) if down else Color.WHITE
 	for child in _badges.get_children():
 		child.queue_free()
 	if down:
