@@ -95,6 +95,7 @@ namespace BestiaBehemothClient.Game.World
         // The prints are read from the ring itself, so handing it over redraws them.
         value.StampSource = _marks;
         value.BloodSource = _marks;
+        value.Clock = _clock;
 
         foreach (var column in _fire.Columns)
         {

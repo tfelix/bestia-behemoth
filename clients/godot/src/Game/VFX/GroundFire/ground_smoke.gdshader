@@ -4,14 +4,14 @@ shader_type particles;
 
 #include "res://Game/VFX/GroundFire/ground_fire_particles.gdshaderinc"
 
-uniform vec4 colour : source_color = vec4(0.42, 0.4, 0.38, 0.4);
+uniform vec4 colour : source_color = vec4(0.36, 0.35, 0.34, 0.42);
 uniform float rise_speed : hint_range(0.0, 5.0) = 2.2;
 
 // The share of the wind's own speed the smoke is carried at, once it has caught up with it.
 uniform float wind_follow : hint_range(0.0, 1.0) = 0.6;
 
-uniform float start_size : hint_range(0.05, 4.0) = 0.7;
-uniform float end_size : hint_range(0.05, 8.0) = 2.8;
+uniform float start_size : hint_range(0.05, 4.0) = 1.0;
+uniform float end_size : hint_range(0.05, 8.0) = 3.6;
 
 void start() {
 	uint seed = ground_fire_hash(NUMBER * 7919u + RANDOM_SEED);

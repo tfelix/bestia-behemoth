@@ -9,6 +9,7 @@ namespace BestiaBehemothClient.Game.World
   {
     private const string SmokeShaderPath = "res://Game/VFX/GroundFire/ground_smoke.gdshader";
     private const string SparksShaderPath = "res://Game/VFX/GroundFire/ground_sparks.gdshader";
+    private const string PuffMaterialPath = "res://Game/VFX/GroundFire/GroundSmokePuff.tres";
 
     private const int SmokeAmount = 64;
     private const int SparkAmount = 48;
@@ -44,21 +45,7 @@ namespace BestiaBehemothClient.Game.World
     {
       _parent = parent;
 
-      var soft = SoftDot();
-      _smokeQuad = new QuadMesh
-      {
-        Material = new StandardMaterial3D
-        {
-          BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
-          BillboardKeepScale = true,
-          Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-          VertexColorUseAsAlbedo = true,
-          AlbedoTexture = soft,
-          SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled,
-          ProximityFadeEnabled = true,
-          ProximityFadeDistance = 0.6f
-        }
-      };
+      _smokeQuad = new QuadMesh { Material = GD.Load<Material>(PuffMaterialPath) };
       _sparkQuad = new QuadMesh
       {
         Material = new StandardMaterial3D
@@ -69,7 +56,7 @@ namespace BestiaBehemothClient.Game.World
           BlendMode = BaseMaterial3D.BlendModeEnum.Add,
           ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
           VertexColorUseAsAlbedo = true,
-          AlbedoTexture = soft
+          AlbedoTexture = SoftDot()
         }
       };
     }
@@ -182,7 +169,7 @@ namespace BestiaBehemothClient.Game.World
       return Image.CreateFromData(burning.Count, 1, false, Image.Format.Rgbf, bytes);
     }
 
-    /// <summary>A white dot fading to nothing at its rim, shared by smoke and sparks.</summary>
+    /// <summary>A white dot fading to nothing at its rim.</summary>
     private static Texture2D SoftDot() => new GradientTexture2D
     {
       Width = 64,

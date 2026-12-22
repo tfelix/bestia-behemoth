@@ -285,6 +285,23 @@ namespace BestiaBehemothClient.Game.World
       }
     }
 
+    private WorldClock _clock;
+
+    /// <summary>What tells a fire how dark it is. Without one a fire lights nothing.</summary>
+    public WorldClock Clock
+    {
+      get => _clock;
+
+      set
+      {
+        _clock = value;
+        if (_flames != null)
+        {
+          _flames.Clock = value;
+        }
+      }
+    }
+
     /// <summary>Has the blood drawn again after its stains changed.</summary>
     public void RefreshBlood() => _blood?.Refresh();
 
@@ -410,7 +427,7 @@ namespace BestiaBehemothClient.Game.World
 
       if (_flames == null)
       {
-        _flames = new GroundFlames { Name = "Flames" };
+        _flames = new GroundFlames { Name = "Flames", Clock = Clock };
         AddChild(_flames);
       }
 

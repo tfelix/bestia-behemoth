@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/VFX/GroundFire/ground_flame.gdshader" id="1_shader"]
+[ext_resource type="Texture3D" path="res://Game/VFX/GroundFire/GroundFireNoise.tres" id="2_noise"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/noise = ExtResource("2_noise")
