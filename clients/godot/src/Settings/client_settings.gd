@@ -12,10 +12,12 @@ class_name ClientSettings
 const FORMAT_VERSION := 1
 
 ## Hosts the passkey pages the system browser opens and the endpoints [PasskeyLoginService] calls to
-## exchange the resulting one-time code for a signed JWT.
+## exchange the resulting one-time code for a signed JWT. The one address a player changes to play on another
+## server; see [LoginServer] for what follows from it.
 @export var login_server_url: String = "http://localhost:8080"
 
-## The api-server, which serves the map: tiles, the names on them and the services in them. Its own server,
+## The api-server, for when the login server names none; ask [method SessionFlow.api_url] for the one in use. It serves
+## the map: tiles, the names on them and the services in them. Its own server,
 ## apart from the game socket: tiles are bulk PNG traffic with their own caching. Renamed from
 ## `map_server_url` when the map moved off the zone, so a settings file that still names the zone's old port
 ## is ignored for this value rather than obeyed.
@@ -26,7 +28,8 @@ const FORMAT_VERSION := 1
 ## minute rather than an error.
 @export var api_server_url: String = "http://127.0.0.1:8095"
 
-## The game socket [BnetSocket] connects to, applied by [ConnectionManager] before it dials.
+## The game socket [BnetSocket] connects to when the login server names no zone, applied by [ConnectionManager]
+## before it dials.
 ##
 ## Spelled separately from [member api_server_url] rather than sharing one host, because the two
 ## reach their server by different clients: .NET's `TcpClient` tries every address a name resolves

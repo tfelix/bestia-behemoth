@@ -36,6 +36,9 @@ namespace BestiaBehemothClient.Auth
     /// </summary>
     public string ZoneEndpoint { get; private set; } = "";
 
+    /// <summary>The api-server the login server named with the last token, or empty if it named none.</summary>
+    public string ApiUrl { get; private set; } = "";
+
     [Signal]
     public delegate void LoginFailedEventHandler(string reason);
 
@@ -81,9 +84,9 @@ namespace BestiaBehemothClient.Auth
     /// A method rather than a property because GDScript reads it: only <c>[Export]</c>ed properties are
     /// reliably visible across that boundary, while every public method is.
     /// </remarks>
-    public bool HasStoredSession()
+    public bool HasStoredSession(string loginServerUrl)
     {
-      return !string.IsNullOrEmpty(RefreshTokenStore.Load());
+      return !string.IsNullOrEmpty(RefreshTokenStore.Load(loginServerUrl));
     }
 
     /// <summary>
@@ -138,9 +141,9 @@ namespace BestiaBehemothClient.Auth
     /// </remarks>
     public void SignOut(string loginServerUrl)
     {
-      var stored = RefreshTokenStore.Load();
+      var stored = RefreshTokenStore.Load(loginServerUrl);
 
-      RefreshTokenStore.Clear();
+      RefreshTokenStore.Clear(loginServerUrl);
 
       if (string.IsNullOrEmpty(stored))
       {
@@ -156,7 +159,7 @@ namespace BestiaBehemothClient.Auth
     /// </summary>
     public void CheckStoredSession(string loginServerUrl)
     {
-      var stored = RefreshTokenStore.Load();
+      var stored = RefreshTokenStore.Load(loginServerUrl);
 
       if (string.IsNullOrEmpty(stored))
       {
@@ -197,9 +200,9 @@ namespace BestiaBehemothClient.Auth
 
         // A login that started meanwhile may have spent the checked token and stored its successor,
         // which is the one in the file now and must stay.
-        if (usable == false && RefreshTokenStore.Load() == checkedToken)
+        if (usable == false && RefreshTokenStore.Load(loginServerUrl) == checkedToken)
         {
-          RefreshTokenStore.Clear();
+          RefreshTokenStore.Clear(loginServerUrl);
           Emit(SignalName.StoredSessionRefused);
         }
       }
@@ -214,7 +217,7 @@ namespace BestiaBehemothClient.Auth
     {
       try
       {
-        var stored = RefreshTokenStore.Load();
+        var stored = RefreshTokenStore.Load(loginServerUrl);
 
         if (string.IsNullOrEmpty(stored))
         {
@@ -230,13 +233,13 @@ namespace BestiaBehemothClient.Auth
         {
           // Expired, revoked, or the server saw this token twice. Keeping it would only mean sending
           // a token we know is dead on every future start.
-          RefreshTokenStore.Clear();
+          RefreshTokenStore.Clear(loginServerUrl);
           Emit(SignalName.ResumeUnavailable);
 
           return;
         }
 
-        Accept(tokens);
+        Accept(loginServerUrl, tokens);
       }
       catch (WorldRebirthException)
       {
@@ -318,7 +321,7 @@ namespace BestiaBehemothClient.Auth
           return;
         }
 
-        Accept(tokens);
+        Accept(loginServerUrl, tokens);
       }
       catch (WorldRebirthException)
       {
@@ -344,10 +347,11 @@ namespace BestiaBehemothClient.Auth
     /// Stores the successor before announcing the login. The server retired the token we sent, so the
     /// one in hand is the only one that still works and losing it costs the player a ceremony.
     /// </summary>
-    private void Accept(AuthApiClient.Tokens tokens)
+    private void Accept(string loginServerUrl, AuthApiClient.Tokens tokens)
     {
-      RefreshTokenStore.Save(tokens.RefreshToken);
+      RefreshTokenStore.Save(loginServerUrl, tokens.RefreshToken);
       ZoneEndpoint = tokens.ZoneEndpoint;
+      ApiUrl = tokens.ApiUrl;
 
       Emit(SignalName.LoginSucceeded, tokens.Token);
     }

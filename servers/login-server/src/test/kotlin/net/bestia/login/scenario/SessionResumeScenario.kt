@@ -33,6 +33,15 @@ class SessionResumeScenario : BasePasskeyScenario() {
     )
   }
 
+  @Test
+  fun `every login names the api-server`() {
+    val registration = register(VirtualAuthenticator())
+    val first = exchangeFully(registration.code, registration.verifier)
+
+    assertEquals("http://localhost:8095", first.apiUrl)
+    assertEquals("http://localhost:8095", refresh(first.refreshToken).apiUrl)
+  }
+
   /** The stored token is good for as many launches as the player makes, not just the next one. */
   @Test
   fun `resuming repeatedly keeps working`() {

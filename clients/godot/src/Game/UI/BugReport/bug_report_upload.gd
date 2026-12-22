@@ -1,5 +1,6 @@
 class_name BugReportUpload extends Node
-## Sends one report to the api-server as multipart, with the connection's HTTP ticket.
+## Sends one report to the api-server as multipart, with the connection's HTTP ticket. Only on the official server:
+## a report from another one would reach its operator and not the developers.
 
 signal finished(accepted: bool, status: int)
 
@@ -20,10 +21,10 @@ func is_busy() -> bool:
 
 
 ## [param files] maps a part name to its bytes; empty ones are left out, because the server refuses them. Returns
-## false when nothing was sent: no ticket yet, or a report still on its way.
+## false when nothing was sent: no ticket yet, a report still on its way, or not the official server.
 func send(fields: Dictionary, files: Dictionary) -> bool:
 	var ticket: String = ConnectionManager.http_ticket()
-	if ticket == "" or is_busy():
+	if ticket == "" or is_busy() or not LoginServer.is_official():
 		return false
 
 	var boundary := "bestia-report-%d-%d" % [Time.get_ticks_usec(), randi()]
@@ -31,7 +32,7 @@ func send(fields: Dictionary, files: Dictionary) -> bool:
 		"Authorization: Ticket " + ticket,
 		"Content-Type: multipart/form-data; boundary=" + boundary,
 	])
-	var url := SettingsManager.get_instance().api_server_url + PATH
+	var url: String = ConnectionManager.session.api_url() + PATH
 	return _request.request_raw(url, headers, HTTPClient.METHOD_POST, multipart(boundary, fields, files)) == OK
 
 

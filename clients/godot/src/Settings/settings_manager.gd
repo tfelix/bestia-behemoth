@@ -21,6 +21,7 @@ const SAVE_PATH := "user://settings.json"
 const VERSION := "bclient/0.5.0" # x-release-please-version
 
 static var _instance: ClientSettings = null
+static var _shipped: ClientSettings = null
 
 
 static func get_instance() -> ClientSettings:
@@ -28,6 +29,13 @@ static func get_instance() -> ClientSettings:
 		_instance = _load_defaults()
 		_apply_user_overrides(_instance)
 	return _instance
+
+
+## What this build ships with, whatever the player changed. Not to be written to.
+static func shipped() -> ClientSettings:
+	if _shipped == null:
+		_shipped = _load_defaults()
+	return _shipped
 
 
 ## Writes the current values to [constant SAVE_PATH]. Every setting is written, not just the changed

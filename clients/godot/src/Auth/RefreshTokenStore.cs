@@ -1,9 +1,13 @@
+using System;
+using System.Security.Cryptography;
+using System.Text;
 using Godot;
 
 namespace BestiaBehemothClient.Auth
 {
   /// <summary>
-  /// Where the token that skips the passkey ceremony is kept between runs of the game.
+  /// Where the token that skips the passkey ceremony is kept between runs of the game, one file per login server.
+  /// A token is only ever read for the server that issued it: any other could sign in there with it.
   /// </summary>
   /// <remarks>
   /// <para>
@@ -20,24 +24,24 @@ namespace BestiaBehemothClient.Auth
   /// </remarks>
   public static class RefreshTokenStore
   {
-    private const string Path = "user://session.dat";
-
     /// <summary>The stored token, or null if there is none or it could not be read back.</summary>
-    public static string Load()
+    public static string Load(string loginServerUrl)
     {
-      if (!FileAccess.FileExists(Path))
+      var path = PathOf(loginServerUrl);
+
+      if (!FileAccess.FileExists(path))
       {
         return null;
       }
 
-      using var file = FileAccess.OpenEncryptedWithPass(Path, FileAccess.ModeFlags.Read, Key());
+      using var file = FileAccess.OpenEncryptedWithPass(path, FileAccess.ModeFlags.Read, Key());
 
       if (file == null)
       {
         // Wrong key (the file was copied from another machine), truncated write, corrupt file. None of
         // them are recoverable and all of them mean the same thing to the caller: sign in again.
-        GD.PushWarning($"RefreshTokenStore: discarding unreadable {Path} ({FileAccess.GetOpenError()})");
-        Clear();
+        GD.PushWarning($"RefreshTokenStore: discarding unreadable {path} ({FileAccess.GetOpenError()})");
+        Clear(loginServerUrl);
 
         return null;
       }
@@ -51,21 +55,23 @@ namespace BestiaBehemothClient.Auth
     /// Replaces whatever was stored. Called after every successful exchange and refresh, because the
     /// server retires the token it was given and the successor is the only one that still works.
     /// </summary>
-    public static void Save(string refreshToken)
+    public static void Save(string loginServerUrl, string refreshToken)
     {
+      var path = PathOf(loginServerUrl);
+
       if (string.IsNullOrEmpty(refreshToken))
       {
-        Clear();
+        Clear(loginServerUrl);
 
         return;
       }
 
-      using var file = FileAccess.OpenEncryptedWithPass(Path, FileAccess.ModeFlags.Write, Key());
+      using var file = FileAccess.OpenEncryptedWithPass(path, FileAccess.ModeFlags.Write, Key());
 
       if (file == null)
       {
         // Not fatal: the player is signed in either way, they just get the browser again next time.
-        GD.PushWarning($"RefreshTokenStore: could not write {Path} ({FileAccess.GetOpenError()})");
+        GD.PushWarning($"RefreshTokenStore: could not write {path} ({FileAccess.GetOpenError()})");
 
         return;
       }
@@ -73,12 +79,28 @@ namespace BestiaBehemothClient.Auth
       file.StoreString(refreshToken);
     }
 
-    public static void Clear()
+    public static void Clear(string loginServerUrl)
     {
-      if (FileAccess.FileExists(Path))
+      var path = PathOf(loginServerUrl);
+
+      if (FileAccess.FileExists(path))
       {
-        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(Path));
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(path));
       }
+    }
+
+    /// <summary>
+    /// The file of one login server. Differences that name the same server - case of the host, a default port, a
+    /// closing slash - name the same file.
+    /// </summary>
+    public static string PathOf(string loginServerUrl)
+    {
+      var address = Uri.TryCreate(loginServerUrl.Trim(), UriKind.Absolute, out var uri)
+        ? uri.AbsoluteUri.TrimEnd('/')
+        : loginServerUrl;
+      var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
+
+      return $"user://session_{hash[..16].ToLowerInvariant()}.dat";
     }
 
     /// <summary>
