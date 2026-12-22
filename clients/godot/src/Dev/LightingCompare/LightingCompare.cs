@@ -19,7 +19,7 @@ namespace BestiaBehemothClient.Dev
   ///
   /// <para>
   /// <c>DISPLAY=:0 godot --path clients/godot/src --resolution 1600x900 res://Dev/LightingCompare/LightingCompare.tscn
-  /// -- [--plain=all|tonemap,ambient,sky,sun,suncolour,shadows,sdfgi,ssil,ssao,fog] [--set=...] [--hour=13]
+  /// -- [--plain=all|tonemap,ambient,sky,sun,suncolour,shadows,ssao,fog] [--set=...] [--hour=13]
   /// [--kind=0] [--cloud=0] [--frames=700] [--out=/tmp/lighting.png]</c>. <c>--kind</c> is a
   /// <c>WeatherSMSG.Kind</c> ordinal.
   /// </para>
@@ -27,7 +27,7 @@ namespace BestiaBehemothClient.Dev
   public partial class LightingCompare : Node3D
   {
     private static readonly string[] Groups =
-      { "tonemap", "ambient", "sky", "sun", "suncolour", "shadows", "sdfgi", "ssil", "ssao", "fog" };
+      { "tonemap", "ambient", "sky", "sun", "suncolour", "shadows", "ssao", "fog" };
 
     /// <summary><c>StaticEntityKind.TREE</c>.</summary>
     private const int Tree = 0;
@@ -39,10 +39,7 @@ namespace BestiaBehemothClient.Dev
     /// <summary>Grown, young and sapling heights in decimetres, back to front.</summary>
     private static readonly uint[] RowHeightsDm = { 60, 39, 21 };
 
-    /// <summary>
-    /// SDFGI paints black blotches until it has settled, see <see cref="GrassBench"/>.
-    /// </summary>
-    private const int WarmupFrames = 700;
+    private const int WarmupFrames = 200;
 
     private readonly Dictionary<string, string> _args = new();
     private HashSet<string> _plain = new();
@@ -233,8 +230,6 @@ namespace BestiaBehemothClient.Dev
         defaults.Free();
       }
 
-      _environment.SdfgiEnabled &= !_plain.Contains("sdfgi");
-      _environment.SsilEnabled &= !_plain.Contains("ssil");
       _environment.SsaoEnabled &= !_plain.Contains("ssao");
       _environment.FogEnabled &= !_plain.Contains("fog");
     }

@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Environment/Precipitation/precipitation.gd" id="1"]
+[ext_resource type="Script" path="res://Game/Environment/Precipitation/precipitation_field.gd" id="2"]
+[ext_resource type="Shader" path="res://Game/Environment/Precipitation/precipitation_process.gdshader" id="3"]
+[ext_resource type="Shader" path="res://Game/Environment/Precipitation/precipitation_streak.gdshader" id="4"]
+[ext_resource type="Shader" path="res://Game/Environment/Precipitation/splash_process.gdshader" id="5"]
+[ext_resource type="Shader" path="res://Game/Environment/Precipitation/splash.gdshader" id="6"]
+
+[sub_resource type="QuadMesh" id="Quad"]
+
+[sub_resource type="ShaderMaterial" id="RainProcess"]
+shader = ExtResource("3")
+shader_parameter/sway_speed = 0.0
+shader_parameter/splashes = true
+
+[sub_resource type="ShaderMaterial" id="RainLook"]
+render_priority = 0
+shader = ExtResource("4")
+shader_parameter/opacity = 0.42
+shader_parameter/glow = 1.0
+shader_parameter/width_metres = 0.02
+shader_parameter/exposure_seconds = 0.045
+shader_parameter/softness = 0.9
+
+[sub_resource type="ShaderMaterial" id="SnowProcess"]
+shader = ExtResource("3")
+shader_parameter/sway_speed = 0.5
+
+[sub_resource type="ShaderMaterial" id="SnowLook"]
+render_priority = 0
+shader = ExtResource("4")
+shader_parameter/opacity = 0.72
+shader_parameter/glow = 1.0
+shader_parameter/width_metres = 0.08
+shader_parameter/exposure_seconds = 0.009
+shader_parameter/softness = 1.0
+
+[sub_resource type="ShaderMaterial" id="DustProcess"]
+shader = ExtResource("3")
+shader_parameter/sway_speed = 1.0
+
+[sub_resource type="ShaderMaterial" id="DustLook"]
+render_priority = 0
+shader = ExtResource("4")
+shader_parameter/opacity = 0.42
+shader_parameter/glow = 1.0
+shader_parameter/width_metres = 0.035
+shader_parameter/exposure_seconds = 0.016
+shader_parameter/softness = 0.9
+
+[sub_resource type="ShaderMaterial" id="MotesProcess"]
+shader = ExtResource("3")
+shader_parameter/sway_speed = 0.35
+
+[sub_resource type="ShaderMaterial" id="MotesLook"]
+render_priority = 0
+shader = ExtResource("4")
+shader_parameter/opacity = 0.9
+shader_parameter/glow = 2.2
+shader_parameter/width_metres = 0.09
+shader_parameter/exposure_seconds = 0.0
+shader_parameter/softness = 1.0
+
+[sub_resource type="ShaderMaterial" id="SplashProcess"]
+shader = ExtResource("5")
+
+[sub_resource type="ShaderMaterial" id="SplashLook"]
+shader = ExtResource("6")
+shader_parameter/opacity = 0.5
+shader_parameter/radius_metres = 0.09
+
+[node name="Precipitation" type="Node3D" node_paths=PackedStringArray("rain", "snow", "dust", "motes", "splash", "ground")]
+script = ExtResource("1")
+rain = NodePath("Rain")
+snow = NodePath("Snow")
+dust = NodePath("Dust")
+motes = NodePath("Motes")
+splash = NodePath("Splash")
+ground = NodePath("Ground")
+
+[node name="Rain" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("RainLook")
+visible = false
+amount = 1800
+lifetime = 600.0
+explosiveness = 1.0
+fixed_fps = 0
+collision_base_size = 0.02
+visibility_aabb = AABB(-90, -90, -90, 180, 180, 180)
+process_material = SubResource("RainProcess")
+draw_pass_1 = SubResource("Quad")
+script = ExtResource("2")
+fall_speed = 17.0
+wind_factor = 0.9
+longest_life = 0.6
+path_metres = 9.0
+brightness = 1.05
+shimmer = 0.2
+least_view_angle = 50.0
+
+[node name="Snow" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("SnowLook")
+visible = false
+amount = 2400
+lifetime = 600.0
+explosiveness = 1.0
+fixed_fps = 0
+collision_base_size = 0.02
+visibility_aabb = AABB(-90, -90, -90, 180, 180, 180)
+process_material = SubResource("SnowProcess")
+draw_pass_1 = SubResource("Quad")
+script = ExtResource("2")
+fall_speed = 1.6
+wind_factor = 0.9
+longest_life = 5.0
+path_metres = 14.0
+brightness = 1.35
+shimmer = 0.32
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("DustLook")
+visible = false
+amount = 2200
+lifetime = 600.0
+explosiveness = 1.0
+fixed_fps = 0
+collision_base_size = 0.02
+visibility_aabb = AABB(-90, -90, -90, 180, 180, 180)
+process_material = SubResource("DustProcess")
+draw_pass_1 = SubResource("Quad")
+script = ExtResource("2")
+fall_speed = 1.0
+wind_factor = 1.4
+longest_life = 2.0
+path_metres = 14.0
+brightness = 1.15
+shimmer = 0.05
+tint = Color(1, 0.9, 0.72, 0.7)
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("MotesLook")
+visible = false
+amount = 260
+lifetime = 600.0
+explosiveness = 1.0
+fixed_fps = 0
+collision_base_size = 0.02
+visibility_aabb = AABB(-90, -90, -90, 180, 180, 180)
+process_material = SubResource("MotesProcess")
+draw_pass_1 = SubResource("Quad")
+script = ExtResource("2")
+fall_speed = -0.35
+wind_factor = 0.15
+longest_life = 7.0
+path_metres = 12.0
+tint = Color(0.72, 0.58, 1, 1)
+luminous = true
+
+[node name="Splash" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("SplashLook")
+emitting = false
+amount = 1500
+lifetime = 0.35
+fixed_fps = 0
+visibility_aabb = AABB(-90, -90, -90, 180, 180, 180)
+process_material = SubResource("SplashProcess")
+draw_pass_1 = SubResource("Quad")
+
+[node name="Ground" type="GPUParticlesCollisionHeightField3D" parent="."]
+visible = false
+size = Vector3(64, 120, 64)
+resolution = 1
+update_mode = 0
+follow_camera_enabled = true

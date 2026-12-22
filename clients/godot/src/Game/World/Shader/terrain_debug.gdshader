@@ -144,7 +144,7 @@ void vertex() {
 }
 
 void fragment() {
-	TerrainSurface surface = terrain_surface(COLOR);
+	TerrainSurface surface = terrain_surface(COLOR, CAMERA_POSITION_WORLD);
 
 	if (debug_view == 0) {
 		ALBEDO = surface.albedo;
@@ -153,6 +153,7 @@ void fragment() {
 		AO_LIGHT_AFFECT = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(surface.world_normal, 0.0)).xyz);
 		SPECULAR = specular;
+		METALLIC = surface.mirror;
 	} else {
 		ALBEDO = vec3(0.0);
 		EMISSION = debug_colour(surface);

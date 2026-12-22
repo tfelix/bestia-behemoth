@@ -4,9 +4,7 @@ extends Node3D
 ##
 ## Run it with a window - the headless renderer draws nothing:
 ##   DISPLAY=:0 godot --path clients/godot/src res://Dev/WaterHarness/WaterHarness.tscn -- --out=DIR [--shots=a,b]
-##     [--set=reflection_strength=1.0,storm_tint=0] [--no-gi] [--stepped] [--chunks=FILE]
-##
-## --no-gi turns SDFGI off. Over this bare, bright plane it overexposes a clear noon until it has settled.
+##     [--set=reflection_strength=1.0,storm_tint=0] [--stepped] [--chunks=FILE]
 ##
 ## --stepped terraces the bed the way the voxel world does, so the shore is a short step rather than a slope.
 ##
@@ -99,9 +97,6 @@ func _ready() -> void:
 		_close_camera.look_at_from_position(Vector3(2.0, 3.0, 4.0), Vector3(-0.5, 0, -1.0))
 	else:
 		_load_chunks()
-
-	if OS.get_cmdline_user_args().has("--no-gi"):
-		($Environment/WorldEnvironment as WorldEnvironment).environment.sdfgi_enabled = false
 
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	_run.call_deferred()

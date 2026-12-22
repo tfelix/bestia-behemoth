@@ -8,6 +8,16 @@ class_name GraphicsSettings
 ## Stored by number in the player's settings, so a new level goes at the end.
 enum Quality { LOW, MEDIUM, HIGH }
 
+## The group of the grass field, whose triangle budget follows the quality level.
+const GRASS_GROUP := "grass_field"
+
+## Fewer triangles leave more bare ground between the tufts, which shows most when zoomed out.
+const _GRASS_TRIANGLES := {
+	Quality.LOW: 800_000,
+	Quality.MEDIUM: 1_200_000,
+	Quality.HIGH: 2_000_000,
+}
+
 
 static func quality() -> Quality:
 	return clampi(SettingsManager.get_instance().graphics_quality, Quality.LOW, Quality.HIGH) as Quality
@@ -20,13 +30,20 @@ static func apply() -> void:
 	_apply_shadows(level)
 	# There is only one in the game, not in the menus.
 	tree.call_group("environment", "apply_graphics_quality")
+	tree.set_group(GRASS_GROUP, "MaxVisibleTriangles", grass_triangles())
+
+
+static func grass_triangles() -> int:
+	return _GRASS_TRIANGLES[quality()]
 
 
 static func _apply_viewport(viewport: Viewport, level: Quality) -> void:
 	match level:
 		Quality.LOW:
 			viewport.msaa_3d = Viewport.MSAA_DISABLED
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		_:
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 			viewport.msaa_3d = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
 
 	var scale := clampf(SettingsManager.get_instance().render_scale, 0.5, 1.0)

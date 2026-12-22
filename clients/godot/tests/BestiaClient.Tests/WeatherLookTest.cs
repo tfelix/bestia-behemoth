@@ -201,6 +201,20 @@ namespace BestiaBehemothClient.Tests
       }
     }
 
+    [Fact]
+    public void EveryKindYouCannotSeeFarInHasMistOnTheGround()
+    {
+      foreach (var kind in AllKinds)
+      {
+        var light = WeatherLook.For(kind, 0.0f, 0.5f);
+        var heavy = WeatherLook.For(kind, 1.0f, 0.5f);
+
+        Assert.True(heavy.Mist >= light.Mist, $"{kind} loses its mist as it gets worse");
+        Assert.InRange(heavy.Mist, 0.0f, 1.0f);
+        Assert.Equal(heavy.Visibility < 1.0f, heavy.Mist > 0.0f);
+      }
+    }
+
     /// <summary>
     /// A reading outside 0..1 is clamped rather than propagated.
     /// </summary>
@@ -246,8 +260,7 @@ namespace BestiaBehemothClient.Tests
     /// A softness read straight off that cover softened every shadow in the world on an ordinary clear day.
     ///
     /// <para>
-    /// Zero is pinned exactly rather than as "small", because at the clear end it is not a tuning choice but a
-    /// different filter in the renderer - see <see cref="WeatherLook.SunAngularDegrees"/>.
+    /// One is Godot's own <c>shadow_blur</c> default, so a clear day's shadows are as sharp as the filter draws them.
     /// </para>
     /// </remarks>
     [Fact]
@@ -257,14 +270,14 @@ namespace BestiaBehemothClient.Tests
       {
         var look = WeatherLook.For(WeatherSMSG.Kind.Clear, 0.0f, cover);
 
-        Assert.Equal(0.0f, look.SunAngularDegrees, 5);
+        Assert.Equal(1.0f, look.SunShadowBlur, 5);
         Assert.Equal(1.0f, look.SunEnergyScale, 5);
       }
 
       // And the moment the sky earns the name, it starts to give.
       var cloudy = WeatherLook.For(WeatherSMSG.Kind.Cloudy, 0.0f, 0.8f);
 
-      Assert.True(cloudy.SunAngularDegrees > 0.0f, "a cloudy sky keeps a point-source sun");
+      Assert.True(cloudy.SunShadowBlur > 1.0f, "a cloudy sky keeps a clear day's shadows");
       Assert.True(cloudy.SunEnergyScale < 1.0f, "a cloudy sky does not dim the sun");
     }
 
@@ -282,7 +295,7 @@ namespace BestiaBehemothClient.Tests
 
       // Softer, not merely darker: dimming alone gives sharp black shadows in a grey world, which is an
       // eclipse rather than a dull day.
-      Assert.True(grey.SunAngularDegrees > clear.SunAngularDegrees);
+      Assert.True(grey.SunShadowBlur > clear.SunShadowBlur);
 
       // Note what is not asserted here: the fill light that replaces the sun. Cloud moves light out of one
       // direction and into every direction, and that half is carried by environment.gd blending toward a

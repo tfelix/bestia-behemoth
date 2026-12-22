@@ -52,7 +52,13 @@ const int TERRAIN_SLOT_SNOW = 6;
 const int TERRAIN_SLOT_SCORCHED = 8;
 const int TERRAIN_SLOT_TRODDEN = 9;
 const int TERRAIN_SLOT_BLOODIED = 10;
+const int TERRAIN_SLOT_COBBLESTONE = 11;
 const int TERRAIN_SLOT_CORRUPTED = 12;
+
+// How well water stands on each slot, in the layer order above: grass and sand drink it, snow buries it.
+const float TERRAIN_HOLDS_WATER[16] = {
+	1.0, 0.5, 0.5, 0.2, 1.0, 1.0, 0.0, 1.0, 0.9, 1.0, 1.0, 1.0, 0.7, 1.0, 1.0, 1.0
+};
 
 // Below this a slot contributes less than half a byte of weight and is not worth a texture fetch.
 const float TERRAIN_WEIGHT_EPSILON = 0.002;
@@ -97,7 +103,7 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 1.0;
 // across its blades - so the lobe has somewhere to vary and the highlight lands on the wet-looking parts of
 // the grain instead of on everything at once. It ships at zero anyway, because turning it on is a decision
 // about how the whole world looks rather than a fix, and the terrain testbed is where that decision is
-// cheapest to make. Wetness still drives its own specular through roughness regardless of this.
+// cheapest to make. Puddles have a specular of their own.
 uniform float specular : hint_range(0.0, 1.0) = 0.5;
 
 group_uniforms;
@@ -325,17 +331,41 @@ global uniform float weather_wetness;
 // How hard rain is falling right now, 0 to 1. Drives the rings in standing water.
 global uniform float weather_rain;
 #include "res://Game/World/Shader/weather_snow.gdshaderinc"
+#include "res://Game/World/Shader/rain_rings.gdshaderinc"
 
 // How dark wet ground goes. Real ground darkens because water fills the pores and light stops scattering back
 // out; 0.72 is about right for soil and generous for rock, which matters less than it having one value.
 uniform float wetness_darkening : hint_range(0.3, 1.0) = 0.72;
 
-// How smooth standing water is. Terrain is otherwise fully rough, so this is the only specular in the scene.
-uniform float wetness_roughness : hint_range(0.0, 1.0) = 0.12;
+// Puddles: metres between them, and how readily they form once the ground is soaked.
+uniform float puddle_metres : hint_range(0.5, 20.0) = 5.5;
+uniform float puddle_cover : hint_range(0.0, 1.0) = 0.42;
 
-// How far a raindrop's ring tilts the normal of a puddle, and how far from the camera rings are still drawn.
-uniform float rain_ripple_strength : hint_range(0.0, 2.0) = 0.6;
-uniform float rain_ripple_reach = 30.0;
+// How deep the outline is lobed, and how wide the lobes are.
+uniform float puddle_lobes : hint_range(0.0, 1.0) = 0.34;
+uniform float puddle_lobe_metres : hint_range(0.2, 5.0) = 1.5;
+
+// How far paving stones stand out of the water. Zero drowns them all.
+uniform float puddle_stones : hint_range(0.0, 2.0) = 0.32;
+
+// What their water does to the ground seen through it, at the rim and where it is deepest.
+uniform vec3 puddle_shallow_tint : source_color = vec3(0.78, 0.82, 0.84);
+uniform vec3 puddle_deep_tint : source_color = vec3(0.5, 0.57, 0.61);
+
+// How much of the sky they mirror, looked at from above and along the ground. Far more than real water does from
+// above, or nothing would show from as steep as the camera looks.
+uniform float puddle_mirror_steep : hint_range(0.0, 1.0) = 0.1;
+uniform float puddle_mirror_flat : hint_range(0.0, 1.0) = 0.5;
+uniform vec3 puddle_sky_tint : source_color = vec3(0.86, 0.95, 1.0);
+uniform float puddle_roughness : hint_range(0.0, 1.0) = 0.06;
+
+// How far the water lies below the ground, which is how much of the bank behind it shows.
+uniform float puddle_bank_metres : hint_range(0.0, 0.5) = 0.05;
+
+// The rings of raindrops: their colour, how strongly they are drawn and how far they tilt the water.
+uniform vec3 puddle_ring_colour : source_color = vec3(0.86, 0.91, 0.94);
+uniform float puddle_ring_strength : hint_range(0.0, 1.0) = 0.4;
+uniform float puddle_ring_tilt : hint_range(0.0, 1.0) = 0.3;
 
 // The colour fresh snow is corrected to, matching the palette's own SNOW so that weather snow and the snow the
 // generator placed do not read as two different materials.
@@ -439,6 +469,9 @@ struct TerrainSurface {
 	// How much lying snow and standing water ended up on this pixel.
 	float snow;
 	float wetness;
+
+	// How much of this pixel mirrors like metal, which is how a puddle shows the sky.
+	float mirror;
 };
 
 // THE VERTEX STAGE IS NOT HERE, AND CANNOT BE.
@@ -501,32 +534,6 @@ float terrain_hash(vec2 p) {
 	return fract((p3.x + p3.y) * p3.z);
 }
 
-// Rings spreading from raindrops landing in standing water, as a slope to add to the normal.
-//
-// Each cell takes one drop at a time, at a spot and phase of its own. Two offset grids keep the rings from
-// lining up, and a ring is clipped at its cell's edge, which is invisible at this size.
-vec2 terrain_rain_ripples(vec2 at, float clock) {
-	const float CELL = 0.35;
-	const float DROPS_PER_SECOND = 0.9;
-
-	vec2 slope = vec2(0.0);
-	for (int layer = 0; layer < 2; layer++) {
-		vec2 p = at / CELL + float(layer) * vec2(0.37, 0.71);
-		vec2 cell = floor(p);
-		float seed = terrain_hash(cell + float(layer) * 17.0);
-		float age = fract(clock * DROPS_PER_SECOND + seed);
-
-		vec2 away = p - (cell + 0.25 + 0.5 * vec2(seed, fract(seed * 7.13)));
-		float distance_out = length(away);
-		float front = age * 0.6;
-		float ring = sin((distance_out - front) * 40.0) * smoothstep(0.08, 0.0, abs(distance_out - front));
-
-		slope += ring * (1.0 - age) * away / max(distance_out, 0.0001);
-	}
-
-	return slope * 0.5;
-}
-
 float terrain_value_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -535,6 +542,57 @@ float terrain_value_noise(vec2 p) {
 		mix(terrain_hash(i), terrain_hash(i + vec2(1.0, 0.0)), u.x),
 		mix(terrain_hash(i + vec2(0.0, 1.0)), terrain_hash(i + vec2(1.0, 1.0)), u.x),
 		u.y);
+}
+
+// Gradient noise (x, about -0.5 to 0.5) and its slope (yz). Unlike a texture it stays smooth however close the
+// camera comes, so an outline cut from it is round.
+vec3 terrain_rolling_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+
+	float angle_a = 6.28318 * terrain_hash(i);
+	float angle_b = 6.28318 * terrain_hash(i + vec2(1.0, 0.0));
+	float angle_c = 6.28318 * terrain_hash(i + vec2(0.0, 1.0));
+	float angle_d = 6.28318 * terrain_hash(i + vec2(1.0, 1.0));
+	vec2 ga = vec2(cos(angle_a), sin(angle_a));
+	vec2 gb = vec2(cos(angle_b), sin(angle_b));
+	vec2 gc = vec2(cos(angle_c), sin(angle_c));
+	vec2 gd = vec2(cos(angle_d), sin(angle_d));
+
+	float va = dot(ga, f);
+	float vb = dot(gb, f - vec2(1.0, 0.0));
+	float vc = dot(gc, f - vec2(0.0, 1.0));
+	float vd = dot(gd, f - vec2(1.0, 1.0));
+	float k = va - vb - vc + vd;
+
+	return vec3(
+		va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k,
+		ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd)
+			+ du * (u.yx * k + vec2(vb, vc) - va));
+}
+
+// How low the ground lies where puddles gather (x) and its slope per metre (yz). Round hollows of different depths, one
+// to a cell, run together where they meet; a finer roll gives them their lobes, their holes and the drops beside them.
+vec3 terrain_basin(vec2 world_xz) {
+	const float REACH = 0.8;
+
+	vec2 p = world_xz / puddle_metres;
+	vec2 cell = floor(p - 0.5);
+	vec3 basin = vec3(0.0);
+
+	// A hollow's middle keeps away from the edge of its cell, so the four nearest cells hold all that reach here.
+	for (int i = 0; i < 4; i++) {
+		vec2 at = cell + vec2(float(i % 2), float(i / 2));
+		vec2 away = p - at - 0.3 - 0.4 * vec2(terrain_hash(at), terrain_hash(at + 57.0));
+		float inside = max(1.0 - dot(away, away) / (REACH * REACH), 0.0);
+		float depth = mix(0.35, 1.0, terrain_hash(at + 113.0));
+		basin += depth * vec3(inside * inside, -4.0 * inside * away / (REACH * REACH * puddle_metres));
+	}
+
+	vec3 lobes = terrain_rolling_noise(world_xz / puddle_lobe_metres);
+	return basin + puddle_lobes * vec3(lobes.x, lobes.yz / puddle_lobe_metres);
 }
 
 // How charred burning ground is (x) and how hot its embers are (y), 0 to 1 each. Blended across texels by
@@ -708,7 +766,7 @@ void terrain_creep_alive(vec2 world_xz, inout vec3 albedo, inout float roughness
 // inside that stage's own function - a helper called from fragment() cannot see COLOR at all, the same
 // restriction that keeps the vertex assignments out of this file. Alpha carries the slot the tint's material is
 // drawn from - see BlockAppearance.TintOf.
-TerrainSurface terrain_surface(vec4 vertex_colour) {
+TerrainSurface terrain_surface(vec4 vertex_colour, vec3 eye) {
 	vec3 tint = vertex_colour.rgb;
 	float tint_slot = vertex_colour.a * 15.0;
 
@@ -1060,27 +1118,80 @@ TerrainSurface terrain_surface(vec4 vertex_colour) {
 		ao = mix(ao, ao * 0.55, track);
 	}
 
-	// WETNESS: no extra samples, only different constants.
-	//
-	// Wet ground is darker because water fills its pores and light stops scattering back out, and smoother
-	// because the water surface is what is being seen. Standing water collects in the low parts of the height
-	// map, so the roughness drop leads there - which is what makes rain read as puddles rather than as varnish.
-	//
-	// Snow that is lying takes precedence: it is the surface, and it is not wet.
+	// WETNESS: wet ground is darker, because water fills its pores and light stops scattering back out. Snow that is
+	// lying takes precedence: it is the surface, and it is not wet.
 	float wet = clamp(weather_wetness, 0.0, 1.0) * (1.0 - snow);
+	float puddle = 0.0;
+	float mirror = 0.0;
 
 	if (wet > TERRAIN_WEIGHT_EPSILON) {
-		float pooled = wet * smoothstep(0.55, 0.15, surface.height) * max(world_normal.y, 0.0);
-
 		albedo *= mix(1.0, wetness_darkening, wet);
-		roughness = mix(roughness, wetness_roughness, pooled);
 
-		float near = 1.0 - smoothstep(rain_ripple_reach * 0.6, rain_ripple_reach,
-			distance(v_world_pos.xz, ground_disturb_centre));
-		float rippling = pooled * clamp(weather_rain, 0.0, 1.0) * near;
-		if (rippling > TERRAIN_WEIGHT_EPSILON) {
-			vec2 ripple = terrain_rain_ripples(v_world_pos.xz, ground_fire_clock);
-			world_normal = normalize(world_normal + vec3(ripple.x, 0.0, ripple.y) * rain_ripple_strength * rippling);
+		// PUDDLES: water rising in the hollows of a noise field. A slope lets it run off.
+		vec3 basin = terrain_basin(v_world_pos.xz);
+		float holds = share0 * TERRAIN_HOLDS_WATER[slot0] + share1 * TERRAIN_HOLDS_WATER[slot1];
+		float risen = smoothstep(0.1, 1.0, wet) * holds;
+		float level = basin.x - mix(1.15, 1.0 - puddle_cover, risen) - 6.0 * max(surface.slope - 0.008, 0.0);
+
+		float pixel = max(length(ddx.xz), length(ddy.xz));
+
+		// Paving stones are high enough to stand out of the water, until they are too small on screen to tell apart.
+		float paved = (slot0 == TERRAIN_SLOT_COBBLESTONE ? share0 : 0.0)
+			+ (slot1 == TERRAIN_SLOT_COBBLESTONE ? share1 : 0.0);
+		float stones = puddle_stones * (1.0 - smoothstep(0.03, 0.08, pixel));
+		float over = level - mix(0.02, stones, paved) * (surface.height - mix(0.5, 0.35, paved));
+
+		// Metres to the nearest shore, near enough to draw lines of an even width along it.
+		float steep = max(length(basin.yz), 0.15);
+		float inland = over / steep;
+		puddle = smoothstep(-0.5 * pixel, 0.5 * pixel, inland) * step(0.001, risen);
+
+		// The soaked ground around it dips toward the water, and dries with it.
+		float soaked = min(risen * 5.0, 1.0);
+		vec2 downhill = basin.yz / steep;
+		float dip = smoothstep(-0.35, 0.0, inland) * (1.0 - puddle) * (1.0 - paved) * soaked;
+		vec3 ground = albedo;
+		albedo *= mix(1.0, 0.72, smoothstep(-0.3, 0.0, level / steep) * soaked);
+		world_normal = normalize(world_normal + vec3(downhill.x, 0.0, downhill.y) * 0.5 * dip);
+
+		if (puddle > TERRAIN_WEIGHT_EPSILON) {
+			vec3 rings = rain_rings(v_world_pos.xz, ground_fire_clock, clamp(weather_rain, 0.0, 1.0), pixel);
+			vec3 toward_eye = normalize(eye - v_world_pos);
+
+			// The water lies in a hole. Looking down into it, the bank on the far side shows above the water and
+			// mirrors in it, and the one on the near side hides the water's edge.
+			vec2 sunk = -toward_eye.xz / max(toward_eye.y, 0.35) * puddle_bank_metres * (1.0 - paved);
+			float hidden = dot(-downhill, sunk);
+			float reach = inland - hidden;
+			float bank = (1.0 - smoothstep(-0.5 * pixel, 0.5 * pixel, reach)) * smoothstep(0.0, 0.01, hidden);
+			float shade = (1.0 - smoothstep(0.0, 2.0 * max(hidden, 0.0) + pixel, reach)) * smoothstep(0.0, 0.04, hidden);
+			float line = rings.z * puddle_ring_strength;
+
+			// The ground through the water, darker the deeper it lies.
+			float deep = smoothstep(0.0, 0.4, over);
+			vec3 bed = ground * mix(puddle_shallow_tint, puddle_deep_tint, deep) * (1.0 - 0.5 * shade);
+
+			// Clouds drawn into the reflection: they lie behind the surface and slide over it as the camera moves.
+			vec3 bounce = reflect(-toward_eye, vec3(0.0, 1.0, 0.0));
+			vec2 sky_at = v_world_pos.xz + bounce.xz / max(bounce.y, 0.2) * 9.0 + rings.xy * 0.4;
+			float cloud = textureLod(grass_canopy_noise, sky_at / 70.0 + ground_fire_clock * 0.001, 3.0).r;
+			float flat_on = pow(1.0 - clamp(toward_eye.y, 0.0, 1.0), 2.5);
+			float shown = mix(puddle_mirror_steep, puddle_mirror_flat, flat_on)
+				* mix(0.6, 1.6, smoothstep(0.38, 0.62, cloud)) * (1.0 - 0.8 * shade) * mix(mix(0.35, 0.9, paved), 1.0, deep);
+
+			// Metal mirrors its own colour and shows no bed, so this much of it mirrors `shown` and leaves the bed.
+			float bed_light = max(dot(bed, vec3(0.3, 0.6, 0.1)), 0.001);
+			vec3 water = mix(bed + shown * puddle_sky_tint, puddle_ring_colour, line);
+			mirror = puddle * shown / (shown + bed_light) * (1.0 - line) * (1.0 - bank);
+
+			// The bank is the ground cut open: soaked, and darker toward the water.
+			vec3 cut = ground * mix(0.8, 0.38, clamp(inland / max(hidden, 0.001), 0.0, 1.0));
+			albedo = mix(albedo, mix(water, cut, bank), puddle);
+
+			vec2 tilt = rings.xy * puddle_ring_tilt;
+			world_normal = normalize(mix(world_normal, vec3(tilt.x, 1.0, tilt.y), puddle * (1.0 - bank)));
+			roughness = mix(roughness, puddle_roughness, puddle * (1.0 - bank));
+			ao = mix(ao, 1.0, puddle);
 		}
 	}
 
@@ -1091,6 +1202,7 @@ TerrainSurface terrain_surface(vec4 vertex_colour) {
 	surface.emission = fire.y > 0.0 ? ember_colour * ember_energy * fire.y * terrain_embers(v_world_pos.xz) : vec3(0.0);
 	surface.snow = snow;
 	surface.wetness = wet;
+	surface.mirror = mirror;
 
 	return surface;
 }

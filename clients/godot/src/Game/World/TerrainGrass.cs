@@ -361,6 +361,8 @@ namespace BestiaBehemothClient.Game.World
     /// same whether the camera is at 8 m or at 36 m; what changes is the exponent, and so how quickly the field
     /// thins with distance. Bring this down first if the field costs more than it is worth.
     /// </para>
+    ///
+    /// <para>In the game <c>GraphicsSettings</c> sets it from the player's quality level.</para>
     /// </remarks>
     [Export(PropertyHint.Range, "0,8000000,50000")] public int MaxVisibleTriangles { get; set; } = 2_000_000;
 

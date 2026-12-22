@@ -156,7 +156,8 @@ void vertex() {
 	// Out from the trunk at the foot of the crown, turning up towards its top: the normals of a rounded crown,
 	// independent of how the cards happen to face.
 	vec2 out_xz = VERTEX.xz / max(length(VERTEX.xz), 0.001);
-	vec3 crown_normal = normalize(vec3(out_xz * (1.0 - 0.6 * crown_v), mix(0.15, 1.2, crown_v)));
+	float outward = 1.0 - 0.6 * crown_v;
+	vec3 crown_normal = normalize(vec3(out_xz.x * outward, mix(0.15, 1.2, crown_v), out_xz.y * outward));
 	if (part < PART_BARK) {
 		NORMAL = normalize(mix(NORMAL, crown_normal, crown_normal_share));
 	}
@@ -209,8 +210,9 @@ void fragment() {
 			discard;
 		}
 
-		// No back-face flip, unlike grass.gdshader: the normal is the crown's, so both sides of a card are meant to
-		// face the same way.
+		// The normal is the crown's, so both sides of a card face the same way. The engine has turned the back's round.
+		NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+
 		vec3 crown = mix(colour_low, colour_high, crown_v);
 		float jitter = (tree_seed - 0.5) * 2.0 * tree_variation;
 		crown *= 1.0 + jitter;
@@ -222,10 +224,11 @@ void fragment() {
 		// the green and turns it slate blue. The drops' glint is light()'s instead.
 		SPECULAR = 0.0;
 
-		// Cells a twentieth of the leaf texture across, one in five holding a drop.
-		vec2 cell = floor(UV * 20.0);
+		// Cells a fortieth of the leaf texture across, one in five holding a round drop.
+		vec2 cell = floor(UV * 40.0);
 		float drop_seed = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-		droplet = part == PART_LEAF ? smoothstep(0.8, 0.95, drop_seed) : 0.0;
+		float bead = smoothstep(0.45, 0.15, length(fract(UV * 40.0) - 0.5));
+		droplet = part == PART_LEAF ? smoothstep(0.8, 0.95, drop_seed) * bead : 0.0;
 	}
 
 	// The overlay skips these meshes (see WeatherOverlay.HasCutout), so the weather is drawn here.

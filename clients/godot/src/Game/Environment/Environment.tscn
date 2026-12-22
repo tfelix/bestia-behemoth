@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bbv2b3q2a8bo6" path="res://Game/Environment/environment.gd" id="1_1xco1"]
 [ext_resource type="Script" path="res://Game/Environment/CloudShadows/cloud_shadows.gd" id="2_cloud"]
-[ext_resource type="Script" path="res://Game/Environment/Precipitation/precipitation.gd" id="3_precip"]
+[ext_resource type="PackedScene" path="res://Game/Environment/Precipitation/Precipitation.tscn" id="3_precip"]
 [ext_resource type="Script" path="res://Game/Environment/WeatherAudio/weather_audio.gd" id="4_audio"]
 [ext_resource type="Shader" path="res://Game/Environment/Sky/sky.gdshader" id="5_sky"]
 [ext_resource type="Script" path="res://Game/Environment/Sky/sky_clouds.gd" id="6_clouds"]
+[ext_resource type="Script" path="res://Game/Environment/Haze/haze.gd" id="7_haze"]
+[ext_resource type="Shader" path="res://Game/Environment/Haze/haze.gdshader" id="8_haze"]
 
 [sub_resource type="FastNoiseLite" id="CloudNoise_fnl"]
 noise_type = 1
@@ -45,9 +47,10 @@ background_mode = 2
 sky = SubResource("Sky_vrr3t")
 ambient_light_source = 3
 reflected_light_source = 2
+ssr_fade_in = 0.0
+ssr_fade_out = 0.1
+ssr_depth_tolerance = 2.0
 ssao_enabled = true
-ssil_enabled = true
-sdfgi_enabled = true
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.6304211, 0.7294453, 0.8286436, 1)
@@ -56,6 +59,14 @@ fog_depth_curve = 0.34151033
 fog_depth_begin = 170.0
 fog_depth_end = 220.0
 fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="HazeMaterial"]
+render_priority = -5
+shader = ExtResource("8_haze")
+shader_parameter/billows = SubResource("CloudNoise_tex")
+
+[sub_resource type="QuadMesh" id="HazeQuad"]
+size = Vector2(2, 2)
 
 [node name="Environment" type="Node" unique_id=47354015]
 script = ExtResource("1_1xco1")
@@ -85,8 +96,15 @@ script = ExtResource("2_cloud")
 [node name="SkyClouds" type="Node" parent="." unique_id=1592648370]
 script = ExtResource("6_clouds")
 
-[node name="Precipitation" type="Node3D" parent="." unique_id=1746395028]
-script = ExtResource("3_precip")
+[node name="Precipitation" parent="." unique_id=1746395028 instance=ExtResource("3_precip")]
+
+[node name="Haze" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("HazeMaterial")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("HazeQuad")
+script = ExtResource("7_haze")
 
 [node name="WeatherAudio" type="Node" parent="." unique_id=1873402956]
 script = ExtResource("4_audio")

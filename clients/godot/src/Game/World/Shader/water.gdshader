@@ -17,9 +17,9 @@ group_uniforms Colour;
 uniform vec3 shallow_colour : source_color = vec3(0.3, 0.8, 0.84);
 uniform vec3 deep_colour : source_color = vec3(0, 0.42, 0.66);
 
-// What the water turns to under a full overcast: grey-green and darker.
-uniform vec3 storm_shallow_colour : source_color = vec3(0.45, 0.56, 0.56);
-uniform vec3 storm_deep_colour : source_color = vec3(0.15, 0.25, 0.29);
+// What the water turns to under a full overcast: slate grey and darker.
+uniform vec3 storm_shallow_colour : source_color = vec3(0.49, 0.56, 0.59);
+uniform vec3 storm_deep_colour : source_color = vec3(0.18, 0.25, 0.3);
 
 // How far toward the storm colours a full overcast goes. Zero keeps the sunny colours in every weather.
 uniform float storm_tint : hint_range(0.0, 1.0) = 0.85;
@@ -110,6 +110,19 @@ uniform float wind_follow : hint_range(0.0, 0.2) = 0.03;
 // Extra chop from rain, read from the shared wetness global.
 uniform float rain_chop : hint_range(0.0, 1.0) = 0.45;
 
+// The long waves of a storm, drawn as dark troughs and light backs with foam along the crests: how strong the
+// tones are, and the metres from one crest to the next.
+uniform float swell_relief : hint_range(0.0, 1.0) = 0.65;
+uniform float swell_metres : hint_range(1.0, 40.0) = 7.0;
+
+group_uniforms;
+
+group_uniforms Rain;
+
+// How strongly the rings of raindrops are drawn in the foam's colour, and how far they tilt the surface.
+uniform float rain_ring_strength : hint_range(0.0, 1.0) = 0.55;
+uniform float rain_ring_tilt : hint_range(0.0, 1.0) = 0.25;
+
 group_uniforms;
 
 group_uniforms Reflection;
@@ -132,15 +145,21 @@ uniform float water_roughness : hint_range(0.0, 0.5) = 0.06;
 // Modest, because a mirror-smooth sheet reflecting the sky turns the sea white.
 uniform float sheen_strength : hint_range(0.0, 1.0) = 0.35;
 
+// How much of it a storm leaves. Every wave of rough water catches some bright sky, which washes out the waves.
+uniform float storm_sheen : hint_range(0.0, 1.0) = 0.35;
+
 uniform float fresnel_power : hint_range(1.0, 8.0) = 4.0;
 
 group_uniforms;
 
 // Driven by WeatherState, as globals so water, foliage and terrain read the same numbers.
 global uniform float weather_wetness;
+global uniform float weather_rain;
 global uniform float weather_overcast;
 global uniform vec3 weather_wind;
 global uniform vec2 weather_gust_drift;
+
+#include "res://Game/World/Shader/rain_rings.gdshaderinc"
 
 // Steps of the reflection trace, then halvings to place the hit between the last two steps.
 const int REFLECTION_STEPS = 32;
@@ -176,6 +195,15 @@ float wave_height(vec2 world_xz, float time, float chop) {
 	float swell = texture(wave_noise, wave_uv(world_xz, wave_scale, vec2(1.0, 0.6), time)).r;
 	float ripple = texture(wave_noise, wave_uv(world_xz, wave_scale * 0.27, vec2(-1.7, 1.1), time)).r;
 	return swell + chop * ripple;
+}
+
+// Height of the storm's long waves, 0 to 1. They run one fixed way: turned with the wind, a veering wind would
+// sweep the whole pattern sideways, and faster the further from the world's origin.
+float swell_height(vec2 world_xz, float time) {
+	vec2 along = vec2(dot(world_xz, vec2(0.28, 0.96)), 0.3 * dot(world_xz, vec2(0.96, -0.28)));
+	vec2 uv = along / (swell_metres * 5.0);
+	float bend = texture(wave_noise, uv * 0.37 + vec2(0.0, time * 0.004)).r;
+	return texture(wave_noise, uv + vec2(time * 0.03, bend * 0.25)).r;
 }
 
 // The view-space position of the opaque surface at a screen UV.
@@ -384,6 +412,12 @@ void fragment() {
 	float level_face = smoothstep(0.35, 0.75, abs(mesh_normal.y));
 	vec3 world_normal = normalize(mix(mesh_normal, wave_normal, level_face));
 
+	float pixel = max(length(dFdx(v_world_pos.xz)), length(dFdy(v_world_pos.xz)));
+	vec3 rings = FRONT_FACING
+		? rain_rings(v_world_pos.xz, TIME, clamp(weather_rain, 0.0, 1.0) * level_face, pixel)
+		: vec3(0.0);
+	world_normal = normalize(world_normal + vec3(rings.x, 0.0, rings.y) * rain_ring_tilt);
+
 	// A back face is the underside seen by a submerged camera, and its normal points the other way.
 	if (!FRONT_FACING) {
 		world_normal = -world_normal;
@@ -398,6 +432,10 @@ void fragment() {
 	float body = 1.0 - exp(-water_depth / opacity_distance);
 
 	vec3 albedo = mix(shallow, deep, tint);
+
+	float swell = swell_height(v_world_pos.xz, TIME);
+	float lit = 0.4 * smoothstep(0.4, 0.44, swell) + 0.6 * smoothstep(0.6, 0.64, swell);
+	albedo = mix(albedo, mix(deep * 0.6, storm_shallow_colour, lit), swell_relief * storm * level_face);
 	float alpha = mix(body, 1.0, storm * storm_murk) * max_opacity;
 
 	vec3 view_direction = normalize(-VERTEX);
@@ -426,10 +464,13 @@ void fragment() {
 	float glow = (1.0 - smoothstep(0.0, 2.5, foam_depth / foam_distance)) * shore_glow;
 
 	float crest = smoothstep(0.82 - foam_softness, 0.82 + foam_softness, here / (1.0 + chop) + breakup * 0.25);
+	crest = max(crest, smoothstep(0.84, 0.84 + foam_softness, swell + (breakup - 0.5) * 0.5));
 	// Only the top of the storm range breaks, so a dry gale ruffles the water without flecking all of it.
 	float caps = crest * smoothstep(0.7, 1.0, storm) * whitecaps;
 
 	float foam = clamp(max(max(band, streaks), max(caps, glow)), 0.0, 1.0) * level_face;
+	// Rough water swallows most of them.
+	foam = max(foam, rings.z * rain_ring_strength * (1.0 - 0.7 * storm));
 	albedo = mix(albedo, foam_colour, foam);
 	alpha = max(alpha, foam);
 
@@ -459,6 +500,6 @@ void fragment() {
 	vec3 level_normal = normalize((VIEW_MATRIX * vec4(FRONT_FACING ? mesh_normal : -mesh_normal, 0.0)).xyz);
 	NORMAL = normalize(mix(view_normal, level_normal, foam));
 	ROUGHNESS = mix(water_roughness, 1.0, foam);
-	SPECULAR = sheen_strength * (1.0 - foam);
+	SPECULAR = sheen_strength * mix(1.0, storm_sheen, storm) * (1.0 - foam);
 	METALLIC = 0.0;
 }
