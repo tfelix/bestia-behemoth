@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: SHIELD, effect: ARROW_WARD }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 1

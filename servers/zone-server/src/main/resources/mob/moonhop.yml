@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: FOOTGEAR, effect: LONG_STRIDE }
 default-attack: RANGED
 aspd: 80
+move-speed: 3.4
 ai: passive_wanderer
 jobs: [GATHER, FOLLOW, REST]
 attack-power: 0.63

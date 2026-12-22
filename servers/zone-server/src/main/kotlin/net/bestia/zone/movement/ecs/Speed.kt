@@ -9,7 +9,7 @@ import net.bestia.zone.sync.SyncTargets
 import net.bestia.zone.message.EntitySMSG
 
 data class Speed(
-  private var _speed: Float = 4.0f,
+  private var _speed: Float = MASTER_SPEED,
   /**
    * The unbuffed speed, set once at spawn and never touched by buffs. [speed] is the effective,
    * synced value - recomputed from this by
@@ -37,4 +37,9 @@ data class Speed(
   }
 
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets = SyncTargets.PublicInRange
+
+  companion object {
+    /** What a master walks without buffs, in tiles a second. A species' own speed is weighed against it. */
+    const val MASTER_SPEED = 4.0f
+  }
 }

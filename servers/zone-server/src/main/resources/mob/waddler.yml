@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: SHIELD, effect: WARD, target: BIRD }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.6
 ai: passive_wanderer
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1

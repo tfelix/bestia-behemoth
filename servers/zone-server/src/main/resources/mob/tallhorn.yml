@@ -12,6 +12,7 @@ size: BIG
 essence: { group: SHIELD, effect: WARD, target: BEAST }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.0
 ai: passive_wanderer
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1

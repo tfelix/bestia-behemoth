@@ -14,6 +14,7 @@ import net.bestia.zone.item.essence.BossEssence
 import net.bestia.zone.item.essence.EssenceEffect
 import net.bestia.zone.item.essence.EssenceSum
 import net.bestia.zone.item.essence.GemTier
+import net.bestia.zone.movement.ecs.Speed
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
@@ -94,6 +95,26 @@ class MobCatalogueTest {
 
     assertEquals(emptyList(), tooMany)
     assertTrue(species.any { mob -> mob.learnset.any { it.active } }, "no species fights with a skill at all")
+  }
+
+  /** A new master has to be able to run down everything it meets, see bestia-design.md in the docs. */
+  @Test
+  fun `every wild species of the starter country is slower than a master`() {
+    val starters = species.filter { !it.eventOnly && (it.levelMin + it.levelMax) / 2 <= STARTER_LEVEL }
+
+    val tooFast = starters.filter { it.moveSpeed > STARTER_MAX_SPEED }.map { "${it.identifier}: ${it.moveSpeed}" }
+
+    assertTrue(starters.any { it.identifier == "blob" }, "the blob is a starter species")
+    assertTrue(STARTER_MAX_SPEED < Speed.MASTER_SPEED)
+    assertEquals(emptyList(), tooFast)
+  }
+
+  @Test
+  fun `past the starter country some species outrun a master and some do not`() {
+    val speeds = species.associate { it.identifier to it.moveSpeed }
+
+    assertTrue(speeds.getValue("stormstrider") > Speed.MASTER_SPEED)
+    assertTrue(speeds.getValue("snapvine") < Speed.MASTER_SPEED)
   }
 
   /** A design decision: a new species replaces an old one rather than adding to the count. */
@@ -178,5 +199,9 @@ class MobCatalogueTest {
   private companion object {
     /** A boss, the highest tier, fights with four (`bestia_blueprint.yaml` tiers). */
     const val MAX_ACTIVE_ATTACKS = 4
+
+    /** Where `wild-spawn.bands` in application.yml ends the starter country. */
+    const val STARTER_LEVEL = 9
+    const val STARTER_MAX_SPEED = 3.4f
   }
 }

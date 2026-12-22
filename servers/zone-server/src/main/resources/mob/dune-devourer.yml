@@ -12,6 +12,7 @@ size: BIG
 essence: { group: WEAPON, effect: ELEMENT_HUNTER, target: EARTH }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.6
 ai: aggressive_melee
 jobs: [GUARD, MINE, FOLLOW, REST]
 attack-power: 0.76

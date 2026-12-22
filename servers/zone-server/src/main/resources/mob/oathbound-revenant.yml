@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: SHIELD, effect: WARD, target: HUMANOID }
 default-attack: MELEE
 aspd: 80
+move-speed: 3.4
 ai: aggressive_melee
 jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.1

@@ -12,6 +12,7 @@ size: BIG
 essence: { group: SHIELD, effect: BOSS, target: FRESH_VENT }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: aggressive_melee
 jobs: [GUARD, MINE, FOLLOW, REST]
 attack-power: 1.4

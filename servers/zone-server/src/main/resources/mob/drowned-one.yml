@@ -12,6 +12,7 @@ size: MEDIUM
 essence: { group: ACCESSORY, effect: ATTRIBUTE_PAIR, target: STR_VIT }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 1.05

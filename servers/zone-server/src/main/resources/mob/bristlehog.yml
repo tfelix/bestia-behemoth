@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: SHIELD, effect: STEADFAST }
 default-attack: MELEE
 aspd: 80
+move-speed: 3.4
 ai: passive_wanderer
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1

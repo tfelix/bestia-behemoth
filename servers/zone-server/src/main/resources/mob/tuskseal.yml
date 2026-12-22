@@ -12,6 +12,7 @@ size: BIG
 essence: { group: ARMOR, effect: HARDY }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.0
 ai: passive_wanderer
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 1

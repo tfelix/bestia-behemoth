@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: FOOTGEAR, effect: SWIFT }
 default-attack: RANGED
 aspd: 80
+move-speed: 4.6
 ai: aggressive_melee
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1

@@ -12,6 +12,7 @@ size: BIG
 essence: { group: WEAPON, effect: BOSS, target: HOWL_OF_GARM }
 default-attack: MELEE
 aspd: 80
+move-speed: 5.2
 ai: aggressive_melee
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 2

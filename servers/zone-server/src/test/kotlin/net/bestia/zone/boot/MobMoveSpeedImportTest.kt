@@ -1,0 +1,63 @@
+package net.bestia.zone.boot
+
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import net.bestia.zone.battle.BestiaKind
+import net.bestia.zone.bestia.persistence.Bestia
+import net.bestia.zone.bestia.persistence.BestiaRepository
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import kotlin.test.assertEquals
+
+class MobMoveSpeedImportTest {
+
+  private val saved = mutableListOf<Bestia>()
+  private val bestiaRepository = mockk<BestiaRepository>(relaxed = true) {
+    every { save(capture(saved)) } answers { firstArg() }
+  }
+  private val importer = MobImporterBootRunner(
+    mockk(relaxed = true) { every { findByIdentifier(any()) } returns null },
+    mockk(relaxed = true),
+    mockk(relaxed = true),
+    bestiaRepository,
+  )
+
+  @Test
+  fun `a new species gets the speed of its file`() {
+    every { bestiaRepository.findAll() } returns emptyList()
+
+    importer.import()
+
+    assertEquals(2.0f, saved.single { it.identifier == "bogsnail" }.moveSpeed)
+    assertEquals(6.0f, saved.single { it.identifier == "stormstrider" }.moveSpeed)
+  }
+
+  @Test
+  fun `a speed changed in the file replaces the stored one`() {
+    every { bestiaRepository.findAll() } returns emptyList()
+    importer.import()
+    val stored = saved.toList()
+    val bogsnail = stored.single { it.identifier == "bogsnail" }.apply { moveSpeed = 5f }
+    saved.clear()
+    every { bestiaRepository.findAll() } returnsMany listOf(stored, emptyList())
+
+    val result = importer.import()
+
+    assertEquals(1, result.updated)
+    assertEquals(2.0f, bogsnail.moveSpeed)
+    verify { bestiaRepository.save(bogsnail) }
+  }
+
+  @Test
+  fun `a species that stands still for good is refused`() {
+    assertThrows<IllegalArgumentException> { dto(moveSpeed = 0f) }
+  }
+
+  private fun dto(moveSpeed: Float): MobImporterBootRunner.MobYmlDto {
+    return MobImporterBootRunner.MobYmlDto(
+      id = 1, identifier = "rat", levelMin = 1, levelMax = 3, health = 10, mana = 5, experience = 4,
+      loot = emptyList(), kind = BestiaKind.BEAST, name = "Rat", moveSpeed = moveSpeed
+    )
+  }
+}

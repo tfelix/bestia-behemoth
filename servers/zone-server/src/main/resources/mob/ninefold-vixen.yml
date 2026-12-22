@@ -12,6 +12,7 @@ size: MEDIUM
 essence: { group: HEADGEAR, effect: BOSS, target: NINE_TAILS }
 default-attack: MELEE
 aspd: 80
+move-speed: 5.2
 ai: aggressive_melee
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 0.06

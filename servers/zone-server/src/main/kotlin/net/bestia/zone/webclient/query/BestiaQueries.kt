@@ -65,7 +65,7 @@ class BestiaQueries(
           northMetres = plane.northMetres(position),
           asOfEpochMs = if (here != null) now else row.persistedAtEpochMs,
           // One at rest walks at the speed it spawns with.
-          metresPerSecond = plane.metresPerSecond(row.entityId?.let { speeds[it] } ?: Speed().speed),
+          metresPerSecond = plane.metresPerSecond(row.entityId?.let { speeds[it] } ?: row.bestia.moveSpeed),
           journey = row.entityId?.let { travelling[it] },
           fallbackJob = row.aiConfig.fallbackJob?.name,
           overrides = OrdersOnTheBus.numbersOf(row.aiConfig.overrides),

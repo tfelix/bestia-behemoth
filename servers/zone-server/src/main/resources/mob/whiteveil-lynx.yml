@@ -11,6 +11,7 @@ element: WATER_3
 size: MEDIUM
 default-attack: MELEE
 aspd: 70
+move-speed: 5.2
 ai: aggressive_melee
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.1

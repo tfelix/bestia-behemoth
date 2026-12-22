@@ -6,6 +6,7 @@ name: Envoy of Chaos
 description: >-
   Speaks for the Order of Chaos at the temple door. Masters who would hasten the world's end ask here to join.
 kind: HUMANOID
+move-speed: 4.0
 health: 100
 mana: 0
 experience: 0

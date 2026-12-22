@@ -13,6 +13,7 @@ size: BIG
 essence: { group: ACCESSORY, effect: LEARNED_TRICK, target: benediction }
 default-attack: MELEE
 aspd: 80
+move-speed: 5.2
 ai: passive_wanderer
 jobs: [GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1

@@ -9,6 +9,7 @@ import net.bestia.zone.util.requireValidIdentifier
 import net.bestia.zone.battle.BestiaKind
 import net.bestia.zone.bestia.DefaultAttack
 import net.bestia.zone.item.essence.EssenceDefinition
+import net.bestia.zone.movement.ecs.Speed
 
 @Entity
 @Table(
@@ -53,6 +54,10 @@ class Bestia(
   /** How fast its default attack is before AGI and DEX, see `AttackSpeed.baseMotionMs`. */
   @Column(nullable = false)
   var aspd: Int = AttackSpeed.DEFAULT_SPECIES_ASPD,
+
+  /** How fast it walks without buffs, wild or owned, in tiles a second. */
+  @Column(nullable = false)
+  var moveSpeed: Float = Speed.MASTER_SPEED,
 
   /** See `Nature.attackPower`. */
   @Column(nullable = false)

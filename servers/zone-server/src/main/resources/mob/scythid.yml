@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: GARMENT, effect: WHISPER }
 default-attack: RANGED
 aspd: 80
+move-speed: 5.2
 ai: aggressive_melee
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1

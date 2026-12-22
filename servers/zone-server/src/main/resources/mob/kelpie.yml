@@ -12,6 +12,7 @@ size: BIG
 essence: { group: FOOTGEAR, effect: DEEP_POOLS }
 default-attack: MELEE
 aspd: 80
+move-speed: 5.2
 ai: passive_wanderer
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 0.15

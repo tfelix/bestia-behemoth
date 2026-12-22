@@ -12,6 +12,7 @@ element: POISON_2
 size: MEDIUM
 default-attack: MELEE
 aspd: 90
+move-speed: 4.0
 # No AI, so it never strikes; the importer still wants a positive figure.
 attack-power: 0.03
 weight: 600

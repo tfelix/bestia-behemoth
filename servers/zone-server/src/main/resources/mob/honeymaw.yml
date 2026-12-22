@@ -13,6 +13,7 @@ size: BIG
 essence: { group: WEAPON, effect: GIANT_SLAYER }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.6
 ai: passive_wanderer
 jobs: [GUARD, GATHER, MINE, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.23

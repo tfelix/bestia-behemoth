@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: TOOL, effect: MINING_SPEED }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.0
 ai: aggressive_melee
 jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, FOLLOW, REST]
 attack-power: 1

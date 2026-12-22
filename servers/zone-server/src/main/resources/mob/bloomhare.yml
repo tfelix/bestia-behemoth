@@ -13,6 +13,7 @@ size: SMALL
 essence: { group: ACCESSORY, effect: TAMER }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.6
 ai: passive_wanderer
 jobs: [GATHER, FOLLOW, REST]
 attack-power: 1

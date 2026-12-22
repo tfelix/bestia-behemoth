@@ -11,6 +11,7 @@ element: NORMAL
 size: MEDIUM
 default-attack: MELEE
 aspd: 90
+move-speed: 4.0
 ai: aggressive_melee
 attack-power: 1.0
 weight: 70

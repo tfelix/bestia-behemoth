@@ -12,6 +12,7 @@ size: MEDIUM
 essence: { group: ARMOR, effect: ELEMENT_BODY, target: UNDEAD }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: aggressive_melee
 jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.2

@@ -11,6 +11,7 @@ element: WIND_3
 size: BIG
 default-attack: RANGED
 aspd: 85
+move-speed: 4.6
 ai: aggressive_melee
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1.0

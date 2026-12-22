@@ -7,6 +7,7 @@ name: Wanderer
 description: >-
   Somebody who is at home on the road, with a story of their own.
 kind: HUMANOID
+move-speed: 4.0
 ai: wanderer
 health: 300
 mana: 0

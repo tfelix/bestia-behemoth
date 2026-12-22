@@ -12,6 +12,7 @@ size: BIG
 essence: { group: SHIELD, effect: STEADFAST, drawback: MOVE_SPEED }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, GATHER, MINE, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 0.89
