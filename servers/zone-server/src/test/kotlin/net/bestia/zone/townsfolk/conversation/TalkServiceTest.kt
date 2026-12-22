@@ -13,6 +13,7 @@ import net.bestia.zone.economy.shop.ShopHours
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.text.TextRef
@@ -96,6 +97,26 @@ class TalkServiceTest {
 
     verify(exactly = 0) { shops.open(any(), any(), any()) }
     verify { out.sendToPlayer(ACCOUNT, ConversationSMSG(merchant, "Mira", greeting)) }
+  }
+
+  @Test
+  fun `a written character answers for itself, but only in reach`() {
+    val far = world.createEntity { id -> add(id, Position(500, 0, 0)) }
+    val written = mockk<WrittenSpeakers>(relaxed = true) { every { knows(any()) } returns true }
+    val talk = TalkService(
+      speakers, conversation, merchants, shops, worldViewOf(world), out, reception, listOf(postOffice),
+      written = listOf(written),
+    )
+
+    talk.open(ACCOUNT, player, merchant)
+    talk.choose(ACCOUNT, player, merchant, 12)
+    talk.open(ACCOUNT, player, far)
+
+    verify(exactly = 1) { written.answer(ACCOUNT, merchant, Topics.ROOT) }
+    verify(exactly = 1) { written.answer(ACCOUNT, merchant, 12) }
+    verify(exactly = 0) { written.answer(any(), far, any()) }
+    verify(exactly = 0) { speakers.of(any()) }
+    verify { out.sendToPlayer(ACCOUNT, any<OperationErrorSMSG>()) }
   }
 
   private fun worldViewOf(world: World): WorldView = mockk<WorldView>().also { view ->

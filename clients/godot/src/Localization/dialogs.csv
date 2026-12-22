@@ -807,6 +807,21 @@ RUMOUR_RELIC_STOLEN_2,"Somebody took {artifact} from the temple. In broad daylig
 RUMOUR_RELIC_STOLEN_SEEN_ASK,Why are the priests so upset?,Warum sind die Priester so aufgebracht?
 RUMOUR_RELIC_STOLEN_SEEN_1,"{name} took {artifact} right out of the temple box. People saw it, and they will not forget.","{name} hat {artifact} direkt aus dem Tempelschrein genommen. Die Leute haben es gesehen, und sie werden es nicht vergessen."
 RUMOUR_RELIC_STOLEN_SEEN_2,"Have you heard? {name} stole {artifact} from the temple. If you see them, tell the priests.","Hast du gehört? {name} hat {artifact} aus dem Tempel gestohlen. Wenn du die Person siehst, sag den Priestern Bescheid."
+RUMOUR_WANDERER_COMING_ASK,Is somebody coming to town?,Kommt jemand in die Stadt?
+RUMOUR_WANDERER_COMING_1,"{who} will be in {town} on {weekday}, around the hour of {hour}. I would not miss it.","{who} kommt nach {town}, am {weekday} um die {hour}. Stunde. Das würde ich nicht verpassen."
+RUMOUR_WANDERER_COMING_2,"Have you heard? {who}, in {town}, on {weekday}! Be there by the hour of {hour}.","Schon gehört? {who}, in {town}, am {weekday}! Sei zur {hour}. Stunde da."
+RUMOUR_WANDERER_GOSSIP_ASK,Anybody odd on the road lately?,War in letzter Zeit jemand Seltsames unterwegs?
+RUMOUR_WANDERER_GOSSIP_1,My cousin met somebody on the road who was arguing with a milestone. He says the milestone was winning.,"Meine Base ist unterwegs jemandem begegnet, der mit einem Meilenstein stritt. Sie sagt, der Meilenstein hatte die besseren Argumente."
+RUMOUR_WANDERER_GOSSIP_2,There is somebody about who asks everyone the same strange question and then forgets to wait for the answer.,"Hier treibt sich jemand herum, der allen dieselbe seltsame Frage stellt und dann vergisst, die Antwort abzuwarten."
+RUMOUR_WANDERER_WAS_HERE_ASK,Did anybody interesting pass through?,Ist hier jemand Interessantes durchgekommen?
+RUMOUR_WANDERER_WAS_HERE_1,{who} was here not long ago. People still talk about it.,{who} war vor Kurzem hier. Die Leute reden immer noch davon.
+RUMOUR_WANDERER_WAS_HERE_2,"You just missed something. {who}, right here on the square, and now gone again.","Da hast du etwas verpasst. {who}, hier auf dem Platz, und schon wieder weg."
+RUMOUR_WANDERER_BROKE_UP_ASK,Whatever became of those travellers?,Was ist eigentlich aus diesen Reisenden geworden?
+RUMOUR_WANDERER_BROKE_UP_1,"Oh, {who}? They broke up after {name} was killed. A sad thing.","Ach, {who}? Die haben sich aufgelöst, nachdem {name} getötet wurde. Eine traurige Sache."
+RUMOUR_WANDERER_BROKE_UP_2,"You will not see {who} again. {name} is dead, and the others went home, each their own way.","{who} wirst du nicht wiedersehen. {name} ist tot, und der Rest ist nach Hause gegangen, jeder für sich."
+RUMOUR_WANDERER_DIED_ASK,Whatever became of that odd traveller?,Was ist eigentlich aus dieser seltsamen Gestalt geworden?
+RUMOUR_WANDERER_DIED_1,"{name}? Killed, they say. The road is quieter now, and I do not like it.","{name}? Getötet, heißt es. Auf der Straße ist es stiller geworden, und das gefällt mir nicht."
+RUMOUR_WANDERER_DIED_2,Somebody killed {name}. Who does a thing like that?,Jemand hat {name} getötet. Wer tut denn so etwas?
 DIALOG_4_TITLE,Tracks,Spuren
 DIALOG_4_TEXT,"{what}, level {level}.
 {passages} prints, heading {heading}.
@@ -942,3 +957,60 @@ INTRO_HERALD_ANSWER_WHO,Who… what are you?,Wer … was bist du?
 INTRO_HERALD_UNMAKING,"I am the Herald of the Tear. Your sky is torn, your fields are ash, and all that walked here will be unmade. You will be the last.","Ich bin der Herold des Risses. Dein Himmel ist zerrissen, deine Felder sind Asche, und alles, was hier wandelte, wird ausgelöscht. Du wirst der Letzte sein."
 INTRO_HERALD_ANSWER_DOERTHE,Where is Dörthe?! What have you done with her?,Wo ist Dörthe?! Was hast du mit ihr gemacht?
 INTRO_DEATH_WORDS,Am I dead… what is happening…,Bin ich tot … was passiert hier …
+WANDERER_ASK_HEADING,Where are you going?,Wohin geht die Reise?
+WANDERER_ASK_RIDDLE,Do you have a riddle for me?,Hast du ein Rätsel für mich?
+WANDERER_COMPANY_PROFESSOR,Professor Hanno Quibbel,Professor Hanno Quibbel
+WANDERER_PROFESSOR_GREETING_1,"Ah, a face I do not know! Or did you have another one last time? Sit down and claim something. I like it when people claim things.","Ah, ein Gesicht, das ich nicht kenne! Oder hattest du letztes Mal ein anderes? Setz dich und behaupte etwas. Ich mag es, wenn Leute etwas behaupten."
+WANDERER_PROFESSOR_GREETING_2,"An adventurer! I can tell by the boots. And by the look of somebody who has no idea where they are. Hehe. Professor Quibbel, delighted.","Ein Abenteurer! Das sehe ich an den Stiefeln. Und an dem Blick von jemandem, der nicht weiß, wo er ist. Hehe. Professor Quibbel, sehr erfreut."
+WANDERER_PROFESSOR_WELCOME_BACK_1,"You again! Have you grown wiser since last time? No? Never mind, I have not either. Hehe.","Du schon wieder! Bist du seit dem letzten Mal klüger geworden? Nein? Macht nichts, ich auch nicht. Hehe."
+WANDERER_PROFESSOR_WELCOME_BACK_2,"Ah, my favourite student! I say that to everyone. But with you I nearly mean it.","Ah, mein Lieblingsschüler! Das sage ich zu jedem. Aber bei dir meine ich es fast."
+WANDERER_PROFESSOR_ON_ROAD_1,Walk with me if you like. Or do you have somewhere important to be? Ah yes? Is that so?,Komm ruhig ein Stück mit. Oder musst du irgendwo Wichtiges hin? Ah ja? Ist das so?
+WANDERER_PROFESSOR_ON_ROAD_2,I am not lost. The road merely has a different opinion from mine.,Ich habe mich nicht verlaufen. Die Straße ist nur anderer Meinung als ich.
+WANDERER_PROFESSOR_RESTING_1,"Hush. I am thinking. From the outside it looks like sleeping, I know.","Pst. Ich denke nach. Von außen sieht das aus wie schlafen, ich weiß."
+WANDERER_PROFESSOR_RESTING_2,I only teach in the towns. Out here I am a retired genius with sore feet.,Unterrichtet wird nur in der Stadt. Hier draußen bin ich ein Genie im Ruhestand mit schmerzenden Füßen.
+WANDERER_PROFESSOR_HEADING_1,To {town}. They say nobody there needs a professor. Those are always the ones who need one most. Hehe.,"Nach {town}. Dort heißt es, man brauche keinen Professor. Genau die brauchen immer am dringendsten einen. Hehe."
+WANDERER_PROFESSOR_HEADING_2,"{town}! If I walk in the right direction. If not, it will be a surprise for all of us.","{town}! Falls ich in die richtige Richtung laufe. Falls nicht, wird es für uns alle eine Überraschung."
+WANDERER_PROFESSOR_GOODBYE_1,"Off you go, then. And if anybody asks who taught you all that: it was not me.","Na dann, ab mit dir. Und wenn jemand fragt, wer dir das alles beigebracht hat: Ich war es nicht."
+WANDERER_PROFESSOR_GOODBYE_2,Farewell! The way out is where you came in. I only mention it to be safe. Hehe.,"Leb wohl! Der Ausgang ist da, wo du hereingekommen bist. Ich sage es nur zur Sicherheit. Hehe."
+WANDERER_PROFESSOR_RIDDLE_RIGHT_1,"Ah yes? Is that so? ... Yes. It is so. How annoying, I had such a good joke ready.","Ah ja? Ist das so? ... Ja. Ist so. Wie ärgerlich, ich hatte so einen schönen Witz vorbereitet."
+WANDERER_PROFESSOR_RIDDLE_RIGHT_2,"Correct! Did you know that, or did you guess? Do not tell me. Let me believe in you.",Richtig! Hast du das gewusst oder geraten? Sag es mir nicht. Lass mich an dich glauben.
+WANDERER_PROFESSOR_RIDDLE_ENOUGH_1,One a day. Your head is still steaming from the last one.,Eins am Tag. Dein Kopf qualmt ja noch vom letzten.
+WANDERER_PROFESSOR_RIDDLE_ENOUGH_2,"Again already? Ambitious! Come back tomorrow. Until then, practise looking clever. Hehe.","Schon wieder? Ehrgeizig! Komm morgen wieder. Bis dahin übst du, klug zu gucken. Hehe."
+WANDERER_PROFESSOR_STORY_ONE_MOON_ASK,There is only one moon.,Es gibt nur einen Mond.
+WANDERER_PROFESSOR_STORY_ONE_MOON,"Ah yes? Is that so? And who counted, you? I counted three last night: one in the sky, one in the lake and one in my wine. The one in the wine was the prettiest, and then it was gone. Hehe. Very well, you may keep the one in the sky.","Ah ja? Ist das so? Und wer hat gezählt, du? Ich bin gestern auf drei gekommen: einer am Himmel, einer im See und einer in meinem Wein. Der im Wein war der schönste, und dann war er weg. Hehe. Na gut, den am Himmel darfst du behalten."
+WANDERER_PROFESSOR_STORY_GOOD_MAP_ASK,I never get lost. I have a map.,Ich verlaufe mich nie. Ich habe eine Karte.
+WANDERER_PROFESSOR_STORY_GOOD_MAP,Ah yes? Is that so? I had one too. It showed a bridge. The river did not know about the bridge. Hehe. Since then I trust only the empty parts of a map. They say honestly: nobody has looked here yet. That is where you should go.,Ah ja? Ist das so? Ich hatte auch eine. Darauf war eine Brücke. Der Fluss wusste nichts von der Brücke. Hehe. Seitdem traue ich nur den leeren Stellen auf einer Karte. Die sagen ganz ehrlich: Hier hat noch keiner nachgesehen. Genau da solltest du hin.
+WANDERER_PROFESSOR_STORY_NO_TIME_ASK,I have no time for stories.,Ich habe keine Zeit für Geschichten.
+WANDERER_PROFESSOR_STORY_NO_TIME,"Ah yes? Is that so? And yet you walked up to me and spoke to me. I once lent an hour to somebody like you. They wanted to bring it straight back. They still have it, and I have been late ever since. So, if you find an hour lying about somewhere: it is mine.","Ah ja? Ist das so? Und trotzdem bist du hergekommen und hast mich angesprochen. So jemandem wie dir habe ich mal eine Stunde geliehen. Die sollte ich gleich zurückbekommen. Seitdem komme ich überall zu spät. Also, falls du irgendwo eine Stunde herumliegen siehst: Das ist meine."
+WANDERER_PROFESSOR_STORY_OLD_FIELD_ASK,"The older a battlefield, the more there is to find.","Je älter ein Schlachtfeld, desto mehr gibt es zu holen."
+WANDERER_PROFESSOR_STORY_OLD_FIELD,"Ah yes? Is that so? Because for six hundred years nobody else had the idea of bringing a shovel? Hehe. No, my dear. On an old field there is little left. But what all those shovels missed is no rusty nail either. You only have to be more patient than six hundred years of fools.","Ah ja? Ist das so? Weil in sechshundert Jahren niemand sonst auf die Idee kam, eine Schaufel mitzubringen? Hehe. Nein, nein. Auf einem alten Feld liegt nur noch wenig. Aber was all die Schaufeln übersehen haben, ist dann auch kein rostiger Nagel. Du musst nur geduldiger sein als sechshundert Jahre voller Dummköpfe."
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD,"A master forges a sword, three hundred years ago. That same week it is lost in battle. Where do you dig?","Ein Meister schmiedet ein Schwert, vor dreihundert Jahren. Noch in derselben Woche geht es in der Schlacht verloren. Wo gräbst du?"
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD_ANSWER_1,On the battlefield that is 800 years old.,"Auf dem Schlachtfeld, das 800 Jahre alt ist."
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD_ANSWER_2,On the battlefield that is 300 years old.,"Auf dem Schlachtfeld, das 300 Jahre alt ist."
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD_ANSWER_3,At the smith's. Maybe there is another one.,Beim Schmied. Vielleicht gibt es dort noch eins.
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD_WRONG_1,"Ah yes, of course! The three-hundred-year-old sword lies on the battlefield from eight hundred years ago. Somebody must have lost it very early. Hehe. Ask how old a field is before you ruin your back.","Ja, natürlich! Das dreihundert Jahre alte Schwert liegt auf dem Schlachtfeld von vor achthundert Jahren. Da hat es wohl jemand sehr früh verloren. Hehe. Frag erst, wie alt ein Feld ist, bevor du dir den Rücken ruinierst."
+WANDERER_PROFESSOR_RIDDLE_LOST_SWORD_WRONG_3,"At the smith's! Three hundred years later! They will be delighted, visitors have become rare. Hehe. Do bring the shovel, though. You will need it there too.","Beim Schmied! Nach dreihundert Jahren! Da freut sich aber jemand, Besuch ist selten geworden. Hehe. Nimm die Schaufel trotzdem mit. Die brauchst du dort auch."
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR,"You want to dig on a battlefield, in peace and quiet. When do you go?","Du willst auf einem Schlachtfeld graben, ganz in Ruhe. Wann gehst du hin?"
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR_ANSWER_1,At midnight. Nobody is there then.,Um Mitternacht. Da ist niemand.
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR_ANSWER_2,At noon.,Mittags.
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR_ANSWER_3,"Any time. They are all dead, after all.",Egal wann. Da sind doch alle tot.
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR_WRONG_1,"Nobody there, at midnight? Ah yes? Is that so? On the contrary, that is when everybody is there! Whole armies! They just no longer care for visitors. Hehe. Take somebody along who runs slower than you.","Um Mitternacht niemand da? Ah ja? Ist das so? Im Gegenteil, da sind alle da! Ganze Heere! Sie mögen nur keinen Besuch mehr. Hehe. Nimm jemanden mit, der langsamer rennt als du."
+WANDERER_PROFESSOR_RIDDLE_QUIET_HOUR_WRONG_3,"All dead, quite right! Very well observed. Only nobody has explained the lying down to them. Hehe. Look at them by day first, then you will know where not to stand at night.","Alle tot, ganz richtig! Sehr gut beobachtet. Nur das mit dem Liegenbleiben hat ihnen keiner erklärt. Hehe. Sieh dir das Feld erst am Tag an, dann weißt du, wo du nachts nicht stehen willst."
+WANDERER_PROFESSOR_RIDDLE_BANNERS,"Two battlefields. On one, rags of banners still flutter. On the other there is not a thread left. Which is the older one?",Zwei Schlachtfelder. Auf dem einen flattern noch Fetzen von Bannern. Auf dem anderen ist kein Faden mehr übrig. Welches ist älter?
+WANDERER_PROFESSOR_RIDDLE_BANNERS_ANSWER_1,The one without banners.,Das ohne Banner.
+WANDERER_PROFESSOR_RIDDLE_BANNERS_ANSWER_2,The one with banners.,Das mit den Bannern.
+WANDERER_PROFESSOR_RIDDLE_BANNERS_ANSWER_3,Both are the same age.,Beide sind gleich alt.
+WANDERER_PROFESSOR_RIDDLE_BANNERS_WRONG_2,"Ah yes? Is that so? Banners that get fresher with age! I should like a shirt of that cloth. Hehe. Hang your cloak in the rain for five hundred years, and then we shall talk again.","Ah ja? Ist das so? Banner, die mit dem Alter frischer werden! Aus dem Stoff hätte ich gern ein Hemd. Hehe. Häng deinen Umhang mal fünfhundert Jahre in den Regen, dann reden wir weiter."
+WANDERER_PROFESSOR_RIDDLE_BANNERS_WRONG_3,"The same age! And on one of them somebody tidied up, I suppose? Hehe. You wanted to offend neither of them. That is polite. It is wrong, but polite.","Gleich alt! Und auf dem einen hat wohl jemand aufgeräumt? Hehe. Du wolltest keines der beiden kränken. Das ist höflich. Falsch, aber höflich."
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS,"The more of them you take, the more you leave behind. What are they?","Je mehr du davon machst, desto mehr lässt du zurück. Was ist es?"
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS_ANSWER_1,Coins.,Münzen.
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS_ANSWER_2,Footsteps.,Schritte.
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS_ANSWER_3,Promises.,Versprechen.
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS_WRONG_1,"Coins? Ah yes? The more you take, the more you leave behind? Then allow me to walk behind you from now on. Hehe. You nearly have it, by the way: look behind you.","Münzen? Ah ja? Je mehr du machst, desto mehr lässt du zurück? Dann gehe ich ab jetzt immer hinter dir her. Hehe. Du bist übrigens nah dran: Schau mal hinter dich."
+WANDERER_PROFESSOR_RIDDLE_FOOTSTEPS_WRONG_3,"Promises! That is wrong, but it is so sad that I nearly let it count. Hehe. Whom do you still owe one?","Versprechen! Das ist falsch, aber so traurig, dass ich es fast gelten lasse. Hehe. Wem schuldest du denn noch eins?"
+WANDERER_PROFESSOR_RIDDLE_MAP,"It has towns without houses, woods without trees and rivers without water. What is it?","Es hat Städte ohne Häuser, Wälder ohne Bäume und Flüsse ohne Wasser. Was ist es?"
+WANDERER_PROFESSOR_RIDDLE_MAP_ANSWER_1,A dream.,Ein Traum.
+WANDERER_PROFESSOR_RIDDLE_MAP_ANSWER_2,The Void.,Die Leere.
+WANDERER_PROFESSOR_RIDDLE_MAP_ANSWER_3,A map.,Eine Landkarte.
+WANDERER_PROFESSOR_RIDDLE_MAP_WRONG_1,A dream? You dream of towns and leave out the houses? Ah yes. I should not like to live there. Hehe. Go to bed earlier and try again tomorrow.,Ein Traum? Du träumst von Städten und lässt die Häuser weg? Ah ja. Da möchte ich nicht wohnen. Hehe. Geh früher ins Bett und versuch es morgen noch mal.
+WANDERER_PROFESSOR_RIDDLE_MAP_WRONG_2,"The Void! With towns, woods and rivers! Then it is rather full for a void, is it not? Hehe. What you are looking for fits in your pocket. Think about it.","Die Leere! Mit Städten, Wäldern und Flüssen! Für eine Leere ist sie dann aber ganz schön voll, oder? Hehe. Was du suchst, passt in deine Tasche. Denk mal nach."

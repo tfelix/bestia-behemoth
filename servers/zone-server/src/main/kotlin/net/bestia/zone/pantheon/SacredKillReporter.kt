@@ -18,6 +18,7 @@ import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.spawn.ecs.DeathSystem
+import net.bestia.zone.wanderer.ecs.WandererDeathSystem
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.stereotype.Component
@@ -39,7 +40,8 @@ class SacredKillReporter(
 ) : System {
   override val phase = Phase.DEATH
   override val after = setOf(
-    PlayerDeathSystem::class, NpcKillReporter::class, BuildingDamageHonorSystem::class, OrderNpcKillReporter::class
+    PlayerDeathSystem::class, NpcKillReporter::class, BuildingDamageHonorSystem::class, OrderNpcKillReporter::class,
+    WandererDeathSystem::class,
   )
   override val before = setOf(DeathSystem::class)
 

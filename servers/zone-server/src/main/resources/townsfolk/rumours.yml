@@ -52,3 +52,10 @@ rumours:
   # The artifact is named by the chronicle; the thief only when townsfolk saw them, so that is a kind of its own.
   RELIC_STOLEN: { variants: 2, slots: [artifact] }
   RELIC_STOLEN_SEEN: { variants: 2, slots: [artifact, name] }
+  # who is a company's WANDERER_COMPANY_<ID> row, weekday a WEEKDAY_<n> row. See WandererNews.
+  WANDERER_COMING: { variants: 2, slots: [who, town, weekday, hour] }
+  # No slots: folk saw somebody odd and do not know who. That is all the notice such a stop gets.
+  WANDERER_GOSSIP: { variants: 2, slots: [] }
+  WANDERER_WAS_HERE: { variants: 2, slots: [who] }
+  WANDERER_BROKE_UP: { variants: 2, slots: [who, name] }
+  WANDERER_DIED: { variants: 2, slots: [who, name] }

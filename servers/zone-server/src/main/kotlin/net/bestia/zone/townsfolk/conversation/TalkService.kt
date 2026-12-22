@@ -33,6 +33,7 @@ class TalkService(
   private val reception: HonorReception,
   private val counters: List<ServiceCounter>,
   private val deeds: Deeds = Deeds.NONE,
+  private val written: List<WrittenSpeakers> = emptyList(),
 ) {
 
   /**
@@ -40,6 +41,7 @@ class TalkService(
    * else who serves at a counter, like a postmaster, is asked for theirs the same way.
    */
   fun open(accountId: AccountId, actor: EntityId, target: EntityId) {
+    if (answeredInWriting(accountId, actor, target, Topics.ROOT)) return
     val speaker = reachableSpeaker(accountId, actor, target) ?: return
     tellObservers(actor, speaker)
     if (servedAtCounter(accountId, actor, speaker)) return
@@ -54,10 +56,19 @@ class TalkService(
   }
 
   fun choose(accountId: AccountId, actor: EntityId, target: EntityId, topicId: Int) {
+    if (answeredInWriting(accountId, actor, target, topicId)) return
     val speaker = reachableSpeaker(accountId, actor, target) ?: return
 
     val node = coldShoulder(actor, speaker) ?: conversation.nodeFor(Asker(accountId, actor), speaker, topicId)
     answer(accountId, speaker, node)
+  }
+
+  /** @return true when [target] is a written character, whose own slice answers or who is out of range */
+  private fun answeredInWriting(accountId: AccountId, actor: EntityId, target: EntityId, topicId: Int): Boolean {
+    val speakers = written.firstOrNull { it.knows(target) } ?: return false
+    if (isInReach(accountId, actor, target)) speakers.answer(accountId, target, topicId)
+
+    return true
   }
 
   /** Posted to the tick, where the observers may change what they count. */
@@ -97,12 +108,15 @@ class TalkService(
       return null
     }
 
-    if (!withinReach(actor, target)) {
-      out.sendToPlayer(accountId, OperationErrorSMSG(OperationErrorProto.OpError.TALK_OUT_OF_RANGE))
-      return null
-    }
+    return speaker.takeIf { isInReach(accountId, actor, target) }
+  }
 
-    return speaker
+  /** Tells the player when it is not. */
+  private fun isInReach(accountId: AccountId, actor: EntityId, target: EntityId): Boolean {
+    if (withinReach(actor, target)) return true
+    out.sendToPlayer(accountId, OperationErrorSMSG(OperationErrorProto.OpError.TALK_OUT_OF_RANGE))
+
+    return false
   }
 
   private fun answer(accountId: AccountId, speaker: Speaker, node: ConversationNode?) {

@@ -3,6 +3,7 @@ package net.bestia.zone.townsfolk.persistence
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.zone.townsfolk.knowledge.Knowledge
 import net.bestia.zone.townsfolk.knowledge.KnowledgeService
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.time.BestiaClock
@@ -109,6 +110,31 @@ class RumourServiceTest {
     sut.forgetExpired()
 
     assertTrue(registry.settlementsWithNews().isEmpty(), "an empty town should not keep an empty list")
+  }
+
+  @Test
+  fun `news about a date is worth more the nearer the date is`() {
+    onDay(100.0)
+    sut.tell(listOf(TOWN), RumourKind.WANDERER_COMING, untilDay = 104.0)
+
+    val news = registry.heardBy(TOWN).single()
+    assertTrue(news.importanceOn(100.0) < news.importanceOn(102.0))
+    assertTrue(news.importanceOn(102.0) < news.importanceOn(103.9))
+    assertTrue(news.hasExpired(104.0))
+  }
+
+  @Test
+  fun `news that turned out wrong is taken back everywhere, and only that`() {
+    onDay(100.0)
+    val wrong = mapOf("who" to Knowledge.Slot.Token("A"))
+    sut.tell(listOf(TOWN, OTHER_TOWN), RumourKind.WANDERER_COMING, wrong)
+    sut.tell(listOf(TOWN), RumourKind.WANDERER_COMING, mapOf("who" to Knowledge.Slot.Token("B")))
+    sut.tell(listOf(TOWN), RumourKind.WANDERER_WAS_HERE, wrong)
+
+    sut.retract(RumourKind.WANDERER_COMING) { it == wrong }
+
+    assertEquals(2, registry.heardBy(TOWN).size)
+    assertTrue(registry.heardBy(OTHER_TOWN).isEmpty())
   }
 
   private fun onDay(day: Double) {
