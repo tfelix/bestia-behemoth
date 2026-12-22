@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/ExplosionHarness/explosion_harness.gd" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.33, 0.43, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(400, 400)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_block"]
+albedo_color = Color(0.7, 0.68, 0.64, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+material = SubResource("StandardMaterial3D_block")
+
+[node name="ExplosionHarness" type="Node3D"]
+script = ExtResource("1_harness")
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Block" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, -3.6, 0.5, -1.2)
+mesh = SubResource("BoxMesh_block")
+
+[node name="Body" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.2, 0, 0.6)
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 50.0
+
+[node name="Panel" type="PanelContainer" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 292.0
+offset_bottom = 12.0
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+
+[node name="Detonate" type="Button" parent="Panel/Box"]
+focus_mode = 0
+text = "Detonate (Space)"
+
+[node name="Loop" type="CheckBox" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+button_pressed = true
+text = "Loop"
+
+[node name="HourLabel" type="Label" parent="Panel/Box"]
+text = "Hour of the day"
+
+[node name="Hour" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+max_value = 23.0
+value = 13.0
+
+[node name="SpeedLabel" type="Label" parent="Panel/Box"]
+text = "Speed"
+
+[node name="Speed" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = 0.05
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SizeLabel" type="Label" parent="Panel/Box"]
+text = "Size"
+
+[node name="Size" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = 0.3
+max_value = 3.0
+step = 0.1
+value = 1.0
+
+[node name="PitchLabel" type="Label" parent="Panel/Box"]
+text = "Camera pitch and distance"
+
+[node name="Pitch" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = -80.0
+max_value = -5.0
+value = -14.0
+
+[node name="Distance" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = 5.0
+max_value = 36.0
+value = 11.0
+
+[connection signal="pressed" from="Panel/Box/Detonate" to="." method="_detonate"]
+[connection signal="value_changed" from="Panel/Box/Distance" to="." method="_aim_camera" unbinds=1]
+[connection signal="value_changed" from="Panel/Box/Hour" to="." method="_set_hour"]
+[connection signal="value_changed" from="Panel/Box/Pitch" to="." method="_aim_camera" unbinds=1]
+[connection signal="value_changed" from="Panel/Box/Speed" to="." method="_set_speed"]

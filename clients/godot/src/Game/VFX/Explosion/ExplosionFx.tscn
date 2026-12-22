@@ -1,0 +1,590 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/Explosion/explosion_fx.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_puff.gdshader" id="2_puff"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_streak.gdshader" id="3_streak"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_glow.gdshader" id="4_glow"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_arcs.gdshader" id="5_arcs"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_trail.gdshader" id="6_trail"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="Gradient" id="Gradient_heat"]
+offsets = PackedFloat32Array(0, 0.12, 0.2, 0.36, 0.44, 0.6, 0.68, 0.86, 0.95)
+colors = PackedColorArray(0.35, 0.03, 0.02, 0, 0.45, 0.05, 0.02, 0, 0.8, 0.12, 0.03, 1, 0.96, 0.27, 0.05, 1, 1, 0.47, 0.07, 1, 1, 0.6, 0.12, 1, 1, 0.82, 0.28, 1, 1, 0.9, 0.45, 1, 1, 0.98, 0.82, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_heat"]
+gradient = SubResource("Gradient_heat")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fire"]
+shader = ExtResource("2_puff")
+shader_parameter/heat_ramp = SubResource("GradientTexture1D_heat")
+shader_parameter/heat_energy = 1.2
+shader_parameter/heat_at_start = 1.15
+shader_parameter/heat_at_end = -1.0
+shader_parameter/burn_share = 0.62
+shader_parameter/heat_noise_strength = 0.85
+shader_parameter/dissolve_from = 0.42
+shader_parameter/smoke_dark = Color(0.17, 0.14, 0.16, 1)
+shader_parameter/smoke_light = Color(0.32, 0.28, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dust"]
+shader = ExtResource("2_puff")
+shader_parameter/translucency = 0.6
+shader_parameter/lobe_scale = 1.2
+shader_parameter/lobe_depth = 0.35
+shader_parameter/heat_ramp = SubResource("GradientTexture1D_heat")
+shader_parameter/heat_at_start = -1.0
+shader_parameter/heat_at_end = -3.0
+shader_parameter/crease_heat = 0.0
+shader_parameter/facing_heat = 0.0
+shader_parameter/heat_noise_strength = 0.0
+shader_parameter/smoke_glow = Color(0.5, 0.2, 0.06, 1)
+shader_parameter/burn_share = 0.3
+shader_parameter/swirl_scale = 2.2
+shader_parameter/smoke_dark = Color(0.6, 0.53, 0.42, 1)
+shader_parameter/smoke_light = Color(0.66, 0.59, 0.48, 1)
+shader_parameter/dissolve_from = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chunk"]
+shader = ExtResource("2_puff")
+shader_parameter/lobe_scale = 1.1
+shader_parameter/lobe_depth = 0.7
+shader_parameter/churn = 0.0
+shader_parameter/heat_ramp = SubResource("GradientTexture1D_heat")
+shader_parameter/heat_at_start = 0.35
+shader_parameter/heat_at_end = -0.8
+shader_parameter/burn_share = 1.0
+shader_parameter/crease_heat = 0.5
+shader_parameter/facing_heat = 0.0
+shader_parameter/heat_noise_strength = 0.4
+shader_parameter/smoke_dark = Color(0.12, 0.08, 0.07, 1)
+shader_parameter/smoke_light = Color(0.2, 0.14, 0.12, 1)
+shader_parameter/dissolve_from = 0.85
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spike"]
+shader = ExtResource("3_streak")
+shader_parameter/belly = 0.1
+shader_parameter/fade_from = 0.4
+shader_parameter/energy = 1.25
+shader_parameter/edge_colour = Color(1, 0.42, 0.05, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spark"]
+shader = ExtResource("3_streak")
+shader_parameter/belly = 0.75
+shader_parameter/fade_from = 0.35
+shader_parameter/energy = 1.25
+shader_parameter/edge_colour = Color(1, 0.42, 0.05, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trail"]
+shader = ExtResource("6_trail")
+shader_parameter/heat_ramp = SubResource("GradientTexture1D_heat")
+shader_parameter/heat_energy = 1.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
+render_priority = -1
+shader = ExtResource("4_glow")
+shader_parameter/falloff = 3.0
+shader_parameter/inner_colour = Color(1, 0.55, 0.18, 1)
+shader_parameter/outer_colour = Color(1, 0.22, 0.03, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+render_priority = 2
+shader = ExtResource("4_glow")
+shader_parameter/falloff = 1.6
+shader_parameter/camera_pull = 1.6
+shader_parameter/inner_colour = Color(1, 0.95, 0.75, 1)
+shader_parameter/outer_colour = Color(1, 0.5, 0.1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_arcs"]
+render_priority = 1
+shader = ExtResource("5_arcs")
+
+[sub_resource type="Curve" id="Curve_puff_scale"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0.2), 0.0, 8.5714, 1, 1, Vector2(0.07, 0.8), 8.5714, 1.5385, 1, 1, Vector2(0.2, 1.0), 1.5385, 0.3125, 1, 1, Vector2(1, 1.25), 0.3125, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_puff_scale"]
+curve = SubResource("Curve_puff_scale")
+
+[sub_resource type="Curve" id="Curve_dust_scale"]
+_data = [Vector2(0, 0.15), 0.0, 4.0, 1, 1, Vector2(0.15, 0.75), 4.0, 0.2941, 1, 1, Vector2(1, 1.0), 0.2941, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_dust_scale"]
+curve = SubResource("Curve_dust_scale")
+
+[sub_resource type="Curve" id="Curve_chunk_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.8, 1), 0.0, -5.0, 1, 1, Vector2(1, 0), -5.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_chunk_scale"]
+curve = SubResource("Curve_chunk_scale")
+
+[sub_resource type="Curve" id="Curve_spike_x"]
+_data = [Vector2(0, 0.5), 0.0, 2.5, 1, 1, Vector2(0.2, 1), 2.5, -0.625, 1, 1, Vector2(1, 0.5), -0.625, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_spike_y"]
+_limits = [0.0, 1.2, 0.0, 1.0]
+_data = [Vector2(0, 0.15), 0.0, 2.1429, 1, 1, Vector2(0.35, 0.9), 2.1429, 0.3846, 1, 1, Vector2(1, 1.15), 0.3846, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_spike_z"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_spike"]
+curve_x = SubResource("Curve_spike_x")
+curve_y = SubResource("Curve_spike_y")
+curve_z = SubResource("Curve_spike_z")
+
+[sub_resource type="Curve" id="Curve_rise_x"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_rise_y"]
+_data = [Vector2(0, 0), 0.0, 0.5, 1, 1, Vector2(0.2, 0.1), 0.5, 3.0, 1, 1, Vector2(0.5, 1), 3.0, -0.4, 1, 1, Vector2(1, 0.8), -0.4, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_rise_z"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_rise"]
+curve_x = SubResource("Curve_rise_x")
+curve_y = SubResource("Curve_rise_y")
+curve_z = SubResource("Curve_rise_z")
+
+[sub_resource type="Curve" id="Curve_trail"]
+_data = [Vector2(0, 0.75), 0.0, 2.0833, 1, 1, Vector2(0.12, 1), 2.0833, -1.2121, 1, 1, Vector2(0.45, 0.6), -1.2121, -1.0909, 1, 1, Vector2(1, 0), -1.0909, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fireball"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.45
+emission_shape_offset = Vector3(0, 0.75, 0)
+emission_shape = 1
+emission_sphere_radius = 0.45
+direction = Vector3(0, 1, 0)
+spread = 88.0
+initial_velocity_min = 5.0
+initial_velocity_max = 8.5
+directional_velocity_min = 0.9
+directional_velocity_max = 1.5
+directional_velocity_curve = SubResource("CurveXYZTexture_rise")
+gravity = Vector3(0, 0, 0)
+damping_min = 13.0
+damping_max = 17.0
+scale_min = 0.7
+scale_max = 1.25
+scale_curve = SubResource("CurveTexture_puff_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.35
+emission_shape_offset = Vector3(0, 0.1, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.7
+emission_ring_cone_angle = 90.0
+direction = Vector3(1, 0, 0)
+spread = 180.0
+flatness = 1.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+radial_velocity_min = 5.0
+radial_velocity_max = 6.5
+gravity = Vector3(0, 0.3, 0)
+damping_min = 3.0
+damping_max = 5.0
+scale_min = 0.45
+scale_max = 0.95
+scale_curve = SubResource("CurveTexture_dust_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spike"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.4
+emission_shape_offset = Vector3(0, 0.6, 0)
+direction = Vector3(0, 1, 0)
+spread = 100.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.3
+gravity = Vector3(0, 0, 0)
+scale_min = 0.4
+scale_max = 1.2
+scale_curve = SubResource("CurveXYZTexture_spike")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spark"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.6
+emission_shape_offset = Vector3(0, 0.7, 0)
+emission_shape = 1
+emission_sphere_radius = 0.6
+direction = Vector3(0, 1, 0)
+spread = 85.0
+initial_velocity_min = 5.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, -7, 0)
+damping_min = 2.0
+damping_max = 5.0
+scale_min = 0.5
+scale_max = 1.3
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_thrown"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+particle_flag_align_y = true
+lifetime_randomness = 0.3
+emission_shape_offset = Vector3(0, 0.6, 0)
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 62.0
+initial_velocity_min = 7.0
+initial_velocity_max = 11.0
+gravity = Vector3(0, -11, 0)
+scale_min = 0.7
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_chunk_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bits"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.5
+emission_shape_offset = Vector3(0, 0.6, 0)
+emission_shape = 1
+emission_sphere_radius = 0.6
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, -10, 0)
+scale_min = 0.25
+scale_max = 0.6
+scale_curve = SubResource("CurveTexture_chunk_scale")
+
+[sub_resource type="SphereMesh" id="SphereMesh_puff"]
+material = SubResource("ShaderMaterial_fire")
+radius = 0.95
+height = 1.9
+radial_segments = 40
+rings = 22
+
+[sub_resource type="SphereMesh" id="SphereMesh_dust"]
+material = SubResource("ShaderMaterial_dust")
+radius = 0.85
+height = 0.95
+radial_segments = 28
+rings = 14
+
+[sub_resource type="SphereMesh" id="SphereMesh_chunk"]
+material = SubResource("ShaderMaterial_chunk")
+radius = 0.17
+height = 0.34
+radial_segments = 8
+rings = 5
+
+[sub_resource type="QuadMesh" id="QuadMesh_spike"]
+material = SubResource("ShaderMaterial_spike")
+size = Vector2(0.55, 5)
+center_offset = Vector3(0, 2.5, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = SubResource("ShaderMaterial_spark")
+size = Vector2(0.1, 0.75)
+
+[sub_resource type="TubeTrailMesh" id="TubeTrailMesh_trail"]
+material = SubResource("ShaderMaterial_trail")
+radius = 0.13
+radial_steps = 8
+sections = 8
+section_length = 0.25
+section_rings = 2
+curve = SubResource("Curve_trail")
+
+[sub_resource type="QuadMesh" id="QuadMesh_halo"]
+material = SubResource("ShaderMaterial_halo")
+size = Vector2(14, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_flash"]
+material = SubResource("ShaderMaterial_flash")
+size = Vector2(5, 5)
+
+[sub_resource type="QuadMesh" id="QuadMesh_arcs"]
+material = SubResource("ShaderMaterial_arcs")
+size = Vector2(6.6, 6.6)
+
+[sub_resource type="Animation" id="Animation_explode"]
+resource_name = "explode"
+length = 2.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Spikes:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Fireball:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.07),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Bits:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.07),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Trails:emitting")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.07),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Chunks:emitting")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.07),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Dust:emitting")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.08),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Flash:instance_shader_parameters/strength")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.1, 0.19),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.6, 2.0, 1.2, 0.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Halo:instance_shader_parameters/strength")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.35, 0.75, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.4, 1.5, 1.1, 0.25, 0.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Arcs:instance_shader_parameters/progress")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Light:light_energy")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.35, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [2.0, 9.0, 5.0, 1.0, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_explosion"]
+_data = {
+&"explode": SubResource("Animation_explode")
+}
+
+[node name="ExplosionFx" type="Node3D"]
+script = ExtResource("1_fx")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_halo")
+
+[node name="Spikes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 16
+lifetime = 0.26
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+transform_align = 3
+process_material = SubResource("ParticleProcessMaterial_spike")
+draw_pass_1 = SubResource("QuadMesh_spike")
+
+[node name="Fireball" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 18
+lifetime = 1.8
+one_shot = true
+explosiveness = 0.95
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_fireball")
+draw_pass_1 = SubResource("SphereMesh_puff")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 28
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_dust")
+draw_pass_1 = SubResource("SphereMesh_dust")
+
+[node name="Arcs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_arcs")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 44
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+transform_align = 3
+process_material = SubResource("ParticleProcessMaterial_spark")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="Bits" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 26
+lifetime = 1.3
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_bits")
+draw_pass_1 = SubResource("SphereMesh_chunk")
+
+[node name="Trails" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 7
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+use_fixed_seed = true
+trail_enabled = true
+trail_lifetime = 0.32
+process_material = SubResource("ParticleProcessMaterial_thrown")
+draw_pass_1 = SubResource("TubeTrailMesh_trail")
+
+[node name="Chunks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+local_coords = true
+emitting = false
+amount = 7
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-6, -3, -6, 12, 12, 12)
+use_fixed_seed = true
+process_material = SubResource("ParticleProcessMaterial_thrown")
+draw_pass_1 = SubResource("SphereMesh_chunk")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_flash")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 0.0
+omni_range = 11.0
+omni_attenuation = 1.2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_explosion")
+}
