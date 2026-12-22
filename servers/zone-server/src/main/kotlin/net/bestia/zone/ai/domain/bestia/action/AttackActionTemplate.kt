@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.domain.bestia.action
 
+import net.bestia.zone.ai.bt.ActionLeaf
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.bt.leaves.Pursue
 import net.bestia.zone.ai.core.behavior.BtNode
@@ -22,7 +23,7 @@ import net.bestia.zone.ai.domain.bestia.SkillAttack
 import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.battle.attack.BasicAttackResolver
 import net.bestia.zone.battle.status.AttackSpeed
-import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 
 /**
  * Grounds one attack action per known [attacks] entry currently in range. All of them lead to the same
@@ -34,7 +35,7 @@ import net.bestia.zone.casting.SkillExecutionService
  */
 class AttackActionTemplate(
   private val attacks: List<AttackDefinition>,
-  private val skills: SkillExecutionService,
+  private val skills: AiSkillCaster,
   private val attackExecution: AttackExecutionService,
   private val basicAttacks: BasicAttackResolver,
   private val locomotion: Locomotion,
@@ -49,8 +50,10 @@ class AttackActionTemplate(
     val distance = position.distance(targetPosition)
     val effectiveness = state.get(BestiaDomain.ATTACK_EFFECTIVENESS) ?: emptyMap()
 
-    val inRange = attacksAvailable(state).filter { distance <= it.range }
+    val available = attacksAvailable(state)
+    val inRange = available.filter { distance <= it.range }
     val defaultAttack = closestDefaultAttack(inRange)
+    val fallback = defaultAttack ?: furthestDefaultAttack(available)
 
     return inRange
       .filter { it !is DefaultAttackDefinition || it == defaultAttack }
@@ -60,7 +63,7 @@ class AttackActionTemplate(
           name = "attack(${attack.id})",
           effects = listOf(Effects.set(BestiaDomain.TARGET_DEAD, true)),
           cost = { attack.baseCost * (1.5f - estimate.toFloat()) },
-          behavior = { fightUntilDead(targetId, attack, defaultAttack) },
+          behavior = { fightUntilDead(targetId, attack, fallback) },
         )
       }
   }
@@ -73,32 +76,44 @@ class AttackActionTemplate(
    * it had killed something that is still hitting it. Succeeding only on a real death keeps the belief
    * honest, and the whole fight is one plan step rather than a replan per swing.
    *
-   * The selector reads in priority order: if the target is gone we are done; otherwise swing (`optional`,
-   * because being mid-attack-delay is not a failure), go after a target that walked away, and report RUNNING. The cadence is the swing's own
-   * attack delay, not a `cooldown { }` around it, so it survives a replan instead of resetting with the tree.
+   * The selector reads in priority order: if the target is gone we are done; a skill that can be used is used; else
+   * strike, and go after a target out of reach. The cadence is the strike's own attack delay, not a `cooldown { }`
+   * around it, so it survives a replan instead of resetting with the tree.
+   *
+   * Between two uses of its skill the bestia fights with [fallback], which may have a shorter reach than the skill.
    */
-  private fun fightUntilDead(targetId: Long, attack: AttackDefinition, defaultAttack: DefaultAttackDefinition?) = selector {
-    condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
-    sequence {
-      optional { node(swing(targetId, attack, defaultAttack)) }
-      optional { node(Pursue(targetId, attack.range.toLong(), locomotion)) }
-      run("still fighting") { Status.RUNNING }
+  private fun fightUntilDead(targetId: Long, attack: AttackDefinition, fallback: DefaultAttackDefinition?): BtNode {
+    val strike = if (attack is SkillAttack) fallback else attack
+
+    return selector {
+      condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
+      if (attack is SkillAttack) {
+        sequence {
+          node(UseSkill(targetId, attack.skillId, skills, locomotion))
+          run("still fighting") { Status.RUNNING }
+        }
+      }
+      sequence {
+        strike?.let { node(strikeOnce(targetId, it)) }
+        optional { node(Pursue(targetId, (strike ?: attack).range, locomotion)) }
+        run("still fighting") { Status.RUNNING }
+      }
     }
   }
 
-  /**
-   * A skill goes through the skill pipeline. When the bestia cannot use it, it attacks with its default
-   * attack instead of standing still.
-   */
-  private fun swing(targetId: Long, attack: AttackDefinition, defaultAttack: DefaultAttackDefinition?): BtNode =
-    when (attack) {
+  /** Always succeeds: a strike that waits for its delay or misses its reach must not keep the bestia from following. */
+  private fun strikeOnce(targetId: Long, attack: AttackDefinition): BtNode {
+    val strike = when (attack) {
       is DefaultAttackDefinition -> BasicAttack(targetId, attackExecution, attack.attack)
       is HeldWeaponShot -> ShootHeldWeapon(targetId, attackExecution, basicAttacks, attack.baseAttackMotionMs)
-      is SkillAttack -> selector {
-        node(UseSkill(targetId, attack.skillId, skills))
-        defaultAttack?.let { node(BasicAttack(targetId, attackExecution, it.attack)) }
-      }
+      is SkillAttack -> error("A skill is used by UseSkill, not struck: ${attack.id}")
     }
+
+    return ActionLeaf("strike with ${attack.id}") { ctx ->
+      strike.tick(ctx)
+      Status.SUCCESS
+    }
+  }
 
   /** While the held weapon can shoot, the shot stands in for the species' own default attacks. */
   private fun attacksAvailable(state: WorldState): List<AttackDefinition> {
@@ -115,6 +130,11 @@ class AttackActionTemplate(
    */
   private fun closestDefaultAttack(inRange: List<AttackDefinition>) =
     inRange.filterIsInstance<DefaultAttackDefinition>().minByOrNull { it.range }
+
+  /** The default attack a bestia still out of reach gets to use first as it closes in. */
+  private fun furthestDefaultAttack(attacks: List<AttackDefinition>): DefaultAttackDefinition? {
+    return attacks.filterIsInstance<DefaultAttackDefinition>().maxByOrNull { it.range }
+  }
 
   companion object {
     private const val UNKNOWN_ARCHETYPE = "unknown"

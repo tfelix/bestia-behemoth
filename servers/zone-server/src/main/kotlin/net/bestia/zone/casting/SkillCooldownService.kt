@@ -45,6 +45,19 @@ class SkillCooldownService(
     messages?.sendToPlayer(accountId, SkillCooldownSMSG(casterId, skillId, remainingMillis))
   }
 
+  /** Keeps [casterId]'s AI from starting another cast bar for [seconds]. */
+  fun pauseCasts(world: World, casterId: EntityId, seconds: Float) {
+    val cooldowns = world.get(casterId, SkillCooldowns::class)
+      ?: world.add(casterId, SkillCooldowns())
+    cooldowns.nextCastAtMillis = clock.millis() + (seconds * MILLIS_PER_SECOND).toLong()
+  }
+
+  fun mayStartCast(world: World, casterId: EntityId): Boolean {
+    val cooldowns = world.get(casterId, SkillCooldowns::class) ?: return true
+
+    return clock.millis() >= cooldowns.nextCastAtMillis
+  }
+
   private companion object {
     const val MILLIS_PER_SECOND = 1000f
     const val PERCENT = 100f

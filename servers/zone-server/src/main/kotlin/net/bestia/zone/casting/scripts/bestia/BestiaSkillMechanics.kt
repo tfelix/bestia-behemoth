@@ -12,7 +12,6 @@ import net.bestia.zone.battle.ecs.effects.AreaStatus
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.skill.SkillArchetype
 import net.bestia.zone.skill.persistence.SkillMechanics
 import net.bestia.zone.util.EntityId
 import java.util.Random
@@ -83,7 +82,7 @@ object BestiaSkillMechanics {
         )
       },
       zoneStatus = mechanics.zoneStatus?.let { StatusEffectId.valueOf(it) },
-      forAllies = ctx.skill.archetype in FRIENDLY_ARCHETYPES,
+      forAllies = ctx.skill.archetype?.helpsOwnSide == true,
       manaPercentPerTick = mechanics.manaPercentPerTick,
       knockbackTiles = mechanics.knockback,
       lifesteal = mechanics.lifesteal,
@@ -115,6 +114,4 @@ object BestiaSkillMechanics {
 
     return if (length < 1e-6) null else dx / length to dy / length
   }
-
-  private val FRIENDLY_ARCHETYPES = setOf(SkillArchetype.HEAL, SkillArchetype.BUFF)
 }

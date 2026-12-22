@@ -9,10 +9,11 @@ import net.bestia.zone.ai.core.behavior.BtContext
 import net.bestia.zone.ai.core.behavior.Status
 import net.bestia.zone.ai.core.planner.EffectWriteBack
 import net.bestia.zone.battle.attack.AttackExecutionService
+import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
+import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.battle.ecs.status.Health
@@ -62,8 +63,8 @@ class AiActSystem(
   override val after = setOf(AiThinkSystem::class)
 
   override val reads: ComponentClassSet = setOf(
-    Position::class, Dead::class, KnownSkills::class
-  ) + PlayerHold.READS + AttackExecutionService.READS + QuiverAmmoSupply.READS + runtimes.flatMap { it.reads }
+    Position::class, Dead::class
+  ) + PlayerHold.READS + AiSkillCaster.READS + AttackExecutionService.READS + QuiverAmmoSupply.READS + runtimes.flatMap { it.reads }
 
   /**
    * Everything the behaviour trees can touch, directly or through the services their leaves hold.
@@ -84,7 +85,7 @@ class AiActSystem(
     Health::class,
     Mana::class,
     Animation::class,
-  ) + AttackExecutionService.WRITES + QuiverAmmoSupply.WRITES + JourneyService.WRITES + BagCare.WRITES +
+  ) + AiSkillCaster.WRITES + AttackExecutionService.WRITES + QuiverAmmoSupply.WRITES + JourneyService.WRITES + BagCare.WRITES +
     runtimes.flatMap { it.writes }
 
   override fun update(world: World, deltaTime: Float) {
@@ -107,6 +108,9 @@ class AiActSystem(
       // a plan adopted on the tick before the player took it must not get one more step executed underneath
       // the player's hands.
       if (PlayerHold.isHeld(world, id)) return@each
+
+      // Casting is all it does until the bar is full or broken off: a step now would walk or swing it out of the cast.
+      if (world.has(id, Casting::class)) return@each
 
       val action = agent.currentAction()
       // Before the two early returns: an agent that has just run out of plan is standing about doing nothing,

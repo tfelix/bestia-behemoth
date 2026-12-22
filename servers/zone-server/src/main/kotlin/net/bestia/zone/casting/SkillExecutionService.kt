@@ -5,6 +5,8 @@ import net.bestia.zone.battle.damage.HitForm
 import net.bestia.zone.battle.damage.HitKind
 import net.bestia.zone.skill.SkillTargetType
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.status.Stamina
+import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.movement.ecs.Facing
 import net.bestia.zone.battle.status.RemovalReason
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -86,6 +88,33 @@ class SkillExecutionService(
   }
 
   /**
+   * Whether a cast begun now would take effect, for an AI that has to decide before it commits to one. The same is
+   * checked again when the cast resolves.
+   */
+  fun canCast(
+    world: World,
+    casterId: EntityId,
+    skillId: Long,
+    skillLevel: Int,
+    targetEntityId: EntityId?,
+    targetPosition: Vec3L?,
+  ): Boolean {
+    val skill = skillOf(skillId) ?: return false
+    if (!cooldowns.isReady(world, casterId, skillId)) return false
+    if (actionGuard.refuses(world, casterId, ActionLock.CAST)) return false
+    if (refusalByTarget(world, casterId, skill, targetEntityId) != null) return false
+
+    val strategy = strategyOf(skill) ?: return false
+    val cost = costFor(world, casterId, strategy, skill, skillLevel)
+    if (!canPay(world, casterId, cost)) return false
+
+    val ctx = skillContextFactory.create(world, casterId, skill, skillLevel, targetEntityId, targetPosition, cost)
+      ?: return false
+
+    return isInReach(ctx) && strategy.isCastPossible(ctx)
+  }
+
+  /**
    * Queues [skillId] for resolution on the tick thread and returns immediately, from any thread.
    *
    * @param tellCaster whether the caster's player is told when the cast comes to nothing. False for an AI's cast,
@@ -152,26 +181,11 @@ class SkillExecutionService(
       return null
     }
 
-    val strategy = try {
-      skillStrategyFactory.getSkillStrategy(skill)
-    } catch (e: Exception) {
-      LOG.warn(e) { "No usable strategy for skill $skillId (script=${skill.script}), ignoring activation" }
-      return null
-    }
+    val strategy = strategyOf(skill) ?: return null
 
-    if (targetEntityId != null && targetEntityId != casterId &&
-      world.get(targetEntityId, StatusEffects::class)?.isConcealed() == true &&
-      !HuntersMarks.seesThrough(world, casterId, targetEntityId)
-    ) {
-      LOG.debug { "Skill $skillId by $casterId fizzled: its target is hidden" }
-      return OpError.SKILL_OUT_OF_REACH
-    }
-
-    if (targetEntityId != null && targetEntityId != casterId && isSpell(skill) &&
-      world.get(targetEntityId, CombatStats::class)?.values?.untargetableBySpells == true
-    ) {
-      LOG.debug { "Skill $skillId by $casterId fizzled: no spell can reach its target" }
-      return OpError.SKILL_FIZZLED
+    refusalByTarget(world, casterId, skill, targetEntityId)?.let { refusal ->
+      LOG.debug { "Skill $skillId by $casterId fizzled: its target is hidden, or no spell can reach it" }
+      return refusal
     }
 
     val cost = costFor(world, casterId, strategy, skill, skillLevel)
@@ -262,6 +276,34 @@ class SkillExecutionService(
     }
 
     return null
+  }
+
+  private fun strategyOf(skill: Skill): SkillStrategy? {
+    return try {
+      skillStrategyFactory.getSkillStrategy(skill)
+    } catch (e: Exception) {
+      LOG.warn(e) { "No usable strategy for skill ${skill.id} (script=${skill.script}), ignoring activation" }
+      null
+    }
+  }
+
+  /** Why [targetEntityId] cannot be aimed at, or null when it can. */
+  private fun refusalByTarget(world: World, casterId: EntityId, skill: Skill, targetEntityId: EntityId?): OpError? {
+    if (targetEntityId == null || targetEntityId == casterId) return null
+
+    val isConcealed = world.get(targetEntityId, StatusEffects::class)?.isConcealed() == true
+    if (isConcealed && !HuntersMarks.seesThrough(world, casterId, targetEntityId)) return OpError.SKILL_OUT_OF_REACH
+
+    val isUntargetable = world.get(targetEntityId, CombatStats::class)?.values?.untargetableBySpells == true
+    return if (isUntargetable && isSpell(skill)) OpError.SKILL_FIZZLED else null
+  }
+
+  /** An entity without a pool casts for free, as when it pays. */
+  private fun canPay(world: World, casterId: EntityId, cost: SkillLevelCost): Boolean {
+    val mana = world.get(casterId, Mana::class)?.current ?: Int.MAX_VALUE
+    val stamina = world.get(casterId, Stamina::class)?.current ?: Int.MAX_VALUE
+
+    return mana >= cost.manaCost && stamina >= reducedStamina(world, casterId, cost)
   }
 
   /**

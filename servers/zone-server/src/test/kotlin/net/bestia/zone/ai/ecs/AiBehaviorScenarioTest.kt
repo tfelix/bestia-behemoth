@@ -114,7 +114,7 @@ class AiBehaviorScenarioTest {
     verify(atLeast = 1) {
       ai.attackExecution.attack(ai.world, mob, player, any())
     }
-    verify(exactly = 0) { ai.skills.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { ai.skills.cast(any(), any(), any(), any()) }
   }
 
   @Test

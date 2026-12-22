@@ -9,6 +9,7 @@ import net.bestia.zone.ai.profile.AiProfile
 import net.bestia.zone.ai.ecs.AiAgentFactory
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.skill.ecs.KnownSkills
+import net.bestia.zone.skill.persistence.SkillMechanics
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.navigation.profile.MovementProfileRegistry
@@ -95,6 +96,15 @@ class BestiaEntitySpawnerLearnsetTest {
     ).spawnMob(testWorld(), bestiaId = 1L, pos = Vec3L(0, 0, 0))
 
     assertEquals(listOf(SkillAttack(id = "skill-$EMBER", range = 6, skillId = EMBER)), given.captured)
+  }
+
+  @Test
+  fun `a burst around the caster only reaches as far as its radius, whatever range its row names`() {
+    val aimed = LearnedSkill(1, EMBER, 1, range = 6, aoeRadius = 2.0)
+
+    assertEquals(6, aimed.reach)
+    assertEquals(2, aimed.copy(mechanics = SkillMechanics(selfCentred = true)).reach)
+    assertEquals(1, LearnedSkill(1, EMBER, 1).reach)
   }
 
   @Test

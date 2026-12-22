@@ -20,6 +20,12 @@ enum class SkillArchetype {
   /** Not a fight skill: gathering, scouting, a status for the master. */
   UTILITY;
 
+  /** Meant for the caster and its friends, so its area never hurts anyone. */
+  val helpsOwnSide: Boolean
+    get() {
+      return this == HEAL || this == BUFF
+    }
+
   /** Whether the wild AI may use it in a fight. */
   val isCombat: Boolean
     get() {
