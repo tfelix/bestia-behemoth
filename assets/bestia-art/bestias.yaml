@@ -591,7 +591,7 @@
   size: large
   look: >-
     A long deep-blue sea serpent with a pale belly, ragged fins along its back, a finned crest on its head and a
-    tail that ends in a broad fin.
+    tail that ends in a broad fin. It has no legs or arms: the whole body is one long, legless snake.
   setting: rising from stormy surf
 
 - id: 70
@@ -610,7 +610,7 @@
   size: medium
   look: >-
     A slender lizard with smooth bright-yellow skin, red-orange flanks and a row of pointed red-orange spines down
-    its back.
+    its back. It stands low on all four legs.
   effects: the flames that cover its body and flicker along its spine
   setting: swimming through a river of lava
 
@@ -620,7 +620,7 @@
   size: large
   look: >-
     A huge sand serpent with an armoured body of sand-coloured segments, a wide jaw and small eyes that are almost
-    hidden. It has no legs.
+    hidden. It has no legs and lies long and low along the ground, head raised only a little.
   setting: bursting out of a dune
 
 - id: 76
@@ -674,7 +674,7 @@
   size: small
   look: >-
     It looks exactly like a blob: a round drop of amber-orange jelly with a curled tip, black bead eyes and a tiny
-    smile. But it is slightly see-through and has a sly, knowing look.
+    smile, and no limbs at all: no arms, legs or feet. But it is slightly see-through and has a sly, knowing look.
   setting: hiding among real blobs in short grass
 
 - id: 110
@@ -863,7 +863,7 @@
   size: huge
   look: >-
     A huge queen bee with a striped yellow and black body, a crown-shaped crest, four shining wings and a long
-    stinger.
+    stinger. It has exactly six thin legs, three on each side.
   setting: hovering in front of a hive the size of a house
 
 - id: 83
@@ -929,7 +929,7 @@
   size: huge
   look: >-
     An undead king with a golden death mask, a striped royal headdress, wrappings under gold jewellery and a curved
-    staff.
+    staff. The mask is a calm human face, not an animal head, and it has a human body with no tail.
   setting: rising from a sarcophagus in a tomb full of gold
 
 - id: 90
@@ -972,7 +972,8 @@
   name: Stormcaller Roc
   size: huge
   look: >-
-    A huge yellow bird of prey with wide wings, a crest of spiked feathers and fierce eyes.
+    A huge yellow bird of prey with wide wings, a crest of spiked feathers and fierce eyes. It stands on the ground
+    with its wings folded against its sides.
   effects: the lightning crackling over its wings
   setting: calling down lightning above a mountain peak
 
@@ -1026,6 +1027,7 @@
   size: huge
   look: >-
     A huge bird with red-orange feathers turning yellow at the tips, long flowing tail feathers and wide wings.
+    It stands on the ground with its wings folded against its sides.
   effects: the flames its body is made of and the glow of its wings
   setting: rising from fresh lava
 
@@ -1044,7 +1046,7 @@
   size: huge
   look: >-
     A sea dragon as long as an island, with a dark-blue serpent body, a head the size of a whale's, fins like sails
-    and coral growing on its back.
+    and coral growing on its back. It has no legs or arms: the whole body is one long, legless snake.
   setting: surfacing far out at sea
 
 - id: 103
@@ -1089,7 +1091,8 @@
   size: medium
   look: >-
     A watcher of brass and clockwork shaped like a knight, with gears visible at the joints, a round shield and a
-    short sword.
+    short sword. It is a machine with a human build, not an animal: no fur, animal ears or tail. Its head is a
+    closed brass helmet with a dark eye slit.
   setting: guarding the gate of a stronghold
 
 - id: 115
@@ -1098,7 +1101,8 @@
   size: medium
   look: >-
     A watcher of brass and clockwork shaped like an archer, with gears visible at the joints, a brass bow and a
-    quiver of brass arrows.
+    quiver of brass arrows. It is a machine with a human build, not an animal: no fur, animal ears or tail. Its head
+    is a closed brass helmet with a dark eye slit.
   setting: standing on the wall of a stronghold
 
 - id: 116
@@ -1141,7 +1145,8 @@
   name: Brigand
   size: medium
   look: >-
-    An outlaw in patched leather armour with a hood, a scarf over the lower face and a short sword.
+    An outlaw in patched leather armour with a hood, a scarf over the lower face and a short sword. He is a human
+    man, not an animal: no fur, animal ears or tail.
   setting: waiting in the hills above a town road
 
 - id: 121
@@ -1149,7 +1154,8 @@
   name: Rift Crystal
   size: medium
   look: >-
-    A cluster of violet crystals growing out of the ground.
+    A cluster of violet crystals growing out of the ground. It is a lifeless object, not a creature: no eyes, face,
+    legs or body, only crystals on a small flat rock base.
   effects: the glow pulsing inside the crystals
   setting: growing at the edge of an open rift
 
@@ -1168,5 +1174,6 @@
   name: Corruption Crystal
   size: medium
   look: >-
-    A cluster of dull grey crystals pushing through dead ground, slick with a dark oily film.
+    A cluster of dull grey crystals pushing through dead ground, slick with a dark oily film. It is a lifeless
+    object, not a creature: no eyes, face, legs or body, only crystals on a small flat rock base.
   setting: sprouting from rotting ground
