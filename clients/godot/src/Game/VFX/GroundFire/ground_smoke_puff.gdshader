@@ -36,12 +36,20 @@ void fragment() {
 	vec2 disc = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y * 2.0);
 	float from_centre = length(disc);
 
+	// Every lamp nearby is worked out for each pixel that is kept, and a good part of a puff is see-through.
+	if (from_centre >= 1.0) {
+		discard;
+	}
+
 	float turn = v_seed * TAU;
 	vec2 spun = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * disc;
 	vec3 at = vec3(spun * wisp_scale, v_seed * 13.0 + v_age * churn);
 	float wisps = texture(noise, at).r * 0.65 + texture(noise, at * 2.3 + 0.37).r * 0.35;
 
 	float body = 1.0 - from_centre - (1.0 - smoothstep(0.25, 0.75, wisps)) * raggedness * mix(0.35, 0.7, v_age);
+	if (body <= 0.0) {
+		discard;
+	}
 
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_texture, SCREEN_UV).r, 1.0);
 	float gap = VERTEX.z - behind.z / behind.w;
