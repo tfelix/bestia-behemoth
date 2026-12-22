@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component
 class LocalClientInbound(
   private val events: ApplicationEventPublisher,
   private val inbox: AccountTaskExecutor,
+  private val tickets: HttpTicketService,
 ) : ClientInbound {
 
   override fun connected(accountId: AccountId, authorities: Set<Authority>) {
@@ -24,14 +25,16 @@ class LocalClientInbound(
   }
 
   override fun disconnected(accountId: AccountId) {
+    // At once: by the time the event has its turn, the ticket may be that of the connection that took over.
+    tickets.forget(accountId)
     publishInOrder(accountId, AccountDisconnectedEvent(this, accountId))
   }
 
   /**
    * Through the account's inbox, so a connection event is ordered against the account's own messages, and its
-   * listeners, which reach the database, run on an IO thread and not on the socket's event loop.
+   * listeners, which reach the database, run on a slow-IO thread and not on the socket's event loop.
    */
   private fun publishInOrder(accountId: AccountId, event: Any) {
-    inbox.onIo(accountId) { events.publishEvent(event) }
+    inbox.onSessionChange(accountId) { events.publishEvent(event) }
   }
 }

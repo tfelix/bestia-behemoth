@@ -26,15 +26,15 @@ namespace Protocol {
           string.Concat(
             "CixtZXNzYWdlcy9jb21wb25lbnQvcGF0aF9jb21wb25lbnRfc21zZy5wcm90",
             "bxIIcHJvdG9jb2waGW1lc3NhZ2VzL2RlbHRhX3BhdGgucHJvdG8aE21lc3Nh",
-            "Z2VzL3ZlYzMucHJvdG8ifwoRUGF0aENvbXBvbmVudFNNU0cSIQoEcGF0aBgF",
-            "IAEoCzITLnByb3RvY29sLkRlbHRhUGF0aBIlCg1zdG9wX3Bvc2l0aW9uGAMg",
-            "ASgLMg4ucHJvdG9jb2wuVmVjMxIUCgxzdGFydF9vZmZzZXQYBCABKAJKBAgB",
-            "EAJKBAgCEANCLQoTbmV0LmJlc3RpYS5wcm90b2NvbEIWUGF0aENvbXBvbmVu",
-            "dFNNU0dQcm90b2IGcHJvdG8z"));
+            "Z2VzL3ZlYzMucHJvdG8ijgEKEVBhdGhDb21wb25lbnRTTVNHEiEKBHBhdGgY",
+            "BSABKAsyEy5wcm90b2NvbC5EZWx0YVBhdGgSJQoNc3RvcF9wb3NpdGlvbhgD",
+            "IAEoCzIOLnByb3RvY29sLlZlYzMSFAoMc3RhcnRfb2Zmc2V0GAQgASgCEg0K",
+            "BWNsaWNrGAYgASgNSgQIARACSgQIAhADQi0KE25ldC5iZXN0aWEucHJvdG9j",
+            "b2xCFlBhdGhDb21wb25lbnRTTVNHUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Protocol.DeltaPathReflection.Descriptor, global::Protocol.Vec3Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.PathComponentSMSG), global::Protocol.PathComponentSMSG.Parser, new[]{ "Path", "StopPosition", "StartOffset" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.PathComponentSMSG), global::Protocol.PathComponentSMSG.Parser, new[]{ "Path", "StopPosition", "StartOffset", "Click" }, null, null, null, null)
           }));
     }
     #endregion
@@ -91,6 +91,7 @@ namespace Protocol {
       path_ = other.path_ != null ? other.path_.Clone() : null;
       stopPosition_ = other.stopPosition_ != null ? other.stopPosition_.Clone() : null;
       startOffset_ = other.startOffset_;
+      click_ = other.click_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -150,6 +151,23 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "click" field.</summary>
+    public const int ClickFieldNumber = 6;
+    private uint click_;
+    /// <summary>
+    ///*
+    /// The newest MoveEntity.click this walk, or this stop, answers; 0 for a walk no player clicked. The client that
+    /// sent a newer one is already walking it and ignores an answer to an older one.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Click {
+      get { return click_; }
+      set {
+        click_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -168,6 +186,7 @@ namespace Protocol {
       if (!object.Equals(Path, other.Path)) return false;
       if (!object.Equals(StopPosition, other.StopPosition)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(StartOffset, other.StartOffset)) return false;
+      if (Click != other.Click) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -178,6 +197,7 @@ namespace Protocol {
       if (path_ != null) hash ^= Path.GetHashCode();
       if (stopPosition_ != null) hash ^= StopPosition.GetHashCode();
       if (StartOffset != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(StartOffset);
+      if (Click != 0) hash ^= Click.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -208,6 +228,10 @@ namespace Protocol {
         output.WriteRawTag(42);
         output.WriteMessage(Path);
       }
+      if (Click != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(Click);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -230,6 +254,10 @@ namespace Protocol {
         output.WriteRawTag(42);
         output.WriteMessage(Path);
       }
+      if (Click != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(Click);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -248,6 +276,9 @@ namespace Protocol {
       }
       if (StartOffset != 0F) {
         size += 1 + 4;
+      }
+      if (Click != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Click);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -275,6 +306,9 @@ namespace Protocol {
       }
       if (other.StartOffset != 0F) {
         StartOffset = other.StartOffset;
+      }
+      if (other.Click != 0) {
+        Click = other.Click;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -313,6 +347,10 @@ namespace Protocol {
             input.ReadMessage(Path);
             break;
           }
+          case 48: {
+            Click = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -348,6 +386,10 @@ namespace Protocol {
               Path = new global::Protocol.DeltaPath();
             }
             input.ReadMessage(Path);
+            break;
+          }
+          case 48: {
+            Click = input.ReadUInt32();
             break;
           }
         }

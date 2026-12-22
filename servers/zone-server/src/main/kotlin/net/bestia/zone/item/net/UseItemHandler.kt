@@ -9,11 +9,15 @@ import net.bestia.zone.battle.status.EntityAction
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.eating.EatingService
+import net.bestia.zone.item.script.ItemScript
 import net.bestia.zone.item.script.ItemScriptExecutionService
+import net.bestia.zone.item.script.ItemScriptNotFoundException
 import net.bestia.zone.message.IoMessageHandler
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -21,15 +25,14 @@ import net.bestia.zone.message.decoder
 import net.bestia.zone.skill.NoviceGate
 import net.bestia.zone.util.EntityId
 import net.bestia.protocol.OperationErrorProto
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
+import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.persistence.Item
-import net.bestia.zone.item.persistence.ItemRepository
 
 @Component
 class UseItemHandler(
   private val itemScriptExecutionService: ItemScriptExecutionService,
-  private val itemRepository: ItemRepository,
+  private val itemTemplates: ItemTemplateRegistry,
   private val connectionInfoService: ConnectionInfoService,
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
@@ -45,63 +48,91 @@ class UseItemHandler(
     UseItemCMSG.fromBnet(accountId, envelope.useItem)
   }
 
+  /** What a click on an item comes to, judged in one look at the world. */
+  private sealed interface Attempt {
+    data object Refused : Attempt
+    data object NoviceOnly : Attempt
+    data object Eating : Attempt
+    class Consumes(
+      val itemId: Long,
+      val playerItemId: Long,
+      val uniqueId: Long,
+      val provenance: ItemProvenance?,
+      val script: ItemScript,
+    ) : Attempt
+  }
+
   override fun handle(msg: UseItemCMSG): Boolean {
-    // Get the currently selected entity for this player
     val activeEntityId = connectionInfoService.getActiveEntityId(msg.playerId)
 
-    if (world.read { deadActionGuard.refuses(this, activeEntityId, "use an item") }) {
-      return true
+    when (val attempt = world.modify(activeEntityId) { id -> judge(this, id, msg) }) {
+      null, Attempt.Refused, Attempt.Eating -> Unit
+      Attempt.NoviceOnly -> {
+        outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OperationErrorProto.OpError.ITEM_NOVICE_ONLY))
+      }
+      is Attempt.Consumes -> consume(activeEntityId, attempt, msg)
     }
 
-    if (world.read { actionGuard.refuses(this, activeEntityId, ActionLock.ITEM) }) {
-      return true
+    return true
+  }
+
+  /** Asked before the database gives the item up, so a refusal costs nothing and needs nothing given back. */
+  private fun judge(world: World, entityId: EntityId, msg: UseItemCMSG): Attempt {
+    if (deadActionGuard.refuses(world, entityId, "use an item") ||
+      actionGuard.refuses(world, entityId, ActionLock.ITEM)
+    ) {
+      return Attempt.Refused
     }
 
-    val held = world.read { get(activeEntityId, Inventory::class)?.byPlayerItemId(msg.playerItemId) }
+    val held = world.get(entityId, Inventory::class)?.byPlayerItemId(msg.playerItemId)
     if (held == null) {
-      LOG.warn { "Entity $activeEntityId holds no item ${msg.playerItemId}" }
-      return true
+      LOG.warn { "Entity $entityId holds no item ${msg.playerItemId}" }
+      return Attempt.Refused
     }
 
-    val item = itemRepository.findByIdOrNull(held.itemId)
-
-    if (item == null) {
-      LOG.warn { "Item ${held.itemId} was not found in the database" }
-      return true
+    val template = itemTemplates.templateOf(held.itemId)
+    if (template == null) {
+      LOG.warn { "Item ${held.itemId} is not in the catalogue" }
+      return Attempt.Refused
     }
 
-    if (item.type != Item.ItemType.USABLE) {
-      LOG.warn { "Item ${item.identifier} was not usable but account ${msg.playerId} tried to use it" }
-      return true
+    if (template.type != Item.ItemType.USABLE) {
+      LOG.warn { "Item ${template.id} was not usable but account ${msg.playerId} tried to use it" }
+      return Attempt.Refused
     }
 
-    // Asked before the database gives the item up, so a refusal costs nothing and needs nothing given back.
-    if (item.noviceOnly && !isNovice(activeEntityId)) {
-      outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OperationErrorProto.OpError.ITEM_NOVICE_ONLY))
-      return true
+    if (template.noviceOnly && !noviceGate.isNovice(world, entityId)) {
+      return Attempt.NoviceOnly
     }
 
     // A meal is eaten over a channel and only taken from the bag once it is through, see EatingService.
-    if (eatingService.isMeal(item.id)) {
-      world.modify(activeEntityId) { id -> eatingService.begin(this, id, held.playerItemId) }
-      return true
+    if (eatingService.isMeal(template.id)) {
+      eatingService.begin(world, entityId, held.playerItemId)
+      return Attempt.Eating
     }
 
+    val script = itemScriptExecutionService.scriptOf(template.id)
+      ?: throw ItemScriptNotFoundException(itemTemplates.identifierOf(template.id) ?: template.id.toString())
+
+    return Attempt.Consumes(template.id, held.playerItemId, held.uniqueId, held.provenance, script)
+  }
+
+  private fun consume(entityId: EntityId, item: Attempt.Consumes, msg: UseItemCMSG) {
     // Durable first and outside the world lock: an effect cannot be taken back, so it only happens once the
     // database has given the item up. Taking it from the live inventory alone let a copy the database no longer
     // held be used again and again.
     val masterId = connectionInfoService.getMasterId(msg.playerId)
     val playerBestiaId = connectionInfoService.getActivePlayerBestiaId(msg.playerId)
-    val removed = inventoryService.removeNamedFromOwner(masterId, playerBestiaId, item.id, 1, held.uniqueId, held.provenance)
+    val removed = inventoryService.removeNamedFromOwner(masterId, playerBestiaId, item.itemId, 1, item.uniqueId, item.provenance)
     if (removed == null) {
-      LOG.warn { "Entity $activeEntityId holds no ${item.identifier} in the database, refusing to use it" }
-      return true
+      LOG.warn { "Entity $entityId holds no item ${item.itemId} in the database, refusing to use it" }
+      return
     }
 
     // `this` is the full World, valid only within this lock-held scope.
     val consumed = runCatching {
-      world.modify(activeEntityId) { id ->
-        itemScriptExecutionService.useItem(this, id, item, held.playerItemId, msg.args).also { used ->
+      world.modify(entityId) { id ->
+        itemScriptExecutionService.use(this, id, item.script, item.playerItemId, msg.args).also { used ->
           if (used) actionReactions.notifyActed(this, id, EntityAction.USED_ITEM)
         }
       }
@@ -109,16 +140,10 @@ class UseItemHandler(
 
     if (consumed.getOrNull() != true) {
       asyncJobExecutor.submit(key = masterId) {
-        inventoryService.grantToOwner(masterId, playerBestiaId, item.id, 1, removed.uniqueId, provenance = held.provenance)
+        inventoryService.grantToOwner(masterId, playerBestiaId, item.itemId, 1, removed.uniqueId, provenance = item.provenance)
       }
     }
     consumed.getOrThrow()
-
-    return true
-  }
-
-  private fun isNovice(entityId: EntityId): Boolean {
-    return world.read { noviceGate.isNovice(this, entityId) }
   }
 
   companion object {

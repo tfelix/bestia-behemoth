@@ -88,7 +88,7 @@ class AmbientSpawnerSystemTest {
   fun `a crowd in one place asks for each site once per pass`() {
     repeat(50) { player(Vec3L(it % 5L, it / 5L, 0)) }
 
-    tick(0.25f)
+    tick(FIRST_PASS_SECONDS)
 
     verify(atMost = 1) { resolver.siteAt(0, 0) }
   }
@@ -116,8 +116,7 @@ class AmbientSpawnerSystemTest {
   fun `no more than the per-pass budget is created in one pass`() {
     player(Vec3L(0, 0, 0))
 
-    // A single pass of the 0.25 s schedule.
-    tick(0.25f)
+    tick(FIRST_PASS_SECONDS)
 
     assertEquals(config.spawnsPerPass, sut.liveCount)
   }
@@ -278,5 +277,8 @@ class AmbientSpawnerSystemTest {
     const val SEED = 11_753_242L
     const val SPACING = 30L
     const val DT = 1f / 20f
+
+    /** One interval plus the schedule's offset, and half a tick against rounding: exactly one pass. */
+    const val FIRST_PASS_SECONDS = 0.25f + 0.05f + DT / 2f
   }
 }

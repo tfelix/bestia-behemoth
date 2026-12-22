@@ -2,6 +2,7 @@ package net.bestia.zone.message
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -15,7 +16,8 @@ class OutMessageProcessor(
 
   /**
    * Sends a one-off event about [entityId], such as a hit or a chat line, to the accounts its component state
-   * goes to. Tick thread only: the audience is read from the world.
+   * goes to; a [CosmeticSMSG] only to those of them near enough to see it. Tick thread only: the audience is
+   * read from the world.
    */
   fun sendToObserversOf(world: World, entityId: EntityId, msg: SMSG) {
     val ownerNodeId = world.ghostOwnerOf(entityId)
@@ -24,18 +26,18 @@ class OutMessageProcessor(
       return
     }
 
-    val audience = recipients.observersOf(world, entityId).toList()
+    val audience = if (msg is CosmeticSMSG) {
+      recipients.nearbyObserversOf(world, entityId, msg.sourceEntityId)
+    } else {
+      recipients.observersOf(world, entityId)
+    }
 
-    audience.forEach { accountId -> sendToPlayer(accountId, msg) }
+    sendToEach(audience, msg)
   }
 
   /** For a message about a place. One about an entity goes through [sendToObserversOf]. */
   fun sendToAllPlayersInRange(pos: Vec3L, msg: SMSG) {
-    val accountIdsInRange = recipients.inRangeOf(pos)
-
-    accountIdsInRange.forEach { accountIdInRange ->
-      sendToPlayer(accountIdInRange, msg)
-    }
+    sendToEach(recipients.inRangeOf(pos), msg)
   }
 
   /**
@@ -50,9 +52,15 @@ class OutMessageProcessor(
   fun sendToAllConnected(msg: SMSG): Int {
     val accountIds = outMessageHandler.connectedAccountIds
 
-    accountIds.forEach { accountId -> sendToPlayer(accountId, msg) }
+    sendToEach(accountIds, msg)
 
     return accountIds.size
+  }
+
+  private fun sendToEach(accountIds: Set<AccountId>, msg: SMSG) {
+    val outgoing = if (accountIds.size > 1) outMessageHandler.shared(msg) else msg
+
+    accountIds.forEach { accountId -> sendToPlayer(accountId, outgoing) }
   }
 
   /** On the tick this joins the account's batch for the tick, see [TickOutbox]; elsewhere it goes out now. */

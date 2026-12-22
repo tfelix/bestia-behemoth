@@ -29,6 +29,11 @@ func is_alive() -> bool:
 	return true
 
 
-## Runs once, on arrival.
+## Whether the goal stays set after arrival, to follow what it is about when that moves off.
+func follows() -> bool:
+	return false
+
+
+## Runs once on arrival; for a goal that [method follows], on every arrival after a walk.
 func on_arrival() -> void:
 	pass

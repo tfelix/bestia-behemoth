@@ -23,6 +23,7 @@ class CitySignInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.CITY_SIGN
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return towns.openSign(world, actorId, propId)

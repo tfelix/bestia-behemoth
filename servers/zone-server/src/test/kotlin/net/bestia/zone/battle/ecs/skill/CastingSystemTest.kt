@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
+import kotlin.math.roundToInt
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.casting.ecs.CastingSystem
 
@@ -43,7 +47,7 @@ class CastingSystemTest {
     val casting = world.get(id, Casting::class)
     assertNotNull(casting)
     assertEquals(1.5f, casting!!.remainingSeconds, TOLERANCE)
-    verify(exactly = 0) { skillExecutionService.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecutionService.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -60,7 +64,8 @@ class CastingSystemTest {
         skillId = SKILL_ID,
         skillLevel = 3,
         targetEntityId = 99L,
-        targetPosition = null
+        targetPosition = null,
+        tellCaster = true,
       )
     }
   }
@@ -74,7 +79,7 @@ class CastingSystemTest {
     world.tick(5f)
 
     assertFalse(world.has(id, Casting::class))
-    verify(exactly = 0) { skillExecutionService.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecutionService.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -145,9 +150,45 @@ class CastingSystemTest {
         skillId = SKILL_ID,
         skillLevel = 1,
         targetEntityId = null,
-        targetPosition = position
+        targetPosition = position,
+        tellCaster = true,
       )
     }
+  }
+
+  @ParameterizedTest
+  @ValueSource(floats = [0.5f, 1f, 1.5f, 2f, 3f, 5f])
+  fun `a cast takes exactly its time in ticks`(castTime: Float) {
+    val id = castingEntity(castTime)
+
+    var ticks = 0
+    while (world.has(id, Casting::class)) {
+      world.tick(0.05f)
+      ticks++
+    }
+
+    assertEquals((castTime * 20).roundToInt(), ticks)
+  }
+
+  @Test
+  fun `time the engine skipped counts towards the cast`() {
+    val id = castingEntity(castTime = 1f)
+
+    world.tick(0.05f, skippedTime = 0.95f)
+
+    assertFalse(world.has(id, Casting::class))
+  }
+
+  @Test
+  fun `the end of a cast says whether it was finished or broken off`() {
+    val finished = castingEntity(castTime = 1f)
+    val brokenOff = castingEntity(castTime = 9f)
+    val castings = listOf(finished, brokenOff).map { world.getOrThrow(it, Casting::class) }
+
+    world.tick(1f)
+    Casting.end(world, brokenOff)
+
+    assertEquals(listOf(CastOutcome.CAST_COMPLETED, CastOutcome.CAST_INTERRUPTED), castings.map { it.outcome })
   }
 
   companion object {

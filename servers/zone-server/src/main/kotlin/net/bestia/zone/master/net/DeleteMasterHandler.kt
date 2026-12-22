@@ -3,7 +3,7 @@ package net.bestia.zone.master.net
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.protocol.OperationErrorProto
-import net.bestia.zone.message.IoMessageHandler
+import net.bestia.zone.message.SlowIoMessageHandler
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
@@ -28,7 +28,7 @@ class DeleteMasterHandler(
   private val partyRosterPublisher: PartyRosterPublisher,
   private val guildInfoPublisher: GuildInfoPublisher,
   private val outMessageProcessor: OutMessageProcessor
-) : IoMessageHandler<DeleteMasterCMSG> {
+) : SlowIoMessageHandler<DeleteMasterCMSG> {
   override val wire = decoder(MessageCase.DELETE_MASTER) { accountId, envelope ->
     DeleteMasterCMSG.fromBnet(accountId, envelope.deleteMaster)
   }

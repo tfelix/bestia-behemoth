@@ -54,7 +54,7 @@ namespace BestiaBehemothClient.Game.World
   [GlobalClass]
   public partial class WeatherState : Node
   {
-    private static readonly StringName Wetness = "weather_wetness";
+    private static readonly StringName WetnessParameter = "weather_wetness";
     private static readonly StringName Snow = "weather_snow";
     private static readonly StringName Temperature = "weather_temperature";
     private static readonly StringName RainParameter = "weather_rain";
@@ -255,6 +255,7 @@ namespace BestiaBehemothClient.Game.World
     private float _overcast;
     private float _visibility = 1.0f;
     private float _hazeTint;
+    private float _mist;
     private Vector3 _wind = Vector3.Zero;
 
     // Gusts ride on top of the smoothed wind rather than inside it, or the speed smoothing irons them out.
@@ -319,6 +320,12 @@ namespace BestiaBehemothClient.Game.World
     public float RainRate
     {
       get { return _rainRate; }
+    }
+
+    /// <summary>How wet the ground is, 0 to 1, smoothed. It outlasts the rain.</summary>
+    public float Wetness
+    {
+      get { return _wetness; }
     }
 
     /// <summary>How hard snow is falling right now, 0 to 1.</summary>
@@ -417,10 +424,10 @@ namespace BestiaBehemothClient.Game.World
       get { return WeatherLook.SunEnergyScaleFor(_overcast); }
     }
 
-    /// <summary>How wide to open the sun's angular diameter, in degrees, so its shadows soften.</summary>
-    public float SunAngularDegrees
+    /// <summary>What to set the sun's <c>shadow_blur</c> to, so its shadows soften.</summary>
+    public float SunShadowBlur
     {
-      get { return WeatherLook.SunAngularDegreesFor(_overcast); }
+      get { return WeatherLook.SunShadowBlurFor(_overcast); }
     }
 
     /// <summary>How much of the authored twilight colour survives, 0 to 1.</summary>
@@ -451,6 +458,12 @@ namespace BestiaBehemothClient.Game.World
     public float HazeTint
     {
       get { return _hazeTint; }
+    }
+
+    /// <summary>How thick the mist, blown snow or sand over the ground is, 0 to 1, smoothed.</summary>
+    public float Mist
+    {
+      get { return _mist; }
     }
 
     /// <summary>Whether anything is falling out of this sky right now.</summary>
@@ -595,6 +608,7 @@ namespace BestiaBehemothClient.Game.World
       _overcast = look.Overcast;
       _visibility = look.Visibility;
       _hazeTint = look.HazeTint * (1.0f - look.Visibility);
+      _mist = look.Mist;
       _wind = TargetWind(look);
       _gustiness = look.Gustiness;
       _gustedWind = _wind;
@@ -631,6 +645,7 @@ namespace BestiaBehemothClient.Game.World
       _overcast = Approach(_overcast, look.Overcast, step, SkySeconds, SkySeconds);
       _visibility = Approach(_visibility, look.Visibility, step, SkySeconds, SkySeconds);
       _hazeTint = Approach(_hazeTint, look.HazeTint * (1.0f - look.Visibility), step, SkySeconds, SkySeconds);
+      _mist = Approach(_mist, look.Mist, step, SkySeconds, SkySeconds);
 
       // Polled by environment.gd, precipitation.gd and weather_audio.gd, so like the sky values they need no publish.
       var mana = ManaLook.For(TargetManaTier());
@@ -785,7 +800,7 @@ namespace BestiaBehemothClient.Game.World
 
     private void Publish()
     {
-      RenderingServer.GlobalShaderParameterSet(Wetness, _wetness);
+      RenderingServer.GlobalShaderParameterSet(WetnessParameter, _wetness);
       RenderingServer.GlobalShaderParameterSet(Snow, _snow);
       RenderingServer.GlobalShaderParameterSet(Temperature, _temperature);
       RenderingServer.GlobalShaderParameterSet(SnowLineParameter, _snowLine);

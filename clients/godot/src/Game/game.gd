@@ -59,6 +59,8 @@ func _ready() -> void:
 	# terrain re-meshing a chunk frees one node and not a MultiMesh with thousands of transforms in it.
 	_grass = TerrainGrassScript.new()
 	_grass.name = "Grass"
+	_grass.MaxVisibleTriangles = GraphicsSettings.grass_triangles()
+	_grass.add_to_group(GraphicsSettings.GRASS_GROUP)
 	add_child(_grass)
 	_terrain.Grass = _grass
 

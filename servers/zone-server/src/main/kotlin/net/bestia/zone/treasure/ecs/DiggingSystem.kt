@@ -46,8 +46,8 @@ class DiggingSystem(
   )
 
   override fun update(world: World, deltaTime: Float) {
-    countDownDigging(world, deltaTime)
-    countDownSwings(world, deltaTime)
+    countDownDigging(world, deltaTime + world.skippedTime)
+    countDownSwings(world, deltaTime + world.skippedTime)
   }
 
   private fun countDownDigging(world: World, deltaTime: Float) {

@@ -33,10 +33,10 @@ const SHOTS := [
 	["mana_storms_dusk", 20.8, 15, CLEAR, 0.4, 4.0, 0.0, "sun", 4],
 ]
 
-## Frames before the first capture. SDFGI paints black blotches until it has settled.
-const WARMUP_FRAMES := 700
+## Frames before the first capture.
+const WARMUP_FRAMES := 360
 
-## Frames between shots: weather eases in over five seconds and SDFGI has to catch up with the new light.
+## Frames between shots: weather eases in over five seconds.
 const SETTLE_FRAMES := 360
 
 const SECONDS_PER_DAY := 24 * 3600

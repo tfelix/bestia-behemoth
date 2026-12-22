@@ -36,7 +36,11 @@ class WeatherSystem(
   override val phase = Phase.WORLD
   override val after = setOf(ChunkStreamSystem::class)
 
-  override val schedule: Schedule get() = Schedule.EverySeconds(config.evaluationSeconds)
+  /** Off the tick the spawners and the once-a-second systems run on. */
+  override val schedule: Schedule
+    get() {
+      return Schedule.EverySeconds(config.evaluationSeconds, offsetSeconds = minOf(0.15f, config.evaluationSeconds / 2))
+    }
 
   override val reads: ComponentClassSet = setOf(Account::class, ActivePlayer::class, KnownSkills::class, Position::class)
 

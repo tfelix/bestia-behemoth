@@ -341,6 +341,50 @@ class MoveEntityHandlerTest {
   }
 
   @Test
+  fun `legs appended one after another stay within the cap together`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    world.add(id, Position(0, 0, 0))
+    val handler = handlerFor(world, id, OpenWalkQuery())
+    val cap = WorldRulesConfig(tickRate = 20).maxMovePathSteps
+
+    walkingEast(world, handler, id, cap.toLong())
+    repeat(3) { round ->
+      val last = world.getOrThrow(id, Path::class).lastWaypoint!!
+      handler.handle(world, moveAlong(id, (1L..cap).map { Vec3L(last.x + it, round.toLong(), 0) }))
+    }
+
+    assertTrue(world.getOrThrow(id, Path::class).remainingSteps <= cap)
+  }
+
+  @Test
+  fun `the walk carries the click it answers`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    world.add(id, Position(0, 0, 0))
+    val handler = handlerFor(world, id, OpenWalkQuery())
+
+    handler.handle(world, moveAlong(id, listOf(Vec3L(1, 0, 0), Vec3L(2, 0, 0))).copy(click = 7))
+    assertEquals(7, world.getOrThrow(id, Path::class).click)
+
+    handler.handle(world, moveAlong(id, listOf(Vec3L(1, 0, 0), Vec3L(2, 1, 0))).copy(click = 8))
+    assertEquals(8, world.getOrThrow(id, Path::class).click)
+  }
+
+  @Test
+  fun `a click with more stops than a journey may have is dropped`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    world.add(id, Position(0, 0, 0))
+    val handler = handlerFor(world, id, OpenWalkQuery())
+    val stops = (1L..TravelConfig().maxWaypoints + 1L).map { Vec3L(it, 0, 0) }
+
+    handler.handle(world, MoveEntityCMSG(accountId, id, waypoints = stops, firstLeg = stops.take(1)))
+
+    assertFalse(world.has(id, Path::class))
+  }
+
+  @Test
   fun `a made-up step height does not get a path through a wall`() {
     val world = testWorld()
     val id = world.createEntity { }

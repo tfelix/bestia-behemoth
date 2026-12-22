@@ -20,7 +20,7 @@ class StateBatchSMSGTest {
 
   @Test
   fun `the spliced bytes are the bytes protobuf would write`() {
-    val batch = StateBatchSMSG(serverTick = 4711, updates = listOf(shared, own, gone))
+    val batch = StateBatchSMSG(serverTick = 4711, updates = listOf(shared, own, gone), serverTimeMs = 1_797_000_000_123L)
 
     assertContentEquals(batch.toBnetEnvelope().toByteArray(), splice(batch))
   }

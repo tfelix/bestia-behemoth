@@ -12,7 +12,7 @@ class EntityPersistenceServiceTest {
 
   private val saved = mutableListOf<EntityId>()
   private val writeBehind = mockk<EntityWriteBehind>(relaxed = true).also {
-    every { it.persist(any(), any(), any(), any()) } answers { saved.addAll(secondArg<Collection<EntityId>>()) }
+    every { it.persist(any(), any(), any(), any(), any()) } answers { saved.addAll(secondArg<Collection<EntityId>>()) }
   }
   private val deletionQueue = PersistedEntityDeletionQueue()
   private var queueFull = false
@@ -48,9 +48,19 @@ class EntityPersistenceServiceTest {
     val world = testWorld()
     world.createEntity { id -> add(id, Persistent) }
 
+    sut.syncDue(world, sweep = 0, sweepsPerInterval = 1)
+
+    verify { writeBehind.persist(world, any(), any(), onlyChanged = true, isRepeated = true) }
+  }
+
+  @Test
+  fun `the save at shutdown is the last one, so nothing may refuse it`() {
+    val world = testWorld()
+    world.createEntity { id -> add(id, Persistent) }
+
     sut.syncAll(world)
 
-    verify { writeBehind.persist(world, any(), any(), onlyChanged = true) }
+    verify { writeBehind.persist(world, any(), any(), onlyChanged = true, isRepeated = false) }
   }
 
   @Test

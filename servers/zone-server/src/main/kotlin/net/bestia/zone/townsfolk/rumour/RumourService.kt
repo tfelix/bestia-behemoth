@@ -53,20 +53,11 @@ class RumourService(
       return emptyList()
     }
 
-    val generated = worldService.generated
-    val voxelSize = generated.config.voxelSize
-    val at = Vec2d(voxelX * voxelSize, voxelY * voxelSize)
-
-    val reach = MAX_REACH_METRES * clamped
     val today = clock.now().absoluteDay
     val expiry = today + kind.lifetimeDays * clamped
 
     val encoded = Rumour.Slots.encode(slots)
-
-    val heard = SettlementLoreService.settlementPositions(generated)
-      .filter { (_, position) -> hypot(position.x - at.x, position.y - at.y) <= reach }
-      .keys
-      .sorted()
+    val heard = settlementsNear(voxelX, voxelY, clamped)
 
     heard.forEach {
       registry.add(it, kind, encoded, today, expiry, clamped)
@@ -78,6 +69,52 @@ class RumourService(
     LOG.debug { "$kind at ($voxelX, $voxelY) strength $clamped reached ${heard.size} settlement(s)" }
 
     return heard
+  }
+
+  /** The settlements news of [strength] 0 to 1 reaches from ([voxelX], [voxelY]). */
+  fun settlementsNear(voxelX: Long, voxelY: Long, strength: Double): List<Int> {
+    val generated = worldService.generated
+    val voxelSize = generated.config.voxelSize
+    val at = Vec2d(voxelX * voxelSize, voxelY * voxelSize)
+    val reach = MAX_REACH_METRES * strength
+
+    return SettlementLoreService.settlementPositions(generated)
+      .filter { (_, position) -> hypot(position.x - at.x, position.y - at.y) <= reach }
+      .keys
+      .sorted()
+  }
+
+  /**
+   * Tells exactly [settlements] something, at full strength. Tick thread.
+   *
+   * @param untilDay the absolute day it stops being news, for news about a date; else the kind's lifetime
+   */
+  fun tell(
+    settlements: List<Int>,
+    kind: RumourKind,
+    slots: Map<String, Knowledge.Slot> = emptyMap(),
+    untilDay: Double? = null,
+  ) {
+    val today = clock.now().absoluteDay
+    val encoded = Rumour.Slots.encode(slots)
+
+    settlements.forEach {
+      registry.add(it, kind, encoded, today, untilDay ?: (today + kind.lifetimeDays), strength = 1.0)
+      knowledge.forget(it)
+    }
+  }
+
+  /** Takes back news of [kind] that turned out wrong, in every town that heard it. Tick thread. */
+  fun retract(kind: RumourKind, isWrong: (Map<String, Knowledge.Slot>) -> Boolean) {
+    registry.settlementsWithNews().forEach { settlement ->
+      val wrong = registry.heardBy(settlement).filter { it.kind == kind && isWrong(it.slotMap()) }
+      if (wrong.isEmpty()) {
+        return@forEach
+      }
+
+      registry.forget(settlement, wrong)
+      knowledge.forget(settlement)
+    }
   }
 
   /**

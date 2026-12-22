@@ -22,12 +22,13 @@ class ChannelSystem(
   override val writes: ComponentClassSet = setOf(Channel::class)
 
   override fun update(world: World, deltaTime: Float) {
+    val elapsed = deltaTime + world.skippedTime
     val done = mutableListOf<EntityId>()
 
     world.query(Channel::class).each { id ->
       val channel = get<Channel>()
-      channel.countdown(deltaTime)
-      channel.sinceLastTick += deltaTime
+      channel.countdown(elapsed)
+      channel.sinceLastTick += elapsed
 
       while (channel.sinceLastTick >= channel.intervalSeconds) {
         channel.sinceLastTick -= channel.intervalSeconds

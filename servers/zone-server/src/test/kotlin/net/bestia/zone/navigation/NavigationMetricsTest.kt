@@ -30,7 +30,7 @@ class NavigationMetricsTest {
 
   @Test
   fun `a search the budget refused is counted and never ran`() {
-    val sut = service(NavigationConfig(localPathfindsPerTick = 1))
+    val sut = service(NavigationConfig(localPathfindsPerTick = 1, localPathfindsReservedForChase = 0))
 
     sut.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0))
     sut.path(Vec3L(0, 0, 0), Vec3L(0, 4, 0))

@@ -72,7 +72,7 @@ class PersistOnShutdown(
     }
     asyncJobExecutor.shutdown(timeoutSeconds = DRAIN_SECONDS)
 
-    LOG.info { "World saved, ${asyncJobExecutor.rejectedJobs} write(s) were dropped over the server's lifetime" }
+    LOG.info { "World saved, ${asyncJobExecutor.rejectedJobs} job(s) were refused over the server's lifetime" }
   }
 
   override fun isRunning(): Boolean {

@@ -40,6 +40,7 @@ class TempleBellInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.TEMPLE_BELL
+  override val checksReachItself = true
 
   /** Master id, settlement and the mourning week's first day. */
   private val rung = HashSet<Triple<Long, Int, Long>>()

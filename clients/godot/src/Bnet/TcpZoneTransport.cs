@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
@@ -8,7 +9,10 @@ using Google.Protobuf;
 
 namespace BestiaBehemothClient.Bnet.Message
 {
-  /// <summary>Length-prefixed envelopes over TCP to a zone server, read on a background thread.</summary>
+  /// <summary>
+  /// Length-prefixed envelopes over TCP to a zone server, read and written on background threads, so a slow line never
+  /// holds up a frame.
+  /// </summary>
   public sealed class TcpZoneTransport : IZoneTransport
   {
     /// <summary>
@@ -20,20 +24,28 @@ namespace BestiaBehemothClient.Bnet.Message
     /// </remarks>
     private const int MaxFrameLength = 1048576;
 
+    /// <summary>How long a close waits for what is still to be sent.</summary>
+    private const int FlushMillis = 200;
+
     private readonly string _serverName;
     private readonly int _port;
+    private readonly bool _useTls;
+
+    private readonly BlockingCollection<byte[]> _outgoing = new();
 
     private TcpClient _tcpClient;
-    private NetworkStream _networkStream;
+    private Stream _stream;
     private Thread _socketThread;
+    private Thread _writeThread;
     private volatile bool _shouldStop;
     private Action<Envelope> _received;
     private Action<ConnectionStatus> _statusChanged;
 
-    public TcpZoneTransport(string serverName, int port)
+    public TcpZoneTransport(string serverName, int port, bool useTls)
     {
       _serverName = serverName;
       _port = port;
+      _useTls = useTls;
     }
 
     public bool IsConnected => _tcpClient != null && _tcpClient.Connected;
@@ -60,9 +72,13 @@ namespace BestiaBehemothClient.Bnet.Message
     {
       _shouldStop = true;
 
+      // What was sent last, such as a logout, still goes out if the line takes it.
+      _outgoing.CompleteAdding();
+      _writeThread?.Join(FlushMillis);
+
       try
       {
-        _networkStream?.Close();
+        // Ends the blocking read as well.
         _tcpClient?.Close();
       }
       catch (Exception ex)
@@ -92,10 +108,15 @@ namespace BestiaBehemothClient.Bnet.Message
         };
         GD.Print($"Attempting to connect to {_serverName}:{_port}");
 
-        _tcpClient.Connect(_serverName, _port);
-        _networkStream = _tcpClient.GetStream();
+        _stream = ZoneStream.Connect(_tcpClient, _serverName, _port, _useTls);
+        _writeThread = new Thread(WriteThreadWorker)
+        {
+          IsBackground = true,
+          Name = "BnetSocketWriter"
+        };
+        _writeThread.Start();
 
-        GD.Print("Successfully connected to server");
+        GD.Print($"Successfully connected to server, {(_useTls ? "encrypted" : "not encrypted")}");
         _statusChanged(ConnectionStatus.Connected);
 
         // Buffer for reading data
@@ -107,16 +128,9 @@ namespace BestiaBehemothClient.Bnet.Message
         {
           try
           {
-            // Wake up twice a second to check _shouldStop. This waits with Poll rather than a ReceiveTimeout on
-            // the read: on Windows a timed-out read can come back as "Overlapped I/O operation is in progress"
-            // (997) instead of a timeout, which is not told apart from a dead connection and dropped the client.
-            if (!_tcpClient.Client.Poll(500_000, SelectMode.SelectRead))
-            {
-              continue;
-            }
-
-            // Readable (or closed), so this returns at once.
-            int bytesRead = _networkStream.Read(buffer, 0, buffer.Length);
+            // Without a timeout: on Windows a timed-out read can come back as "Overlapped I/O operation is in
+            // progress" (997), which is not told apart from a dead connection. Close ends it instead.
+            int bytesRead = _stream.Read(buffer, 0, buffer.Length);
             if (bytesRead > 0)
             {
               frames.Feed(buffer.AsSpan(0, bytesRead), EnqueueFrame);
@@ -136,21 +150,27 @@ namespace BestiaBehemothClient.Bnet.Message
           }
           catch (Exception ex)
           {
-            GD.PrintErr($"Error reading data: {ex.Message}");
+            if (!_shouldStop)
+            {
+              GD.PrintErr($"Error reading data: {ex.Message}");
+            }
             break;
           }
         }
       }
       catch (Exception ex)
       {
-        GD.PrintErr($"Socket thread error: {ex.Message}");
+        if (!_shouldStop)
+        {
+          GD.PrintErr($"Socket thread error: {ex.Message}");
+        }
       }
       finally
       {
         _statusChanged(ConnectionStatus.Disconnected);
+        _outgoing.CompleteAdding();
         try
         {
-          _networkStream?.Close();
           _tcpClient?.Close();
         }
         catch (Exception ex)
@@ -176,9 +196,29 @@ namespace BestiaBehemothClient.Bnet.Message
       }
     }
 
+    private void WriteThreadWorker()
+    {
+      try
+      {
+        foreach (var frame in _outgoing.GetConsumingEnumerable())
+        {
+          _stream.Write(frame, 0, frame.Length);
+        }
+      }
+      catch (Exception ex)
+      {
+        if (!_shouldStop)
+        {
+          GD.PrintErr($"Failed to send: {ex.Message}");
+        }
+        // Ends the reading too, which reports the lost connection.
+        _tcpClient.Close();
+      }
+    }
+
     public void Send(Envelope envelope)
     {
-      if (_networkStream == null)
+      if (_stream == null || _outgoing.IsAddingCompleted)
       {
         GD.PrintErr("Cannot send envelope: not connected to server");
         return;
@@ -207,9 +247,7 @@ namespace BestiaBehemothClient.Bnet.Message
           // Copy the message bytes
           Array.Copy(messageBytes, 0, buffer, 4, messageBytes.Length);
 
-          // Send the complete buffer
-          _networkStream.Write(buffer, 0, buffer.Length);
-          _networkStream.Flush();
+          _outgoing.Add(buffer);
 
           NetLog.CountTx(envelope.MessageCase, messageBytes.Length);
           NetLog.TraceTx(envelope);

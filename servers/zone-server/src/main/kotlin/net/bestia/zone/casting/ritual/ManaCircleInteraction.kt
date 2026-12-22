@@ -14,6 +14,7 @@ class ManaCircleInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.MANA_CIRCLE
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return rituals.interact(world, actorId, propId)

@@ -19,6 +19,7 @@ class EmpyriteInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.EMPYRITE
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return window.open(world, actorId, propId)

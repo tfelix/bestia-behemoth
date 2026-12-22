@@ -35,12 +35,14 @@ class EntityWriteBehind(
    * Snapshots [ids] now and queues their writes. Call it on the tick or inside a world scope.
    *
    * @param onlyChanged skip an entity whose snapshot equals the one last queued for it.
+   * @param isRepeated a later save writes these entities again, so a database that is far behind may refuse this one.
    */
   fun persist(
     world: World,
     ids: Collection<EntityId>,
     withStatusEffects: Boolean = true,
     onlyChanged: Boolean = false,
+    isRepeated: Boolean = false,
   ) {
     val jobs = LinkedHashMap<Any, WriteJob>()
 
@@ -76,8 +78,13 @@ class EntityWriteBehind(
     for ((key, job) in jobs) {
       val pending = metrics.queued(job.ids.size)
 
-      // A write the executor dropped must not stay remembered as queued, or the entity is skipped as unchanged
-      // until it next changes and a crash loses it.
+      if (!isRepeated) {
+        asyncJobExecutor.submit(key) { write(job, pending) }
+        continue
+      }
+
+      // A refused write must not stay remembered as queued, or the entity is skipped as unchanged until it next
+      // changes and a crash loses it.
       if (!asyncJobExecutor.trySubmit(key) { write(job, pending) }) {
         metrics.rejected(pending)
         forget(job.ids)

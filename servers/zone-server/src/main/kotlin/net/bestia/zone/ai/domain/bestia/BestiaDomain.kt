@@ -1026,7 +1026,7 @@ object BestiaDomain : AiDomainCatalogue {
     "eatVegetation" to { _ -> EatVegetationActionTemplate() },
     "sleep" to { _ -> SleepActionTemplate() },
     "approachTarget" to { c -> ApproachTargetActionTemplate(c.locomotion) },
-    "attack" to { c -> AttackActionTemplate(c.attacks, c.skills, c.attackExecution, c.basicAttacks) },
+    "attack" to { c -> AttackActionTemplate(c.attacks, c.skills, c.attackExecution, c.basicAttacks, c.locomotion) },
     "healFromBag" to { c -> UseFromBagActionTemplate.heal(c.care) },
     "eatFromBag" to { c -> UseFromBagActionTemplate.eat(c.care) },
     "retreatHome" to { c -> RetreatHomeActionTemplate(c.locomotion) },

@@ -93,6 +93,7 @@ class TeleportSystem(
     }
     // The lookup is still out; the body waits, vanished, until it answers.
     val savePoint = home.savePoint ?: return
+    if (mustWaitForGround(world, id, savePoint)) return
 
     val target = safeGround.dryOr(savePoint)
     val z = groundHeight.standingZAt(target)
@@ -108,9 +109,22 @@ class TeleportSystem(
   }
 
   private fun land(world: World, id: EntityId, position: Position, at: Vec3L) {
+    if (mustWaitForGround(world, id, at)) return
+
     val z = groundHeight.standingZAt(at)
     place(world, id, position, if (z == null) at else Vec3L(at.x, at.y, z))
     appear(world, id, EntityFx.Kind.HOME_APPEAR, settings.butterflyWingAppearMs)
+  }
+
+  /**
+   * Whether the ground at [at] is still being generated on a worker. The body stays vanished meanwhile, but not
+   * for longer than [GROUND_WAIT_SECONDS]: then the tick generates it.
+   */
+  private fun mustWaitForGround(world: World, id: EntityId, at: Vec3L): Boolean {
+    if (chunkService.prepareArrival(at)) return false
+    val overdue = -(world.get(id, Teleporting::class)?.secondsUntilMove ?: return false)
+
+    return overdue < GROUND_WAIT_SECONDS
   }
 
   /** Waits, vanished, while the leader is still on its way, then comes down at its side. */
@@ -186,6 +200,8 @@ class TeleportSystem(
 
     /** How far from its master a following bestia comes down. */
     private const val FOLLOW_RADIUS_METRES = 3L
+
+    private const val GROUND_WAIT_SECONDS = 2f
 
     /** Over land nearly every try lands; this many all failing means open water or the world's edge. */
     private const val LANDING_TRIES = 12

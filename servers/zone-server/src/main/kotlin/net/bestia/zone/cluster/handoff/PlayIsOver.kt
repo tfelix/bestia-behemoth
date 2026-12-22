@@ -37,6 +37,6 @@ class PlayIsOver(
   override fun receive(from: LinkPeer, payload: ByteArray) {
     val accountId = ByteBuffer.wrap(payload).long
 
-    inbox.onIo(accountId) { taker.playIsOver(accountId) }
+    inbox.onSessionChange(accountId) { taker.playIsOver(accountId) }
   }
 }

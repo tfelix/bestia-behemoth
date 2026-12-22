@@ -474,7 +474,7 @@
       "id": 9,
       "type": "timeseries",
       "title": "Jobs waiting per worker",
-      "description": "Each worker has a queue of 2048; a job that does not fit is dropped. Jobs for one owner always share a worker, so a hot owner can fill one queue alone.",
+      "description": "Writes are never refused. With 2048 waiting on a worker, the periodic save and other repeatable jobs are refused and tried again later. Jobs for one owner always share a worker, so a hot owner can fill one queue alone.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

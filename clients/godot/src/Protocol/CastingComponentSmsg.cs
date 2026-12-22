@@ -25,27 +25,37 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9tZXNzYWdlcy9jb21wb25lbnQvY2FzdGluZ19jb21wb25lbnRfc21zZy5w",
-            "cm90bxIIcHJvdG9jb2wiXwoUQ2FzdGluZ0NvbXBvbmVudFNNU0cSGQoRcmVt",
-            "YWluaW5nX3NlY29uZHMYAiABKAISFQoNdG90YWxfc2Vjb25kcxgDIAEoAhIP",
-            "CgdyZW1vdmVkGAQgASgISgQIARACQjAKE25ldC5iZXN0aWEucHJvdG9jb2xC",
-            "GUNhc3RpbmdDb21wb25lbnRTbXNnUHJvdG9iBnByb3RvMw=="));
+            "cm90bxIIcHJvdG9jb2wimQEKFENhc3RpbmdDb21wb25lbnRTTVNHEhkKEXJl",
+            "bWFpbmluZ19zZWNvbmRzGAIgASgCEhUKDXRvdGFsX3NlY29uZHMYAyABKAIS",
+            "DwoHcmVtb3ZlZBgEIAEoCBIQCghza2lsbF9pZBgFIAEoDRImCgdvdXRjb21l",
+            "GAYgASgOMhUucHJvdG9jb2wuQ2FzdE91dGNvbWVKBAgBEAIqNwoLQ2FzdE91",
+            "dGNvbWUSFAoQQ0FTVF9JTlRFUlJVUFRFRBAAEhIKDkNBU1RfQ09NUExFVEVE",
+            "EAFCMAoTbmV0LmJlc3RpYS5wcm90b2NvbEIZQ2FzdGluZ0NvbXBvbmVudFNt",
+            "c2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.CastOutcome), }, null, new pbr::GeneratedClrTypeInfo[] {
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed", "SkillId", "Outcome" }, null, null, null, null)
           }));
     }
     #endregion
 
   }
-  #region Messages
+  #region Enums
   /// <summary>
   /// Broadcast to everyone in range while an entity channels a skill, driving the cast bar above its
   /// head. Re-sent periodically so the client stays corrected against clock drift; the client
   /// interpolates remaining_seconds locally in between. Removal of the underlying component re-sends
-  /// this same message with removed = true - covering both a completed and an interrupted cast, since
-  /// either way the bar simply goes away.
+  /// this same message with removed = true, and outcome says how the cast ended.
   /// </summary>
+  public enum CastOutcome {
+    [pbr::OriginalName("CAST_INTERRUPTED")] CastInterrupted = 0,
+    [pbr::OriginalName("CAST_COMPLETED")] CastCompleted = 1,
+  }
+
+  #endregion
+
+  #region Messages
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class CastingComponentSMSG : pb::IMessage<CastingComponentSMSG>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -84,6 +94,8 @@ namespace Protocol {
       remainingSeconds_ = other.remainingSeconds_;
       totalSeconds_ = other.totalSeconds_;
       removed_ = other.removed_;
+      skillId_ = other.skillId_;
+      outcome_ = other.outcome_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -129,6 +141,36 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "skill_id" field.</summary>
+    public const int SkillIdFieldNumber = 5;
+    private uint skillId_;
+    /// <summary>
+    /// Which skill is being cast, so the caster's own client can match it to the key it pressed.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint SkillId {
+      get { return skillId_; }
+      set {
+        skillId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "outcome" field.</summary>
+    public const int OutcomeFieldNumber = 6;
+    private global::Protocol.CastOutcome outcome_ = global::Protocol.CastOutcome.CastInterrupted;
+    /// <summary>
+    /// Set together with removed.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Protocol.CastOutcome Outcome {
+      get { return outcome_; }
+      set {
+        outcome_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -147,6 +189,8 @@ namespace Protocol {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(RemainingSeconds, other.RemainingSeconds)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TotalSeconds, other.TotalSeconds)) return false;
       if (Removed != other.Removed) return false;
+      if (SkillId != other.SkillId) return false;
+      if (Outcome != other.Outcome) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -157,6 +201,8 @@ namespace Protocol {
       if (RemainingSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(RemainingSeconds);
       if (TotalSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TotalSeconds);
       if (Removed != false) hash ^= Removed.GetHashCode();
+      if (SkillId != 0) hash ^= SkillId.GetHashCode();
+      if (Outcome != global::Protocol.CastOutcome.CastInterrupted) hash ^= Outcome.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -187,6 +233,14 @@ namespace Protocol {
         output.WriteRawTag(32);
         output.WriteBool(Removed);
       }
+      if (SkillId != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(SkillId);
+      }
+      if (Outcome != global::Protocol.CastOutcome.CastInterrupted) {
+        output.WriteRawTag(48);
+        output.WriteEnum((int) Outcome);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -209,6 +263,14 @@ namespace Protocol {
         output.WriteRawTag(32);
         output.WriteBool(Removed);
       }
+      if (SkillId != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(SkillId);
+      }
+      if (Outcome != global::Protocol.CastOutcome.CastInterrupted) {
+        output.WriteRawTag(48);
+        output.WriteEnum((int) Outcome);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -227,6 +289,12 @@ namespace Protocol {
       }
       if (Removed != false) {
         size += 1 + 1;
+      }
+      if (SkillId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(SkillId);
+      }
+      if (Outcome != global::Protocol.CastOutcome.CastInterrupted) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Outcome);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -248,6 +316,12 @@ namespace Protocol {
       }
       if (other.Removed != false) {
         Removed = other.Removed;
+      }
+      if (other.SkillId != 0) {
+        SkillId = other.SkillId;
+      }
+      if (other.Outcome != global::Protocol.CastOutcome.CastInterrupted) {
+        Outcome = other.Outcome;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -280,6 +354,14 @@ namespace Protocol {
             Removed = input.ReadBool();
             break;
           }
+          case 40: {
+            SkillId = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            Outcome = (global::Protocol.CastOutcome) input.ReadEnum();
+            break;
+          }
         }
       }
     #endif
@@ -309,6 +391,14 @@ namespace Protocol {
           }
           case 32: {
             Removed = input.ReadBool();
+            break;
+          }
+          case 40: {
+            SkillId = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            Outcome = (global::Protocol.CastOutcome) input.ReadEnum();
             break;
           }
         }

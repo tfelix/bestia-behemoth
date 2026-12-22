@@ -14,6 +14,7 @@ class StreetStallInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.STREET_STALL
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return stalls.view(world, actorId, propId)

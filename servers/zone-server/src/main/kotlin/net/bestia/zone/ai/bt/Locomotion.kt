@@ -20,10 +20,10 @@ import kotlin.random.Random
  *
  * ### Two tiers, chosen by distance
  *
- * [stepToward] and [wanderLeg] are the *local* tier: a considered path over nearby ground. Only [stepToward]
- * falls back to a single checked step when the tick's search budget is spent, because only a chase is worth
- * that step's cost - see [wanderLeg]. A destination too far away to search column by column is a journey;
- * see the [net.bestia.zone.ai.bt.leaves.TravelTo] leaf.
+ * [stepToward], [chase] and [wanderLeg] are the *local* tier: a considered path over nearby ground. The first two
+ * fall back to a few checked steps when the tick's search budget is spent - see [wanderLeg] on why it does not. A
+ * destination further than one search reaches is walked in legs, each laid before the last one ends; one far away is
+ * a journey, see the [net.bestia.zone.ai.bt.leaves.TravelTo] leaf.
  *
  * A leaf that cannot move gets `false` and decides for itself what that means; nothing here fails silently by
  * leaving an entity standing still with no way to tell.
@@ -49,23 +49,61 @@ class Locomotion(
   fun isMoving(world: World, entityId: EntityId): Boolean = world.has(entityId, Path::class)
 
   /**
-   * Walks towards [target] over ground that has been checked.
+   * Walks towards [target] over ground that has been checked, and no further than [arrivalRadius] from it.
    *
-   * A real path when the budget allows one and a single validated step otherwise, which is what keeps a busy
-   * tick from stopping anybody: the difference between the two is how far ahead the NPC has committed, not
-   * whether it moves.
+   * A walk that ends short of it is carried on before it runs out: every end is a stop message and a pause of a tick.
    *
    * @return whether the entity is now moving
    */
-  fun stepToward(context: BtContext, target: Vec3L): Boolean {
-    if (isMoving(context.world, context.entityId)) return true
+  fun stepToward(context: BtContext, target: Vec3L, arrivalRadius: Long = 0): Boolean {
+    val path = context.world.get(context.entityId, Path::class)?.takeUnless { it.isEmpty }
+    if (path == null) {
+      val from = position(context.world, context.entityId)
+      return apply(context.world, context.entityId, legTo(from, target, arrivalRadius))
+    }
 
-    val from = position(context.world, context.entityId)
-    val path = navigation.pathTo(from, target)
-      ?: navigation.stepToward(from, target)?.let { listOf(it) }
-      ?: return false
+    val end = path.lastWaypoint ?: return true
+    if (path.remainingSteps <= LOOKAHEAD_STEPS && end.distance(target) > arrivalRadius) {
+      legTo(end, target, arrivalRadius).takeIf { it.isNotEmpty() }?.let(path::appendPath)
+    }
 
-    return apply(context.world, context.entityId, path)
+    return true
+  }
+
+  /**
+   * Turns the walk under way, whatever it was for, towards [target], without losing the step being taken. Leaves it
+   * alone when it already ends within [arrivalRadius] of there or no way is found.
+   *
+   * @return whether the entity is now moving
+   */
+  fun redirect(context: BtContext, target: Vec3L, arrivalRadius: Long, isChase: Boolean = false): Boolean {
+    val path = context.world.get(context.entityId, Path::class)?.takeUnless { it.isEmpty }
+    if (path == null) {
+      val from = position(context.world, context.entityId)
+      return apply(context.world, context.entityId, legTo(from, target, arrivalRadius, isChase))
+    }
+
+    val end = path.lastWaypoint ?: return true
+    if (end.distance(target) > arrivalRadius) {
+      val leg = legTo(path.next, target, arrivalRadius, isChase)
+      if (leg.isNotEmpty()) path.rerouteAfter(0, leg)
+    }
+
+    return true
+  }
+
+  /** Ends the walk on the tile being stepped onto, rather than putting the entity back on the one it is leaving. */
+  fun stopAfterStep(world: World, entityId: EntityId) {
+    val path = world.get(entityId, Path::class) ?: return
+    if (path.remainingSteps > 1) path.rerouteAfter(0, emptyList())
+  }
+
+  private fun legTo(from: Vec3L, target: Vec3L, arrivalRadius: Long, isChase: Boolean = false): List<Vec3L> {
+    val leg = navigation.pathTo(from, navigation.withinSearchSpan(from, target), isChase)
+      ?: navigation.stepsToward(from, target, FALLBACK_STEPS)
+    val arrival = leg.indexOfFirst { it.distance(target) <= arrivalRadius }
+
+    return if (arrival < 0) leg else leg.take(arrival + 1)
   }
 
   /**
@@ -155,6 +193,12 @@ class Locomotion(
      */
     const val WANDER_LEG_MIN_TILES = 3L
     const val WANDER_LEG_MAX_TILES = 4L
+
+    /** A walk is carried on when this many steps of it are left. */
+    private const val LOOKAHEAD_STEPS = 3
+
+    /** Tiles walked without a search. Few, because they run straight at whatever is in the way. */
+    private const val FALLBACK_STEPS = 4
 
     /** Searches one leg may cost, so a hemmed-in creature cannot spend the whole tick's budget by itself. */
     private const val MAX_LEG_SEARCHES = 3

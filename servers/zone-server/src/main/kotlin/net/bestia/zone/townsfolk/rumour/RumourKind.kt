@@ -15,6 +15,8 @@ enum class RumourKind(
   val baseImportance: Int,
   /** How many days before nobody brings it up any more. */
   val lifetimeDays: Int,
+  /** News about a date is told more the nearer it comes, instead of less and less. */
+  val buildsUp: Boolean = false,
 ) {
 
   /** Something large killed close enough to the walls that people heard about it. */
@@ -88,4 +90,19 @@ enum class RumourKind(
 
   /** Somebody took an artifact out of a temple's treasury box, and townsfolk saw who. */
   RELIC_STOLEN_SEEN(baseImportance = 75, lifetimeDays = 30),
+
+  /** A wandering company will be in a town at a known hour. The rest are posted by `WandererNews` too. */
+  WANDERER_COMING(baseImportance = 85, lifetimeDays = 6, buildsUp = true),
+
+  /** Somebody odd was seen on the roads nearby. */
+  WANDERER_GOSSIP(baseImportance = 50, lifetimeDays = 3),
+
+  /** A wandering company stayed in this town. */
+  WANDERER_WAS_HERE(baseImportance = 60, lifetimeDays = 12),
+
+  /** A wandering company broke up after one of them was killed. */
+  WANDERER_BROKE_UP(baseImportance = 75, lifetimeDays = 60),
+
+  /** Somebody who travelled alone was killed. */
+  WANDERER_DIED(baseImportance = 75, lifetimeDays = 60),
 }

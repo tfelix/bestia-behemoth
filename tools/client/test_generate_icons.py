@@ -129,7 +129,7 @@ class ClientTreeCase(unittest.TestCase):
             SKILL_DB=self.skill_db,
             ITEM_CSV=src / "Localization" / "items.csv",
             SKILL_CSV=src / "Localization" / "skills.csv",
-            STAGING=self.root / "assets-raw" / "pixellab",
+            STAGING=self.root / "bestia-assets" / "pixellab",
         )
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -329,7 +329,7 @@ class ReviewFlowTest(ClientTreeCase):
         result, client = self.review(["", "2"], [self.candidates((255, 0, 0, 255), (0, 0, 255, 255))])
         self.assertEqual((0, 0, 255, 255), gi.Image.open(result).getpixel((0, 0)))
         self.assertEqual(["first prompt"], client.prompts)
-        self.assertTrue(list((self.root / "assets-raw" / "pixellab" / "item").glob("19_iron_sword_*_sheet.png")))
+        self.assertTrue(list((self.root / "bestia-assets" / "pixellab" / "item").glob("19_iron_sword_*_sheet.png")))
 
     def test_skipping_installs_nothing(self):
         result, client = self.review(["s"], [])

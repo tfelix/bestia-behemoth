@@ -36,6 +36,9 @@ namespace BestiaBehemothClient.Auth
 
       /// <summary><c>host:port</c> of the zone node to connect to, or empty for the configured one.</summary>
       public string ZoneEndpoint { get; init; }
+
+      /// <summary>Base URL of the api-server, or empty when the login server names none.</summary>
+      public string ApiUrl { get; init; }
     }
 
     /// <summary>
@@ -187,7 +190,8 @@ namespace BestiaBehemothClient.Auth
       {
         Token = body.Token,
         RefreshToken = body.RefreshToken,
-        ZoneEndpoint = body.ZoneEndpoint ?? ""
+        ZoneEndpoint = body.ZoneEndpoint ?? "",
+        ApiUrl = body.ApiUrl ?? ""
       };
     }
 
@@ -274,6 +278,9 @@ namespace BestiaBehemothClient.Auth
 
       [JsonPropertyName("zone_endpoint")]
       public string ZoneEndpoint { get; set; }
+
+      [JsonPropertyName("api_url")]
+      public string ApiUrl { get; set; }
     }
   }
 }

@@ -94,6 +94,7 @@ func _ready() -> void:
 	ConnectionManager.on(OwnedBestiasSMSG).connect(_on_owned_bestias_received)
 	ConnectionManager.on(ActiveEntitySMSG).connect(_on_active_entity_received)
 	ConnectionManager.on(PartySMSG).connect(_on_party_message)
+	ConnectionManager.on(OperationError).connect(_on_refused)
 	# Information about ourself; the entities around us arrive with the ground they stand on.
 	PlayerRequests.get_self()
 
@@ -388,6 +389,10 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 	if _keep_detached(msg):
 		return
 
+	# Something that happened to an entity out of view, not news of one coming into it.
+	if msg is DamageEntitySMSG and not _entities.has(msg.EntityId):
+		return
+
 	var entity = _get_or_create_entity(msg.EntityId)
 	
 	if msg is PositionComponent:
@@ -442,10 +447,8 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		# MasterProfile, same as InventoryComponentSMSG below.
 		pass
 	elif msg is CastingComponentSMSG:
-		# A completed and an interrupted cast are indistinguishable on the wire and both just
-		# end the bar - see Removed on CastingComponentSMSG.
 		if msg.Removed:
-			entity.clear_casting()
+			entity.end_casting(msg)
 		else:
 			entity.update_casting(msg)
 	elif msg is ConstructionComponentSMSG:
@@ -457,6 +460,7 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 	elif msg is DamageEntitySMSG:
 		_enter_combat(msg.EntityId)
 		_enter_combat(msg.SourceEntityId)
+		_show_strike(entity, msg)
 		if msg.ProjectileItemId != 0:
 			_shoot_then_show(entity, msg)
 		else:
@@ -571,9 +575,16 @@ func keep_guild_beacons(entity_ids: Array[int]) -> void:
 
 
 func _on_chat_message_received(msg: ChatSMSG) -> void:
-	if msg.IsPublic() && msg.SenderEntityId != 0:
-		var entity = _get_or_create_entity(msg.SenderEntityId)
-		entity.show_chat(msg)
+	# A speaker out of view has no body to show it over; the chat window still has the line.
+	var speaker: Entity = _entities.get(int(msg.SenderEntityId))
+	if msg.IsPublic() and speaker != null:
+		speaker.show_chat(msg)
+
+
+func _on_refused(error: OperationError) -> void:
+	var entity := get_controlled_entity()
+	if entity != null and error.CodeName.begins_with("skill_"):
+		entity.refuse_predicted_cast()
 
 
 func resync_entities() -> void:
@@ -590,6 +601,15 @@ func _enter_combat(entity_id: int) -> void:
 	var entity: Entity = _entities.get(entity_id)
 	if entity != null:
 		entity.enter_combat()
+
+
+## The body that dealt a basic attack turns to its target and strikes. A skill's caster was seen to cast it.
+func _show_strike(target: Entity, msg: DamageEntitySMSG) -> void:
+	var source: Entity = _entities.get(int(msg.SourceEntityId))
+	if source == null or source == target or msg.AttackId != 0:
+		return
+	source.face_position(target.get_logical_position())
+	source.strike(Visual.Strike.SHOT if msg.ProjectileItemId != 0 else Visual.Strike.BLOW)
 
 
 ## One bobber per angler, kept until the line is pulled in.

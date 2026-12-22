@@ -71,6 +71,7 @@ Pipeline, built in `servers/zone-server/src/main/kotlin/net/bestia/zone/socket/S
 ```
 SlowConsumerGuard                   (drops a client that stops reading)
   → IdleStateHandler                (30 s silence → ClientMessageHandler closes with IDLE_TIMEOUT)
+  → SslHandler                      (only with `socket.tls-certificate`/`tls-key`, see `socket/SocketTls.kt`)
   → LengthFieldBasedFrameDecoder (4-byte length prefix, 1 MB max frame)
   → ProtobufDecoder(EnvelopeProto.Envelope)
   → BigEndianLengthFieldPrepender   (outbound: serialises the Envelope straight into the
@@ -97,9 +98,11 @@ Inbound flow:
    Kotlin class, not a string/int tag — and puts the message into the sender's `AccountInbox`
    (`message/AccountInbox.kt`): one mailbox per account, run strictly in order. A
    `TickMessageHandler` runs on the tick thread and gets the `World` as a parameter; an
-   `IoMessageHandler` runs on an IO thread, for handlers that touch the database. Netty threads
-   only decode. Connection events go through the same inbox on the IO lane. A full inbox or a
-   failing handler closes the connection. See
+   `IoMessageHandler` runs on an IO thread, for handlers that touch the database, and a
+   `SlowIoMessageHandler` on a pool of its own, for rare work that may take seconds (a login).
+   Netty threads only decode. Connection events go through the same inbox (`onSessionChange`) and
+   are never refused. Otherwise a full inbox or a failing handler closes the connection. An account
+   with too many unfinished database jobs (`message/AccountBacklog.kt`) starts no further message. See
    `control/net/SelectEntityHandler.kt` for the pattern to follow when
    adding a handler.
 
@@ -371,6 +374,12 @@ profile runs on it. Any other profile drops it, and then a deployment without it
 startup guard refuses the placeholder. The shared HMAC secret is meant to move to an asymmetric key pair before
 production.
 There is no DB call between the two servers; trust is entirely in the JWT signature.
+
+The login answer also names the servers to use: `zone_endpoint` and `api_url` (`game-login.api-base-url`). The login
+server's address is therefore the only one a player changes to play elsewhere; the client's `LoginServer`
+(`clients/godot/src/Settings/login_server.gd`) holds what follows from it, and turns bug and crash reports off on any
+server but the one the build ships with. Never send a stored token or a ticket to an address from the client's own
+settings while another login server is in use.
 
 Three tokens, each with an audience matched exactly so none stands in for another; all but the web client token are signed with that one secret:
 

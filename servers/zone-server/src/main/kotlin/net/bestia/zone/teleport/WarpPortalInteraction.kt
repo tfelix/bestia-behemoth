@@ -19,6 +19,7 @@ class WarpPortalInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.WARP_PORTAL
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val end = world.get(propId, WarpPortalEnd::class) ?: return OpError.PORTAL_SPENT

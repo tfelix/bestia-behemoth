@@ -772,6 +772,10 @@ enum OpError {
 
   // The bestia is the player's, but lives on ground the node the player plays on does not simulate.
   SELECT_BESTIA_TOO_FAR = 511;
+  // The cast finished, but its target had moved out of range or out of sight by then.
+  SKILL_OUT_OF_REACH = 512;
+  // The cast finished and had no effect for any other reason, like warded ground.
+  SKILL_FIZZLED = 513;
 }
 
 message OperationError {

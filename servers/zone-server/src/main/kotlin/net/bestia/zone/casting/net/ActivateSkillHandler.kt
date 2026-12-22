@@ -140,7 +140,7 @@ class ActivateSkillHandler(
       return true
     }
 
-    LOG.info { "Skill activated: ${skill.identifier} Lv. ${msg.skillLevel} at ${msg.targetPosition}" }
+    LOG.debug { "Skill activated: ${skill.identifier} Lv. ${msg.skillLevel} at ${msg.targetPosition}" }
 
     // Before the cast starts, so a skill whose reagent is missing is refused while the
     // player is still looking at the button rather than after channelling for it. Nothing is spent here - see
@@ -234,7 +234,8 @@ class ActivateSkillHandler(
         skillLevel = msg.skillLevel,
         targetEntityId = targetEntityId,
         targetPosition = targetPosition,
-        args = msg.args
+        args = msg.args,
+        tellCaster = true,
       )
     }
 

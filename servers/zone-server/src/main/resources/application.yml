@@ -576,6 +576,16 @@ doomsday:
   # force-origin-x: 64000
   # force-origin-y: 64000
 
+# Hand-written characters who travel the world. Who they are is in wanderers.yml.
+wanderers:
+  enabled: true
+  # As for townsfolk: somebody has a body before they can be seen.
+  activation-radius-tiles: 240
+  # Two stops of an agenda lie at most this far apart, unless nothing nearer fits.
+  leg-metres: 25000
+  # The zone the dates of /wanderer date are meant in.
+  time-zone: Europe/Berlin
+
 # How often the World Event Director may start an event in a province. Events themselves are in world_events.yml.
 world-events:
   enabled: true
@@ -1053,6 +1063,10 @@ socket:
   max-write-backlog-bytes: 4194304
   # The client pings every 5 s, so this is six missed pings.
   read-idle-timeout-seconds: 30
+  # PEM files of the certificate chain and its PKCS#8 key. Set, the game socket speaks TLS only; empty, it is not
+  # encrypted, which is for a local server. A renewed certificate is picked up without a restart.
+  tls-certificate: ""
+  tls-key: ""
   filter-log-messages:
     # Every tick's entity state for every client, mostly positions and paths.
     - "!state_batch"

@@ -38,9 +38,10 @@ namespace BestiaBehemothClient.Game.World
 
     private WeatherLook(float rainRate, float snowRate, float dustRate, float groundWetRate, float overcast,
       float visibility, float windScale, float gustiness, bool hasLightning, Color hazeColour = default,
-      float hazeTint = 0.0f, float moteRate = 0.0f)
+      float hazeTint = 0.0f, float moteRate = 0.0f, float mist = 0.0f)
     {
       MoteRate = moteRate;
+      Mist = mist;
       HazeColour = hazeColour;
       HazeTint = hazeTint;
       RainRate = rainRate;
@@ -130,6 +131,13 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>How strongly <see cref="HazeColour"/> takes over the fog at zero visibility, 0 to 1.</summary>
     public float HazeTint { get; }
 
+    /// <summary>How thick the mist, blown snow or sand drifting over the ground is, 0 to 1.</summary>
+    /// <remarks>
+    /// Apart from <see cref="Visibility"/>, which is fog by distance: this one lies on the land and is seen
+    /// however close the camera is.
+    /// </remarks>
+    public float Mist { get; }
+
     /// <summary>Whether anything is falling out of this sky.</summary>
     public bool IsPrecipitating
     {
@@ -186,35 +194,14 @@ namespace BestiaBehemothClient.Game.World
       get { return SunEnergyScaleFor(Overcast); }
     }
 
-    /// <summary>
-    /// How wide to open the sun's angular diameter, in degrees, so shadows soften as well as dim.
-    /// </summary>
+    /// <summary>What to set the sun's <c>shadow_blur</c> to, so its shadows soften as well as dim. 1 is a clear day.</summary>
     /// <remarks>
-    /// Cloud does not merely block light, it scatters it: an overcast sky is one enormous area light and its
-    /// shadows have no edge to speak of. Dimming alone gives sharp black shadows in a grey world, which is
-    /// what an eclipse looks like rather than what a dull day looks like.
-    ///
-    /// <para>
-    /// <b>Zero at the clear end, and not the sun's real half degree.</b> Geometrically those are the same
-    /// picture - half a degree is a centimetre or two of penumbra under a person - but they are not the same
-    /// code path: any value above zero puts Godot on the blocker-search soft-shadow filter, and only zero
-    /// leaves it on the fixed one. A floor of half a degree therefore did not mean "very nearly hard", it
-    /// meant the blurred filter at its narrowest under every sky there is, with no way back.
-    /// </para>
-    ///
-    /// <para>
-    /// <b>The ceiling is small, and measured rather than reasoned.</b> Physically an overcast sky is a
-    /// hemisphere, so the honest number is enormous - but Godot spends a fixed filter budget across whatever
-    /// penumbra this asks for, and past about four degrees a shadow stops being soft and simply stops. A
-    /// sweep against a five-metre tree and a person-sized capsule put the boundary between three, where both
-    /// still read, and five, where the person had already lost theirs entirely. So this caps below the point
-    /// where softening turns into deleting, and the rest of the overcast look is carried by the dimming and
-    /// by the grey sky the ambient is sampled from.
-    /// </para>
+    /// Blur rather than <c>light_angular_distance</c>: any angle above zero puts Godot on its blocker-search
+    /// filter, which cost 3.7 ms a frame against 0.2 ms for the blur (RTX 3060, 1080p, a wooded meadow).
     /// </remarks>
-    public float SunAngularDegrees
+    public float SunShadowBlur
     {
-      get { return SunAngularDegreesFor(Overcast); }
+      get { return SunShadowBlurFor(Overcast); }
     }
 
     /// <summary>
@@ -267,10 +254,10 @@ namespace BestiaBehemothClient.Game.World
       return Mathf.Lerp(1.0f, 0.32f, DiffusionFor(overcast));
     }
 
-    /// <summary><see cref="SunAngularDegrees"/> for a cover this struct does not hold.</summary>
-    public static float SunAngularDegreesFor(float overcast)
+    /// <summary><see cref="SunShadowBlur"/> for a cover this struct does not hold.</summary>
+    public static float SunShadowBlurFor(float overcast)
     {
-      return Mathf.Lerp(0.0f, 3.0f, DiffusionFor(overcast));
+      return Mathf.Lerp(1.0f, 4.0f, DiffusionFor(overcast));
     }
 
     /// <summary><see cref="TwilightScale"/> for a cover this struct does not hold.</summary>
@@ -304,37 +291,44 @@ namespace BestiaBehemothClient.Game.World
 
         // The one dry sky that still wets the ground.
         WeatherSMSG.Kind.Fog =>
-          Damp(hard * 0.35f, Mathf.Max(cover, 0.6f), Mathf.Lerp(0.45f, 0.07f, hard), 0.6f),
+          Damp(hard * 0.35f, Mathf.Max(cover, 0.6f), Mathf.Lerp(0.45f, 0.07f, hard), 0.6f,
+            Mathf.Lerp(0.45f, 1.0f, hard)),
 
         WeatherSMSG.Kind.Rain =>
-          Rainy(Mathf.Max(hard, 0.25f), Mathf.Max(cover, 0.75f), Mathf.Lerp(0.9f, 0.6f, hard), 1.0f, 0.15f, false),
+          Rainy(Mathf.Max(hard, 0.25f), Mathf.Max(cover, 0.75f), Mathf.Lerp(0.9f, 0.6f, hard), 1.0f, 0.15f, false,
+            Mathf.Lerp(0.0f, 0.1f, hard)),
 
         WeatherSMSG.Kind.HeavyRain =>
-          Rainy(Mathf.Max(hard, 0.7f), Mathf.Max(cover, 0.88f), Mathf.Lerp(0.7f, 0.4f, hard), 1.15f, 0.3f, false),
+          Rainy(Mathf.Max(hard, 0.7f), Mathf.Max(cover, 0.88f), Mathf.Lerp(0.7f, 0.4f, hard), 1.15f, 0.3f, false,
+            Mathf.Lerp(0.04f, 0.09f, hard)),
 
         WeatherSMSG.Kind.Thunderstorm =>
-          Rainy(Mathf.Max(hard, 0.8f), Mathf.Max(cover, 0.92f), Mathf.Lerp(0.6f, 0.35f, hard), 1.25f, 0.55f, true),
+          Rainy(Mathf.Max(hard, 0.8f), Mathf.Max(cover, 0.92f), Mathf.Lerp(0.6f, 0.35f, hard), 1.25f, 0.55f, true,
+            Mathf.Lerp(0.05f, 0.11f, hard)),
 
         WeatherSMSG.Kind.Snow =>
-          Snowy(Mathf.Max(hard, 0.25f), Mathf.Max(cover, 0.7f), Mathf.Lerp(0.8f, 0.5f, hard), 1.0f, 0.15f),
+          Snowy(Mathf.Max(hard, 0.25f), Mathf.Max(cover, 0.7f), Mathf.Lerp(0.8f, 0.5f, hard), 1.0f, 0.15f,
+            Mathf.Lerp(0.0f, 0.1f, hard)),
 
         WeatherSMSG.Kind.Blizzard =>
-          Snowy(Mathf.Max(hard, 0.75f), Mathf.Max(cover, 0.95f), Mathf.Lerp(0.35f, 0.08f, hard), 1.4f, 0.6f),
+          Snowy(Mathf.Max(hard, 0.75f), Mathf.Max(cover, 0.95f), Mathf.Lerp(0.35f, 0.08f, hard), 1.4f, 0.6f,
+            Mathf.Lerp(0.6f, 1.0f, hard)),
 
         WeatherSMSG.Kind.Sandstorm =>
           Dusty(Mathf.Max(hard, 0.6f), Mathf.Max(cover, 0.5f), Mathf.Lerp(0.4f, 0.1f, hard), 1.6f, 0.5f,
-            new Color(0.78f, 0.64f, 0.42f), 0.85f),
+            new Color(0.78f, 0.64f, 0.42f), 0.85f, Mathf.Lerp(0.7f, 1.0f, hard)),
 
         // Ignores shelter and can stand in a clear sky, so it takes the reported cover as it finds it rather
         // than flooring it: a charged, hazy sky with lightning and light motes in it, not a downpour.
         WeatherSMSG.Kind.ManaStorm =>
           Dry(cover, Mathf.Lerp(0.85f, 0.55f, hard), 1.2f, 0.4f, true, new Color(0.55f, 0.44f, 0.86f), 0.6f,
-            Mathf.Lerp(0.6f, 1.0f, hard)),
+            Mathf.Lerp(0.6f, 1.0f, hard), Mathf.Lerp(0.25f, 0.5f, hard)),
 
         // No funnel yet - the hazard fields say where it is and nothing draws it. Rendered as the storm that
         // carries one, which is at least the right weather to be caught outdoors in.
         WeatherSMSG.Kind.Tornado =>
-          Rainy(Mathf.Max(hard, 0.6f), Mathf.Max(cover, 0.95f), Mathf.Lerp(0.5f, 0.25f, hard), 1.8f, 0.8f, true),
+          Rainy(Mathf.Max(hard, 0.6f), Mathf.Max(cover, 0.95f), Mathf.Lerp(0.5f, 0.25f, hard), 1.8f, 0.8f, true,
+            Mathf.Lerp(0.25f, 0.45f, hard)),
 
         // Unreachable for the enum as it stands, and not removable: a proto enum can carry a number this
         // build has never heard of, and appending kinds is documented as safe. A newer server degrades to a
@@ -345,37 +339,42 @@ namespace BestiaBehemothClient.Game.World
 
     /// <summary>A sky with nothing falling out of it and nothing settling under it.</summary>
     private static WeatherLook Dry(float overcast, float visibility, float windScale, float gustiness,
-      bool hasLightning = false, Color hazeColour = default, float hazeTint = 0.0f, float moteRate = 0.0f)
+      bool hasLightning = false, Color hazeColour = default, float hazeTint = 0.0f, float moteRate = 0.0f,
+      float mist = 0.0f)
     {
       return new WeatherLook(0.0f, 0.0f, 0.0f, 0.0f, overcast, visibility, windScale, gustiness, hasLightning,
-        hazeColour, hazeTint, moteRate);
+        hazeColour, hazeTint, moteRate, mist);
     }
 
     /// <summary>A sky with nothing falling out of it that wets the ground anyway.</summary>
-    private static WeatherLook Damp(float groundWetRate, float overcast, float visibility, float windScale)
+    private static WeatherLook Damp(float groundWetRate, float overcast, float visibility, float windScale,
+      float mist)
     {
-      return new WeatherLook(0.0f, 0.0f, 0.0f, groundWetRate, overcast, visibility, windScale, 0.0f, false);
+      return new WeatherLook(0.0f, 0.0f, 0.0f, groundWetRate, overcast, visibility, windScale, 0.0f, false,
+        mist: mist);
     }
 
     /// <summary>Rain wets the ground at the rate it falls, so the two are one number.</summary>
     private static WeatherLook Rainy(float rate, float overcast, float visibility, float windScale,
-      float gustiness, bool hasLightning)
+      float gustiness, bool hasLightning, float mist)
     {
-      return new WeatherLook(rate, 0.0f, 0.0f, rate, overcast, visibility, windScale, gustiness, hasLightning);
+      return new WeatherLook(rate, 0.0f, 0.0f, rate, overcast, visibility, windScale, gustiness, hasLightning,
+        mist: mist);
     }
 
     /// <summary>Snow lies rather than wets, so the ground stays dry however hard it comes down.</summary>
     private static WeatherLook Snowy(float rate, float overcast, float visibility, float windScale,
-      float gustiness)
+      float gustiness, float mist)
     {
-      return new WeatherLook(0.0f, rate, 0.0f, 0.0f, overcast, visibility, windScale, gustiness, false);
+      return new WeatherLook(0.0f, rate, 0.0f, 0.0f, overcast, visibility, windScale, gustiness, false,
+        mist: mist);
     }
 
     private static WeatherLook Dusty(float rate, float overcast, float visibility, float windScale,
-      float gustiness, Color hazeColour, float hazeTint)
+      float gustiness, Color hazeColour, float hazeTint, float mist)
     {
       return new WeatherLook(0.0f, 0.0f, rate, 0.0f, overcast, visibility, windScale, gustiness, false,
-        hazeColour, hazeTint);
+        hazeColour, hazeTint, mist: mist);
     }
 
     /// <summary>Hermite ease between two edges, clamped.</summary>

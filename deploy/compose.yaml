@@ -24,6 +24,9 @@ services:
       BUS_USERNAME: zone
       BUS_PASSWORD: ${BUS_ZONE_PASSWORD:?}
       SOCKET_IP_ADDRESS: 0.0.0.0
+      # The game socket's own TLS: Caddy only fronts HTTP. Until the certificate is there, the zone refuses players.
+      SOCKET_TLS_CERTIFICATE: /tls/zone.crt
+      SOCKET_TLS_KEY: /tls/zone.key
       # Where game clients reach this node. The login server hands it out.
       ZONE_CLUSTER_PUBLIC_ENDPOINT: ${BESTIA_HOST:?}:8090
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
@@ -36,6 +39,7 @@ services:
       - '8090:8090'
     volumes:
       - zone-data:/data
+      - zone-tls:/tls:ro
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       # The first boot generates the world.
@@ -44,6 +48,31 @@ services:
       zone-db: { condition: service_healthy }
       valkey: { condition: service_healthy }
       docker-proxy: { condition: service_started }
+
+  # Hands the certificate Caddy gets for BESTIA_HOST to the zone. The zone does not run as root and may not read Caddy's
+  # files, and it needs the key as PKCS#8. Looks every minute, so a renewal arrives by itself.
+  zone-certificate:
+    image: alpine/openssl@sha256:72ac6c059a033219aa3360ed623af5f77e875f03e8ed652c6a122b40c940e272
+    restart: unless-stopped
+    environment:
+      BESTIA_HOST: ${BESTIA_HOST:?}
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        umask 077
+        while true; do
+          crt=$$(find /caddy/caddy/certificates -name "$$BESTIA_HOST.crt" 2>/dev/null | head -n 1)
+          if [ -n "$$crt" ] && ! cmp -s "$$crt" /tls/zone.crt; then
+            cp "$$crt" /tls/new.crt &&
+              openssl pkcs8 -topk8 -nocrypt -in "$${crt%.crt}.key" -out /tls/new.key &&
+              chown 10001 /tls/new.crt /tls/new.key &&
+              mv /tls/new.key /tls/zone.key && mv /tls/new.crt /tls/zone.crt
+          fi
+          sleep 60
+        done
+    volumes:
+      - caddy-data:/caddy:ro
+      - zone-tls:/tls
 
   # Lets the zone start and remove the language model's container without the Docker socket in the zone itself.
   # It passes on only calls about containers and images. Those are still enough to control this host's Docker,
@@ -73,6 +102,7 @@ services:
       WEBAUTHN_RP_ID: ${BESTIA_HOST:?}
       WEBAUTHN_ORIGINS_0: https://${BESTIA_HOST}
       GAME_LOGIN_PUBLIC_BASE_URL: https://${BESTIA_HOST}
+      GAME_LOGIN_API_BASE_URL: https://${BESTIA_HOST}
       WEB_CLIENT_LOGIN_REDIRECT_URIS_0: https://${BESTIA_HOST}/auth/callback
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8080/actuator/health']
@@ -184,3 +214,4 @@ volumes:
   api-db:
   valkey-data:
   caddy-data:
+  zone-tls:

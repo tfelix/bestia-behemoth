@@ -413,7 +413,7 @@ namespace BestiaBehemothClient.Dev
         "tint_strength", "tint_is_srgb",
         "triplanar_sharpness",
         "cliff_start", "cliff_end",
-        "wetness_darkening", "wetness_roughness",
+        "wetness_darkening", "puddle_metres", "puddle_cover", "puddle_lobes", "puddle_stones", "puddle_mirror_steep",
         "snow_colour", "snow_melt_celsius",
         "grass_field_correction", "grass_canopy_tip", "grass_canopy_root", "grass_canopy_noise_scale"
       };

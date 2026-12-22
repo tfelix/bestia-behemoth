@@ -24,6 +24,9 @@ data class GameLoginConfig(
   /** Base URL the game is told to open. Must be one of `webauthn.origins`. */
   val publicBaseUrl: String,
 
+  /** Base URL of the api-server, named to the game with every token. Without one the client works it out itself. */
+  val apiBaseUrl: String? = null,
+
   /** How long a session opened for the account security page stays usable once signed in. */
   val manageSessionSeconds: Long = 900,
 

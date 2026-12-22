@@ -1,0 +1,39 @@
+# Hand-written characters who travel the world with an agenda of their own. Only ids, counts and rules live here;
+# the texts are in the client's dialogs.csv, and `./gradlew checkDialogDb` compares the two.
+#
+# characters
+#   name     the game name over their head, the same in every language
+#   mortal   true: players can kill them, and they stay dead in this world
+#   lines    how many phrasings each line has: WANDERER_<ID>_<LINE>_<n>
+#   stories  WANDERER_<ID>_STORY_<STORY>, with an _ASK row for what the player says
+#   riddles  WANDERER_<ID>_RIDDLE_<RIDDLE> and _ANSWER_<n>; right is the number of the right answer, and every other
+#            answer has a _WRONG_<n> row with what the character makes of it
+#
+# companies
+#   pace     tiles per real second on the road
+#   agenda   walked through in order, then over again. activities: REST, TELL_STORIES, POSE_RIDDLES.
+#            tiers: CITY, TOWN, VILLAGE, HAMLET. The hours are Bestia hours; 24 of them are 8 real hours.
+#            announcement: OPEN (who, where, when), GOSSIP (somebody odd is about) or NONE
+characters:
+  - id: professor
+    name: Professor Hanno Quibbel
+    mortal: true
+    level: 25
+    lines: { GREETING: 2, WELCOME_BACK: 2, ON_ROAD: 2, RESTING: 2, HEADING: 2, GOODBYE: 2, RIDDLE_RIGHT: 2, RIDDLE_ENOUGH: 2 }
+    stories: [ONE_MOON, GOOD_MAP, NO_TIME, OLD_FIELD]
+    riddles:
+      # The answers are true in play: see "What a Battlefield Holds" in the World History docs.
+      - { id: LOST_SWORD, answers: 3, right: 2 }
+      - { id: QUIET_HOUR, answers: 3, right: 2 }
+      - { id: BANNERS, answers: 3, right: 1 }
+      - { id: FOOTSTEPS, answers: 3, right: 2 }
+      - { id: MAP, answers: 3, right: 3 }
+
+companies:
+  - id: professor
+    members: [professor]
+    pace: 2.5
+    agenda:
+      - { activities: [TELL_STORIES, POSE_RIDDLES], tiers: [CITY, TOWN], min-stay-hours: 18, max-stay-hours: 30, announcement: GOSSIP }
+      - { activities: [REST], tiers: [VILLAGE, HAMLET], min-stay-hours: 6, max-stay-hours: 10 }
+      - { activities: [TELL_STORIES], tiers: [VILLAGE], min-stay-hours: 12, max-stay-hours: 18, announcement: GOSSIP }
