@@ -12,7 +12,8 @@ extends Node
 ## and late in the player's last thoughts, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
 ## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, and `<file>-video.png` once there is a video. The
 ## intro then ends in the main menu by itself.
-## `--speed=<n>` runs everything up to the end of the fight n times as fast.
+## `--speed=<n>` runs everything up to the end of the fight n times as fast. Above 10 the walks fail: the zone's answers
+## then come too late for them.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
