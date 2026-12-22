@@ -73,6 +73,7 @@ services:
       WEBAUTHN_RP_ID: ${BESTIA_HOST:?}
       WEBAUTHN_ORIGINS_0: https://${BESTIA_HOST}
       GAME_LOGIN_PUBLIC_BASE_URL: https://${BESTIA_HOST}
+      GAME_LOGIN_API_BASE_URL: https://${BESTIA_HOST}
       WEB_CLIENT_LOGIN_REDIRECT_URIS_0: https://${BESTIA_HOST}/auth/callback
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8080/actuator/health']

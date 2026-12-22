@@ -18,6 +18,7 @@ namespace BestiaBehemothClient.Game.UI.BugReport
   public partial class CrashHooks : RefCounted
   {
     private static bool _installed;
+    private static volatile bool _enabled;
     private static string _queueDir = "";
     private static string _clientVersion = "";
 
@@ -45,8 +46,19 @@ namespace BestiaBehemothClient.Game.UI.BugReport
       };
     }
 
+    /// <summary>Off until called: nothing is written down while reports are not wanted.</summary>
+    public void SetEnabled(bool enabled)
+    {
+      _enabled = enabled;
+    }
+
     private static void Write(Exception exception, bool fatal)
     {
+      if (!_enabled)
+      {
+        return;
+      }
+
       try
       {
         var signature = CrashSignature.Of(exception);

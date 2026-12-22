@@ -72,7 +72,9 @@ func _ready() -> void:
 	tabs.add_child(_build_chat_tab())
 	tabs.add_child(_build_keys_tab())
 	tabs.add_child(_build_language_tab())
-	tabs.add_child(_build_privacy_tab())
+	# Crash reports are all there is to it, and only the official server takes any.
+	if LoginServer.is_official():
+		tabs.add_child(_build_privacy_tab())
 	# Hints belong to a master, so the tab only exists in the game.
 	var coach := TutorialCoach.get_instance()
 	if coach != null:

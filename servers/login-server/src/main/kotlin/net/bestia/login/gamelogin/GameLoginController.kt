@@ -36,6 +36,7 @@ class GameLoginController(
   private val metrics: LoginMetrics,
   private val worldGate: WorldRebirthGate,
   private val zoneEndpoints: ZoneEndpoints,
+  private val config: GameLoginConfig,
 ) {
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
@@ -76,13 +77,18 @@ class GameLoginController(
    *
    * [refreshToken] is always a fresh one. The client must replace what it stored: the token it sent
    * is spent, and presenting it again is what the server reads as a stolen copy.
+   *
+   * The addresses are here so a player who enters another login server needs to enter nothing else.
+   *
+   * @property zoneEndpoint `host:port` of the zone node to connect to; null means the client's own default
+   * @property apiUrl base URL of the api-server; null means the client's own default
    */
-  /** @property zoneEndpoint `host:port` of the zone node to connect to; null means the client's own default */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
   data class ExchangeResponse(
     val token: String,
     val refreshToken: String,
     val zoneEndpoint: String? = null,
+    val apiUrl: String? = null,
   )
 
   data class GameLoginFailure(
@@ -143,6 +149,7 @@ class GameLoginController(
           token = jwtService.createLoginToken(account.id, account.role),
           refreshToken = refreshTokenService.issueForNewSession(account.id, LoginClient.GAME),
           zoneEndpoint = zoneEndpoints.forAccount(account.id),
+          apiUrl = config.apiBaseUrl,
         )
       )
     } catch (e: GameLoginException) {
@@ -176,6 +183,7 @@ class GameLoginController(
           token = jwtService.createLoginToken(account.id, account.role),
           refreshToken = refreshToken,
           zoneEndpoint = zoneEndpoints.forAccount(account.id),
+          apiUrl = config.apiBaseUrl,
         )
       )
     } catch (e: GameLoginException) {

@@ -349,7 +349,8 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
 
     return Tokens(
       token = body.get("token").asText(),
-      refreshToken = body.get("refresh_token").asText()
+      refreshToken = body.get("refresh_token").asText(),
+      apiUrl = body.get("api_url").asText(),
     )
   }
 
@@ -451,7 +452,8 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
   /** What the game comes away with: one handoff ticket for the zone, one standing session. */
   protected data class Tokens(
     val token: String,
-    val refreshToken: String
+    val refreshToken: String,
+    val apiUrl: String,
   )
 
   companion object {
