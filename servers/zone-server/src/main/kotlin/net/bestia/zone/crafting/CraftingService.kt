@@ -4,6 +4,9 @@ import net.bestia.zone.entity.GameMetrics
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.protocol.OperationSuccessProto.OpSuccess
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -106,6 +109,7 @@ class CraftingService(
   private val clock: Clock = Clock.systemUTC(),
   private val random: Random = Random.Default,
   private val customs: StationCustoms = StationCustoms.NONE,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : RecipeOffering {
 
   /** A crafting skill was cast: open the window with that skill picked. */
@@ -448,14 +452,24 @@ class CraftingService(
             provenance = provenance
           )
         )
+        val made = (mint?.struck ?: output.amount).toLong()
+        gameLog.record(GameEvent(GameEventKind.CRAFT, masterId, itemId = output.itemId, amount = made))
 
         // Booked even if the grant overflows onto the ground: the coin exists in the world either way.
         mint?.let { reserve.mint(goldValue = it.goldValue.toDouble(), struck = it.struck.toDouble()) }
       }
 
       RecipeEffect.ADD_SLOT -> applyToTarget(inventory, masterId, playerBestiaId, target!!.withSlots(target.slots + 1))
-      RecipeEffect.UPGRADE ->
-        applyToTarget(inventory, masterId, playerBestiaId, target!!.copy(upgradeLevel = target.upgradeLevel + 1))
+      RecipeEffect.UPGRADE -> {
+        val upgraded = target!!.copy(upgradeLevel = target.upgradeLevel + 1)
+        applyToTarget(inventory, masterId, playerBestiaId, upgraded)
+        gameLog.record(
+          GameEvent(
+            GameEventKind.ITEM_UPGRADED, masterId, itemId = upgraded.itemId, itemInstanceId = upgraded.uniqueId,
+            amount = upgraded.upgradeLevel.toLong(),
+          )
+        )
+      }
       RecipeEffect.REPAIR ->
         applyToTarget(inventory, masterId, playerBestiaId, target!!.copy(durability = target.maxDurability))
       RecipeEffect.RECYCLE -> recycle(world, entityId, inventory, masterId, playerBestiaId, target!!)

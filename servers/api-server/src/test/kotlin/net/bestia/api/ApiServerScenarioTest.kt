@@ -135,6 +135,20 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
+  fun `a master's recap carries what is told of the ended world`() {
+    val told = ZoneAnswer.Fact("MOST_KILLS", listOf("Ayla"), amount = 312)
+    answer = {
+      BusReply.ok(it.correlationId, ZoneAnswer.Recap("Genesis", ZoneAnswer.GameDay(3, 2, 5), false, "Ayla", listOf(told), emptyList()))
+    }
+
+    val body = json(get("/v1/web-client/masters/5/recap", accountId = 44))
+
+    assertEquals("Genesis", body["worldName"].asText())
+    assertEquals(312, body["world"][0]["amount"].asInt())
+    assertEquals(ZoneQuery.Recap(5), asked.single().query)
+  }
+
+  @Test
   fun `the Covenant Watch shows the zone's bars`() {
     answer = {
       val bars = listOf(ZoneAnswer.CovenantBar("CHAOS", 18, 40, "MISSED", 4), ZoneAnswer.CovenantBar("ETERNITY", 52, 44, "EXCEEDED", 9))

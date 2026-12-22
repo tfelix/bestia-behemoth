@@ -278,6 +278,7 @@ class WorldEnd(
         townsLost = summary.townsLost,
         bornAt = world.createdAt,
         endedAt = now,
+        worldId = world.id,
       )
     )
     world.endedAt = now

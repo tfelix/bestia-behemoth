@@ -45,6 +45,7 @@ class TownWorkDonationsTest {
     every { offeredIn(TOWN) } returns listOf(WORK)
     every { offeredIn(neq(TOWN)) } returns emptyList()
     every { goalOf(WORK) } returns GOAL
+    every { playerTownNameOf(any()) } returns null
   }
 
   /** Every bag holds enough, and the database agrees at once. */

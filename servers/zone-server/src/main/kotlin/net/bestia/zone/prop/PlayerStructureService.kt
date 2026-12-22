@@ -5,6 +5,9 @@ import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.aoi.EntityAOIService
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.prop.ecs.construction.ConstructionSite
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.ecs.core.World
@@ -48,6 +51,7 @@ class PlayerStructureService(
   private val pieceStream: PieceStream,
   private val claims: List<GroundClaims> = emptyList(),
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /**
@@ -202,6 +206,13 @@ class PlayerStructureService(
       pieceStream.added(entry)
     } else {
       residency.placeNow(world, source.siteOf(entry))
+      // A house is many pieces, and a wall is no building.
+      gameLog.record(
+        GameEvent(
+          GameEventKind.STRUCTURE_BUILT, site.ownerMasterId, subject = entry.kind.name, detail = "structure ${entry.id}",
+          at = entry.position,
+        )
+      )
     }
 
     LOG.info { "Master ${site.ownerMasterId} finished a ${site.kind} at $settled (structure ${entry.id})" }

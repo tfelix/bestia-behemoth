@@ -4,6 +4,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.bestia.loot.LootDrop
 import net.bestia.zone.bestia.persistence.LootItemRepository
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.item.stat.ItemRoll
@@ -25,6 +28,7 @@ class MobLootSpawner(
   private val lootItemEntitySpawner: LootItemEntitySpawner,
   private val itemStats: ItemStatCatalog,
   private val roller: ItemStatRoller,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   // Read once: drops are imported at boot and never change, and every kill on the tick reads them.
@@ -59,6 +63,8 @@ class MobLootSpawner(
 
     LOG.debug { "Spawning loot $spawnItems from bestia $bestiaId ($lootItems) on pos $pos" }
 
+    loot?.leadMasterId?.let { masterId -> spawnItems.forEach { logIfRare(masterId, it, pos) } }
+
     return spawnItems.map { spawnItem ->
       lootItemEntitySpawner.spawnLootItem(
         world,
@@ -71,6 +77,13 @@ class MobLootSpawner(
     }
   }
 
+  private fun logIfRare(masterId: Long, drop: LootDrop, pos: Vec3L) {
+    if (drop.dropChance !in 1..RARE_CHANCE) return
+
+    val oneIn = CHANCE_SCALE / drop.dropChance
+    gameLog.record(GameEvent(GameEventKind.RARE_DROP, masterId, itemId = drop.itemId, amount = oneIn.toLong(), at = pos))
+  }
+
   /** Null for an item without random stats, which is most drops: it is the plain copy anyway. */
   private fun rollFor(itemId: Long, mobLevel: Int): ItemRoll? {
     val sheet = itemStats.sheetOf(itemId)
@@ -81,5 +94,11 @@ class MobLootSpawner(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+
+    /** A `dropChance` of this always drops. */
+    private const val CHANCE_SCALE = 10_000
+
+    /** One in a hundred, or rarer, is worth a line in the log. */
+    private const val RARE_CHANCE = 100
   }
 }

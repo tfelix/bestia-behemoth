@@ -6,6 +6,9 @@ import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.GameMetrics.CoinSource
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.honor.HonorAct
 import net.bestia.zone.honor.HonorService
 import net.bestia.zone.identity.ecs.Master
@@ -27,6 +30,7 @@ class TownWorkDonations(
   private val honor: HonorService,
   private val config: EconomyConfig,
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /**
@@ -49,10 +53,21 @@ class TownWorkDonations(
     if (!paid) return false
 
     val givenBefore = works.givenBy(settlement, work, master.masterId)
-    works.record(settlement, work, master.masterId, master.name, given, goal, clock.instant())
+    val isFinished = works.record(settlement, work, master.masterId, master.name, given, goal, clock.instant())
     rewardHonor(world, actorId, settlement, givenBefore, givenBefore + given)
+    log(master.masterId, settlement, work, given, isFinished)
 
     return true
+  }
+
+  private fun log(masterId: Long, settlement: Int, work: TownWork, given: Long, isFinished: Boolean) {
+    gameLog.record(
+      GameEvent(GameEventKind.TOWN_DONATION, masterId, subject = "$settlement", amount = given, detail = work.name)
+    )
+    val town = if (isFinished) catalogue.playerTownNameOf(settlement) else null
+    if (town != null) {
+      gameLog.record(GameEvent(GameEventKind.TOWN_GREW, masterId, subject = work.name, detail = town))
+    }
   }
 
   private fun intoTreasury(settlement: Int, given: Long) {

@@ -6,4 +6,6 @@ import java.time.Instant
 interface WorldLegacyRepository : JpaRepository<WorldLegacy, Long> {
 
   fun findTopByEndedAtLessThanEqualOrderByEndedAtDesc(at: Instant): WorldLegacy?
+
+  fun findTopByOrderByEndedAtDesc(): WorldLegacy?
 }

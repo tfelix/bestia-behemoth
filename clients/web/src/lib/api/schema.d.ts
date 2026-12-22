@@ -676,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/web-client/masters/{masterId}/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/web-client/masters/{masterId}/places": {
         parameters: {
             query?: never;
@@ -956,6 +972,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web-client/gm/world-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["worldRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web-client/gm/game-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1597,6 +1645,33 @@ export interface components {
             /** Format: int32 */
             remainingSeconds?: number;
         };
+        Fact: {
+            kind: string;
+            holders: string[];
+            subject?: string;
+            name?: string;
+            /** Format: int64 */
+            amount?: number;
+            day?: components["schemas"]["GameDay"];
+            /** Format: int32 */
+            place: number;
+        };
+        GameDay: {
+            /** Format: int32 */
+            year: number;
+            /** Format: int32 */
+            month: number;
+            /** Format: int32 */
+            day: number;
+        };
+        Recap: {
+            worldName?: string;
+            lastDay?: components["schemas"]["GameDay"];
+            saved: boolean;
+            masterName: string;
+            world: components["schemas"]["Fact"][];
+            own: components["schemas"]["Fact"][];
+        };
         Party: {
             name: string;
             /** Format: int64 */
@@ -1981,6 +2056,40 @@ export interface components {
             name: string;
             houseName: string;
         };
+        WorldRecords: {
+            worldName: string;
+            today: components["schemas"]["GameDay"];
+            facts: components["schemas"]["Fact"][];
+        };
+        GameLogPage: {
+            rows: components["schemas"]["Row"][];
+            hasMore: boolean;
+        };
+        Row: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            epochMs: number;
+            kind: string;
+            masterName?: string;
+            /** Format: int64 */
+            accountId?: number;
+            otherMasterName?: string;
+            subject?: string;
+            item?: string;
+            /** Format: int64 */
+            itemInstanceId?: number;
+            /** Format: int64 */
+            amount: number;
+            cause?: string;
+            detail?: string;
+            /** Format: int64 */
+            x?: number;
+            /** Format: int64 */
+            y?: number;
+            /** Format: int64 */
+            z?: number;
+        };
         BugReportPage: {
             reports: components["schemas"]["BugReportSummary"][];
             hasMore: boolean;
@@ -2003,6 +2112,7 @@ export interface components {
             kick: boolean;
             ban: boolean;
             bugReports: boolean;
+            gameLog: boolean;
         };
         CovenantBar: {
             order: string;
@@ -3362,6 +3472,28 @@ export interface operations {
             };
         };
     };
+    recap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Recap"];
+                };
+            };
+        };
+    };
     bestiaPlaces: {
         parameters: {
             query?: never;
@@ -3792,6 +3924,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuctionHouseView"];
+                };
+            };
+        };
+    };
+    worldRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorldRecords"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: {
+                master?: string;
+                item?: string;
+                instance?: number;
+                kind?: string;
+                fromEpochMs?: number;
+                toEpochMs?: number;
+                beforeEpochMs?: number;
+                beforeId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GameLogPage"];
                 };
             };
         };

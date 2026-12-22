@@ -24,7 +24,7 @@ class ChatCommandHandlerTest {
 
   private val out = mockk<OutMessageProcessor>(relaxed = true)
 
-  private val connectionInfo = mockk<ConnectionInfoService>()
+  private val connectionInfo = mockk<ConnectionInfoService> { every { activeMasterIdOf(PLAYER) } returns 1L }
 
   private fun handle(cmdText: String, authorities: Set<Authority>, vararg commands: ChatCommand) {
     every { connectionInfo.getAuthorities(PLAYER) } returns authorities

@@ -9,6 +9,9 @@ import net.bestia.zone.crafting.Recipe
 import net.bestia.zone.crafting.ecs.KnownRecipes
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.item.container.InventoryService
@@ -46,6 +49,7 @@ class DiscoveryService(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val outMessageProcessor: OutMessageProcessor,
   private val random: Random = Random.Default,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /** [materials] are player item id to amount, as the client sent them. */
@@ -85,6 +89,7 @@ class DiscoveryService(
 
       if (result.outcome == DiscoveryResultSMSG.Outcome.LEARNED) {
         knownRecipeStore.learn(masterId, result.recipeId)
+        gameLog.record(GameEvent(GameEventKind.RECIPE_DISCOVERED, masterId, subject = result.recipeId.toString()))
         world.modify(masterEntityId) { id ->
           get(id, KnownRecipes::class)?.let {
             it.learn(result.recipeId)

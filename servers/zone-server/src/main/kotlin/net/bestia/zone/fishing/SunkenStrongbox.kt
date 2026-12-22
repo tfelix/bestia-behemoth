@@ -3,6 +3,9 @@ package net.bestia.zone.fishing
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.attack.ThreadLocalRandomSource
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.item.bundle.ItemBundles
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
@@ -31,6 +34,7 @@ class SunkenStrongbox(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldView: WorldView,
   private val random: Random = ThreadLocalRandomSource,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /** One piece of gear, chosen and rolled. */
@@ -69,6 +73,9 @@ class SunkenStrongbox(
     asyncJobExecutor.submit(key = masterId) {
       val box = bundles.sealForMaster(masterId, boxId, contents.itemId, contents.roll)
       LOG.info { "Master $masterId fished up strongbox ${box.id} holding item ${contents.itemId}" }
+      gameLog.record(
+        GameEvent(GameEventKind.STRONGBOX_FISHED, masterId, itemId = contents.itemId, itemInstanceId = box.id)
+      )
 
       worldView.modify(entityId) { id ->
         get(id, Inventory::class)?.addItem(

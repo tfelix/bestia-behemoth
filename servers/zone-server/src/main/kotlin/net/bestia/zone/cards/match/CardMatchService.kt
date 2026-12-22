@@ -1,5 +1,8 @@
 package net.bestia.zone.cards.match
 
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.session.AccountLeftNodeEvent
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.CardActionProto.CardAction
@@ -57,6 +60,7 @@ class CardMatchService(
   private val asyncJobs: AsyncJobExecutor,
   private val clock: Clock = Clock.systemUTC(),
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   private val matches = ConcurrentHashMap<Long, CardMatch>()
@@ -260,6 +264,10 @@ class CardMatchService(
     }
     match.sides.zip(standings).forEach { (side, standing) ->
       out.sendToPlayer(side.accountId, CardMatchEndSMSG(match.id, resultOf(side, ending), ending.reason, standing))
+    }
+    if (ending.rated && winnerId != null) {
+      val loserId = match.sides.first { it.masterId != winnerId }.masterId
+      gameLog.record(GameEvent(GameEventKind.CARD_MATCH_WON, winnerId, otherMasterId = loserId))
     }
     LOG.debug { "Card match ${match.id} ended: $ending" }
   }

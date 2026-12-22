@@ -70,6 +70,12 @@ export type CurrentWorld = Schemas['CurrentWorld'];
 export type LastWorld = Schemas['LastWorld'];
 export type CovenantWatch = Schemas['CovenantWatch'];
 export type CovenantBar = Schemas['CovenantBar'];
+export type Recap = Schemas['Recap'];
+export type Fact = Schemas['Fact'];
+export type GameDay = Schemas['GameDay'];
+export type WorldRecords = Schemas['WorldRecords'];
+export type GameLogPage = Schemas['GameLogPage'];
+export type GameLogRow = GameLogPage['rows'][number];
 
 export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'COURIER', 'FOLLOW', 'REST'] as const;
 export type Job = (typeof JOBS)[number];

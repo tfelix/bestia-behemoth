@@ -9,6 +9,7 @@
 	import AwayReportCard from '#lib/components/AwayReportCard.svelte';
 	import Emblem from '#lib/components/Emblem.svelte';
 	import Portrait from '#lib/components/Portrait.svelte';
+	import RecapCard from '#lib/components/RecapCard.svelte';
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
@@ -87,6 +88,7 @@
 
 		<div class="columns">
 			<AwayReportCard {masterId} />
+			<RecapCard {masterId} />
 
 			{#if bestias.length > 0}
 				<section class="panel rise">

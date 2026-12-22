@@ -1,11 +1,15 @@
 package net.bestia.zone.workexp
 
+import kotlin.math.roundToLong
 import net.bestia.zone.config.WorkExpConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
@@ -29,6 +33,7 @@ class TravelExpSystem(
   private val config: WorkExpConfig,
   private val payout: ExpPayout,
   private val worldService: WorldService,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : System {
 
   private val metresPerExp = if (config.travelExpPerKm > 0) METRES_PER_KM / config.travelExpPerKm else Double.MAX_VALUE
@@ -64,12 +69,20 @@ class TravelExpSystem(
     odometer.y = position.y
     if (metres > maxMetres) return
 
+    countWalked(world, id, metres)
     odometer.metres += metres
     val exp = floor(odometer.metres / metresPerExp)
     if (exp < 1.0) return
 
     odometer.metres -= exp * metresPerExp
     payout.pay(world, id, exp.toInt())
+  }
+
+  /** The master's own feet only: what its bestias walk is theirs. */
+  private fun countWalked(world: World, id: EntityId, metres: Double) {
+    val masterId = world.get(id, Master::class)?.masterId ?: return
+    val walked = metres.roundToLong()
+    if (walked > 0) gameLog.record(GameEvent(GameEventKind.TRAVELLED, masterId, amount = walked))
   }
 
   private companion object {

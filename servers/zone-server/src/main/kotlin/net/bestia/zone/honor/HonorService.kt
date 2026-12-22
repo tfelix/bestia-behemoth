@@ -10,6 +10,9 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.economy.PersonalPrice
 import net.bestia.zone.economy.TraderStanding
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
 import net.bestia.zone.honor.persistence.LocalHonor.Scope
@@ -36,6 +39,7 @@ class HonorService(
   private val statusEffects: StatusEffectService,
   private val clock: Clock = Clock.systemUTC(),
   private val outcry: WitnessOutcry? = null,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : TraderStanding, TownsfolkRegard {
 
   private val rules = catalog.rules
@@ -74,6 +78,8 @@ class HonorService(
     val master = world.get(actor, Master::class) ?: return Recorded(seen = false)
     val masterId = master.masterId
     val masterName = master.name
+    // Unseen too: only the honor asks for a witness.
+    if (act in THEFTS) gameLog.record(GameEvent(GameEventKind.THEFT, masterId, cause = act.name, at = at))
 
     val warded = world.get(actor, StatusEffects::class)?.hasEffect(StatusEffectId.WARDED.id) == true
     val townsfolkInSight = townsfolkWitnesses(world, at)
@@ -91,6 +97,10 @@ class HonorService(
     val local = scaled(amount.local, warded, lossFactor)
 
     val globalChange = changeGlobal(world, actor, global)
+    if (globalChange != 0) {
+      val honorNow = world.get(actor, Honor::class)?.shownValue ?: 0
+      gameLog.record(GameEvent(GameEventKind.HONOR, masterId, cause = act.name, amount = honorNow.toLong(), at = at))
+    }
 
     val reachedSettlement = settlement.takeIf { townsfolk.isEmpty() }
     townsfolk.forEach { changeLocal(masterId, masterName, Scope.GRUDGE, it, local) }
@@ -337,6 +347,10 @@ class HonorService(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+
+    private val THEFTS = setOf(
+      HonorAct.STEAL_MUNDANE, HonorAct.STEAL_SUPERIOR, HonorAct.STEAL_RARE, HonorAct.STEAL_LEGENDARY,
+    )
 
     /** What [record] touches, for a system that calls it from inside the tick. */
     val READS: ComponentClassSet = setOf(

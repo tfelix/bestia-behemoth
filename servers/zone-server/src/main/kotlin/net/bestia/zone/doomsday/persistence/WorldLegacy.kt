@@ -49,6 +49,11 @@ class WorldLegacy(
 
   @Column(name = "ended_at", nullable = false)
   val endedAt: Instant,
+
+  /** The id the world had, under which the game log still knows what happened in it. */
+  @Column(name = "world_id", nullable = false)
+  @ColumnDefault("0")
+  val worldId: Long = 0,
 ) {
 
   /** The Order that won the world. */

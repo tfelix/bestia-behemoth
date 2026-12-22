@@ -100,13 +100,21 @@ class GmScenarioTest : ApiScenarioTestBase() {
 
     assertEquals(200, response.statusCode.value())
     assertEquals(
-      """{"kick":true,"ban":true,"bugReports":true}""",
+      """{"kick":true,"ban":true,"bugReports":true,"gameLog":true}""",
       response.body
     )
     assertEquals(
-      listOf("KICK", "BAN", "BUG_REPORTS"),
+      listOf("KICK", "BAN", "BUG_REPORTS", "GAME_LOG"),
       received.map { (it.second as LoginCommand.Holds).authority }
     )
+  }
+
+  @Test
+  fun `the game log and the world's numbers are read only by an account that holds the authority`() {
+    outcome = Outcome.NOT_ALLOWED
+
+    assertEquals(403, get("/v1/web-client/gm/game-log?master=Ayla", actor = 3).statusCode.value())
+    assertEquals(403, get("/v1/web-client/gm/world-records", actor = 3).statusCode.value())
   }
 
   @Test
