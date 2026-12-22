@@ -17,11 +17,83 @@
 [ext_resource type="Texture2D" uid="uid://psbfo1hev67b" path="res://Menu/LoadingScreen/loading_screen_14.jpg" id="15_art"]
 [ext_resource type="Texture2D" uid="uid://cesuwccgw6vjw" path="res://Menu/LoadingScreen/loading_screen_15.jpg" id="16_art"]
 [ext_resource type="Texture2D" uid="uid://d0pqoyau1piay" path="res://Menu/LoadingScreen/loading_screen_16.jpg" id="17_art"]
+[ext_resource type="Shader" uid="uid://cvhoronmir7g1" path="res://Menu/LoadingScreen/loading_reveal.gdshader" id="18_reveal"]
+
+[sub_resource type="Gradient" id="Gradient_rising"]
+
+[sub_resource type="Gradient" id="Gradient_falling"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="Noise_flakes"]
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_flakes"]
+seamless = true
+noise = SubResource("Noise_flakes")
+
+[sub_resource type="GradientTexture2D" id="Texture_across"]
+gradient = SubResource("Gradient_falling")
+width = 256
+height = 256
+fill = 0
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_from_middle"]
+gradient = SubResource("Gradient_rising")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, -0.25)
+
+[sub_resource type="GradientTexture2D" id="Texture_tile"]
+gradient = SubResource("Gradient_falling")
+width = 256
+height = 256
+fill = 2
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="Reveal_tiles_across"]
+resource_name = "tiles_across"
+shader = ExtResource("18_reveal")
+shader_parameter/progress = 0.0
+shader_parameter/order_texture = SubResource("Texture_across")
+shader_parameter/shape_texture = SubResource("Texture_tile")
+shader_parameter/pieces_across = 32.0
+shader_parameter/width = 0.4
+shader_parameter/rim = Color(0, 0, 0, 0)
+shader_parameter/rim_width = 0.045
+
+[sub_resource type="ShaderMaterial" id="Reveal_tiles_from_middle"]
+resource_name = "tiles_from_middle"
+shader = ExtResource("18_reveal")
+shader_parameter/progress = 0.0
+shader_parameter/order_texture = SubResource("Texture_from_middle")
+shader_parameter/shape_texture = SubResource("Texture_tile")
+shader_parameter/pieces_across = 48.0
+shader_parameter/width = 0.3
+shader_parameter/rim = Color(0, 0, 0, 0)
+shader_parameter/rim_width = 0.045
+
+[sub_resource type="ShaderMaterial" id="Reveal_burn"]
+resource_name = "burn"
+shader = ExtResource("18_reveal")
+shader_parameter/progress = 0.0
+shader_parameter/order_texture = SubResource("Texture_from_middle")
+shader_parameter/shape_texture = SubResource("NoiseTexture_flakes")
+shader_parameter/pieces_across = 1.6
+shader_parameter/width = 0.9
+shader_parameter/rim = Color(1, 0.72, 0.35, 0.9)
+shader_parameter/rim_width = 0.045
 
 [node name="LoadingScreen" type="CanvasLayer" unique_id=1288041131]
 layer = 128
 script = ExtResource("1_wlscr")
 artworks = Array[Texture2D]([ExtResource("2_art"), ExtResource("3_art"), ExtResource("4_oelju"), ExtResource("5_art"), ExtResource("6_art"), ExtResource("7_art"), ExtResource("8_art"), ExtResource("9_art"), ExtResource("10_art"), ExtResource("11_art"), ExtResource("12_art"), ExtResource("13_art"), ExtResource("14_art"), ExtResource("15_art"), ExtResource("16_art"), ExtResource("17_art")])
+reveals = Array[ShaderMaterial]([SubResource("Reveal_tiles_across"), SubResource("Reveal_tiles_from_middle"), SubResource("Reveal_burn")])
 
 [node name="Fade" type="Control" parent="." unique_id=165452283]
 unique_name_in_owner = true
@@ -33,6 +105,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Letterbox" type="ColorRect" parent="Fade" unique_id=218961401]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,6 +137,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.35)
 
 [node name="Bottom" type="MarginContainer" parent="Fade" unique_id=370012434]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0

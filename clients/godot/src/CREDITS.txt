@@ -72,3 +72,8 @@ Title: Fantasy UI Borders (Theme/Frames/button_frame_*.png and divider_*.png)
 Author: Kenney
 Source: https://kenney-assets.itch.io/fantasy-ui-borders
 License: CC0 1.0
+
+Title: Godot Modular Transitions (basis of Menu/LoadingScreen/loading_reveal.gdshader)
+Author: Binbun
+Source: https://binbun3d.itch.io/godot-modular-transitions
+License: CC0 1.0
