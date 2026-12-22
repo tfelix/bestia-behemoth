@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_eruption.gd" id="script"]
 [ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/eruption.gdshader" id="eruption"]
-[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/chip.obj" id="chip"]
-[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_a.obj" id="crystal_a"]
-[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_b.obj" id="crystal_b"]
-[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_c.obj" id="crystal_c"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/chip.glb" id="chip"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_a.glb" id="crystal_a"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_b.glb" id="crystal_b"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_c.glb" id="crystal_c"]
 [ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="puff"]
 [ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="noise"]
 

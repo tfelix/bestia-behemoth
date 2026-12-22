@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_missile.gd" id="script"]
 [ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/eruption.gdshader" id="eruption"]
-[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/boulder.obj" id="model"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/boulder.glb" id="model"]
 [ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail.gdshader" id="trail"]
 [ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail_follow.gdshader" id="trail_motion"]
 
