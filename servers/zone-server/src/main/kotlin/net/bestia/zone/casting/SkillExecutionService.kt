@@ -1,5 +1,6 @@
 package net.bestia.zone.casting
 
+import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.battle.damage.HitForm
 import net.bestia.zone.battle.damage.HitKind
 import net.bestia.zone.skill.SkillTargetType
@@ -19,6 +20,9 @@ import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.plagiarism.Plagiarism
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.message.OperationErrorSMSG
+import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.casting.essence.EssenceSkillCost
 import net.bestia.zone.casting.essence.NineTails
@@ -58,6 +62,7 @@ class SkillExecutionService(
   private val groundWards: GroundWards? = null,
   private val plagiarism: Plagiarism? = null,
   private val manaEmission: ManaEmission? = null,
+  private val messages: OutMessageProcessor? = null,
 ) {
 
   /** Skills never change after the import, and resolution runs on the tick, so they are read once at boot. */
@@ -80,7 +85,12 @@ class SkillExecutionService(
     return cooldowns.isReady(world, casterId, skill.id)
   }
 
-  /** Queues [skillId] for resolution on the tick thread and returns immediately, from any thread. */
+  /**
+   * Queues [skillId] for resolution on the tick thread and returns immediately, from any thread.
+   *
+   * @param tellCaster whether the caster's player is told when the cast comes to nothing. False for an AI's cast,
+   *   which nobody is waiting for.
+   */
   fun execute(
     world: World,
     casterId: EntityId,
@@ -89,10 +99,17 @@ class SkillExecutionService(
     targetEntityId: EntityId?,
     targetPosition: Vec3L?,
     args: List<Long> = emptyList(),
+    tellCaster: Boolean = false,
   ) {
     world.post {
-      resolve(world, casterId, skillId, skillLevel, targetEntityId, targetPosition, args, paid = true)
+      val refusal = resolve(world, casterId, skillId, skillLevel, targetEntityId, targetPosition, args, paid = true)
+      if (refusal != null && tellCaster) tell(world, casterId, refusal)
     }
+  }
+
+  private fun tell(world: World, casterId: EntityId, refusal: OpError) {
+    val accountId = world.get(casterId, Account::class)?.accountId ?: return
+    messages?.sendToPlayer(accountId, OperationErrorSMSG(refusal))
   }
 
   /**
@@ -112,6 +129,7 @@ class SkillExecutionService(
     }
   }
 
+  /** @return why the cast came to nothing, or null when it took effect or there is nothing to tell. */
   private fun resolve(
     world: World,
     casterId: EntityId,
@@ -121,24 +139,24 @@ class SkillExecutionService(
     targetPosition: Vec3L?,
     args: List<Long>,
     paid: Boolean,
-  ) {
+  ): OpError? {
     val skill = skillOf(skillId)
     if (skill == null) {
       LOG.warn { "Skill $skillId activated by $casterId is not in the catalogue, ignoring" }
-      return
+      return null
     }
 
     // A cast that started before a stun is cancelled by it; this catches the AI, which casts without a bar.
     if (actionGuard.refuses(world, casterId, ActionLock.CAST)) {
       LOG.debug { "Skill $skillId by $casterId fizzled: the caster may not cast now" }
-      return
+      return null
     }
 
     val strategy = try {
       skillStrategyFactory.getSkillStrategy(skill)
     } catch (e: Exception) {
       LOG.warn(e) { "No usable strategy for skill $skillId (script=${skill.script}), ignoring activation" }
-      return
+      return null
     }
 
     if (targetEntityId != null && targetEntityId != casterId &&
@@ -146,14 +164,14 @@ class SkillExecutionService(
       !HuntersMarks.seesThrough(world, casterId, targetEntityId)
     ) {
       LOG.debug { "Skill $skillId by $casterId fizzled: its target is hidden" }
-      return
+      return OpError.SKILL_OUT_OF_REACH
     }
 
     if (targetEntityId != null && targetEntityId != casterId && isSpell(skill) &&
       world.get(targetEntityId, CombatStats::class)?.values?.untargetableBySpells == true
     ) {
       LOG.debug { "Skill $skillId by $casterId fizzled: no spell can reach its target" }
-      return
+      return OpError.SKILL_FIZZLED
     }
 
     val cost = costFor(world, casterId, strategy, skill, skillLevel)
@@ -163,39 +181,43 @@ class SkillExecutionService(
     )
     if (ctx == null) {
       LOG.debug { "Skill $skillId by $casterId fizzled: caster or target no longer resolvable" }
-      return
+      return OpError.SKILL_FIZZLED
     }
 
     if (paid && !cooldowns.isReady(world, casterId, skill.id)) {
       LOG.debug { "Skill $skillId by $casterId fizzled: still cooling down" }
-      return
+      return null
     }
 
     try {
       // Checked here rather than at activation on purpose: for a channelled skill the caster may have
       // drifted out of range or lost line of sight while casting, which must make the skill fizzle.
+      if (!isInReach(ctx)) {
+        LOG.debug { "Skill $skillId by $casterId fizzled: ${ctx.aimedAt} is out of its range" }
+        return OpError.SKILL_OUT_OF_REACH
+      }
       if (!strategy.isCastPossible(ctx)) {
         LOG.debug { "Skill $skillId by $casterId fizzled: the cast is no longer possible" }
-        return
+        return if (skill.targetType == SkillTargetType.FRIENDLY) OpError.SKILL_FIZZLED else OpError.SKILL_OUT_OF_REACH
       }
 
       // A ground spell cast into a warded zone fails before anything is paid, unless its Potency wins.
       if (targetPosition != null && groundWards?.blocks(world, targetPosition, ctx.potency) == true) {
         LOG.debug { "Skill $skillId by $casterId fizzled: the ground at $targetPosition is warded" }
-        return
+        return OpError.SKILL_FIZZLED
       }
 
       // After the possibility check and before the effect, so a refused cast costs nothing and a
       // resolved one is always paid for.
       if (paid && reagents?.pay(world, casterId, skill.mechanics.reagents) == false) {
         LOG.debug { "Skill $skillId by $casterId fizzled: it lacks one of ${skill.mechanics.reagents.map { it.item }}" }
-        return
+        return OpError.SKILL_MISSING_REAGENT
       }
 
       val stamina = reducedStamina(world, casterId, cost)
       if (paid && !ctx.world.payCasterCost(mana = cost.manaCost, stamina = stamina)) {
         LOG.debug { "Skill $skillId by $casterId fizzled: not enough mana or stamina" }
-        return
+        return OpError.SKILL_NOT_ENOUGH_MANA
       }
       // What a cast spends goes into the air around the caster, whether the spell lands or not.
       if (paid) manaEmission?.onCast(ctx.battle.attacker.position, cost.manaCost)
@@ -212,7 +234,7 @@ class SkillExecutionService(
       if (isCaughtByMagicRod(world, skill, casterId, targetEntityId, cost.manaCost)) {
         if (paid) cooldowns.start(world, casterId, skill.id, cost.cooldownSeconds)
         LOG.debug { "Skill $skillId by $casterId was caught by the Magic Rod of $targetEntityId" }
-        return
+        return null
       }
 
       // Before the effect lands, so what casting ends - a hiding, a sprint - ends before this cast begins, and a
@@ -238,6 +260,24 @@ class SkillExecutionService(
     } catch (e: Exception) {
       LOG.error(e) { "Skill $skillId (script=${skill.script}) by $casterId failed" }
     }
+
+    return null
+  }
+
+  /**
+   * Whether the aim lies within the catalogue's range, for the skills whose script does not weigh that itself. An
+   * enemy skill's does, because the weapon in hand may decide its reach.
+   *
+   * A friendly skill aimed at a foe lands on its caster - an AI casts everything at its enemy - so it always reaches.
+   */
+  private fun isInReach(ctx: SkillContext): Boolean {
+    val hasRange = (ctx.skill.range ?: 0) > 0
+    if (!hasRange || ctx.skill.targetType == SkillTargetType.ENEMY) return true
+
+    val target = ctx.targetEntityId
+    if (target != null && (target == ctx.casterId || ctx.world.isFoe(target))) return true
+
+    return ctx.battle.attacker.position.distance(ctx.aimedAt) <= ctx.battle.usedAttack.range
   }
 
   private fun isCaughtByMagicRod(world: World, skill: Skill, casterId: EntityId, targetId: EntityId?, manaCost: Int): Boolean {

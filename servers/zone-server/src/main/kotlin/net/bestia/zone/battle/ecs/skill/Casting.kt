@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.ecs.skill
 
+import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.sync.Removable
@@ -19,8 +20,7 @@ import net.bestia.zone.util.EntityId
  * Synced to everyone in range via the [Dirtyable] pipeline so bystanders see the cast bar too, at the
  * throttled cadence [Countdown] describes rather than every tick. It is [Removable]: cancelling a
  * cast is simply removing this component, which re-sends [CastingComponentSMSG] with `removed = true`
- * - the client reads that as "cast over", deliberately the same signal for a completed and an
- * interrupted cast, since either way the bar just disappears.
+ * and the [outcome].
  */
 class Casting(
   val skillId: Long,
@@ -37,6 +37,9 @@ class Casting(
   val args: List<Long> = emptyList(),
 ) : Countdown(remainingSeconds), Removable {
 
+  /** How the cast ended, once it is removed: whoever removes it early leaves this as it is. */
+  var outcome: CastOutcome = CastOutcome.CAST_INTERRUPTED
+
   init {
     require(totalSeconds > 0f) { "Casting requires a positive totalSeconds, got $totalSeconds" }
     require(targetEntityId != null || targetPosition != null) {
@@ -49,7 +52,9 @@ class Casting(
       entityId = entityId,
       remainingSeconds = remainingSeconds.coerceAtLeast(0f),
       totalSeconds = totalSeconds,
-      removed = removed
+      removed = removed,
+      skillId = skillId,
+      outcome = outcome,
     )
 
   // Bystanders see the cast bar as well, so this is a public broadcast rather than owner-only.

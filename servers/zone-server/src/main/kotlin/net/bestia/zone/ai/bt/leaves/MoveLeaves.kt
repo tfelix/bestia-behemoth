@@ -27,12 +27,22 @@ class MoveTo(
   private val arrivalRadius: Long = 0,
 ) : BtNode {
 
+  /** False until the first turn, on which a walk left over from the step before is turned round. */
+  private var hasSetOff = false
+
   override fun tick(context: BtContext): Status {
     if (locomotion.distanceTo(context.world, context.entityId, target) <= arrivalRadius) {
       return Status.SUCCESS
     }
 
-    return if (locomotion.stepToward(context, target)) Status.RUNNING else Status.FAILURE
+    val isMoving = if (hasSetOff) {
+      locomotion.stepToward(context, target, arrivalRadius)
+    } else {
+      locomotion.redirect(context, target, arrivalRadius)
+    }
+    hasSetOff = true
+
+    return if (isMoving) Status.RUNNING else Status.FAILURE
   }
 
   override fun toString(): String = "MoveTo($target, arrive<=$arrivalRadius)"

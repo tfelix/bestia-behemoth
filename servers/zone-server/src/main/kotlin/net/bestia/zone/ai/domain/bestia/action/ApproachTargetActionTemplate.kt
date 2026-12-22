@@ -1,7 +1,7 @@
 package net.bestia.zone.ai.domain.bestia.action
 
 import net.bestia.zone.ai.bt.Locomotion
-import net.bestia.zone.ai.bt.leaves.MoveTo
+import net.bestia.zone.ai.bt.leaves.Pursue
 import net.bestia.zone.ai.core.action.Action
 import net.bestia.zone.ai.core.action.ActionTemplate
 import net.bestia.zone.ai.core.effect.Effects
@@ -20,6 +20,7 @@ class ApproachTargetActionTemplate(private val locomotion: Locomotion) : ActionT
   override fun ground(state: WorldState): List<Action> {
     val position = state.get(BestiaDomain.POSITION) ?: return emptyList()
     val targetPosition = state.get(BestiaDomain.TARGET_POSITION) ?: return emptyList()
+    val targetId = state.get(BestiaDomain.TARGET_ID) ?: return emptyList()
     val attackRange = state.get(BestiaDomain.SHOT_REACH)
       ?: state.get(BestiaDomain.ATTACK_RANGE)
       ?: BestiaDomain.DEFAULT_ATTACK_RANGE
@@ -30,9 +31,7 @@ class ApproachTargetActionTemplate(private val locomotion: Locomotion) : ActionT
         name = "approachTarget",
         effects = listOf(Effects.set(BestiaDomain.POSITION, targetPosition)),
         cost = { position.distance(targetPosition).toFloat() },
-        // The target's last known position, captured at grounding time. Perception refreshes it every
-        // sweep, and a stale chase ends when the plan is reconsidered rather than being tracked here.
-        behavior = { MoveTo(targetPosition, locomotion, arrivalRadius = attackRange) },
+        behavior = { Pursue(targetId, attackRange, locomotion) },
       )
     )
   }

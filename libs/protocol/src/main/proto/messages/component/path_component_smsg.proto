@@ -37,4 +37,9 @@ message PathComponentSMSG {
    * progress would start it a whole tile behind and then have to correct.
    */
   float start_offset = 4;
+  /**
+   * The newest MoveEntity.click this walk, or this stop, answers; 0 for a walk no player clicked. The client that
+   * sent a newer one is already walking it and ignores an answer to an older one.
+   */
+  uint32 click = 6;
 }

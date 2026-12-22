@@ -777,7 +777,7 @@ namespace BestiaBehemothClient.Intro
     /// <summary>Gone for good, not out of sight: what the client takes as an entity's end.</summary>
     private void Vanish(ulong entityId, VanishKind kind = VanishKind.Gone)
     {
-      var batch = new StateBatchSMSG { ServerTick = _tick };
+      var batch = NewBatch();
       batch.Updates.Add(new EntityUpdate { EntityId = entityId, Vanish = new VanishEntitySMSG { Kind = kind } });
       Send(new Envelope { StateBatch = batch });
     }
@@ -820,11 +820,14 @@ namespace BestiaBehemothClient.Intro
       var update = new EntityUpdate { EntityId = entityId };
       update.Components.Add(components);
 
-      var batch = new StateBatchSMSG { ServerTick = _tick };
+      var batch = NewBatch();
       batch.Updates.Add(update);
 
       Send(new Envelope { StateBatch = batch });
     }
+
+    private StateBatchSMSG NewBatch() =>
+      new() { ServerTick = _tick, ServerTimeMs = (ulong)(_tick * TickSeconds * 1000) };
 
     private void Send(Envelope envelope) => _deliver?.Invoke(envelope);
 

@@ -61,7 +61,7 @@ class MasterHolders(
 
       // On its way out. The asker reads the master from the database next, so it hears only once it is written.
       world.has(id, PersistAndRemove::class) -> this.world.post {
-        inbox.onIo(accountId) { jobs.awaitPending(master!!.masterId) }.whenComplete { _, _ -> answer.complete(byteArrayOf(NOT_HERE)) }
+        inbox.onSlowIo(accountId) { jobs.awaitPending(master!!.masterId) }.whenComplete { _, _ -> answer.complete(byteArrayOf(NOT_HERE)) }
       }
 
       else -> {

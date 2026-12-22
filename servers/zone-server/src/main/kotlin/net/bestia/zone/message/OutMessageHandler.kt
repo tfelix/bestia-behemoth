@@ -29,6 +29,14 @@ interface OutMessageHandler {
   }
 
   /**
+   * What to send when [message] goes to several accounts one by one, so that it is serialised once. The test
+   * doubles look at the message itself and get it back unchanged.
+   */
+  fun shared(message: SMSG): SMSG {
+    return message
+  }
+
+  /**
    * Every account with a live connection, for the rare message addressed to the world rather than to a
    * player - a world-clock jump, and nothing else today.
    *

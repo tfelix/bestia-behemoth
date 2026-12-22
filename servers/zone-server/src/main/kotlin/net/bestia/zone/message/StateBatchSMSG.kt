@@ -9,6 +9,8 @@ import net.bestia.protocol.StateBatchSmsgProto
 class StateBatchSMSG(
   val serverTick: Long,
   val updates: List<EntityUpdate>,
+  /** Simulated time in Unix milliseconds, 0 for state sent outside the tick. */
+  val serverTimeMs: Long = 0,
 ) : SMSG {
 
   /** Every message in the batch, in order. */
@@ -16,7 +18,9 @@ class StateBatchSMSG(
     get() = updates.flatMap { it.messages }
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
-    val batch = StateBatchSmsgProto.StateBatchSMSG.newBuilder().setServerTick(serverTick)
+    val batch = StateBatchSmsgProto.StateBatchSMSG.newBuilder()
+      .setServerTick(serverTick)
+      .setServerTimeMs(serverTimeMs)
     updates.forEach { batch.addUpdates(it.proto) }
 
     return EnvelopeProto.Envelope.newBuilder().setStateBatch(batch).build()
@@ -40,21 +44,23 @@ class StateBatchSMSG(
       out.writeUInt64(StateBatchSmsgProto.StateBatchSMSG.SERVER_TICK_FIELD_NUMBER, serverTick)
     }
     updates.forEach { out.writeBytes(StateBatchSmsgProto.StateBatchSMSG.UPDATES_FIELD_NUMBER, it.encoded) }
+    if (serverTimeMs != 0L) {
+      out.writeUInt64(StateBatchSmsgProto.StateBatchSMSG.SERVER_TIME_MS_FIELD_NUMBER, serverTimeMs)
+    }
   }
 
   private val batchSize: Int by lazy {
-    val tickSize = if (serverTick == 0L) {
-      0
-    } else {
-      CodedOutputStream.computeUInt64Size(StateBatchSmsgProto.StateBatchSMSG.SERVER_TICK_FIELD_NUMBER, serverTick)
-    }
-
-    tickSize + updates.sumOf {
+    sizeOf(StateBatchSmsgProto.StateBatchSMSG.SERVER_TICK_FIELD_NUMBER, serverTick) +
+      sizeOf(StateBatchSmsgProto.StateBatchSMSG.SERVER_TIME_MS_FIELD_NUMBER, serverTimeMs) + updates.sumOf {
       CodedOutputStream.computeBytesSize(StateBatchSmsgProto.StateBatchSMSG.UPDATES_FIELD_NUMBER, it.encoded)
     }
   }
 
   companion object {
+    private fun sizeOf(field: Int, value: Long): Int {
+      return if (value == 0L) 0 else CodedOutputStream.computeUInt64Size(field, value)
+    }
+
     /** For state sent in answer to a request rather than by the tick's sync. */
     fun outsideTick(updates: List<EntityUpdate>): StateBatchSMSG {
       return StateBatchSMSG(serverTick = 0, updates = updates)

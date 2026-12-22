@@ -141,6 +141,22 @@ class TravelSystemTest {
   }
 
   @Test
+  fun `a click answered with a detour joins ahead of the walk, so the client is not turned back`() {
+    val h = onOpenGround()
+    val bestia = h.bestiaAt(MASTER_ID, Vec3L(0, 0, 0))
+    h.journeys.start(h.world, bestia, listOf(Vec3L(20, 0, 0)), JourneyOrder.PLAYER, click = 1)
+    repeat(20) { h.tick() }
+    val before = h.world.getOrThrow(bestia, Path::class).path
+
+    h.journeys.start(h.world, bestia, listOf(before[2].copy(y = 10)), JourneyOrder.PLAYER, click = 2)
+    h.tick()
+
+    val walk = h.world.getOrThrow(bestia, Path::class)
+    assertEquals(2, walk.click)
+    assertTrue(before[2] in walk.path, "it left the old walk before the tile the client may be on")
+  }
+
+  @Test
   fun `a busy tick serves the traveller that waited longest`() {
     val h = TravelTestWorld.onOpenGround(config.copy(pathfindsPerTick = 1), knowledge, ended::add)
       .also { harness = it }

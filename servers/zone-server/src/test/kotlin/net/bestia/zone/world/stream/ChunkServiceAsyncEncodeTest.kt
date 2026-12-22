@@ -7,6 +7,8 @@ import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.voxel.CarveBrush
+import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import org.awaitility.Awaitility.await
 import java.time.Duration
@@ -14,8 +16,10 @@ import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Chunks are generated and encoded on workers; the tick only hands out what is ready. */
 class ChunkServiceAsyncEncodeTest {
@@ -144,6 +148,106 @@ class ChunkServiceAsyncEncodeTest {
 
     assertNotNull(service.summaryIfKnown(chunk))
     assertEquals(service.derived().summaryOf(chunk), service.summaryIfKnown(chunk))
+  }
+
+  @Test
+  fun `ground nobody has read is asked for once and known when the worker is done`() {
+    val service = service()
+
+    assertFalse(service.isGroundKnownAt(40, 40))
+    assertFalse(service.isGroundKnownAt(41, 40))
+    assertEquals(1, jobs.size)
+
+    runWorkers()
+
+    assertTrue(service.isGroundKnownAt(40, 40))
+    assertEquals(inlineElevationAt(40, 40), service.surfaceElevationAt(40, 40))
+  }
+
+  @Test
+  fun `the slabs a worker computes bring the ground heights with them`() {
+    val service = service()
+    val column = ChunkPos(1, 1, 0)
+    service.requestSurfaceSlabs(column)
+    assertFalse(service.isGroundKnownAt(40, 40), "the column is on a worker already")
+    assertEquals(1, jobs.size)
+
+    runWorkers()
+
+    assertTrue(service.isGroundKnownAt(40, 40))
+    assertContentEquals(service().surfaceSlabsOf(column), service.cachedSlabsOf(column))
+  }
+
+  @Test
+  fun `an arrival is ready when a worker has made everything the tick reads there`() {
+    val service = service()
+    val at = Vec3L(40, 40, 0)
+    assertFalse(service.prepareArrival(at))
+    assertFalse(service.prepareArrival(at))
+    assertEquals(1, jobs.size)
+
+    runWorkers()
+
+    assertTrue(service.prepareArrival(at))
+    val z = ChunkCoords.standingZ(config, service.surfaceElevationAt(40, 40)!!)
+    val ground = ChunkCoords.chunkOf(config, Vec3L(40, 40, z))
+    assertNotNull(service.cachedSlabsOf(ground))
+    assertNotNull(service.readyDataMessage(ground))
+    assertEquals(0, jobs.size, "nothing is left to make")
+  }
+
+  @Test
+  fun `a login makes the ground on its own thread and hands it over`() {
+    val service = service()
+
+    ArrivalGroundLoader(testWorld(), service).load(Vec3L(40, 40, 0))
+
+    assertTrue(service.isArrivalReady(Vec3L(40, 40, 0)))
+    assertEquals(0, jobs.size)
+  }
+
+  @Test
+  fun `after a restart a worker makes the base of a dug chunk before the tick encodes it`() {
+    val (chunk, brush) = carvable()
+    val service = restarted(chunk, brush)
+
+    assertNull(service.readyDataMessage(chunk))
+    assertEquals(1, jobs.size)
+    runWorkers()
+
+    val ready = assertNotNull(service.readyDataMessage(chunk))
+    val inline = service().also { it.carve(brush) }.dataMessageFor(chunk)
+    assertEquals(1, ready.revision)
+    assertContentEquals(inline.payload, ready.payload)
+    assertEquals(inline.baseHash, ready.baseHash)
+  }
+
+  @Test
+  fun `after a restart a worker makes the base of a dug chunk before the tick rebuilds its walkability`() {
+    val (chunk, brush) = carvable()
+    val service = restarted(chunk, brush)
+    service.derived().track(chunk)
+
+    service.rebuildDerived()
+    assertEquals(1, jobs.size)
+    assertTrue(service.derived().isStale(chunk))
+    runWorkers()
+
+    service.rebuildDerived()
+    assertEquals(0, jobs.size, "built on the tick, from the edits as they are now")
+    assertFalse(service.derived().isStale(chunk))
+  }
+
+  private fun restarted(chunk: ChunkPos, brush: CarveBrush): ChunkService {
+    val before = service()
+    before.carve(brush)
+    val saved = before.drainUnsaved().single { it.chunk == chunk }
+
+    return service().also { it.restore(saved) }
+  }
+
+  private fun inlineElevationAt(voxelX: Long, voxelY: Long): Double? {
+    return service().surfaceElevationAt(voxelX, voxelY)
   }
 
   private companion object {

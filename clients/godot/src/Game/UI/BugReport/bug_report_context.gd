@@ -91,7 +91,7 @@ static func _connection() -> Dictionary:
 	return {
 		"authenticated": ConnectionManager.http_ticket() != "",
 		"gameServer": "%s:%d" % [settings.game_server_host, settings.game_server_port],
-		"apiServer": settings.api_server_url,
+		"apiServer": ConnectionManager.session.api_url(),
 		"latencyMs": ConnectionManager.latency_msec,
 		"jitterMs": ConnectionManager.latency_jitter_msec,
 		"rttMs": ConnectionManager.rtt_ms,

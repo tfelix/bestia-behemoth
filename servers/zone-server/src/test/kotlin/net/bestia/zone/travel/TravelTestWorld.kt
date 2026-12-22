@@ -52,7 +52,7 @@ class TravelTestWorld(
   private val budget = TravelBudget(travelConfig)
   private val travel = TravelSystem(
     RoutePlanner(navigation, knowledge, navigationConfig, WaySearches(grid, pool = null)),
-    LegRefiner(navigation, budget, travelConfig, navigationConfig),
+    LegRefiner(navigation, budget, travelConfig),
     ProgressWatchdog(knowledge, travelConfig),
     budget,
     ApplicationEventPublisher { onEnded(it as JourneyEndedEvent) },

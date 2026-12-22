@@ -21,10 +21,13 @@ data class PathSMSG(
   val stopPosition: Vec3L? = null,
   /** Progress along the first segment, 0..1; see [Position.stepProgress]. */
   val startOffset: Float = 0f,
+  /** See [Path.click]. */
+  val click: Int = 0,
 ) : EntitySMSG {
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
     val pathComp = PathComponentSMSGProto.PathComponentSMSG.newBuilder()
       .setStartOffset(startOffset)
+      .setClick(click)
 
     if (path.isNotEmpty()) {
       pathComp.setPath(DeltaPaths.encode(path))

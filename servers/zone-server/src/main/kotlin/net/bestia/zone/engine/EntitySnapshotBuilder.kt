@@ -12,6 +12,7 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.townsfolk.ecs.TownsfolkVisual
 import net.bestia.zone.message.EntitySMSG
+import net.bestia.zone.message.EntityUpdate
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
@@ -56,7 +57,7 @@ class EntitySnapshotBuilder(
    *   filtering, so a snapshot cannot leak another player's inventory.
    */
   fun build(world: World, entityId: EntityId, accountId: AccountId): List<EntitySMSG> {
-    return snapshotOf(world, entityId).visibleTo(accountId)
+    return snapshotOf(world, entityId).updateFor(accountId).messages
   }
 
   /**
@@ -88,20 +89,35 @@ class EntitySnapshotBuilder(
 
       targets to component.toEntityMessage(entityId)
     }
-    return Snapshot(entries)
+    return Snapshot(entityId, entries)
   }
 
-  class Snapshot internal constructor(private val entries: List<Pair<SyncTargets, EntitySMSG>>) {
+  class Snapshot internal constructor(
+    private val entityId: EntityId,
+    private val entries: List<Pair<SyncTargets, EntitySMSG>>,
+  ) {
 
-    fun visibleTo(accountId: AccountId): List<EntitySMSG> {
-      return entries.mapNotNull { (targets, message) ->
-        val visible = when (targets) {
-          is SyncTargets.PublicInRange -> true
-          is SyncTargets.Accounts -> accountId in targets.accountIds
-          // Resolved to Accounts in snapshotOf, or left out.
-          is SyncTargets.OwnerOnly, is SyncTargets.OwnerAndParty, is SyncTargets.OwnerAndGuild -> false
-        }
-        if (visible) message else null
+    /** One instance for everybody who sees the public components only, so it is serialised once for all of them. */
+    private val publicUpdate by lazy(LazyThreadSafetyMode.NONE) {
+      EntityUpdate(entityId, entries.filter { (targets, _) -> targets is SyncTargets.PublicInRange }.map { it.second })
+    }
+
+    /** Without messages when [accountId] may see nothing of the entity. */
+    fun updateFor(accountId: AccountId): EntityUpdate {
+      if (entries.none { (targets, _) -> isNamedIn(targets, accountId) }) return publicUpdate
+
+      val visible = entries.filter { (targets, _) ->
+        targets is SyncTargets.PublicInRange || isNamedIn(targets, accountId)
+      }
+      return EntityUpdate(entityId, visible.map { it.second })
+    }
+
+    private fun isNamedIn(targets: SyncTargets, accountId: AccountId): Boolean {
+      return when (targets) {
+        is SyncTargets.Accounts -> accountId in targets.accountIds
+        is SyncTargets.PublicInRange -> false
+        // Resolved to Accounts in snapshotOf, or left out.
+        is SyncTargets.OwnerOnly, is SyncTargets.OwnerAndParty, is SyncTargets.OwnerAndGuild -> false
       }
     }
   }

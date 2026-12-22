@@ -26,6 +26,7 @@ import net.bestia.worldgen.voxel.ChunkMaterializer
 import net.bestia.worldgen.voxel.Occupancy
 import net.bestia.worldgen.voxel.RleCodec
 import net.bestia.worldgen.voxel.VoxelChunk
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkStreamMetrics.BaseSource
 import org.springframework.stereotype.Service
@@ -389,12 +390,8 @@ class ChunkService(
    */
   fun surfaceSlabsOf(column: ChunkPos): IntArray {
     val key = column.x to column.y
-    val generated = slabs.getOrPut(key) {
-      computed++
-      metrics.slabComputed()
-      slabChanges++
-      computeSurfaceSlabs(column)
-    }
+    val generated = slabs[key]
+      ?: sampleColumn(column, columnHeights[heightKeyOf(column)]).also { takeColumn(column, it) }.slabs
 
     return withEdits(key, generated)
   }
@@ -406,17 +403,25 @@ class ChunkService(
    *
    * This is what [surfaceSlabsOf] costs on fresh ground - a feature query and noise for every column of the
    * chunk, 100 ms or more - so a tick that has to wait for it stalls for that long, and so does everything the
-   * tick had already computed and not yet sent. [computeSurfaceSlabs] reads only the immutable world, so any
-   * thread may run it; the cache itself is only ever touched here, on the tick.
+   * tick had already computed and not yet sent. [sampleColumn] reads only the immutable world, so any thread may
+   * run it; the caches are only ever touched here, on the tick.
+   *
+   * The heights it samples on the way are kept too, so that [surfaceElevationAt] finds them wherever a player
+   * has terrain.
    */
   fun requestSurfaceSlabs(column: ChunkPos) {
     val key = column.x to column.y
     if (key in slabs || key in slabsInFlight) return
 
+    val knownHeights = columnHeights[heightKeyOf(column)]
     slabsInFlight.add(key)
     workers.submit(
-      work = { computeSurfaceSlabs(column) },
-      deliver = { result -> takeSlabs(key, result) }
+      work = { sampleColumn(column, knownHeights) },
+      deliver = { result ->
+        slabsInFlight.remove(key)
+        result.onSuccess { takeColumn(column, it) }
+          .onFailure { LOG.warn(it) { "Slabs of column $key failed; the next manifest asks again" } }
+      }
     )
   }
 
@@ -425,21 +430,27 @@ class ChunkService(
   /** Whether [requestSurfaceSlabs] has [column] on a worker already. */
   fun slabsInFlight(column: ChunkPos): Boolean = (column.x to column.y) in slabsInFlight
 
-  private fun takeSlabs(key: Pair<Int, Int>, result: Result<IntArray>) {
-    slabsInFlight.remove(key)
+  /** What one pass over a column's heightfield yields. */
+  internal class SampledColumn(val heights: ColumnHeights, val slabs: IntArray)
 
-    val generated = result.getOrElse {
-      LOG.warn(it) { "Slabs of column $key failed; the next manifest asks again" }
-      return
-    }
+  /** Pure, so it may run on any thread. */
+  private fun sampleColumn(column: ChunkPos, knownHeights: ColumnHeights?): SampledColumn {
+    val heights = knownHeights ?: sampleHeights(column)
+
+    return SampledColumn(heights, computeSurfaceSlabs(column, heights))
+  }
+
+  private fun takeColumn(column: ChunkPos, sampled: SampledColumn) {
+    keepHeights(column, sampled.heights)
 
     // A synchronous [surfaceSlabsOf] may have got there first, and its answer is the same one.
+    val key = column.x to column.y
     if (key in slabs) return
 
     computed++
     metrics.slabComputed()
     slabChanges++
-    slabs[key] = generated
+    slabs[key] = sampled.slabs
   }
 
   /**
@@ -497,15 +508,134 @@ class ChunkService(
    */
   private val columnHeights = Lru<Long, ColumnHeights>(COLUMN_HEIGHT_CAPACITY)
 
-  private fun heightsOf(chunkX: Int, chunkY: Int): ColumnHeights =
-    columnHeights.getOrPut((chunkX.toLong() shl 32) or (chunkY.toLong() and 0xFFFFFFFFL)) {
-      loaded.columns.heights(ChunkPos(chunkX, chunkY, 0), 0)
-    }
+  private fun heightsOf(column: ChunkPos): ColumnHeights {
+    return columnHeights.getOrPut(heightKeyOf(column)) { sampleHeights(column) }
+  }
 
-  private fun computeSurfaceSlabs(column: ChunkPos): IntArray {
-    // Not through [heightsOf]: a manifest computes a whole view volume once, and would push out the columns
-    // players actually stand on.
-    val heights = loaded.columns.heights(ChunkPos(column.x, column.y, 0), 0)
+  private fun heightKeyOf(column: ChunkPos): Long {
+    return (column.x.toLong() shl 32) or (column.y.toLong() and 0xFFFFFFFFL)
+  }
+
+  private fun sampleHeights(column: ChunkPos): ColumnHeights {
+    return loaded.columns.heights(ChunkPos(column.x, column.y, 0), 0)
+  }
+
+  /** A column named from across the world seam is left out: readers ask under its one [normalise]d name. */
+  private fun keepHeights(column: ChunkPos, heights: ColumnHeights) {
+    if (normalise(column) == column) columnHeights[heightKeyOf(column)] = heights
+  }
+
+  private val heightsWithWorkers = HashSet<Long>()
+
+  /**
+   * Whether [surfaceElevationAt] would answer from memory. When not, a worker is asked for the column, so a
+   * later call finds it: for ground nobody looks at yet, which is not worth sampling on the tick.
+   */
+  fun isGroundKnownAt(voxelX: Long, voxelY: Long): Boolean {
+    // Off the world, which is an answer and costs nothing.
+    val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return true
+    val column = normalise(localised.chunk)
+    val key = heightKeyOf(column)
+
+    if (key in columnHeights) return true
+    if (key in heightsWithWorkers || slabsInFlight(column)) return false
+    // Few at a time: these workers also encode the terrain players wait for.
+    if (heightsWithWorkers.size >= HEIGHTS_WITH_WORKERS) return false
+
+    heightsWithWorkers.add(key)
+    workers.submit(
+      work = { sampleHeights(column) },
+      deliver = { result ->
+        heightsWithWorkers.remove(key)
+        result.onSuccess { keepHeights(column, it) }
+          .onFailure { LOG.warn(it) { "Heights of $column failed; the next ask tries again" } }
+      }
+    )
+
+    // Without workers the answer is there already.
+    return key in columnHeights
+  }
+
+  /**
+   * What the tick reads at once when a player comes to stand somewhere: the column's heights and slabs, and the
+   * chunk with the ground in it. Made off the tick, where nobody has terrain yet and all of it is cold.
+   */
+  class ArrivalGround internal constructor(
+    internal val column: ChunkPos,
+    internal val sampled: SampledColumn,
+    internal val ground: EncodedBase,
+  )
+
+  /** Pure, so it may run on any thread. */
+  fun makeArrivalGround(at: Vec3L): ArrivalGround {
+    val localised = localisedArrival(at)
+    val column = localised.chunk
+    val sampled = sampleColumn(column, knownHeights = null)
+    val ground = groundChunkOf(localised, sampled.heights)
+
+    return ArrivalGround(column, sampled, encodeBase(ground, worldService.generated.materializer.materialize(ground)))
+  }
+
+  fun takeArrivalGround(arrival: ArrivalGround) {
+    takeColumn(arrival.column, arrival.sampled)
+    takeBase(arrival.ground)
+  }
+
+  /** Whether a player can be put down at [at] without the tick having to generate the ground there. */
+  fun isArrivalReady(at: Vec3L): Boolean {
+    val localised = localisedArrival(at)
+    val column = localised.chunk
+    val heights = columnHeights[heightKeyOf(column)] ?: return false
+
+    return (column.x to column.y) in slabs && hasBase(groundChunkOf(localised, heights))
+  }
+
+  /** [isArrivalReady], and when not, a worker is asked for the ground, so that a later call finds it ready. */
+  fun prepareArrival(at: Vec3L): Boolean {
+    if (!isReady || isArrivalReady(at)) return true
+
+    val column = localisedArrival(at).chunk
+    if (!arrivalsWithWorkers.add(column)) return false
+    workers.submit(
+      work = { makeArrivalGround(at) },
+      deliver = { result ->
+        arrivalsWithWorkers.remove(column)
+        result.onSuccess { takeArrivalGround(it) }
+          .onFailure { LOG.warn(it) { "The ground at $at could not be made ready; the next ask tries again" } }
+      }
+    )
+
+    // Without workers it is there already.
+    return isArrivalReady(at)
+  }
+
+  private val arrivalsWithWorkers = HashSet<ChunkPos>()
+
+  private fun localisedArrival(at: Vec3L): ChunkCoords.Localised {
+    val inside = ChunkCoords.insideWorld(loaded.config, at)
+
+    // The slab is not known before the heights are, so the column is named by slab zero.
+    return ChunkCoords.localise(loaded.config, inside.x, inside.y, 0)!!
+  }
+
+  private fun groundChunkOf(at: ChunkCoords.Localised, heights: ColumnHeights): ChunkPos {
+    val standingZ = ChunkCoords.standingZ(loaded.config, heights[at.localX, at.localY])
+
+    return at.chunk.copy(z = ChunkCoords.chunkOf(loaded.config, Vec3L(0, 0, standingZ)).z)
+  }
+
+  /** Whether [chunk] as generated is in memory, so that reading it does not generate it. */
+  private fun hasBase(chunk: ChunkPos): Boolean {
+    return loaded.cache.peek(chunk) != null || encoded[chunk, 0] != null
+  }
+
+  private fun takeBase(base: EncodedBase) {
+    metrics.baseLookups(BaseSource.GENERATED)
+    loaded.cache.adopt(base.encoded.chunk, base.voxels)
+    encoded.put(base.encoded)
+  }
+
+  private fun computeSurfaceSlabs(column: ChunkPos, heights: ColumnHeights): IntArray {
     val seaSlabs = ChunkCoords.seaSurfaceSlabs(loaded.config)
 
     var lowest = Double.POSITIVE_INFINITY
@@ -560,7 +690,7 @@ class ChunkService(
     val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return null
     val column = normalise(localised.chunk)
 
-    return heightsOf(column.x, column.y)[localised.localX, localised.localY]
+    return heightsOf(column)[localised.localX, localised.localY]
   }
 
   fun merged(chunk: ChunkPos): VoxelChunk = loaded.store.merged(chunk)
@@ -755,7 +885,8 @@ class ChunkService(
    *
    * An unedited chunk is generated, encoded and compressed on a [ChunkWorkers] thread, at most
    * [ChunkStreamConfig.encodesPerTick] of them per tick and each only once however many players want it. An
-   * edited chunk is encoded here: its base is hot near the edit, and a chunk dug every tick must not wait.
+   * edited chunk is encoded here, because one that is dug every tick must not wait. A worker only makes its base
+   * first where that is not in memory, as after a restart.
    */
   fun readyDataMessage(chunk: ChunkPos): ChunkDataSMSG? {
     val revision = revisionOf(chunk)
@@ -773,7 +904,7 @@ class ChunkService(
     encodesLeft--
     metrics.spent(ChunkStreamMetrics.Allowance.ENCODE, 1)
 
-    if (revision > 0) return dataMessageFor(chunk)
+    if (revision > 0 && hasBase(chunk)) return dataMessageFor(chunk)
 
     inFlight.add(chunk)
     // Nothing is stored for revision 0 - that was the miss above - so the worker has the hot chunk or generates.
@@ -815,7 +946,10 @@ class ChunkService(
   }
 
   private fun readyCached(chunk: ChunkPos): ChunkDataSMSG? {
-    return encoded[chunk, revisionOf(chunk)]?.let { messageOf(it) }
+    val revision = revisionOf(chunk)
+    if (revision > 0 && hasBase(chunk)) return dataMessageFor(chunk)
+
+    return encoded[chunk, revision]?.let { messageOf(it) }
   }
 
   /**
@@ -848,7 +982,7 @@ class ChunkService(
     return WorkerBase(chunk, hot, stored, worldService.generated.materializer)
   }
 
-  private class EncodedBase(val encoded: Encoded, val voxels: VoxelChunk)
+  internal class EncodedBase(val encoded: Encoded, val voxels: VoxelChunk)
 
   /** Pure, so it may run on any thread. */
   private fun encodeBase(chunk: ChunkPos, voxels: VoxelChunk): EncodedBase {
@@ -1295,7 +1429,7 @@ class ChunkService(
       val chunk = derived.beginBuild() ?: break
       begun++
 
-      if (!buildDerivedOnWorker(chunk)) {
+      if (!buildDerivedOnWorker(chunk) && !fetchBasesOnWorker(chunk)) {
         // One merge for both: it is the expensive half of either build.
         val merged = loaded.store.merged(chunk)
         val voxelsOf = { wanted: ChunkPos -> if (wanted == chunk) merged else loaded.store.merged(wanted) }
@@ -1324,7 +1458,7 @@ class ChunkService(
    * pure materializer the encoding workers use, and the tick adopts the result so the next reader finds it hot.
    *
    * Only for a chunk and a slab above it that nobody has dug in. An edit lives in the store's delta, which the
-   * tick mutates, so those few build here as they always did.
+   * tick mutates, so those few build here as they always did; see [fetchBasesOnWorker].
    */
   private fun buildDerivedOnWorker(chunk: ChunkPos): Boolean {
     val upper = chunk.copy(z = chunk.z + 1)
@@ -1369,6 +1503,38 @@ class ChunkService(
     return true
   }
 
+  /**
+   * Has a worker generate what is missing of [chunk] and the slab above it, and puts the build back in the queue
+   * until that is there: a dug chunk is built on the tick, but it need not be generated there. False when the
+   * build can go ahead now.
+   */
+  private fun fetchBasesOnWorker(chunk: ChunkPos): Boolean {
+    // A baked chunk is stored whole and has no use for its base.
+    val missing = listOf(chunk, chunk.copy(z = chunk.z + 1)).filterNot { hasBase(it) || loaded.store.isBaked(it) }
+    if (missing.isEmpty()) return false
+
+    val derived = loaded.derived
+    val materializer = worldService.generated.materializer
+    var isDelivered = false
+    var isWaiting = false
+
+    workers.submit(
+      work = { missing.map { encodeBase(it, materializer.materialize(it)) } },
+      deliver = { result ->
+        isDelivered = true
+        result.onSuccess { bases -> bases.forEach { takeBase(it) } }
+          .onFailure { LOG.warn(it) { "The ground of dug chunk $chunk failed to generate; the next build tries again" } }
+        if (isWaiting) derived.abandonBuild(chunk)
+      }
+    )
+
+    // Without workers the bases are there already.
+    if (isDelivered) return false
+
+    isWaiting = true
+    return true
+  }
+
   private fun isEdited(chunk: ChunkPos): Boolean = loaded.store.isBaked(chunk) || loaded.store.deltaOf(chunk) != null
 
   /** One deflater and buffer per thread, reset between uses: the tick and every chunk worker deflate. */
@@ -1392,8 +1558,13 @@ class ChunkService(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
-    /** Chunk columns of ground heights kept for movement, weather and fire; about 8 KB each. */
-    private const val COLUMN_HEIGHT_CAPACITY = 1024
+    /**
+     * Chunk columns of ground heights kept for spawns, movement, weather and fire; about 8 KB each. Every view a
+     * worker samples lands in here, so it has to hold many views before it pushes out ground that is in use.
+     */
+    private const val COLUMN_HEIGHT_CAPACITY = 4096
+
+    private const val HEIGHTS_WITH_WORKERS = 8
 
     /** Column summaries of undug chunks kept for roof checks; about 32 KB each. */
     private const val BASE_SUMMARY_CAPACITY = 1024

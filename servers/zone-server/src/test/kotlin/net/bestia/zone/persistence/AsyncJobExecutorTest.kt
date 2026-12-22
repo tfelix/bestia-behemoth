@@ -1,5 +1,6 @@
 package net.bestia.zone.persistence
 
+import net.bestia.zone.message.AccountBacklog
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -148,20 +149,54 @@ class AsyncJobExecutorTest {
   }
 
   @Test
-  fun `a job that does not fit the queue is dropped and counted, never run on the caller`() {
+  fun `a submitted job is never lost, however many wait, and never run on the caller`() {
     val sut = AsyncJobExecutor(workerCount = 1, queueCapacity = 1)
     val release = CountDownLatch(1)
     val ranOn = CopyOnWriteArrayList<Thread>()
 
     sut.submit(key = 1L) { release.await() }
-    sut.submit(key = 1L) { ranOn.add(Thread.currentThread()) }
-    sut.submit(key = 1L) { ranOn.add(Thread.currentThread()) }
+    repeat(5) { sut.submit(key = 1L) { ranOn.add(Thread.currentThread()) } }
+    release.countDown()
+    sut.awaitPending(1L)
 
-    assertEquals(1L, sut.rejectedJobs)
-    assertEquals(1, sut.pendingJobs)
+    assertEquals(5, ranOn.size)
+    assertEquals(0L, sut.rejectedJobs)
     assertTrue(ranOn.none { it === Thread.currentThread() })
 
-    release.countDown()
     sut.shutdown()
+  }
+
+  @Test
+  fun `a job counts for the account whose message queued it, until it has run`() {
+    val backlog = AccountBacklog()
+    val sut = AsyncJobExecutor(workerCount = 1, backlog = backlog)
+    val release = CountDownLatch(1)
+    val hadRoom = CountDownLatch(1)
+
+    backlog.attributeTo(ACCOUNT) {
+      sut.submit(key = 1L) { release.await() }
+      repeat(AccountBacklog.LIMIT - 1) { sut.submit(key = 1L) { error("a failed job is done too") } }
+    }
+    backlog.whenRoom(ACCOUNT) { hadRoom.countDown() }
+
+    assertEquals(1L, hadRoom.count, "the account has all the jobs it may have")
+    release.countDown()
+    assertTrue(hadRoom.await(2, TimeUnit.SECONDS))
+
+    sut.shutdown()
+  }
+
+  @Test
+  fun `a job after the shutdown is counted as lost`() {
+    val sut = AsyncJobExecutor(workerCount = 1)
+    sut.shutdown()
+
+    sut.submit(key = 1L) { }
+
+    assertEquals(1L, sut.rejectedJobs)
+  }
+
+  private companion object {
+    const val ACCOUNT = 3L
   }
 }

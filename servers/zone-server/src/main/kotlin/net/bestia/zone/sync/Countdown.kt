@@ -38,7 +38,7 @@ abstract class Countdown(
 
     // Deliberately not once it has elapsed. The removal that follows on this same tick is what ends
     // the bar, and a heartbeat carrying a remaining of 0 makes the client hide it a beat early.
-    if (sinceLastSync >= syncIntervalSeconds && remainingSeconds > 0f) {
+    if (sinceLastSync >= syncIntervalSeconds && !hasElapsed()) {
       // Carried rather than reset, for the reason SystemScheduler.isDue documents: a system scheduled
       // at exactly this interval (LogoutSystem) is handed deltas that alternate just over and just
       // under it, and discarding the remainder would halve its sync rate. The modulo also drops -
@@ -59,9 +59,14 @@ abstract class Countdown(
     sinceLastSync = 0f
   }
 
-  fun hasElapsed(): Boolean = remainingSeconds <= 0f
+  fun hasElapsed(): Boolean {
+    return remainingSeconds <= ELAPSED_TOLERANCE_SECONDS
+  }
 
   companion object {
+    /** Summing tick lengths as floats leaves a sliver of a second over, which would cost a whole tick more. */
+    private const val ELAPSED_TOLERANCE_SECONDS = 0.001f
+
     /**
      * Doubles as the worst case before a bystander who walks into range mid-cast sees the bar: the
      * snapshot they get on arrival carries the remaining seconds, but a bar that started while they were

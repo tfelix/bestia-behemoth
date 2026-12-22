@@ -41,7 +41,7 @@ import net.bestia.zone.ai.domain.AiDomainRuntime
  * recorded once the world has actually been made to match it, and observation keys are never written back
  * at all (see `StateKey.observed`).
  *
- * FAILURE clears the plan so the think stage replans on its next turn; RUNNING simply continues next tick.
+ * FAILURE clears the plan so the think stage replans on its next turn, or tries another goal once it keeps failing; RUNNING simply continues next tick.
  *
  * ### Posture is derived, never latched
  *
@@ -149,6 +149,7 @@ class AiActSystem(
             world = worldBoard,
           )
 
+          agent.stepSucceeded()
           if (agent.advancePlan() == null) {
             LOG.trace { "Entity $id finished its plan" }
             metrics.act(AiMetrics.Act.PLAN_FINISHED)
@@ -162,6 +163,7 @@ class AiActSystem(
           LOG.trace { "Entity $id action '${action.name}' failed; clearing plan for replan" }
           metrics.act(AiMetrics.Act.FAILED)
           metrics.actionFailed(action.name)
+          agent.stepFailed(untilTick = tick + AiThinkSystem.GOAL_RETRY_TICKS)
           agent.clearPlan()
         }
 

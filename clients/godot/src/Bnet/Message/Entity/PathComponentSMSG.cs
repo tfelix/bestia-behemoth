@@ -35,6 +35,10 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export]
     public float StartOffset { get; set; }
 
+    /// <summary>The newest click of the player's own this walk answers, 0 for one nobody clicked.</summary>
+    [Export]
+    public int Click { get; set; }
+
     public static PathComponentSMSG FromProto(ulong entityId, global::Protocol.PathComponentSMSG protoPath)
     {
       var pathComponent = new PathComponentSMSG
@@ -42,7 +46,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         EntityId = entityId,
         Path = new Godot.Collections.Array<Vector3>(),
         HasStopPosition = protoPath.StopPosition != null,
-        StartOffset = protoPath.StartOffset
+        StartOffset = protoPath.StartOffset,
+        Click = (int)protoPath.Click
       };
 
       foreach (var pathPoint in DeltaPathConvert.Decode(protoPath.Path))

@@ -12,7 +12,6 @@ class AccountConnectedEvent(
   /** The order its listeners run in after provisioning (`HIGHEST_PRECEDENCE`), pinned: Spring would otherwise follow their package paths. */
   object ListenerOrder {
     const val ENTITY_CONTROL = 10
-    const val HTTP_TICKETS = 20
     const val WORLD_INFO = 30
   }
 }

@@ -1,6 +1,7 @@
 class_name BugReport extends Control
 ## The alpha's bug button in the bottom right corner, and the report dialog it opens. Placed in every scene a
-## signed-in player can report from: master select, master creation and the game HUD.
+## signed-in player can report from: master select, master creation and the game HUD. Not there on a server that is
+## not the official one, see [BugReportUpload].
 
 const MAX_SCREENSHOT_WIDTH := 1920
 const JPEG_QUALITY := 0.85
@@ -27,6 +28,7 @@ var _screenshot: Image = null
 func _ready() -> void:
 	_dialog.visible = false
 	_toast.visible = false
+	visible = LoginServer.is_official()
 	_button.add_to_group("world_blocking_ui")
 	_dialog.add_to_group("world_blocking_ui")
 	_button.pressed.connect(open_report)
@@ -44,7 +46,7 @@ func _input(event: InputEvent) -> void:
 
 ## Takes the screenshot from the next drawn frame, so neither this button nor a menu closed just before is in it.
 func open_report() -> void:
-	if _dialog.visible:
+	if _dialog.visible or not visible:
 		return
 
 	_button.visible = false

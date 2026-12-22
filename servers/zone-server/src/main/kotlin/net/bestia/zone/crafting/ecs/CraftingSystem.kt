@@ -35,7 +35,7 @@ class CraftingSystem(
 
     world.query(Crafting::class).each { id ->
       val crafting = get<Crafting>()
-      crafting.countdown(deltaTime)
+      crafting.countdown(deltaTime + world.skippedTime)
 
       if (crafting.hasElapsed()) {
         (completed ?: mutableListOf<Pair<EntityId, Crafting>>().also { completed = it }).add(id to crafting)

@@ -24,4 +24,7 @@ message MoveEntity {
   string name = 5;
   // The notebook key of the saved route the waypoints were taken from, empty for none.
   string route_key = 6;
+  // Counts this client's walking orders, from 1. Every path that carries the order out echoes it, see
+  // PathComponentSMSG.click.
+  uint32 click = 7;
 }

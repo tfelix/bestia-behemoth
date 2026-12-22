@@ -42,11 +42,32 @@ class NavigationService(
    * Returns the waypoints still to walk, or null when there is no route - or when the tick's local budget is
    * spent, which a caller does not need to distinguish: both mean "carry on and ask again".
    */
-  fun pathTo(from: Vec3L, to: Vec3L, profileId: String? = null): List<Vec3L>? =
-    local.path(from, to)
+  fun pathTo(from: Vec3L, to: Vec3L, isChase: Boolean = false): List<Vec3L>? {
+    return local.path(from, to, isChase)
+  }
 
   /** One walkable step towards [to]. The fallback when a considered path is unavailable this tick. */
   fun stepToward(from: Vec3L, to: Vec3L): Vec3L? = local.step(from, to)
+
+  /** Up to [count] of those steps in a row, so that a fallback is still one walk to announce and not one per tile. */
+  fun stepsToward(from: Vec3L, to: Vec3L, count: Int): List<Vec3L> {
+    return generateSequence(stepToward(from, to)) { stepToward(it, to) }.take(count).toList()
+  }
+
+  /**
+   * [aim] itself when a local search can reach it, otherwise as far towards it in a straight line as one can. At the
+   * height of [from]: a map click and a macro node do not know the ground's, and the search finds it.
+   */
+  fun withinSearchSpan(from: Vec3L, aim: Vec3L): Vec3L {
+    val dx = aim.x - from.x
+    val dy = aim.y - from.y
+    val distance = maxOf(Math.abs(dx), Math.abs(dy))
+    val span = config.localSearchSpan
+    if (distance <= span) return Vec3L(aim.x, aim.y, from.z)
+
+    val stride = span.toDouble() / distance
+    return Vec3L(from.x + Math.round(dx * stride), from.y + Math.round(dy * stride), from.z)
+  }
 
   /** [pathTo] for a caller that budgets its own searches; see [LocalPathfindingService.pathOutsideBudget]. */
   fun pathOutsideBudget(from: Vec3L, to: Vec3L): List<Vec3L>? {

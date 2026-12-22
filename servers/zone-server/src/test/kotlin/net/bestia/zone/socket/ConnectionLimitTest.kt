@@ -18,7 +18,7 @@ class ConnectionLimitTest {
 
   private val initializer = ZoneChannelInitializer(
     ClientMessageHandlerContext(
-      inbound = LocalClientInbound(ApplicationEventPublisher { }, InlineAccountTasks),
+      inbound = LocalClientInbound(ApplicationEventPublisher { }, InlineAccountTasks, HttpTicketService()),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) = AuthenticationProcessor.AuthenticationFailed
       },

@@ -7,13 +7,15 @@ class_name MoveRequests
 
 
 ## Walks [param entity_id] to [param destination], a tile. [param first_leg] is the client's own path for the first
-## steps, which the server walks as sent where they are valid and joins its own plan onto.
-static func walk(entity_id: int, destination: Vector3, first_leg: Array[Vector3]) -> void:
+## steps, which the server walks as sent where they are valid and joins its own plan onto. The walk that answers
+## carries [param click].
+static func walk(entity_id: int, destination: Vector3, first_leg: Array[Vector3], click: int) -> void:
 	var waypoints: Array[Vector3] = [destination]
 	var msg := MoveEntityCMSG.new()
 	msg.EntityId = entity_id
 	msg.Waypoints = waypoints
 	msg.FirstLeg = first_leg
+	msg.Click = click
 	ConnectionManager.send(msg)
 
 

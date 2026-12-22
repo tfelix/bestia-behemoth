@@ -126,11 +126,12 @@ func is_disconnected() -> bool:
 
 
 ## Connects to the zone at [param host] and signs in there with [param login_token].
-func connect_to_zone(login_token: String, host: String, port: int) -> void:
+func connect_to_zone(login_token: String, host: String, port: int, use_tls: bool) -> void:
 	assert(is_disconnected())
 	_login_token = login_token
 	_socket.ServerName = host
 	_socket.Port = port
+	_socket.UseTls = use_tls
 	_apply_net_log_settings()
 	_socket.ConnectToServer()
 
@@ -160,6 +161,16 @@ func http_ticket() -> String:
 ## set the server's time between two messages beside the client's.
 func server_tick() -> int:
 	return _socket.LastServerTick
+
+
+## What the state batch being handled describes, in the server's milliseconds; 0 before the first.
+func server_time() -> float:
+	return _socket.LastServerTime
+
+
+## The server time other entities are drawn at in this frame, or 0 before any is known. See ServerClock.
+func playback_time() -> float:
+	return _socket.PlaybackTime()
 
 
 func _apply_net_log_settings() -> void:

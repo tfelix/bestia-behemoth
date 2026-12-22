@@ -37,6 +37,7 @@ class ReliquaryInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.RELIQUARY
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val town = world.get(propId, Reliquary::class)?.settlement ?: return null

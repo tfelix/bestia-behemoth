@@ -274,6 +274,18 @@ func update_casting(msg: CastingComponentSMSG) -> void:
 	_cast_bar.update_casting(msg)
 
 
+func predict_cast(seconds: float) -> void:
+	_cast_bar.predict_cast(seconds)
+
+
+func finish_casting() -> void:
+	_cast_bar.finish_casting()
+
+
+func interrupt_casting() -> void:
+	_cast_bar.interrupt_casting()
+
+
 func clear_casting() -> void:
 	_cast_bar.clear_casting()
 

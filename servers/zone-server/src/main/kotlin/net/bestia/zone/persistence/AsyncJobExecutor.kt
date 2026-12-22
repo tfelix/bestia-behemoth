@@ -3,7 +3,7 @@ package net.bestia.zone.persistence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PreDestroy
 import org.springframework.stereotype.Service
-import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.LongAdder
 import net.bestia.zone.ecs.core.RateLimitedLog
 import net.bestia.zone.ecs.core.isFatal
+import net.bestia.zone.message.AccountBacklog
 
 /**
  * Runs database and other blocking work off the tick thread. Network sends never come here: they leave
@@ -26,17 +27,19 @@ import net.bestia.zone.ecs.core.isFatal
  * parallel. Always key by a stable domain id (e.g. a masterId or accountId), never by a transient
  * ECS entity id.
  *
- * ### Bounded
- * Each worker queues at most [queueCapacity] jobs. A job that does not fit is dropped and counted rather
- * than run on the caller, because the caller is usually the tick, and the tick must never wait on the DB.
+ * ### Never dropped
+ * [submit] always takes the job: a lost write is a lost item. What a client causes is held back where it comes
+ * in, see [AccountBacklog]. Only [trySubmit] refuses once a worker has [queueCapacity] jobs waiting, for a caller
+ * that tries again later. Neither runs a job on the caller, which is usually the tick.
  */
 @Service
 class AsyncJobExecutor(
   workerCount: Int = 4,
   private val queueCapacity: Int = 2048,
+  private val backlog: AccountBacklog = AccountBacklog(),
 ) {
   private val workers: List<ThreadPoolExecutor> = List(workerCount) { i ->
-    ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, ArrayBlockingQueue(queueCapacity)) { r ->
+    ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue()) { r ->
       Thread({
         ON_WORKER.set(true)
         r.run()
@@ -59,7 +62,7 @@ class AsyncJobExecutor(
       return workers.sumOf { it.queue.size }
     }
 
-  /** Jobs dropped since start because their worker's queue was full. */
+  /** Jobs not taken since start: a [trySubmit] on a full queue, or any job after [shutdown]. */
   val rejectedJobs: Long
     get() {
       return rejected.get()
@@ -118,22 +121,38 @@ class AsyncJobExecutor(
 
   /** Runs [job] on a background worker, keeping jobs sharing [key] strictly ordered. */
   fun submit(key: Any, job: () -> Unit) {
-    trySubmit(key, job)
+    enqueue(workerFor(key.hashCode()), key, job)
   }
 
   /**
-   * [submit], saying whether the job was taken. False means it was dropped because its worker's queue was full,
-   * which a caller that records the work as done must take back.
+   * [submit] for work the caller can repeat or take back. False means it was not taken, because its worker is too
+   * far behind.
    */
   fun trySubmit(key: Any, job: () -> Unit): Boolean {
     val worker = workerFor(key.hashCode())
+
+    if (worker.queue.size >= queueCapacity) {
+      val total = rejected.incrementAndGet()
+      rejectionLog.emit { held -> LOG.warn { "DB job for $key refused, its queue is full ($total refused so far, +$held)" } }
+      return false
+    }
+
+    return enqueue(worker, key, job)
+  }
+
+  private fun enqueue(worker: ThreadPoolExecutor, key: Any, job: () -> Unit): Boolean {
     val queuedAt = System.nanoTime()
+    val account = backlog.jobQueued()
 
     try {
-      worker.execute { runSafely(key, queuedAt, job) }
+      worker.execute {
+        runSafely(key, queuedAt, job)
+        account?.let(backlog::jobDone)
+      }
     } catch (_: RejectedExecutionException) {
-      val total = rejected.incrementAndGet()
-      rejectionLog.emit { held -> LOG.error { "DB job for $key dropped, its queue is full ($total dropped so far, +$held)" } }
+      account?.let(backlog::jobDone)
+      rejected.incrementAndGet()
+      LOG.error { "DB job for $key is lost, the executor has shut down" }
       return false
     }
 
@@ -156,7 +175,7 @@ class AsyncJobExecutor(
     } catch (_: TimeoutException) {
       LOG.warn { "Jobs for $key did not finish within $timeoutSeconds s; going on without them" }
     } catch (_: RejectedExecutionException) {
-      LOG.warn { "Could not wait for the jobs of $key, the queue is full; going on without them" }
+      LOG.warn { "Could not wait for the jobs of $key, the executor has shut down; going on without them" }
     }
   }
 
@@ -204,7 +223,7 @@ class AsyncJobExecutor(
     }
   }
 
-  /** Runs what is queued, waiting up to [timeoutSeconds] per worker, then stops; later submits are dropped. */
+  /** Runs what is queued, waiting up to [timeoutSeconds] per worker, then stops; later submits are lost. */
   @PreDestroy
   fun shutdown() {
     shutdown(timeoutSeconds = 5)

@@ -29,6 +29,7 @@ class EnchantmentAltarInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.ENCHANTMENT_ALTAR
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return interact(world, actorId, propId, ScriptArgs.of())

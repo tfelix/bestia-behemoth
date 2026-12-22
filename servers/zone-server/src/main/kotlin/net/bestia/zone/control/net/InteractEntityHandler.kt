@@ -28,6 +28,7 @@ import net.bestia.zone.message.decoder
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PropInteraction
+import net.bestia.zone.prop.PropReach
 import net.bestia.zone.script.ScriptArgKeys
 import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.entity.ecs.StaticVisual
@@ -55,6 +56,7 @@ class InteractEntityHandler(
   private val outMessageProcessor: OutMessageProcessor,
   private val scripts: EntityScriptRegistry,
   propInteractions: List<PropInteraction>,
+  private val propReach: PropReach,
   private val temples: TempleSites? = null,
 ) : TickMessageHandler<InteractEntityCMSG> {
 
@@ -111,6 +113,9 @@ class InteractEntityHandler(
     // Ahead of the structures: a chest, a Mana Circle or a Breeding Farm is one, but none is a crafting station.
     val propInteraction = kindOf(world, targetId)?.let(propInteractionByKind::get)
     if (propInteraction != null) {
+      if (!propInteraction.checksReachItself && !propReach.within(world, actorId, targetId)) {
+        return OpError.TALK_OUT_OF_RANGE
+      }
       return propInteraction.interact(world, actorId, targetId, args)
     }
 

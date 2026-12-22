@@ -14,6 +14,12 @@ interface Recipients {
   /** The accounts told about [entityId]. Tick thread, or under the world lock. */
   fun observersOf(world: World, entityId: EntityId): Set<AccountId>
 
+  /**
+   * Those of [observersOf] who stand near [entityId], or who play it or [sourceEntityId]. An observer whose
+   * position this node does not know is kept.
+   */
+  fun nearbyObserversOf(world: World, entityId: EntityId, sourceEntityId: EntityId): Set<AccountId>
+
   /** The accounts whose interest area holds [pos]. */
   fun inRangeOf(pos: Vec3L): Set<AccountId>
 }

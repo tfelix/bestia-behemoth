@@ -111,6 +111,8 @@ game-login:
   # how long a session may live.
   refresh-token-days: 30
   # public-base-url (GAME_LOGIN_PUBLIC_BASE_URL): what the game is told to open. Must be one of `webauthn.origins`.
+  # api-base-url (GAME_LOGIN_API_BASE_URL): where the game finds the api-server (map, texts, emblems). Unset, the
+  # client uses its own setting, or this server's address when it is not the one the client was built for.
   # How long the account security page (intent MANAGE) stays usable after its passkey sign-in.
   manage-session-seconds: 900
 

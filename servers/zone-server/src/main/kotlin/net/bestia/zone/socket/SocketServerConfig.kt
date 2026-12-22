@@ -27,4 +27,7 @@ class SocketServerConfig(
   val maxWriteBacklogBytes: Long = 4L * 1024 * 1024,
   /** A connection that sends nothing for this long counts as dead; a live client pings every 10 s. */
   val readIdleTimeoutSeconds: Long = 30L,
+  /** PEM files of the certificate chain and its PKCS#8 key; see [SocketTls]. Both empty: the socket is not encrypted. */
+  val tlsCertificate: String = "",
+  val tlsKey: String = "",
 )

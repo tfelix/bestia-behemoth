@@ -7,6 +7,10 @@ class_name Entity extends Node3D
 # where), plus a resync position every MoveSystem.POSITION_RESYNC_STEPS tiles and a speed in tiles/second.
 # A change that continues the walk under way is spliced onto it - see _join_index.
 #
+# Our own click is walked at once, a trip ahead of the server, and its answer is recognised by the click's number -
+# see predict_path. Every other walk is played back a moment late by the server's clock - see _playback_step - so
+# that news of a turn or a stop arrives before the body has walked past it.
+#
 # `position` is _logical_position plus half a tile horizontally (a tile coordinate names its corner,
 # see TileSpace) and _ground_offset vertically. Everything else here works in logical space, so use
 # get_logical_position() outside this file - rounding `position` back can land a tile away.
@@ -106,6 +110,9 @@ var _construction: ConstructionComponentSMSG = null
 
 # True while channelling a skill; on the owned entity it also blocks movement input.
 var _casting: bool = false
+var _cast_ends_msec: int = 0
+var _cast_deadline_msec: int = 0    # when a cast shown before the server confirmed it is given up, 0 for none
+var _strike_shown_until_msec: int = 0
 
 var _camera: Node3D = null
 ## Whether the player drives this entity; its body then lets clicks through to the ground behind it.
@@ -141,6 +148,7 @@ var _visual_rotation_target: Quaternion = Quaternion.IDENTITY
 # A walk this client started on its own click, still waiting for the server to confirm it. Empty on every
 # entity but our own, and cleared the moment the server answers. See predict_path.
 var _predicted_path: Array[Vector3] = []
+var _predicted_click: int = 0        # the number of that click, see MoveEntityCMSG.Click
 var _prediction_deadline_msec: int = 0
 # Whether that walk set off from standing rather than continuing one, which decides what a position push means
 # while it waits - see update_position.
@@ -158,6 +166,16 @@ var _unpredicted_join: int = 0
 # somebody else's entity. Outlives _predicted_path, which only covers the wait for confirmation: we stay a
 # one-way trip ahead of the server for the whole walk, and update_position has to know that is expected.
 var _is_predicted_walk: bool = false
+
+# Where the server was along _nodes at a moment of its own clock, which says where to draw a walk that is not ours
+# at any other. The time is 0 while the server has not said.
+var _known_arc: float = 0.0
+var _known_at: float = 0.0
+var _awaiting_start: bool = false     # a walk whose first moment is not due yet
+
+# How far the body is still drawn from where it belongs, faded out after every hard correction.
+var _smoothing: Vector3 = Vector3.ZERO
+const _SMOOTHING_TIME: float = 0.06   # seconds for it to fall to a third
 
 # Where a walk we predicted is headed, while the server's own account of that walk is still arriving. Every
 # position it reports is a trip old, so on a short walk they all land after we have finished it - and
@@ -202,6 +220,8 @@ var _frame_time_since_path: float = 0.0
 # reports well under a millisecond, and letting the grace follow it down would abandon a good prediction
 # over one hitched frame.
 const _PREDICTION_GRACE_FLOOR_MSEC: int = 600
+# How long after a refusal the server's own way to the click may still arrive.
+const _REFUSAL_GRACE_MSEC: int = 120
 const _ROTATION_DURATION: float = 0.3  # Time to turn the model to face movement direction
 const _VISUAL_NODE_NAME = "Visual"
 const _LEVEL_UP_SOUND: AudioStream = preload("res://Manager/AudioManager/audio/fx/level_up.wav")
@@ -241,8 +261,32 @@ const _HITCH_WINDOW_MSEC: int = 3000
 static var _worst_frame: float = 0.0
 static var _worst_frame_at_msec: int = 0
 
+# One answer per frame for every entity, see _update_clocks.
+static var _clocks_frame: int = -1
+static var _wall_usec: int = 0
+static var _frame_seconds: float = 0.0
+static var _playback_time: float = 0.0
+# Godot hands out no more than eight physics steps of time per frame, so a longer hitch loses the rest.
+const _LOST_TIME_SECONDS: float = 0.05
 
-func _process(delta: float) -> void:
+
+static func _update_clocks(delta: float) -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _clocks_frame:
+		return
+
+	var now := Time.get_ticks_usec()
+	var wall := (now - _wall_usec) / 1000000.0
+	var is_next_frame := _clocks_frame == frame - 1
+	_frame_seconds = wall if is_next_frame and wall > delta + _LOST_TIME_SECONDS else delta
+	_wall_usec = now
+	_clocks_frame = frame
+	_playback_time = ConnectionManager.playback_time()
+
+
+func _process(frame_delta: float) -> void:
+	_update_clocks(frame_delta)
+	var delta := _frame_seconds
 	var now_msec := Time.get_ticks_msec()
 	if delta >= _worst_frame or now_msec - _worst_frame_at_msec > _HITCH_WINDOW_MSEC:
 		_worst_frame = delta
@@ -255,8 +299,13 @@ func _process(delta: float) -> void:
 	var error_before := _error
 	var ground_before := _ground_offset
 
+	var was_smoothing := _smoothing != Vector3.ZERO
+	_smoothing = Vector3.ZERO if _smoothing.length_squared() < 0.0001 else _smoothing * exp(-delta / _SMOOTHING_TIME)
 	_update_movement(delta)
+	if was_smoothing:
+		_apply_position()
 	_update_visual_rotation()
+	_update_unanswered_cast()
 	_update_ground_offset(delta)
 	_update_visible_on_held_ground(delta)
 
@@ -290,11 +339,18 @@ func _update_movement(delta: float) -> void:
 		if pose_is_ours:
 			_drive_pose("IDLE")
 		return
-	else:
-		if pose_is_ours:
-			_drive_pose("WALK")
+
+	if _is_walk_due():
+		_awaiting_start = false
+	if pose_is_ours:
+		_drive_pose("IDLE" if _awaiting_start else "WALK")
+	if _awaiting_start:
+		return
 
 	var total := _arc[_arc.size() - 1]
+
+	if not _is_predicted_walk and _known_at > 0.0:
+		_error = _playback_arc() - (_travelled + _speed * delta)
 
 	var step := _speed * delta
 	var snapping := false
@@ -339,6 +395,38 @@ func _update_movement(delta: float) -> void:
 	if _travelled >= total:
 		_is_moving = false
 		_error = 0.0
+
+
+## Where along [member _nodes] the server was at the moment drawn now. May lie before the walk or past its end.
+func _playback_arc() -> float:
+	return _known_arc + _speed * (_playback_time - _known_at) / 1000.0
+
+
+## Where along [member _nodes] the server should be in the batch being handled.
+func _server_arc() -> float:
+	# Annotated: the analyser cannot infer through an autoload member, see _prediction_grace_msec.
+	var now: float = ConnectionManager.server_time()
+	return _known_arc + _speed * (now - _known_at) / 1000.0
+
+
+## False for a walk of the server's whose first moment still lies ahead of the one drawn now.
+func _is_walk_due() -> bool:
+	return not _awaiting_start or _is_predicted_walk or _known_at <= 0.0 or _playback_arc() >= _travelled
+
+
+## Notes that the server is [param arc] metres along the walk in the batch being handled.
+func _know_arc(arc: float) -> void:
+	_known_arc = arc
+	_known_at = ConnectionManager.server_time()
+
+
+## Puts the entity on [param logical] while its body closes the gap over the next moments; one too far for that
+## jumps.
+func _place_at(logical: Vector3) -> void:
+	var gap := _logical_position + _smoothing - logical
+	_smoothing = gap if _has_position and gap.length() <= _SNAP_METRES else Vector3.ZERO
+	_logical_position = logical
+	_snap_ground_offset()
 
 
 ## Which segment of [member _nodes] a distance along the chain falls in.
@@ -495,7 +583,7 @@ func get_logical_position() -> Vector3:
 
 ## Draws the entity in the middle of its tile, lifted onto the terrain.
 func _apply_position() -> void:
-	position = _logical_position + TileSpace.CENTRE_OFFSET + Vector3(0.0, _ground_offset, 0.0)
+	position = _logical_position + _smoothing + TileSpace.CENTRE_OFFSET + Vector3(0.0, _ground_offset, 0.0)
 
 
 ## Sub-voxel height correction, applied to this node so the camera on its spring arm follows too.
@@ -812,13 +900,15 @@ func update_position(msg: PositionComponent) -> void:
 	var new_position: Vector3 = msg.Position
 	var had_position := _has_position
 	_server_position = new_position
-	_has_position = true
 
-	# A walk set off on from standing is answered by its own path or, refused, by this push and nothing else:
-	# a standing entity sends no resyncs. So this is the refusal. Waiting out the prediction's deadline instead
-	# walked on into the slope or wall that refused it, and snapped back from there - on every click at it.
+	# A walk set off on from standing is refused by this push: a standing entity sends no other. The server's own way
+	# to the click may be in the same batch or the next, so it is given that long before the body turns back.
 	if _predicted_from_standing and not _predicted_path.is_empty():
-		_abandon_prediction()
+		_prediction_deadline_msec = mini(_prediction_deadline_msec, Time.get_ticks_msec() + _REFUSAL_GRACE_MSEC)
+		return
+
+	# While a click is unanswered this is a report from the walk before it.
+	if not _predicted_path.is_empty():
 		return
 
 	if not _is_moving:
@@ -830,55 +920,50 @@ func update_position(msg: PositionComponent) -> void:
 				_awaiting_arrival = false
 			return
 
-		# Nothing to reconcile against, just snap. The first position is not a correction: measured from the origin
+		# Nothing to reconcile against. The first position is not a correction: measured from the origin
 		# it read as a snap of tens of kilometres for every entity coming into view.
 		if had_position:
 			_warn_correction("snap while standing", _ground_distance(_logical_position, new_position),
 				"position push with no walk to reconcile against")
 		_note_cause("snap while standing")
-		_logical_position = new_position
+		_place_at(new_position)
+		_has_position = true
 		_error = 0.0
-		_snap_ground_offset()
+		return
+
+	# The path came first: now the tile it sets off from is known too.
+	if not had_position:
+		_has_position = true
+		_logical_position = new_position
+		_follow_path(_nodes.slice(1))
+		_apply_position()
 		return
 
 	var idx := _index_of_node(new_position)
 	if idx < 0:
-		# Server is off our predicted path (new route/teleport): snap and stop. Whatever we were predicting
+		# Server is off our predicted path (new route/teleport): go there and stop. Whatever we were predicting
 		# is settled by this - the server has stated a position that is not on the path at all.
 		_warn_correction("snap off path", _ground_distance(_logical_position, new_position),
 			"server position not on the walk we are following")
 		_note_cause("snap off path")
-		_logical_position = new_position
-		_nodes = [new_position]
-		_arc.clear()
-		_arc.append(0.0)
-		_seg = 0
-		_footfall_node = 0
-		_travelled = 0.0
-		_is_moving = false
-		_is_predicted_walk = false
-		_awaiting_arrival = false
-		_predicted_path.clear()
-		_error = 0.0
-		_snap_ground_offset()
+		_place_at(new_position)
+		_stand()
+		return
+
+	if not _is_predicted_walk and _known_at > 0.0:
+		# The report names the last tile reached, and the server may be most of a tick past it.
+		var expected := _server_arc()
+		if absf(_arc[idx] - expected) > _CORRECTION_IGNORE:
+			_know_arc(_arc[idx])
 		return
 
 	# Reconcile in metres: the server has just reached node idx, which is _arc[idx] along the chain, so the
 	# gap to how far we believe we have come is an error we bleed into the movement rate.
 	var e := _arc[idx] - _travelled
-	if absf(e) <= _CORRECTION_IGNORE:
-		# Within latency noise, trust our own prediction.
-		return
 
-	# On a walk we started ourselves, being ahead of the server is the whole point: its report of where it
-	# is left a one-way trip ago, so it always reads as behind us and correcting for that would stall the
-	# walk back into the latency we just removed. Only a shortfall is worth bleeding in. An over-run large
-	# enough to matter still falls through to the snap, and a prediction that was simply wrong shows up as
-	# an off-path position above rather than as a gap along the path.
-	#
-	# The exact answer needs the server's report compared against where we were when it was written, which
-	# needs a round-trip measurement the protocol does not carry yet.
-	if _is_predicted_walk and e < 0.0 and absf(e) <= _SNAP_METRES:
+	# We walk our own click a trip ahead of the server, so its reports always read as behind us; correcting for
+	# that would put the latency back. Only a shortfall is made up for, or a gap no latency explains.
+	if e <= _CORRECTION_IGNORE and absf(e) <= _SNAP_METRES:
 		return
 
 	# e is where the server is minus where we are, so a negative one has us past it.
@@ -891,6 +976,13 @@ func update_position(msg: PositionComponent) -> void:
 ## A walk, or - with an empty path - the end of one. Sent when a walk starts and whenever the server changes it
 ## (a leg appended, a route picked mid-walk), not per tile step.
 func update_path(msg: PathComponentSMSG) -> void:
+	# Sent before the server had heard our newest click: it is about the walk that click has already replaced.
+	if not _predicted_path.is_empty() and msg.Click < _predicted_click:
+		_server_walking = not msg.Path.is_empty()
+		if msg.HasStopPosition:
+			_server_position = msg.StopPosition
+		return
+
 	if msg.Path.is_empty():
 		_stop_at(msg)
 		return
@@ -906,21 +998,23 @@ func update_path(msg: PathComponentSMSG) -> void:
 		_logical_position = msg.Path[0]
 		_server_position = msg.Path[0]
 
-	# The walk under way, continued: our own click confirmed, a leg appended, a route picked mid-walk. The server
-	# is a trip behind us on it, so rebuilding here would re-anchor the chain where we stand and walk back to the
-	# tile it is stepping onto - a hitch on every click and every leg, which is the thing predicting exists to
-	# remove.
-	#
-	# Deliberately not conditional on still being under way: a short click on a slow connection finishes
-	# before its own echo arrives, and re-anchoring then would walk the path a second time from the far end
-	# of it. There is simply nothing left to walk in that case.
+	var answers_click := not _predicted_path.is_empty()
+	_predicted_path.clear()
+
+	if _is_predicted_walk:
+		_adopt_answer(msg, answers_click)
+	else:
+		_play_back(msg)
+
+
+## Takes on the server's account of a walk we are ahead on: our click confirmed, a leg appended, a way round
+## something we did not know of.
+##
+## Deliberately not conditional on still being under way: a short click on a slow connection finishes before its own
+## echo arrives, and re-anchoring then would walk the path a second time from the far end of it.
+func _adopt_answer(msg: PathComponentSMSG, answers_click: bool) -> void:
 	var at := _join_index(msg.Path)
 	if at >= 0:
-		# While our own order is unanswered, a path that contradicts it answers an earlier one it overtook.
-		if not _predicted_path.is_empty() and not _agrees(msg.Path, at):
-			return
-
-		_predicted_path.clear()
 		_note_cause("server path joined")
 		_continue_from(_joining_node(), msg.Path, at)
 		if _awaiting_arrival:
@@ -931,9 +1025,70 @@ func update_path(msg: PathComponentSMSG) -> void:
 			_emit_footfalls(_nodes.size() - 1)
 		return
 
-	_predicted_path.clear()
-	_note_cause("server path re-anchored")
-	_follow_path(msg.Path, msg.StartOffset)
+	# Another way than the one we took. It is joined where it passes us rather than at its start, which lies behind.
+	var nearest := _nearest_waypoint(msg.Path)
+	if _ground_distance(_logical_position, msg.Path[nearest]) > _SNAP_METRES:
+		_note_cause("server path re-anchored")
+		_follow_path(msg.Path, msg.StartOffset)
+		return
+
+	_note_cause("server path met")
+	_follow_path(msg.Path.slice(nearest))
+	_is_predicted_walk = true
+	_awaiting_arrival = answers_click or _awaiting_arrival
+	_predicted_destination = msg.Path[msg.Path.size() - 1]
+
+
+## The waypoint nearest to where we stand; of several about as near, the one furthest along.
+func _nearest_waypoint(waypoints: Array[Vector3]) -> int:
+	var best := 0
+	var best_distance := INF
+	for i in waypoints.size():
+		var distance := _ground_distance(_logical_position, waypoints[i])
+		if distance <= best_distance + (0.5 if i == best + 1 else 0.0):
+			best = i
+			best_distance = minf(distance, best_distance)
+
+	return best
+
+
+## Takes on a walk drawn by the server's clock. What we have not drawn yet of the walk before it comes first: the
+## server turned where it was, which is ahead of where the body is.
+func _play_back(msg: PathComponentSMSG) -> void:
+	var node := _node_before(msg.Path[0]) if _is_moving else -1
+	if node < 0:
+		_note_cause("walk")
+		_follow_path(msg.Path, msg.StartOffset)
+		return
+
+	_note_cause("walk continued")
+	_nodes.resize(node + 1)
+	_arc.resize(node + 1)
+	for waypoint in msg.Path:
+		_arc.append(_arc[-1] + _ground_distance(_nodes[-1], waypoint))
+		_nodes.append(waypoint)
+	_know_arc(lerpf(_arc[node], _arc[node + 1], clampf(msg.StartOffset, 0.0, 1.0)))
+
+
+## The node of the walk the server stepped from towards [param next], judged by where it should be by now, or -1 when
+## the walk does not lead there. None before the segment being drawn: that one is walked to its end.
+func _node_before(next: Vector3) -> int:
+	var expected := _server_arc()
+	var best := -1
+	var best_gap := INF
+	for i in range(_seg, _nodes.size()):
+		# The body has left node _seg already unless it stands right on it.
+		if i == _seg and _travelled > _arc[_seg] + 0.001 and not _same_column(_nodes[_seg + 1], next):
+			continue
+		var distance := _ground_distance(_nodes[i], next)
+		if distance <= 0.001 or distance > _ONE_STEP_METRES:
+			continue
+		var gap := absf(_arc[i] - expected)
+		if gap < best_gap:
+			best_gap = gap
+			best = i
+
+	return best
 
 
 ## Walks a path this client asked for, before the server has confirmed it.
@@ -941,13 +1096,14 @@ func update_path(msg: PathComponentSMSG) -> void:
 ## The server stays the authority and will answer: with the same path if it accepted it, with a shorter one
 ## if it cut the walk at something `path_calculator.gd` walked into - that file ignores terrain, so clicking
 ## past a rock is routine rather than hostile - and with nothing at all if it refused the first step
-## outright. [method update_path] adopts an answer that continues this walk without disturbing it; an answer
-## that never comes expires, see [method _prediction_grace_msec].
+## outright. [method update_path] knows the answer by [param click] and takes on whatever way it goes; an answer that
+## never comes expires, see [method _prediction_grace_msec].
 ##
 ## A path that starts on [method joining_tile] continues the walk under way from there, as the server does.
-func predict_path(waypoints: Array[Vector3]) -> void:
+func predict_path(waypoints: Array[Vector3], click: int) -> void:
 	var previous_answered := _predicted_path.is_empty()
 	_predicted_path = waypoints.duplicate()
+	_predicted_click = click
 	_prediction_deadline_msec = Time.get_ticks_msec() + _prediction_grace_msec()
 
 	var node := _joining_node()
@@ -1027,17 +1183,6 @@ func _retraces(waypoints: Array[Vector3], at: int, node: int) -> bool:
 	return true
 
 
-## Whether [param waypoints] from [param at] go where our walk goes from the node it joins at, for as far as both
-## go. A walk the server cut short at a wall agrees; one heading somewhere else does not.
-func _agrees(waypoints: Array[Vector3], at: int) -> bool:
-	var node := _joining_node()
-	for i in mini(waypoints.size() - at, _nodes.size() - node):
-		if not _same_column(waypoints[at + i], _nodes[node + i]):
-			return false
-
-	return true
-
-
 ## Keeps the walk up to [param node] and goes on along [param waypoints] after [param at], the waypoint on the same
 ## tile. What has been walked stays walked: [member _travelled] and the cursor are left alone.
 func _continue_from(node: int, waypoints: Array[Vector3], at: int) -> void:
@@ -1088,7 +1233,7 @@ func _prediction_grace_msec() -> int:
 ## along its own path and then let the next report pull it forward again. The server is still walking the walk
 ## it had, so that is the one to keep walking.
 func _abandon_prediction() -> void:
-	if not _unpredicted_nodes.is_empty():
+	if not _unpredicted_nodes.is_empty() and _server_walking:
 		_resume_unpredicted()
 		return
 
@@ -1100,21 +1245,12 @@ func _abandon_prediction() -> void:
 	if _ground_distance(_logical_position, _server_position) <= _WALK_BACK_METRES:
 		_note_cause("abandon click, walk back to server position")
 		_follow_path([_server_position])
+		_known_at = 0.0   # nothing the server walks
 		return
 
-	_nodes.clear()
-	_arc.clear()
-	_seg = 0
-	_footfall_node = 0
-	_travelled = 0.0
-	_error = 0.0
-	_faced_seg = -1
-	_is_moving = false
-	_is_predicted_walk = false
-	_awaiting_arrival = false
 	_note_cause("abandon click, back to server position")
-	_logical_position = _server_position
-	_snap_ground_offset()
+	_place_at(_server_position)
+	_stand()
 
 
 ## Goes back to the walk a continuing prediction replaced, from wherever the prediction has taken us.
@@ -1144,6 +1280,7 @@ func _resume_unpredicted() -> void:
 		_error = 0.0
 	else:
 		_follow_path(rest)
+		_known_at = 0.0   # from wherever the click took us, which the server's clock says nothing about
 
 	_is_predicted_walk = was_predicted
 	_awaiting_arrival = awaiting
@@ -1175,61 +1312,82 @@ func _follow_path(waypoints: Array[Vector3], start_offset: float = 0.0) -> void:
 	_seg = 0
 	_footfall_node = 0
 
-	# Not zero: the server may be telling us about a walk already under way, and _nodes[0] is the tile it
-	# last reached rather than where it stands. StartOffset is the share of that first step already walked,
-	# so in metres it is that share of the first segment.
+	# The server may be telling us about a walk already under way: then it is that share of a step past the tile it
+	# last reached. The body still sets off from where it stands, when the playback gets there.
 	#
-	# Only when that segment is the server's own step, though. Anchored somewhere else - a path that did not
-	# join the walk we were drawing - the first segment runs from wherever we are to the server's next tile,
-	# and a share of that was a jump of metres along it in a single frame.
-	if _nodes.size() >= 2 and _arc[1] <= _ONE_STEP_METRES:
-		_travelled = clampf(start_offset, 0.0, 1.0) * _arc[1]
-	else:
-		_travelled = 0.0
+	# Anchored somewhere else - a path that did not join the walk we were drawing - the first segment runs from
+	# wherever we are to the server's next tile, and the server is on the last step of it.
+	var share := clampf(start_offset, 0.0, 1.0)
+	var is_own_step := _arc[1] <= _ONE_STEP_METRES
+	_know_arc(share * _arc[1] if is_own_step else _arc[1] - (1.0 - share))
+	_travelled = _known_arc if is_own_step and _known_at <= 0.0 else 0.0
 	_error = 0.0
 	_faced_seg = -1
 	_is_moving = _nodes.size() >= 2
 	_is_predicted_walk = false
 	_awaiting_arrival = false
+	_awaiting_start = true
 
 
-## The walk is over - finished, or cut short by combat, sleep, death, a stop or a teleport. Only the
-## first leaves us where the server is, hence the stop position; snapped, since _error is dropped.
-func _stop_at(msg: PathComponentSMSG) -> void:
-	# Before the state below is cleared, which is the context the warning is for. A stop that is the first position
-	# heard is not a correction, as in update_position.
-	if msg.HasStopPosition and _has_position:
-		_warn_correction("snap to stop", _ground_distance(_logical_position, msg.StopPosition),
-			"stop position differs from where we stand; %s" % _path_timing())
-
+## Ends the walk where the entity stands, without a word about where that is.
+func _stand() -> void:
 	_is_moving = false
-	_server_walking = false
-	_predicted_path.clear()
 	_is_predicted_walk = false
 	_awaiting_arrival = false
+	_awaiting_start = false
+	_predicted_path.clear()
 	_travelled = 0.0
 	_error = 0.0
 	_faced_seg = -1
 	_seg = 0
 	_footfall_node = 0
-
-	if msg.HasStopPosition:
-		_has_position = true
-		_note_cause("stop")
-		_logical_position = msg.StopPosition
-		# What the server last said, as much as a position push is. Left behind, an abandoned click afterwards went
-		# back to where the entity had stood before this walk - metres from where it now is.
-		_server_position = msg.StopPosition
-		_snap_ground_offset()   # applies the position too
-
-	_nodes.clear()
-	_nodes.append(_logical_position)
+	_nodes = [_logical_position]
 	_arc.clear()
 	_arc.append(0.0)
 
 
+## The walk is over - finished, or cut short by combat, sleep, death, a stop or a teleport. Only the
+## first leaves us where the server is, hence the stop position; snapped, since _error is dropped.
+func _stop_at(msg: PathComponentSMSG) -> void:
+	_server_walking = false
+
+	# What the server last said, as much as a position push is. Left behind, an abandoned click afterwards went
+	# back to where the entity had stood before this walk - metres from where it now is.
+	if msg.HasStopPosition:
+		_server_position = msg.StopPosition
+		if _walk_out_to(msg.StopPosition):
+			return
+
+		# Before the state is cleared, which is the context the warning is for. A stop that is the first position
+		# heard is not a correction, as in update_position.
+		if _has_position:
+			_warn_correction("snap to stop", _ground_distance(_logical_position, msg.StopPosition),
+				"stop position differs from where we stand; %s" % _path_timing())
+		_note_cause("stop")
+		_place_at(msg.StopPosition)
+		_has_position = true
+
+	_stand()
+
+
+## Lets a walk drawn by the server's clock run on to [param stop], which the body has not reached yet. False when it
+## does not lie ahead.
+func _walk_out_to(stop: Vector3) -> bool:
+	if not _is_moving or _is_predicted_walk or _is_dead or _known_at <= 0.0:
+		return false
+
+	var node := _index_of_node(stop)
+	if node < 1 or _arc[node] < _travelled:
+		return false
+
+	_nodes.resize(node + 1)
+	_arc.resize(node + 1)
+	return true
+
+
 func update_speed(msg: SpeedComponentSMSG) -> void:
-	# Progress is decoupled from elapsed time, so a new speed just applies from the next frame.
+	if _is_moving and not _is_predicted_walk and _known_at > 0.0:
+		_know_arc(_server_arc())
 	_speed = msg.Speed
 	if _speed <= 0.0:
 		_is_moving = false
@@ -1241,6 +1399,9 @@ func update_dead(msg: DeadComponentSMSG) -> void:
 
 	# Going down interrupts the walk: the body stays where it fell, so a leftover path would drag it.
 	if _is_dead:
+		# The server's walk ended ahead of the drawn one, and the body has to lie where it can be looted.
+		if _is_moving and not _server_walking and _has_position:
+			_place_at(_server_position)
 		_is_moving = false
 		_driven_pose = ""
 
@@ -1433,14 +1594,93 @@ func get_stamina() -> ConditionPool:
 
 func update_casting(msg: CastingComponentSMSG) -> void:
 	_casting = true
+	_cast_deadline_msec = 0
+	_cast_ends_msec = Time.get_ticks_msec() + int(msg.RemainingSeconds * 1000.0)
+	if _driven:
+		SkillCasts.answered(msg.SkillId, msg.TotalSeconds)
 	var visual = _get_visual_for_method("update_casting")
 	if visual != null:
 		visual.update_casting(msg)
 
 
-## The Casting component was removed - the cast completed or was interrupted, which look the same.
+## The Casting component was removed: the cast went off or was broken off. A bar that was no skill, like a craft's,
+## just ends.
+func end_casting(msg: CastingComponentSMSG) -> void:
+	_casting = false
+	_cast_deadline_msec = 0
+	var visual := get_visual()
+	if visual == null:
+		return
+
+	if msg.SkillId == 0:
+		visual.clear_casting()
+	elif msg.Completed:
+		visual.finish_casting()
+		visual.strike(Visual.Strike.SPELL)
+	else:
+		visual.interrupt_casting()
+
+
+## Shows a cast of our own at the key press. The server's word on it follows a round trip later; without one the bar
+## comes down again, see [method _update_unanswered_cast].
+func predict_cast(seconds: float) -> void:
+	if _is_dead:
+		return
+	if seconds <= 0.0:
+		strike(Visual.Strike.SPELL)
+		return
+
+	var due := seconds + maxf(ConnectionManager.latency_msec, 0.0) / 1000.0
+	_casting = true
+	_cast_ends_msec = Time.get_ticks_msec() + int(due * 1000.0)
+	_cast_deadline_msec = Time.get_ticks_msec() + _prediction_grace_msec()
+	var visual := get_visual()
+	if visual != null:
+		visual.predict_cast(due)
+
+
+## The server refused what we asked for: a cast shown ahead of its answer is none.
+func refuse_predicted_cast() -> void:
+	if _cast_deadline_msec > 0:
+		clear_casting()
+
+
+func _update_unanswered_cast() -> void:
+	if _cast_deadline_msec > 0 and Time.get_ticks_msec() > _cast_deadline_msec:
+		clear_casting()
+
+
+## Seconds until the cast under way is due to end, 0 when there is none.
+func remaining_cast_seconds() -> float:
+	return maxf(_cast_ends_msec - Time.get_ticks_msec(), 0.0) / 1000.0 if _casting else 0.0
+
+
+## Lets the body be seen to strike. Our own blows are shown at the order, so the first one the server reports for it
+## is not shown again.
+func strike(kind: Visual.Strike, is_ordered: bool = false) -> void:
+	var now := Time.get_ticks_msec()
+	if not is_ordered and now < _strike_shown_until_msec:
+		_strike_shown_until_msec = 0
+		return
+	if is_ordered:
+		# Clicking faster does not swing faster.
+		if now < _strike_shown_until_msec:
+			return
+		_strike_shown_until_msec = now + _prediction_grace_msec()
+	var visual := get_visual()
+	if visual != null and not _is_dead:
+		visual.strike(kind)
+
+
+## Turns a standing body towards [param logical]; one on its way keeps facing where it walks.
+func face_position(logical: Vector3) -> void:
+	if not _is_moving and not _is_dead:
+		_face_direction(logical - _logical_position)
+
+
 func clear_casting() -> void:
 	_casting = false
+	_cast_deadline_msec = 0
 	var visual = _get_visual_for_method("clear_casting")
 	if visual != null:
 		visual.clear_casting()

@@ -1,5 +1,6 @@
 package net.bestia.zone.casting.ecs
 
+import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -15,9 +16,8 @@ import net.bestia.zone.battle.ecs.skill.Casting
  * Drives the cast-time countdown. Every tick it advances each [Casting] and, on the tick it elapses,
  * drops the component and resolves the skill.
  *
- * Removing the component is also what tells the client the bar is done - the same signal an
- * interrupt produces, since visually both just end the cast. Interruption
- * itself is not handled here; it happens by removing the component elsewhere (see
+ * Removing the component is also what tells the client the bar is done, with [Casting.outcome] saying how.
+ * Interruption itself is not handled here; it happens by removing the component elsewhere (see
  * [net.bestia.zone.battle.ecs.skill.CastCancelService] for message handlers and
  * [net.bestia.zone.battle.ecs.damage.ReceivedDamageSystem] for damage).
  */
@@ -33,11 +33,13 @@ class CastingSystem(
   override fun update(world: World, deltaTime: Float) {
     world.query(Casting::class).each { id ->
       val casting = get<Casting>()
-      casting.countdown(deltaTime)
+      // The client's bar runs on real time, so time the engine skipped counts towards the cast too.
+      casting.countdown(deltaTime + world.skippedTime)
 
       if (casting.hasElapsed()) {
         LOG.debug { "Cast of skill ${casting.skillId} by entity $id completed" }
 
+        casting.outcome = CastOutcome.CAST_COMPLETED
         Casting.end(world, id)
 
         skillExecutionService.execute(
@@ -47,7 +49,8 @@ class CastingSystem(
           skillLevel = casting.skillLevel,
           targetEntityId = casting.targetEntityId,
           targetPosition = casting.targetPosition,
-          args = casting.args
+          args = casting.args,
+          tellCaster = true,
         )
       }
     }

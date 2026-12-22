@@ -22,6 +22,7 @@ import org.springframework.context.ApplicationEventPublisher
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -41,6 +42,8 @@ import kotlin.test.assertTrue
 class DualConnectionTakeoverTest {
 
   private val accountId = 42L
+  private val tickets = HttpTicketService()
+  private var inbox: AccountTaskExecutor = InlineAccountTasks
 
   /** Records events in order, which is most of what these tests assert about. */
   private class RecordingPublisher : ApplicationEventPublisher {
@@ -60,7 +63,7 @@ class DualConnectionTakeoverTest {
     val readiness = ZoneReadinessService().apply { markReady() }
 
     return ClientMessageHandlerContext(
-      inbound = LocalClientInbound(publisher, InlineAccountTasks),
+      inbound = LocalClientInbound(publisher, inbox, tickets),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) =
           AuthenticationProcessor.AuthenticationSuccess(accountId, setOf(Authority.MAP_MOVE))
@@ -68,7 +71,7 @@ class DualConnectionTakeoverTest {
       socketConfig = SocketServerConfig("127.0.0.1", 0, 30L, emptyList()),
       channelRegistry = registry,
       zoneReadinessService = readiness,
-      httpTicketService = HttpTicketService(),
+      httpTicketService = tickets,
       version = "test"
     )
   }
@@ -202,6 +205,57 @@ class DualConnectionTakeoverTest {
     first.writeInbound(ping())
 
     assertEquals(0, publisher.countOf<MessageEnvelopeReceivedEvent>())
+  }
+
+  /** The displaced connection's teardown waits for its turn, which comes long after the new client got its ticket. */
+  @Test
+  fun `the new connection gets a ticket of its own that the old one's late teardown leaves alone`() {
+    val registry = ChannelRegistry(SocketServerConfig("127.0.0.1", 0, 30L, emptyList()))
+    val publisher = RecordingPublisher()
+    val late = LateTasks()
+    inbox = late
+
+    val before = ticketOf(connect(registry, publisher))
+    val after = ticketOf(connect(registry, publisher))
+    late.runAll()
+
+    assertNotEquals(before, after)
+    assertNull(tickets.accountFor(before), "the displaced client's requests must be refused")
+    assertEquals(accountId, tickets.accountFor(after))
+  }
+
+  @Test
+  fun `a closed connection's ticket is void at once`() {
+    val channel = connect(ChannelRegistry(SocketServerConfig("127.0.0.1", 0, 30L, emptyList())), RecordingPublisher())
+    val ticket = ticketOf(channel)
+
+    channel.close().sync()
+
+    assertNull(tickets.accountFor(ticket))
+  }
+
+  private fun ticketOf(channel: EmbeddedChannel): String {
+    while (true) {
+      val out = checkNotNull(channel.readOutbound<EnvelopeProto.Envelope>()) { "no login reply" }
+      if (out.hasAuthenticationSuccess()) return out.authenticationSuccess.httpTicket
+    }
+  }
+
+  private class LateTasks : AccountTaskExecutor {
+    private val tasks = mutableListOf<() -> Unit>()
+
+    override fun onTick(accountId: AccountId, task: World.() -> Unit): CompletableFuture<Unit> {
+      error("connection events run on IO")
+    }
+
+    override fun onIo(accountId: AccountId, task: () -> Unit): CompletableFuture<Unit> {
+      tasks.add(task)
+      return CompletableFuture()
+    }
+
+    fun runAll() {
+      tasks.forEach { it() }
+    }
   }
 
   @Test

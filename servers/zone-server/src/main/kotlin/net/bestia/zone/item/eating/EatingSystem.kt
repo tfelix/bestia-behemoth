@@ -39,7 +39,7 @@ class EatingSystem(
 
     world.query(Eating::class).each { id ->
       val eating = get<Eating>()
-      eating.countdown(deltaTime)
+      eating.countdown(deltaTime + world.skippedTime)
 
       if (eating.hasElapsed()) {
         (finished ?: mutableListOf<Pair<EntityId, Eating>>().also { finished = it }).add(id to eating)

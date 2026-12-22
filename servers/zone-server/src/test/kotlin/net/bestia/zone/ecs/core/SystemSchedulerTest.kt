@@ -44,6 +44,23 @@ class SystemSchedulerTest {
   }
 
   @Test
+  fun `an offset moves a paced system off the tick of the others, and keeps its period`() {
+    val plain = CountingSystem(Schedule.EverySeconds(0.25f))
+    val offset = CountingSystem(Schedule.EverySeconds(0.25f, offsetSeconds = 0.1f))
+    val world = testWorld(systems = listOf(plain, offset))
+
+    repeat(200) {
+      val before = plain.runs to offset.runs
+      world.tick(0.05f)
+      assertTrue(plain.runs == before.first || offset.runs == before.second, "both ran on tick $it")
+    }
+
+    // One less than 10 s hold is possible: the first period starts late, and rounding may cost a tick.
+    assertTrue(offset.runs in 38..40, "ran ${offset.runs} times")
+    assertEquals(10.0f, offset.totalDelta, 0.4f)
+  }
+
+  @Test
   fun `the deltas handed to a paced system add up to the time that actually passed`() {
     // 0.1 does not divide 0.25, so every firing carries a remainder into the next period - which is exactly
     // the case that used to be counted twice. A system integrating over these deltas (a countdown, a decay,

@@ -21,6 +21,7 @@ import net.bestia.zone.chat.ChatType
 import net.bestia.zone.chat.GroupChat
 import net.bestia.zone.chat.WhisperChat
 import net.bestia.zone.identity.GroupMember
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.scry.ScryVoice
 
 @Component
@@ -78,16 +79,19 @@ class ChatHandler(
 
   private fun handlePublicChat(msg: ChatCMSG) {
     val activeEntityId = connectionInfoService.getActiveEntityId(msg.playerId)
-
-    val chatSMSG = ChatSMSG(
-      text = msg.text,
-      type = msg.type,
-      senderUsername = masterOperations.getSelectedMasterByAccountId(msg.playerId).name,
-      senderEntityId = activeEntityId
-    )
+    val masterEntityId = connectionInfoService.getSelectedMasterEntityId(msg.playerId)
 
     // Posted: who sees the entity is tick-thread state, and this handler runs on the IO lane.
     world.post {
+      // The skill gate just read the same entity, so it is only missing when the player left in between.
+      val speaker = get(masterEntityId, Master::class) ?: return@post
+      val chatSMSG = ChatSMSG(
+        text = msg.text,
+        type = msg.type,
+        senderUsername = speaker.name,
+        senderEntityId = activeEntityId
+      )
+
       val farListeners = scryVoice.listenersOf(this, activeEntityId, msg.playerId)
       if (farListeners == null) {
         outMessageProcessor.sendToObserversOf(this, activeEntityId, chatSMSG)

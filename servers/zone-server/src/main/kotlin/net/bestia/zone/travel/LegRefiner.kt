@@ -3,24 +3,24 @@ package net.bestia.zone.travel
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Path
-import net.bestia.zone.navigation.NavigationConfig
+import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.navigation.NavigationService
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
+import kotlin.math.ceil
 
 /**
  * Turns the next stretch towards an aim into steps over the ground as it is now.
  *
  * Searched again on [TravelConfig.repathInterval] even while a leg is walked, which is what lets a traveller
- * walk round a wall built in front of it. The new leg joins the walk on the tile being stepped onto, so the
- * step under way is never lost.
+ * walk round a wall built in front of it. The new leg joins the walk ahead of where the traveller stands, see
+ * [joinIndex], so the step under way is never lost.
  */
 @Component
 class LegRefiner(
   private val navigation: NavigationService,
   private val budget: TravelBudget,
   private val config: TravelConfig,
-  private val navigationConfig: NavigationConfig,
 ) {
 
   /**
@@ -43,44 +43,48 @@ class LegRefiner(
     if (!budget.trySpend()) return
 
     val path = world.get(entity, Path::class)?.takeUnless { it.isEmpty }
-    val from = path?.next ?: position
-    val leg = legFrom(from, aim)
+    val steps = path?.path.orEmpty()
+    val joinAt = joinIndex(world, entity, journey, steps)
+    val leg = legFrom(steps.getOrNull(joinAt) ?: position, aim)
 
     journey.secondsSinceRefined = 0f
     if (leg.isEmpty()) return
 
     if (path == null) {
-      world.add(entity, Path(leg.toMutableList()))
-    } else if (leg != path.path.drop(1)) {
-      // Only a different way is announced; the same way found again is not news to anyone watching.
-      path.rerouteAfter(0, leg)
+      world.add(entity, Path(leg.toMutableList())).answer(journey.click)
+      return
     }
+
+    // Only a different way is announced; the same way found again is not news to anyone watching.
+    if (leg != steps.drop(joinAt + 1)) path.rerouteAfter(joinAt, leg)
+    path.answer(journey.click)
+  }
+
+  /**
+   * The waypoint the new leg goes on from: the tile being stepped onto, or for a player's click the furthest one
+   * its client may already have walked to. That client runs a round trip ahead, and a way that leaves the walk
+   * behind it would turn it back.
+   */
+  private fun joinIndex(world: World, entity: EntityId, journey: Journey, steps: List<Vec3L>): Int {
+    if (journey.click == 0 || steps.isEmpty()) return 0
+
+    val speed = world.get(entity, Speed::class)?.speed ?: return 0
+    val lead = ceil(speed * CLIENT_LEAD_SECONDS).toInt()
+    return lead.coerceAtMost(steps.lastIndex)
   }
 
   private fun legFrom(from: Vec3L, aim: Vec3L): List<Vec3L> {
-    val towards = withinSearchSpan(from, aim)
+    val towards = navigation.withinSearchSpan(from, aim)
     return navigation.pathOutsideBudget(from, towards)
       ?: navigation.stepToward(from, towards)?.let { listOf(it) }
       ?: emptyList()
   }
 
-  /**
-   * [aim] itself when a search can reach it, otherwise as far towards it in a straight line as one can. At the
-   * traveller's own height: a map click and a macro node do not know the ground's, and the search finds it.
-   */
-  private fun withinSearchSpan(from: Vec3L, aim: Vec3L): Vec3L {
-    val dx = aim.x - from.x
-    val dy = aim.y - from.y
-    val distance = maxOf(Math.abs(dx), Math.abs(dy))
-    val span = navigationConfig.localSearchSpan
-    if (distance <= span) return Vec3L(aim.x, aim.y, from.z)
-
-    val stride = span.toDouble() / distance
-    return Vec3L(from.x + Math.round(dx * stride), from.y + Math.round(dy * stride), from.z)
-  }
-
   private companion object {
     /** Refined this many steps before the leg runs out, so the walk never pauses between legs. */
     const val LOOKAHEAD_STEPS = 6
+
+    /** Covers a slow round trip and the tick that answers it. */
+    const val CLIENT_LEAD_SECONDS = 0.4f
   }
 }

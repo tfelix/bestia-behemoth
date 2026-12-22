@@ -7,6 +7,8 @@ import net.bestia.zone.battle.ActionReactions
 import net.bestia.zone.battle.status.EntityAction
 import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.identity.ecs.Account
+import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.battle.BattleContextFactory
 import net.bestia.zone.battle.damage.Damage
@@ -127,6 +129,29 @@ class SkillExecutionServiceTest {
     assertEquals(0, script.casts)
     assertEquals(100, world.manaOf(caster), "a refused cast must not be charged for")
     assertEquals(0, world.stagedDamageOn(target))
+  }
+
+  @Test
+  fun `a ground cast beyond the skill's range fizzles, costs nothing and tells its player`() {
+    val script = TestScript()
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter(mana = 100)
+    world.add(caster, Account(ACCOUNT_ID))
+    val service = service(
+      skill(manaCost = 30, range = 5, targetType = SkillTargetType.AOE_GROUND),
+      SkillStrategyFactory(listOf(script)),
+      messages = messages,
+    )
+
+    service.execute(world, caster, SKILL_ID, 1, null, Vec3L(60, 0, 0), tellCaster = true)
+    world.tick(0f)
+
+    assertEquals(0, script.casts)
+    assertEquals(100, world.manaOf(caster))
+    verify(exactly = 1) { messages.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.SKILL_OUT_OF_REACH)) }
+
+    service.executeNow(world, caster, SKILL_ID, 1, null, Vec3L(5, 0, 0))
+    assertEquals(1, script.casts)
   }
 
   @Test
@@ -454,13 +479,14 @@ class SkillExecutionServiceTest {
     strategies: SkillStrategyFactory,
     plagiarism: Plagiarism? = null,
     manaEmission: ManaEmission? = null,
+    messages: OutMessageProcessor? = null,
   ): SkillExecutionService {
     val repository = mockk<SkillRepository>()
     every { repository.findAll() } returns listOf(skill)
 
     return SkillExecutionService(
       repository, strategies, contextFactory(plagiarism), SkillCooldownService(clock), plagiarism = plagiarism,
-      manaEmission = manaEmission,
+      manaEmission = manaEmission, messages = messages,
     ).also { it.warmUp() }
   }
 
@@ -503,14 +529,21 @@ class SkillExecutionServiceTest {
   )
 
   /** [script] defaults to `TestScript`, the simple name a `SkillStrategyFactory` keys the test script under. */
-  private fun skill(manaCost: Int = 0, script: String = "TestScript", cooldown: Float = 0f) = Skill(
+  private fun skill(
+    manaCost: Int = 0,
+    script: String = "TestScript",
+    cooldown: Float = 0f,
+    range: Int = 100,
+    targetType: SkillTargetType = SkillTargetType.ENEMY,
+  ) = Skill(
     id = SKILL_ID,
     identifier = "TEST_SKILL",
     strength = null,
     script = script,
     manaCost = manaCost,
-    range = 100,
-    targetType = SkillTargetType.ENEMY,
+    range = range,
+    targetType = targetType,
+    aoeRadius = if (targetType == SkillTargetType.AOE_GROUND) 1.0 else null,
     needsLineOfSight = false,
     requiredLevel = 0,
     cooldown = cooldown
@@ -548,5 +581,6 @@ class SkillExecutionServiceTest {
   private companion object {
     const val SKILL_ID = 1L
     const val PLAGIARISM_ID = 126L
+    const val ACCOUNT_ID = 9L
   }
 }

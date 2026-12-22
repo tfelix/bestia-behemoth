@@ -31,6 +31,7 @@ import net.bestia.zone.script.EntityScript
 import net.bestia.zone.script.EntityScriptRegistry
 import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.prop.PropInteraction
+import net.bestia.zone.prop.PropReach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -86,6 +87,7 @@ class InteractEntityHandlerTest {
       outMessageProcessor = messages,
       scripts = EntityScriptRegistry(listOf(script)),
       propInteractions = listOf(hallInteraction, chestInteraction),
+      propReach = PropReach(mockk { every { config.voxelSize } returns 1.0 }),
     )
   }
 
@@ -220,6 +222,26 @@ class InteractEntityHandlerTest {
   }
 
   @Test
+  fun `a prop out of reach is refused before its interaction hears of the click`() {
+    val hall = spawnProp(StaticEntityKind.AUCTION_HOUSE, at = Vec3L(standingAt.x + 20, standingAt.y, standingAt.z))
+
+    handler.handle(world, interactWith(hall))
+
+    verify(exactly = 0) { hallInteraction.interact(any(), any(), any(), any()) }
+    verify { messages.sendToPlayer(accountId, OperationErrorSMSG(OpError.TALK_OUT_OF_RANGE)) }
+  }
+
+  @Test
+  fun `a prop with a reach of its own judges the click itself`() {
+    every { hallInteraction.checksReachItself } returns true
+    val hall = spawnProp(StaticEntityKind.AUCTION_HOUSE, at = Vec3L(standingAt.x + 20, standingAt.y, standingAt.z))
+
+    handler.handle(world, interactWith(hall))
+
+    verify { hallInteraction.interact(any(), actor, hall, any()) }
+  }
+
+  @Test
   fun `what the player chose before the click reaches the interaction`() {
     val hall = spawnProp(StaticEntityKind.AUCTION_HOUSE)
     val chosen = ScriptArgs.of("questId" to 7L)
@@ -252,9 +274,9 @@ class InteractEntityHandlerTest {
     }
   }
 
-  private fun spawnProp(kind: StaticEntityKind): EntityId {
+  private fun spawnProp(kind: StaticEntityKind, at: Vec3L = standingAt): EntityId {
     return world.createEntity { id ->
-      add(id, PropPose(standingAt, yaw = 0f))
+      add(id, PropPose(at, yaw = 0f))
       add(id, StaticVisual(kind, variant = 0, heightDm = 40))
     }
   }

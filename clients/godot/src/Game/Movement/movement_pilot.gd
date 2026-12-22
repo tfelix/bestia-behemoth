@@ -35,9 +35,21 @@ const _WALK_COOLDOWN := 0.4
 ## to half a diagonal, and this keeps it in reach after that.
 const _AIM_INSIDE_REACH := 0.75
 
+## How far a goal has to move, in tiles, before a walk under way is turned after it.
+const _RETARGET_TILES := 1.5
+
 var _goal: PilotGoal = null
+
+## Whether the current goal is in reach and has been told so.
+var _has_arrived := false
+
+## Where the goal was when the last walk to it was sent.
+var _aimed_for := Vector2.ZERO
 var _stalls := 0
 var _cooldown := 0.0
+
+## How many walks have been ordered. The server sends the number back with its answer.
+static var _clicks := 0
 
 ## The nearest we have ever been to the goal, in tiles. A walk that fails to beat it walked into
 ## something - see [constant _MAX_STALLS].
@@ -143,8 +155,10 @@ func _process(delta: float) -> void:
 	# Tested before the cast hold below, so a prop already in reach is collected while channelling
 	# rather than waiting out a cast that walking would only have cancelled.
 	if gap <= _goal.arrival_tiles():
-		_arrive()
+		if not _has_arrived:
+			_arrive()
 		return
+	_has_arrived = false
 
 	# Moving cancels a cast server-side, so _walk is swallowed while channelling.
 	# Holding is the difference between a walk that waits the cast out and one that counts its own
@@ -156,9 +170,13 @@ func _process(delta: float) -> void:
 		_cooldown -= delta
 		return
 
-	# The server is still walking it there.
-	if entity.is_moving():
+	# The server is still walking it there, unless what it walks to has moved on.
+	var has_moved_off := _aimed_for.distance_to(_goal.destination()) >= _RETARGET_TILES
+	if entity.is_moving() and not has_moved_off:
 		return
+	if has_moved_off:
+		_stalls = 0
+		_closest = INF
 
 	# A walk that got no closer walked into something. Measured against the best we have ever managed
 	# rather than against where this walk began, so one that slides along a wall counts as the failure
@@ -185,11 +203,17 @@ func _start(goal: PilotGoal) -> void:
 	_stalls = 0
 	_cooldown = 0.0
 	_closest = INF
+	_has_arrived = false
+	_aimed_for = goal.destination()
 
 
 func _arrive() -> void:
 	var goal := _goal
-	_goal = null
+	_has_arrived = true
+	_stalls = 0
+	_closest = INF
+	if not goal.follows():
+		_goal = null
 	goal.on_arrival()
 
 
@@ -201,6 +225,7 @@ func _arrive() -> void:
 ## puts each step on the ground anyway.
 func _send_walk(entity: Entity) -> void:
 	_cooldown = _WALK_COOLDOWN
+	_aimed_for = _goal.destination()
 	var at: Vector3 = entity.get_logical_position()
 	var aim := _walk_aim(_horizontal(at))
 	_walk(TileSpace.tile_centre(Vector3(aim.x, at.y, aim.y)))
@@ -267,14 +292,15 @@ func _walk(destination: Vector3) -> void:
 	# every click in the upper half of a tile named the neighbour as the destination. The server then saw a leg that
 	# stopped one short of its goal, planned its own over it, and the client - not recognising that answer as its own
 	# click - waited it out and snapped back.
-	MoveRequests.walk(entity.entity_id, TileSpace.world_to_tile(destination), path)
+	_clicks += 1
+	MoveRequests.walk(entity.entity_id, TileSpace.world_to_tile(destination), path, _clicks)
 
 	# Walk it now rather than a round trip from now. Waiting for the server's own PathComponentSMSG before moving put
 	# the whole round trip between the click and the first step, which is what made movement feel unresponsive
 	# however well the interpolation behaved. The server walks these steps as sent when they are valid - see
 	# Entity.predict_path for what happens when it disagrees, or does not answer.
 	if not path.is_empty():
-		entity.predict_path(path)
+		entity.predict_path(path, _clicks)
 
 
 ## The steps of [param path] the server would take from [param start], stopping before the first it would refuse -

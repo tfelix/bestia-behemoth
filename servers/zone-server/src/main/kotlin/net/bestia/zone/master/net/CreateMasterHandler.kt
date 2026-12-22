@@ -1,7 +1,7 @@
 package net.bestia.zone.master.net
 
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
-import net.bestia.zone.message.IoMessageHandler
+import net.bestia.zone.message.SlowIoMessageHandler
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
 import org.springframework.stereotype.Component
@@ -17,7 +17,7 @@ class CreateMasterHandler(
   private val masterFactory: MasterFactory,
   private val gmBestiaGrant: GmBestiaGrant,
   private val outMessageProcessor: OutMessageProcessor
-) : IoMessageHandler<CreateMasterCMSG> {
+) : SlowIoMessageHandler<CreateMasterCMSG> {
   override val wire = decoder(MessageCase.CREATE_MASTER) { accountId, envelope ->
     CreateMasterCMSG.fromBnet(accountId, envelope.createMaster)
   }

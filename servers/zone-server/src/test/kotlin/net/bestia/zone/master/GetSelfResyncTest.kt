@@ -2,6 +2,7 @@ package net.bestia.zone.master
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import net.bestia.zone.bestia.BestiaOrigin
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.Level
@@ -73,6 +74,7 @@ class GetSelfResyncTest {
     partyRosterPublisher = mockk(relaxed = true),
     guildInfoPublisher = mockk(relaxed = true),
     questLogPublisher = mockk(relaxed = true),
+    cooldown = GetSelfCooldown(),
   )
 
   /** Every owner-only component a selected master carries that its own windows read. */
@@ -141,6 +143,17 @@ class GetSelfResyncTest {
 
     handler.handle(GetSelfCMSG(playerId = accountId))
 
+    assertEquals(listOf(accountId), entityVisibility.reannounced)
+  }
+
+  @Test
+  fun `asking again at once is not answered`() {
+    givenSelectedMaster()
+
+    repeat(5) { assertTrue(handler.handle(GetSelfCMSG(playerId = accountId))) }
+
+    verify(exactly = 1) { outMessageProcessor.sendToPlayer(accountId, any<SelfSMSG>()) }
+    verify(exactly = 1) { bestiaInfoFactory.ofMaster(any(), any()) }
     assertEquals(listOf(accountId), entityVisibility.reannounced)
   }
 
