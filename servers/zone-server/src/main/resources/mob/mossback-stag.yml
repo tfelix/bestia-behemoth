@@ -8,6 +8,7 @@ description: >-
   A stag with ferns growing in its antlers. It is gentle, but in rutting season it fights anything with horns,
   and anything without.
 kind: BEAST
+gore: FLESH
 element: EARTH_2
 size: BIG
 essence: { group: ARMOR, effect: HARDY }

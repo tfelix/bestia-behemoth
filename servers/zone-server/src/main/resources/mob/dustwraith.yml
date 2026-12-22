@@ -8,6 +8,7 @@ description: >-
   A whirl of dust and an old grudge drifting over cold dunes. Ordinary weapons pass through it; enchanted ones
   do not.
 kind: FORMLESS
+gore: NONE
 element: GHOST_3
 size: MEDIUM
 essence: { group: GARMENT, effect: MIST_VEIL }

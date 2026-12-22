@@ -7,6 +7,8 @@ name: "Drowned One"
 description: >-
   A peat-soaked corpse that crawls out of the bog when the mist is thick. Holy light and fire send it back down.
 kind: UNDEAD
+gore: FLESH
+gore-colour: "#46543a"
 element: UNDEAD_2
 size: MEDIUM
 essence: { group: ACCESSORY, effect: ATTRIBUTE_PAIR, target: STR_VIT }

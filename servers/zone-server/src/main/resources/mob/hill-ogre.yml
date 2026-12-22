@@ -7,6 +7,7 @@ name: "Hill Ogre"
 description: >-
   A huge brute that clubs first and thinks never. Its swings are wide; stay close and keep moving.
 kind: HUMANOID
+gore: FLESH
 element: EARTH_3
 size: BIG
 essence: { group: WEAPON, effect: GIANT_SLAYER, drawback: HIT }

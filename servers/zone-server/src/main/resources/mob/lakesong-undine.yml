@@ -8,6 +8,8 @@ description: >-
   A spirit of clear water who sings on still lakes at dawn. She is calm until the lake is fouled, then she
   floods the shore.
 kind: ELEMENTAL
+gore: SLIME
+gore-colour: "#4fa8d8"
 element: WATER_4
 size: MEDIUM
 essence: { group: GARMENT, effect: BOSS, target: STILL_LAKE }

@@ -8,6 +8,7 @@ description: >-
   A hare with blossoms in its ears that hides painted eggs in spring meadows. Find its eggs and it may come to
   you.
 kind: BEAST
+gore: FLESH
 element: HOLY
 size: SMALL
 essence: { group: ACCESSORY, effect: TAMER }

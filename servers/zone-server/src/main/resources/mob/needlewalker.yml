@@ -8,6 +8,8 @@ description: >-
   A cactus that walks to new water at night. It fires needles when touched, and its flesh holds water for
   thirsty travellers.
 kind: PLANT
+gore: FLESH
+gore-colour: "#8fc05a"
 element: EARTH_3
 size: MEDIUM
 essence: { group: SHIELD, effect: ARROW_WARD }

@@ -8,6 +8,7 @@ description: >-
   A turtle that sleeps in hot springs with only its nose above water. Startle it and it shoots a jet of scalding
   water.
 kind: REPTILE
+gore: FLESH
 element: WATER_2
 size: MEDIUM
 essence: { group: ARMOR, effect: COATED }

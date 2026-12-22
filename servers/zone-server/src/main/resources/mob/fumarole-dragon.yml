@@ -7,6 +7,7 @@ name: "Fumarole Dragon"
 description: >-
   A dragon that sleeps in sulphur vents and breathes poison gas. Where the hot springs turn yellow, it is near.
 kind: DRAGON
+gore: FLESH
 element: POISON_4
 size: BIG
 essence: { group: WEAPON, effect: BOSS, target: SULPHUR_BREATH }

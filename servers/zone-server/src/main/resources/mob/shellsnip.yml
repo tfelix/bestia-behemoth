@@ -8,6 +8,8 @@ description: >-
   Scuttles sideways along the tideline and snaps at bare toes. Its shell turns blows from the front; strike it
   from the side.
 kind: AQUATIC
+gore: FLESH
+gore-colour: "#4f86b8"
 element: WATER
 size: SMALL
 essence: { group: ARMOR, effect: COATED }

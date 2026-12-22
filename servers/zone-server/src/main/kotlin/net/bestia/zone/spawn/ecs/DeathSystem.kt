@@ -72,7 +72,7 @@ class DeathSystem(
       // Before the early return below, because a player bleeds too - and once, because a body lies there for
       // as long as its owner leaves it and this would otherwise deepen every tick.
       val dead = get<Dead>()
-      if (!dead.bled && world.has(entityId, Living::class)) {
+      if (!dead.bled && bleeds(world, entityId)) {
         dead.bled = true
         world.get(entityId, Position::class)?.let { spill.bledAt(it.x, it.y) }
       }
@@ -103,6 +103,11 @@ class DeathSystem(
       metrics.died(player = false)
       world.destroy(entityId)
     }
+  }
+
+  /** A master has no [Nature] and bleeds like any human. */
+  private fun bleeds(world: World, entityId: EntityId): Boolean {
+    return world.has(entityId, Living::class) && world.get(entityId, Nature::class)?.leavesBlood != false
   }
 
   /**

@@ -7,6 +7,7 @@ name: "Ashpelt Wolf"
 description: >-
   Grey wolves that hunt in packs under the pines. They circle before they bite; keep your back to a tree.
 kind: BEAST
+gore: FLESH
 element: NORMAL_2
 size: MEDIUM
 essence: { group: WEAPON, effect: RIDER, target: BLEEDING }

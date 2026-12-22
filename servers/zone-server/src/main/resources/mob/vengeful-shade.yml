@@ -8,6 +8,7 @@ description: >-
   The shade of a commander who won a battle long ago. It walks the field at night, where an oath against it was
   never kept, and fights whoever comes to keep it.
 kind: UNDEAD
+gore: NONE
 element: GHOST_3
 size: MEDIUM
 default-attack: MELEE

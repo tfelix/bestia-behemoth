@@ -8,6 +8,7 @@ description: >-
   A chick that hatches in sun-baked sand and still wears half its eggshell. Its pecks are warm, so it fears
   water more than swords.
 kind: BIRD
+gore: FLESH
 element: FIRE
 size: SMALL
 essence: { group: ACCESSORY, effect: REFLEX, target: flame_coat }

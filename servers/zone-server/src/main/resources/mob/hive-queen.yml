@@ -7,6 +7,8 @@ name: "Hive Queen"
 description: >-
   Queen of a hive the size of a house. She never fights alone; a cloud of guards follows her.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: WIND_4
 size: BIG
 essence: { group: ACCESSORY, effect: BOSS, target: ROYAL_SWARM }

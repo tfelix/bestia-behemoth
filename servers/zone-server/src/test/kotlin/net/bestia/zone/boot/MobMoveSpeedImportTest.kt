@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.BestiaKind
+import net.bestia.zone.bestia.GoreStyle
 import net.bestia.zone.bestia.persistence.Bestia
 import net.bestia.zone.bestia.persistence.BestiaRepository
 import org.junit.jupiter.api.Test
@@ -57,7 +58,7 @@ class MobMoveSpeedImportTest {
   private fun dto(moveSpeed: Float): MobImporterBootRunner.MobYmlDto {
     return MobImporterBootRunner.MobYmlDto(
       id = 1, identifier = "rat", levelMin = 1, levelMax = 3, health = 10, mana = 5, experience = 4,
-      loot = emptyList(), kind = BestiaKind.BEAST, name = "Rat", moveSpeed = moveSpeed
+      loot = emptyList(), kind = BestiaKind.BEAST, gore = GoreStyle.FLESH, name = "Rat", moveSpeed = moveSpeed
     )
   }
 }

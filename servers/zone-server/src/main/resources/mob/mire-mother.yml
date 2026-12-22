@@ -8,6 +8,8 @@ description: >-
   A vast, rotting bog-thing that buds lesser creatures from its flanks. The marsh around its lair is never
   quiet.
 kind: PLANT
+gore: SLIME
+gore-colour: "#5b6b2a"
 element: POISON_4
 size: BIG
 essence: { group: ACCESSORY, effect: BOSS, target: BUDDING_BROOD }

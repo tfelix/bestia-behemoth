@@ -8,6 +8,8 @@ description: >-
   A fat green caterpillar that chews leaves all day. It spits sticky silk that slows the legs of anyone who
   bothers it.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: EARTH
 size: SMALL
 essence: { group: SHIELD, effect: WARD, target: INSECT }

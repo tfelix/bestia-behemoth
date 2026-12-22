@@ -7,6 +7,8 @@ name: "Stingtail"
 description: >-
   Hides under hot stones and stings whatever steps near. Carry an antidote before you lift a rock in the desert.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: POISON
 size: SMALL
 essence: { group: ACCESSORY, effect: REFLEX, target: acid_skin }

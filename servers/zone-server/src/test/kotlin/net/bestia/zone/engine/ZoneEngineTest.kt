@@ -194,6 +194,23 @@ class ZoneEngineTest {
   }
 
   @Test
+  fun `a violent death says so in its vanish`() {
+    val entity = world.createEntity { id ->
+      add(id, Position.fromVec3(Vec3L(1, 2, 0)))
+      add(id, EntityVisual(VisualKind.ITEM, 1L))
+      add(id, Dead().also { it.violent = true })
+    }
+
+    watched(entity)
+
+    world.destroy(entity)
+    zoneEngine.tickOnce(0.05f)
+
+    val vanish = VanishEntitySMSG(entity, VanishEntitySMSG.VanishKind.DEATH, violent = true)
+    verify(timeout = 1000) { outMessageProcessor.sendToPlayer(watcher, batchWith(vanish)) }
+  }
+
+  @Test
   fun `evicting a watched entity sends no vanish, it lives on in another node's world`() {
     val entity = world.createEntity { id ->
       add(id, Position.fromVec3(Vec3L(1, 2, 0)))

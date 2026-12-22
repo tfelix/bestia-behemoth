@@ -7,6 +7,8 @@ name: "Giftbox Mimic"
 description: >-
   A present with a bow that hops through the snow at midwinter. Open it gently; sometimes it bites.
 kind: FORMLESS
+gore: BRITTLE
+gore-colour: "#c23a3a"
 element: WATER_2
 size: SMALL
 essence: { group: ARMOR, effect: HARDY }

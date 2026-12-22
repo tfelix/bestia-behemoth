@@ -8,6 +8,8 @@ description: >-
   A butterfly with wings like stained glass. The dust it sheds makes eyes heavy, so do not fight it in a
   clearing full of them.
 kind: INSECT
+gore: FLESH
+gore-colour: "#9a7fd6"
 element: WIND
 size: SMALL
 essence: { group: GARMENT, effect: WHISPER }

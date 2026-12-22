@@ -8,6 +8,8 @@ description: >-
   Empty armour still holding the line it swore to hold before the Rift. It never retreats and never tires; holy
   blades break its oath.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#8a8f98"
 element: UNDEAD_4
 size: MEDIUM
 essence: { group: SHIELD, effect: WARD, target: UNDEAD }

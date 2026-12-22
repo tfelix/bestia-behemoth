@@ -7,6 +7,8 @@ name: "Grinlantern"
 description: >-
   A pumpkin with a candle inside and a grin nobody carved. It only grows on the night the dead walk.
 kind: PLANT
+gore: FLESH
+gore-colour: "#e8872a"
 element: FIRE_2
 size: SMALL
 essence: { group: HEADGEAR, effect: CLEAR_MIND, target: BLIND }

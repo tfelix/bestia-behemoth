@@ -28,6 +28,7 @@ class GhostHits(val targetId: EntityId, val hits: List<IncomingDamage.DamageAmou
       out.writeByte(hit.kind.form.ordinal)
       out.writeByte(hit.kind.reach.ordinal)
       out.writeByte(hit.kind.element.ordinal)
+      out.writeBoolean(hit.critical)
     }
 
     return bytes.toByteArray()
@@ -45,7 +46,7 @@ class GhostHits(val targetId: EntityId, val hits: List<IncomingDamage.DamageAmou
           HitReach.entries[input.readByte().toInt()],
           Element.entries[input.readByte().toInt()],
         )
-        IncomingDamage.DamageAmount(amount, sourceEntityId, kind)
+        IncomingDamage.DamageAmount(amount, sourceEntityId, kind, critical = input.readBoolean())
       }
 
       return GhostHits(targetId, hits)

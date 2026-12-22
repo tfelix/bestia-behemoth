@@ -8,6 +8,8 @@ description: >-
   The oldest tree in the forest, which walks only once in many years. Whole groves grow on its back, and it
   wakes angry when they are cut.
 kind: PLANT
+gore: BRITTLE
+gore-colour: "#8a5f3a"
 element: EARTH_4
 size: BIG
 essence: { group: TOOL, effect: BOSS, target: GROVE_KEEPER }

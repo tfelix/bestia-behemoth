@@ -8,6 +8,7 @@ description: >-
   It looks exactly like a blob. It is not a blob. Your sword passes right through it, which a real blob would
   never allow.
 kind: FORMLESS
+gore: NONE
 element: GHOST_2
 size: SMALL
 essence: { group: GARMENT, effect: ELEMENT_VEIL, target: NORMAL }

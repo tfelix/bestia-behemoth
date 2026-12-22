@@ -8,6 +8,8 @@ description: >-
   A little horned trickster that smells of rotten eggs. It plays pranks on travellers by the vents, and some
   pranks explode.
 kind: DEMON
+gore: FLESH
+gore-colour: "#c9b52a"
 element: FIRE_2
 size: SMALL
 essence: { group: HEADGEAR, effect: FOCUS }

@@ -10,6 +10,8 @@ const _APPEAR_ANIM = "appear"
 const _POSTURE_CLIPS = {"SLEEP": "Sleep"}
 ## The hover name of a species that attacks on sight.
 const _AGGRESSIVE_NAME_COLOUR := Color(1.0, 0.36, 0.32)
+## How long the rest of a body that came apart stays, for the numbers of the blow still to come.
+const _COME_APART_SECONDS := 1.5
 
 ## Off for a scene with its own authored body, which a species' placeholder look must not replace.
 @export var draws_placeholder := true
@@ -42,6 +44,8 @@ var body_tint := Color(1, 1, 1, 0):
 		_write_to_body(&"fx_tint", value)
 
 var _bestia_id: int = 0
+## Who hurt this body last. If that kills it violently, it flies away from there.
+var _struck_by: int = 0
 var _bestia_entity_id: int = 0
 var _species_name: String = ""
 ## An individual's name, which wins over the species when there is one: a townsperson's, or the name a
@@ -261,6 +265,7 @@ func update_worn_gear(msg: WornGearComponentSMSG) -> void:
 
 
 func show_damage(msg: DamageEntitySMSG) -> void:
+	_struck_by = msg.SourceEntityId
 	var layer := DamageTagLayer.get_instance()
 	if layer != null:
 		layer.show_damage_over(msg, _damage_tag_anchor)
@@ -391,6 +396,11 @@ func vanish(msg: VanishEntitySMSG) -> void:
 	if mouse != null:
 		mouse.release(self)
 
+	if msg.IsViolent() and _come_apart():
+		await get_tree().create_timer(_COME_APART_SECONDS).timeout
+		get_parent().queue_free()
+		return
+
 	if msg.IsDead():
 		_anim_player.play("death")
 	else:
@@ -398,6 +408,26 @@ func vanish(msg: VanishEntitySMSG) -> void:
 
 	await _anim_player.animation_finished
 	get_parent().queue_free()
+
+
+## Whether the body flew to pieces. A species may never do so, and outside the world nothing draws it.
+func _come_apart() -> bool:
+	var gore := get_tree().get_first_node_in_group(&"gore_layer") as GoreLayer
+	var species := BestiaDB.get_instance().get_bestia(_bestia_id)
+	return (
+		gore != null
+		and species != null
+		and gore.Burst(body, species.gore, species.gore_colour, _away_from_striker())
+	)
+
+
+## Flat, or zero when the striker is not in sight.
+func _away_from_striker() -> Vector3:
+	var entities := EntityManager.get_instance()
+	var striker := entities.get_entity(_struck_by) if entities != null else null
+	if striker == null:
+		return Vector3.ZERO
+	return ((global_position - striker.global_position) * Vector3(1, 0, 1)).normalized()
 
 
 func get_bestia_entity_id() -> int:

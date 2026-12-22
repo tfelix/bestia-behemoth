@@ -19,4 +19,6 @@ enum VanishKind {
 message VanishEntitySMSG {
   reserved 1; // entity_id, now on EntityUpdate
   VanishKind kind = 2;
+  /** Killed by a critical hit or by far more than it had left, so the body comes apart. Only with DEATH. */
+  bool violent = 3;
 }

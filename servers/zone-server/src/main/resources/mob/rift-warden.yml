@@ -8,6 +8,8 @@ description: >-
   A shape of violet light and stone that steps out of a rift once it has grown wide enough. While it stands, the
   rift cannot be sealed.
 kind: DEMON
+gore: BRITTLE
+gore-colour: "#a05ae8"
 element: GHOST_3
 size: BIG
 default-attack: MELEE

@@ -217,7 +217,13 @@ class PlayerBestiaEntitySpawner(
     // A caught bestia keeps the element and the skill power of its species.
     val species = playerBestia.bestia
     add(id, Speed(species.moveSpeed))
-    add(id, Nature(species.element, species.size, species.attackPower, kind = species.kind, weight = species.weight))
+    add(
+      id,
+      Nature(
+        species.element, species.size, species.attackPower, kind = species.kind, weight = species.weight,
+        leavesBlood = species.leavesBlood
+      )
+    )
     // Rendered by the same visual as a wild mob, so it gets the same posture channel: an owned bestia left
     // to REST sleeps, and its owner should be able to see that it is asleep.
     add(id, Animation())

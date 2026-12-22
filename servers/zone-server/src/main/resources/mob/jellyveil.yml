@@ -8,6 +8,8 @@ description: >-
   A see-through jellyfish that washes up after storms. Its threads sting and numb the limbs, so do not wade in
   after a storm.
 kind: AQUATIC
+gore: SLIME
+gore-colour: "#9fc8e6"
 element: WATER_2
 size: MEDIUM
 essence: { group: GARMENT, effect: ELEMENT_VEIL, target: WATER }

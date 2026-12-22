@@ -7,6 +7,7 @@ name: "Rimetusk Ancient"
 description: >-
   A mammoth older than the ice it walks on. It sleeps frozen for years and wakes up hungry.
 kind: BEAST
+gore: FLESH
 element: WATER_4
 size: BIG
 essence: { group: ARMOR, effect: BOSS, target: FROZEN_AGES }

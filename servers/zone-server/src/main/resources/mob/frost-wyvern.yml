@@ -8,6 +8,7 @@ description: >-
   A white wyvern that nests in glacier cracks and breathes freezing wind. It must land to breathe again; that is
   when you strike.
 kind: DRAGON
+gore: FLESH
 element: WATER_4
 size: BIG
 essence: { group: GARMENT, effect: ELEMENT_VEIL, target: WATER }

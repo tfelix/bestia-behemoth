@@ -7,6 +7,7 @@ name: "Boulderkin"
 description: >-
   A walking hill of stone, slow to anger and slower to stop. Wind cuts into its cracks; blades just ring.
 kind: ELEMENTAL
+gore: BRITTLE
 element: EARTH_3
 size: BIG
 essence: { group: SHIELD, effect: STEADFAST, drawback: MOVE_SPEED }

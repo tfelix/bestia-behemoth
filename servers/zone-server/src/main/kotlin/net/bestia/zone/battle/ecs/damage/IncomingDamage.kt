@@ -15,10 +15,11 @@ class IncomingDamage() : Component {
     val amount: Int,
     val sourceEntityId: EntityId,
     val kind: HitKind = HitKind.UNTYPED,
+    val critical: Boolean = false,
   )
 
-  fun add(amount: Int, sourceEntity: EntityId, kind: HitKind = HitKind.UNTYPED) {
-    amounts.add(DamageAmount(amount, sourceEntity, kind))
+  fun add(amount: Int, sourceEntity: EntityId, kind: HitKind = HitKind.UNTYPED, critical: Boolean = false) {
+    amounts.add(DamageAmount(amount, sourceEntity, kind, critical))
   }
 
   fun total(): Int {

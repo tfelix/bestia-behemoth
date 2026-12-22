@@ -8,6 +8,7 @@ description: >-
   A raccoon that balances a leaf on its head and swears it is a disguise. It hoards mushrooms and trinkets in
   hollow logs.
 kind: BEAST
+gore: FLESH
 element: NORMAL
 size: SMALL
 essence: { group: ACCESSORY, effect: QUIET_STEP }

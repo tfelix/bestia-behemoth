@@ -25,7 +25,7 @@ import java.io.File
  * `bestia` table. Today that is which equipment slots and armor types a species has, so the UI can grey
  * out the rest, whether it is a non-combatant, so a click can mean talking rather than swinging, its kind, and
  * what the Bestia Compendium shows: its habitat, its level range, its body size and weight, its loot and whether
- * it is listed at all, what its essence does in a socket, and how it bears the weather.
+ * it is listed at all, what its essence does in a socket, how it bears the weather, and how its body comes apart.
  *
  * Loot names items by identifier, the client by id, so this task also reads `items.yml` to translate. A loot
  * chance stays in the server's fixed point (10000 is 100%).
@@ -85,6 +85,11 @@ abstract class BestiaDbSyncTask : DefaultTask() {
     val habitat: List<String> = emptyList(),
     val compendium: Boolean = true,
     val kind: String,
+    /** How the body comes apart at a violent death: the `GoreStyle` of the same name in the client. */
+    val gore: String,
+    /** `#rrggbb`, or absent for the style's own colour. */
+    @JsonProperty("gore-colour")
+    val goreColour: String? = null,
     @JsonProperty("level-min")
     val levelMin: Int,
     @JsonProperty("level-max")
@@ -191,6 +196,8 @@ abstract class BestiaDbSyncTask : DefaultTask() {
     "name_key" to quoted(mob.nameKey),
     "description_key" to quoted(mob.descriptionKey),
     "kind" to quoted(mob.kind.uppercase()),
+    "gore" to quoted(mob.gore.uppercase()),
+    "gore_colour" to quoted(mob.goreColour.orEmpty()),
     "equip_slots" to maskOf(mob).toString(),
     "armor_types" to armorTypeMaskOf(mob).toString(),
     "non_combatant" to mob.nonCombatant.toString(),

@@ -7,6 +7,7 @@ name: "Pebblit"
 description: >-
   A rock with arms that rolls downhill on purpose. It looks like any other stone until it gets up.
 kind: ELEMENTAL
+gore: BRITTLE
 element: EARTH
 size: SMALL
 essence: { group: TOOL, effect: RICH_SEAM }

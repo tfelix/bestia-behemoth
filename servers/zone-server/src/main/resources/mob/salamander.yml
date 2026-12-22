@@ -8,6 +8,8 @@ description: >-
   A lizard of pure flame that swims through lava. Water hurts it badly; getting close enough to splash it is the
   hard part.
 kind: ELEMENTAL
+gore: FLESH
+gore-colour: "#ff7a1f"
 element: FIRE_4
 size: MEDIUM
 essence: { group: HEADGEAR, effect: WISDOM }

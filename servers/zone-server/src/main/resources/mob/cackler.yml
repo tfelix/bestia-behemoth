@@ -8,6 +8,7 @@ description: >-
   A spotted scavenger whose laugh carries far. Where the cackling starts, something weak is about to die; make
   sure it is not you.
 kind: BEAST
+gore: FLESH
 element: NORMAL
 size: MEDIUM
 essence: { group: WEAPON, effect: LEECH }

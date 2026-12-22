@@ -8,6 +8,8 @@ description: >-
   When enough blobs gather they merge into a quivering queen with a jelly crown. She splits off blobs when hurt,
   so clear the small ones fast.
 kind: FORMLESS
+gore: SLIME
+gore-colour: "#e8559a"
 element: NORMAL_3
 size: BIG
 essence: { group: ARMOR, effect: BOSS, target: ROYAL_JELLY }

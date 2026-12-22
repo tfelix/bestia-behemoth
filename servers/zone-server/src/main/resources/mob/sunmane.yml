@@ -8,6 +8,7 @@ description: >-
   A lion with a mane that glows like dawn, leading its pride over the savanna. Shadow creatures avoid its land,
   and so should you.
 kind: BEAST
+gore: FLESH
 element: HOLY_2
 size: BIG
 essence: { group: WEAPON, effect: ELEMENT_HUNTER, target: SHADOW }

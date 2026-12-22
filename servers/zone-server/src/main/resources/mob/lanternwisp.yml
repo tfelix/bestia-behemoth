@@ -8,6 +8,7 @@ description: >-
   A pale flame that bobs over the marsh at night and leads travellers astray. Plain blows pass through it; magic
   does not.
 kind: FORMLESS
+gore: NONE
 element: GHOST
 size: SMALL
 essence: { group: ACCESSORY, effect: LEARNED_TRICK, target: shadow_cloak }

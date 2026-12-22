@@ -8,6 +8,7 @@ description: >-
   A bird of living flame that rises from fresh lava once in a long while. It is reborn from its ashes, so the
   fight is never quite over.
 kind: BIRD
+gore: NONE
 element: FIRE_4
 size: BIG
 essence: { group: ACCESSORY, effect: BOSS, target: ASHEN_REBIRTH }

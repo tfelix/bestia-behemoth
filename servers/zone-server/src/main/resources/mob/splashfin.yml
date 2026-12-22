@@ -8,6 +8,7 @@ description: >-
   A golden fish that leaps out of the water for no reason anyone can name. On land it only splashes, and it is
   very proud of it.
 kind: AQUATIC
+gore: FLESH
 element: WATER
 size: SMALL
 essence: { group: TOOL, effect: FASTER_BITE }

@@ -7,6 +7,7 @@ name: "Tuskseal"
 description: >-
   A walrus that dozes on ice floes in big groups. Mothers with pups attack anything that comes near.
 kind: AQUATIC
+gore: FLESH
 element: WATER_2
 size: BIG
 essence: { group: ARMOR, effect: HARDY }

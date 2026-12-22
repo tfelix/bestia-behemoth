@@ -35,3 +35,5 @@ comfort_min = -1
 comfort_max = 60
 weather_likes = "CLEAR"
 weather_dislikes = "RAIN,HEAVY_RAIN,THUNDERSTORM,SNOW,BLIZZARD"
+gore = "BRITTLE"
+gore_colour = "#ff5a14"

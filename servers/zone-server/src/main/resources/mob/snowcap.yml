@@ -8,6 +8,8 @@ description: >-
   A snowman that came alive in a blizzard and never thawed. Fire melts its grin off fast, and it knows to keep
   its distance.
 kind: ELEMENTAL
+gore: BRITTLE
+gore-colour: "#e4eef6"
 element: WATER_2
 size: MEDIUM
 essence: { group: ARMOR, effect: ELEMENT_BODY, target: WATER }

@@ -7,6 +7,8 @@ name: "Fallen Seraph"
 description: >-
   An angel the corruption twisted into a mockery of itself. Its halo has turned black, and it hates light.
 kind: DEMON
+gore: FLESH
+gore-colour: "#2a2230"
 element: SHADOW_4
 size: BIG
 essence: { group: HEADGEAR, effect: WISDOM }

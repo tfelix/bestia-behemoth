@@ -8,6 +8,8 @@ description: >-
   A quivering lump of jelly that rolls through grass and dunes. It is harmless unless provoked, and
   leaves sticky jelly behind when it bursts.
 kind: FORMLESS
+gore: SLIME
+gore-colour: "#e8559a"
 size: SMALL
 move-speed: 2.8
 essence: { group: ACCESSORY, effect: TAMER }

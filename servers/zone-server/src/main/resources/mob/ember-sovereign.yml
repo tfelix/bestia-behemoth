@@ -8,6 +8,8 @@ description: >-
   A living mass of magma and slag that rules the deep vents. Where it has passed, the cave walls still glow for
   years.
 kind: ELEMENTAL
+gore: BRITTLE
+gore-colour: "#ff5a14"
 element: FIRE_4
 size: BIG
 essence: { group: SHIELD, effect: BOSS, target: SLAG_SHELL }

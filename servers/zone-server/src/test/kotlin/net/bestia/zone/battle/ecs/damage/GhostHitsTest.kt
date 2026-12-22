@@ -13,7 +13,7 @@ class GhostHitsTest {
     val hits = listOf(
       IncomingDamage.DamageAmount(12, sourceEntityId = 501L, HitKind.physical(HitReach.RANGED, Element.FIRE)),
       IncomingDamage.DamageAmount(0, sourceEntityId = -3L),
-      IncomingDamage.DamageAmount(40_000, sourceEntityId = 502L, HitKind.magic(Element.WATER)),
+      IncomingDamage.DamageAmount(40_000, sourceEntityId = 502L, HitKind.magic(Element.WATER), critical = true),
     )
 
     val received = GhostHits.decode(GhostHits(targetId = 77L, hits).encode())

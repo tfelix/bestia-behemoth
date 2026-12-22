@@ -8,6 +8,8 @@ description: >-
   A farmhand called up for a war that was lost long ago, still in its rotten jerkin. It rises on old
   battlefields when the moon is up and swings whatever it was given.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#d8d0b8"
 element: UNDEAD
 size: MEDIUM
 essence: { group: WEAPON, effect: PRECISION }

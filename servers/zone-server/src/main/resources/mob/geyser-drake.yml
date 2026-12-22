@@ -7,6 +7,7 @@ name: "Geyser Drake"
 description: >-
   A slender drake that sleeps in boiling pools and breathes steam. Its scales stay warm long after it dies.
 kind: DRAGON
+gore: FLESH
 element: WATER_3
 size: MEDIUM
 essence: { group: HEADGEAR, effect: FOCUS }

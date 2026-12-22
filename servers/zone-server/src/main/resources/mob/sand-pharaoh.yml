@@ -7,6 +7,8 @@ name: "Sand Pharaoh"
 description: >-
   A buried king who rises when his tomb is disturbed. His curse follows whoever takes his gold.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#c8b48a"
 element: UNDEAD_4
 size: BIG
 essence: { group: HEADGEAR, effect: BOSS, target: PHARAOHS_CROWN }

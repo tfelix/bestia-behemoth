@@ -118,7 +118,7 @@ class BestiaEntitySpawner(
         id,
         Nature(
           bestia.element, bestia.size, bestia.attackPower, statusImmunitiesOf(bestia),
-          kind = bestia.kind, boss = bestia.boss, weight = bestia.weight
+          kind = bestia.kind, boss = bestia.boss, weight = bestia.weight, leavesBlood = bestia.leavesBlood
         )
       )
       val skills = learnedSkills(bestia, mobLevel)

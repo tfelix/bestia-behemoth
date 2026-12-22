@@ -7,6 +7,7 @@ name: "Bloatfrog"
 description: >-
   A swollen toad with poison sacs in its cheeks. It puffs up before it spits; that is your moment to move.
 kind: AQUATIC
+gore: FLESH
 element: POISON_2
 size: MEDIUM
 essence: { group: HEADGEAR, effect: WISDOM }

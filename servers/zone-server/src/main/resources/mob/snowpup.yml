@@ -8,6 +8,7 @@ description: >-
   A white fox cub that dives head-first into snowdrifts to catch mice. Its fur keeps it warm in deep frost, but
   it pants in summer sun.
 kind: BEAST
+gore: FLESH
 element: WATER
 size: SMALL
 essence: { group: FOOTGEAR, effect: LONG_STRIDE }

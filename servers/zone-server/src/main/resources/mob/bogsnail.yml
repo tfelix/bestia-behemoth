@@ -7,6 +7,8 @@ name: "Bogsnail"
 description: >-
   A slow snail that leaves a toxic slime trail across the peat. Do not walk where the moss glistens.
 kind: AQUATIC
+gore: SLIME
+gore-colour: "#8aa63a"
 element: POISON
 size: SMALL
 essence: { group: ARMOR, effect: ELEMENT_SKIN, target: POISON }

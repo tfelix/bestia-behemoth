@@ -7,6 +7,7 @@ name: "Kelpie"
 description: >-
   A water horse that waits by the shore, calm and saddled. Whoever climbs on is dragged into the lake.
 kind: BEAST
+gore: FLESH
 element: WATER_3
 size: BIG
 essence: { group: FOOTGEAR, effect: DEEP_POOLS }

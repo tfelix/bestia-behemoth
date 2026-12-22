@@ -7,6 +7,7 @@ name: "Stormcaller Roc"
 description: >-
   A huge bird that nests on peaks and calls lightning with its wings. Earth magic grounds it.
 kind: BIRD
+gore: FLESH
 element: WIND_4
 size: BIG
 essence: { group: FOOTGEAR, effect: BOSS, target: STORM_WINGS }

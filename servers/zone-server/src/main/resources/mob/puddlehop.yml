@@ -7,6 +7,7 @@ name: "Puddlehop"
 description: >-
   A round frog whose belly swirl hypnotises flies. It croaks loudest just before rain.
 kind: AQUATIC
+gore: FLESH
 element: WATER
 size: SMALL
 essence: { group: HEADGEAR, effect: CLEAR_MIND, target: CONFUSED }

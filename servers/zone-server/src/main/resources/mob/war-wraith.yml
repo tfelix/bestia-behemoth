@@ -8,6 +8,7 @@ description: >-
   The rage of a whole battle gathered into one shape of smoke and torn banners. It walks the worst fields on
   moonless nights, and the light in its chest is the last thing many soldiers saw.
 kind: UNDEAD
+gore: NONE
 element: GHOST_4
 size: BIG
 essence: { group: GARMENT, effect: ELEMENT_VEIL, target: NORMAL, drawback: MAX_MANA }

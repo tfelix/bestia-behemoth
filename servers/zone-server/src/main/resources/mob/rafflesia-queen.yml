@@ -7,6 +7,8 @@ name: "Rafflesia Queen"
 description: >-
   A giant flower whose stench carries for miles. Its pollen poisons the air around it; fight upwind.
 kind: PLANT
+gore: FLESH
+gore-colour: "#8f2f6b"
 element: POISON_4
 size: BIG
 essence: { group: GARMENT, effect: BOSS, target: STENCH }

@@ -8,6 +8,8 @@ description: >-
   A grey crystal that pushes up through dying ground, slick with something that moves. The land around it rots, and
   more of them sprout at the edge of the rot.
 kind: FORMLESS
+gore: BRITTLE
+gore-colour: "#6f6a78"
 element: POISON_2
 size: MEDIUM
 default-attack: MELEE

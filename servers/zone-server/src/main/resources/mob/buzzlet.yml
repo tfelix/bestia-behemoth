@@ -7,6 +7,8 @@ name: "Buzzlet"
 description: >-
   A fly that swarms around anything that smells of fruit. Alone it is a nuisance; in a cloud it is a problem.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: WIND
 size: SMALL
 essence: { group: ACCESSORY, effect: QUICK_HANDS }

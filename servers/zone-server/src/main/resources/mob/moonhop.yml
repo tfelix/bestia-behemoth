@@ -7,6 +7,7 @@ name: "Moonhop"
 description: >-
   A long-eared hopper that comes out to graze at dusk. Tailors in every start town want its soft pelt.
 kind: BEAST
+gore: FLESH
 element: NORMAL
 size: SMALL
 essence: { group: FOOTGEAR, effect: LONG_STRIDE }

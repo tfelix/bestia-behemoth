@@ -7,6 +7,8 @@ name: "Dune Scarab"
 description: >-
   Rolls balls of dung across the dunes and buries them with rough stones inside. Dig where it digs.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: EARTH
 size: SMALL
 essence: { group: TOOL, effect: DIGGING_SPEED }

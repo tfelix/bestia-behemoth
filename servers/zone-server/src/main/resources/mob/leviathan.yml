@@ -7,6 +7,7 @@ name: "Leviathan"
 description: >-
   A sea dragon as long as an island that surfaces only far out at sea. The waves it makes reach every coast.
 kind: DRAGON
+gore: FLESH
 element: WATER_4
 size: BIG
 essence: { group: SHIELD, effect: BOSS, target: TIDEWALL }

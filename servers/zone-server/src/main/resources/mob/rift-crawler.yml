@@ -7,6 +7,8 @@ name: "Rift Crawler"
 description: >-
   A tangle of limbs from the other side of the Rift. It flickers between worlds; strike when it is solid.
 kind: FORMLESS
+gore: FLESH
+gore-colour: "#7a35c8"
 element: GHOST_4
 size: BIG
 essence: { group: GARMENT, effect: MIST_VEIL, drawback: DEF }

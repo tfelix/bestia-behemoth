@@ -168,6 +168,50 @@ class ReceivedDamageSystemTest {
   }
 
   @Test
+  fun `a wild bestia dies violently by a critical killing blow or by half its maximum HP too much`() {
+    val sut = ReceivedDamageSystem(bestiaOverkill = BestiaOverkill(WorldRulesConfig(tickRate = 20)))
+    val world = testWorld(systems = listOf(sut))
+    val killed = world.wildBestiaTaking(hit(59))
+    val overkilled = world.wildBestiaTaking(hit(60))
+    val killedByCrit = world.wildBestiaTaking(hit(4), hit(6, critical = true))
+    val critBefore = world.wildBestiaTaking(hit(4, critical = true), hit(6))
+
+    world.tick(0f)
+
+    assertFalse(world.getOrThrow(killed, Dead::class).violent)
+    assertTrue(world.getOrThrow(overkilled, Dead::class).violent)
+    assertTrue(world.getOrThrow(killedByCrit, Dead::class).violent)
+    assertFalse(world.getOrThrow(critBefore, Dead::class).violent, "the crit did not kill it")
+  }
+
+  @Test
+  fun `an owned bestia dies violently only when it is lost for good`() {
+    val sut = ReceivedDamageSystem(bestiaOverkill = BestiaOverkill(WorldRulesConfig(tickRate = 20)))
+    val world = testWorld(systems = listOf(sut))
+    val fallen = world.ownedBestiaTaking(damage = 109, current = 10, max = 100)
+    world.getOrThrow(fallen, IncomingDamage::class).add(1, sourceEntity = 99L, critical = true)
+    val lying = world.ownedBestiaTaking(damage = 0, current = 10, max = 100)
+    world.getOrThrow(lying, IncomingDamage::class).add(20, sourceEntity = 99L, critical = true)
+
+    world.tick(0f)
+
+    assertTrue(world.getOrThrow(fallen, Dead::class).violent)
+    assertFalse(world.getOrThrow(lying, Dead::class).violent, "its body stays and has to be whole")
+  }
+
+  private fun hit(amount: Int, critical: Boolean = false): IncomingDamage.DamageAmount {
+    return IncomingDamage.DamageAmount(amount, sourceEntityId = 99L, critical = critical)
+  }
+
+  /** One with 10 of 100 HP left. */
+  private fun World.wildBestiaTaking(vararg hits: IncomingDamage.DamageAmount): EntityId {
+    return createEntity { id ->
+      add(id, Health(current = 10, max = 100))
+      add(id, IncomingDamage().also { it.amounts.addAll(hits) })
+    }
+  }
+
+  @Test
   fun `a bestia that lives through the blow is never overkilled`() {
     val lastStand = object : DamageReactions by DamageReactions.NONE {
       override fun survivesLethalDamage(world: World, targetId: EntityId): Boolean {

@@ -7,6 +7,7 @@ name: "Flamestripe"
 description: >-
   A tiger whose stripes burn like coals. The savanna burns where it hunts, and it waits for prey in the smoke.
 kind: BEAST
+gore: FLESH
 element: FIRE_3
 size: BIG
 essence: { group: WEAPON, effect: BOSS, target: BURNING_STRIPES }

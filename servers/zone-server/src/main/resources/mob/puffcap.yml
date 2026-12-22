@@ -7,6 +7,8 @@ name: "Puffcap"
 description: >-
   A walking mushroom that puffs out spores when hit. Fire makes short work of it, and of the spores too.
 kind: PLANT
+gore: FLESH
+gore-colour: "#b89a6a"
 element: POISON
 size: SMALL
 essence: { group: HEADGEAR, effect: CLEAR_MIND, target: POISON }

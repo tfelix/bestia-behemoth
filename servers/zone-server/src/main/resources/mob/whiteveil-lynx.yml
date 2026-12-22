@@ -7,6 +7,7 @@ description: >-
   A great pale lynx that hunts inside falling snow. Trappers say it walks only in winter, on the dark nights of the
   new moon, when nobody can see it come.
 kind: BEAST
+gore: FLESH
 element: WATER_3
 size: MEDIUM
 default-attack: MELEE

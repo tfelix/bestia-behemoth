@@ -8,6 +8,8 @@ description: >-
   The bones of an ancient dragon, raised by the corruption. It cannot be poisoned or frightened, but it can be
   broken.
 kind: DRAGON
+gore: BRITTLE
+gore-colour: "#d8d0b8"
 element: UNDEAD_4
 size: BIG
 essence: { group: ARMOR, effect: BOSS, target: BONE_LATTICE }

@@ -7,6 +7,7 @@ name: "Tallhorn"
 description: >-
   Grazes in great herds that stamp the plains flat. Harm one calf and the whole herd turns on you.
 kind: BEAST
+gore: FLESH
 element: NORMAL
 size: BIG
 essence: { group: SHIELD, effect: WARD, target: BEAST }

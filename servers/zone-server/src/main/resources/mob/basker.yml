@@ -8,6 +8,7 @@ description: >-
   A lizard that soaks up sun on hot rocks until its scales glow. Hunt it in the cold morning, before it has
   warmed up.
 kind: REPTILE
+gore: FLESH
 element: FIRE_2
 size: MEDIUM
 essence: { group: ARMOR, effect: ELEMENT_BODY, target: FIRE }
