@@ -16043,9 +16043,9 @@ items:
     material: PAPER
     script: CardBoosterScript
     description: |
-      A sealed booster pack of the "First Hunt" Bestiarium set with 15 random cards: one Wellspring, ten Common, three Uncommon and one Rare card. In one booster of eight, the Rare card is Ultra Rare instead.
+      A sealed booster pack of the "First Hunt" Bestiarium set with 9 random cards: one Wellspring, five Common, two Uncommon and one Rare card. In one booster of eight, the Rare card is Ultra Rare instead.
 
-      The chance to find one given card: Wellspring 17 %, Common 8 %, Uncommon 3.5 %, Rare 2 %, Ultra Rare 0.96 %.
+      The chance to find one given card: Wellspring 17 %, Common 4 %, Uncommon 2.4 %, Rare 2 %, Ultra Rare 0.96 %.
 
       Double-click it to open it.
 

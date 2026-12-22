@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Booster/booster_card.gd" id="1_card"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/card_aura.gdshader" id="2_aura"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/card_turn.gdshader" id="3_turn"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/card_foil.gdshader" id="4_foil"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Booster/spark.tres" id="5_spark"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Booster/glint.png" id="6_glint"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aura"]
+resource_local_to_scene = true
+shader = ExtResource("2_aura")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_turn"]
+resource_local_to_scene = true
+shader = ExtResource("3_turn")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_foil"]
+resource_local_to_scene = true
+shader = ExtResource("4_foil")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_twinkle"]
+_data = [Vector2(0, 0), 0.0, 3.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.2, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_gather"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.9)
+
+[node name="BoosterCard" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 180.0
+offset_bottom = 252.0
+script = ExtResource("1_card")
+
+[node name="Aura" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_aura")
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 60
+texture = ExtResource("6_glint")
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(80, 110)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 160)
+initial_velocity_min = 120.0
+initial_velocity_max = 760.0
+damping_min = 120.0
+damping_max = 260.0
+angle_max = 45.0
+scale_amount_min = 0.2
+scale_amount_max = 1.15
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="Trail" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 46
+texture = ExtResource("6_glint")
+lifetime = 0.8
+randomness = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(80, 110)
+direction = Vector2(0, 1)
+spread = 180.0
+gravity = Vector2(0, 90)
+initial_velocity_min = 5.0
+initial_velocity_max = 45.0
+angle_max = 45.0
+scale_amount_min = 0.12
+scale_amount_max = 0.6
+scale_amount_curve = SubResource("Curve_shrink")
+color = Color(1, 0.84, 0.5, 1)
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 40
+texture = ExtResource("5_spark")
+lifetime = 1.9
+randomness = 0.7
+emission_shape = 3
+emission_rect_extents = Vector2(80, 110)
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -45)
+initial_velocity_min = 25.0
+initial_velocity_max = 150.0
+scale_amount_min = 0.12
+scale_amount_max = 0.45
+scale_amount_curve = SubResource("Curve_twinkle")
+
+[node name="Gather" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 110
+texture = ExtResource("5_spark")
+lifetime = 0.75
+randomness = 0.4
+emission_shape = 2
+emission_sphere_radius = 330.0
+gravity = Vector2(0, 0)
+radial_accel_min = -1250.0
+radial_accel_max = -850.0
+tangential_accel_min = 120.0
+tangential_accel_max = 420.0
+scale_amount_min = 0.14
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_gather")
+
+[node name="Turning" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_turn")
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Foil" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_foil")
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Twinkle" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 7
+texture = ExtResource("6_glint")
+lifetime = 1.1
+randomness = 0.8
+emission_shape = 3
+emission_rect_extents = Vector2(80, 110)
+gravity = Vector2(0, 0)
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+angle_max = 45.0
+scale_amount_min = 0.25
+scale_amount_max = 0.95
+scale_amount_curve = SubResource("Curve_twinkle")

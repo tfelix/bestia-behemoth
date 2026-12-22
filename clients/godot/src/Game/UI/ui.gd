@@ -22,6 +22,7 @@ signal inn_window_toggled(is_open: bool)
 ## Before the chat in the scene, so the chat draws over it and stays usable during a match.
 @onready var _card_board: CardBoard = $CardBoard
 @onready var _card_challenges: CardChallenges = $CardChallenges
+@onready var _booster_opening: BoosterOpening = $BoosterOpening
 @onready var _inn_win: WidgetWindow = $InnWin
 @onready var _blackboard_win: WidgetWindow = $BlackboardWin
 @onready var _quest_log_win: WidgetWindow = $QuestLogWin
@@ -359,6 +360,7 @@ func _ready() -> void:
 	_on_inventory_updated(inventory)
 
 	inventory.items_gained.connect(_on_items_gained)
+	_booster_opening.closed.connect(_log_gains)
 
 	# The chat reports a hover and does not word or place anything itself, the same split the map popups use.
 	_chat.item_hovered.connect(_item_info_popup.show_for)
@@ -634,9 +636,16 @@ func _on_map_unavailable() -> void:
 
 ## Said twice on purpose: the banner is for the player who is looking at the world and will not read the
 ## chat, the chat line is the record they can scroll back to and ask what the thing actually was.
+##
+## The cards of a booster are held back until its show is over, and then only go to the chat: the player has just
+## seen every one of them.
 func _on_items_gained(gains: Array) -> void:
-	_obtained_items.show_gains(gains)
+	var told := _booster_opening.claim(gains)
+	_obtained_items.show_gains(told)
+	_log_gains(told)
 
+
+func _log_gains(gains: Array) -> void:
 	for gain in gains:
 		_chat.obtained_line(gain["item"], gain["amount"])
 
