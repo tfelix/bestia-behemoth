@@ -133,18 +133,15 @@ var _travelled: float = 0.0          # metres along _nodes
 var _error: float = 0.0              # outstanding server correction, in metres
 var _is_moving: bool = false
 var _seg: int = 0                    # cursor into _nodes, so _segment_at need not rescan from zero
-var _faced_seg: int = -1
 # Highest index of _nodes whose tile the ground has been told about, see _emit_footfalls. Node 0 is the anchor the
 # walk was joined at, not a step, so it starts there.
 var _footfall_node: int = 0
 
-# Visual facing rotation, held as quaternions rather than as bases. The visual carries a scale of its
-# own - a child townsperson is drawn at 0.72 - and interpolating whole bases drags that scale along:
-# Basis.slerp lerps the row lengths towards the target's, which is a bare looking_at and so always 1.
-# A child therefore grew to adult size over its first few tiles of walking, and every frame of that
-# fed Godot a basis that is not a rotation, which it refuses to read a quaternion out of.
-var _visual_rotation_start: Quaternion = Quaternion.IDENTITY
-var _visual_rotation_target: Quaternion = Quaternion.IDENTITY
+# The way the visual turns to and how fast it is turning, in radians about the vertical axis. The speed carries over
+# when the way changes mid-turn, so a new click bends the turn instead of restarting it.
+var _yaw_target: float = 0.0
+var _yaw_speed: float = 0.0
+var _is_turning: bool = false
 # A walk this client started on its own click, still waiting for the server to confirm it. Empty on every
 # entity but our own, and cleared the moment the server answers. See predict_path.
 var _predicted_path: Array[Vector3] = []
@@ -184,8 +181,6 @@ const _SMOOTHING_TIME: float = 0.06   # seconds for it to fall to a third
 var _awaiting_arrival: bool = false
 var _predicted_destination: Vector3 = Vector3.ZERO
 
-var _visual_rotation_start_time: float = 0.0
-var _visual_rotating: bool = false
 # The pose the walk/idle heuristic last asked for, latched so it is asked for once per change rather than
 # once per frame. Cleared whenever something else takes the pose - a death, or a server posture being
 # dropped - so the heuristic re-asserts rather than staying silent on a stale answer.
@@ -222,8 +217,13 @@ var _frame_time_since_path: float = 0.0
 const _PREDICTION_GRACE_FLOOR_MSEC: int = 600
 # How long after a refusal the server's own way to the click may still arrive.
 const _REFUSAL_GRACE_MSEC: int = 120
-const _ROTATION_DURATION: float = 0.3  # Time to turn the model to face movement direction
+# How quickly a body turns: it is half way round after 1.7 / this and all but there after 4 / this, in seconds.
+const _TURN_RATE: float = 14.0
+# A walking body faces the point it reaches this much later, so it leans into a corner and does not twitch along a
+# diagonal of single tiles. About what the turn itself lags behind.
+const _LOOK_AHEAD_SECONDS: float = 0.18
 const _VISUAL_NODE_NAME = "Visual"
+const _GRASS_MARGIN_METRES := 0.35  # a blade is as wide as this and gives way before the body is on its root
 const _LEVEL_UP_SOUND: AudioStream = preload("res://Manager/AudioManager/audio/fx/level_up.wav")
 const _WARDED_EFFECT_ID: int = 10  # the server's StatusEffectId.WARDED
 const _SPELL_BINDING_GLYPH_EFFECT_ID: int = 18  # the server's SpellBindingGlyphs.GLYPH_VISUAL_ID
@@ -304,12 +304,13 @@ func _process(frame_delta: float) -> void:
 	_update_movement(delta)
 	if was_smoothing:
 		_apply_position()
-	_update_visual_rotation()
+	_update_turn(delta)
 	_update_unanswered_cast()
 	_update_ground_offset(delta)
 	_update_visible_on_held_ground(delta)
 
 	_log_jerk(delta, drawn_before, error_before, ground_before)
+	_brush_grass(drawn_before)
 	_last_drawn = position
 	_jerk_cause = ""
 
@@ -376,18 +377,12 @@ func _update_movement(delta: float) -> void:
 		step = maxf(step, 0.0)
 	_travelled = clampf(_travelled + step, 0.0, total)
 
-	var seg := _segment_at(_travelled)
-	var seg_length := _arc[seg + 1] - _arc[seg]
-	# A zero-length segment is a duplicate waypoint, which the server tolerates too - draw its start.
-	var frac := 0.0 if seg_length <= 0.0 else (_travelled - _arc[seg]) / seg_length
-	_logical_position = _nodes[seg].lerp(_nodes[seg + 1], frac)
+	_logical_position = _point_at(_travelled)
 	_apply_position()
 
-	_emit_footfalls(_nodes.size() - 1 if _travelled >= total else seg)
+	_emit_footfalls(_nodes.size() - 1 if _travelled >= total else _segment_at(_travelled))
 
-	if seg != _faced_seg:
-		_face_direction(_nodes[seg + 1] - _nodes[seg])
-		_faced_seg = seg
+	_face_direction(_point_at(minf(_travelled + _speed * _LOOK_AHEAD_SECONDS, total)) - _logical_position)
 
 	# The leftover correction is deliberately dropped rather than waited for: it is under
 	# _CORRECTION_IGNORE by now, there is no path left to bleed it along, and holding _is_moving true kept
@@ -445,6 +440,14 @@ func _segment_at(distance: float) -> int:
 	return _seg
 
 
+func _point_at(distance: float) -> Vector3:
+	var seg := _segment_at(distance)
+	var seg_length := _arc[seg + 1] - _arc[seg]
+	# A zero-length segment is a duplicate waypoint, which the server tolerates too - draw its start.
+	var frac := 0.0 if seg_length <= 0.0 else (distance - _arc[seg]) / seg_length
+	return _nodes[seg].lerp(_nodes[seg + 1], frac)
+
+
 ## Tells the ground about every tile node the walk has reached since the last call, one footfall each, so it can
 ## wear and take a print. Reads the walk and never changes it.
 ##
@@ -473,6 +476,15 @@ func _report_footfall(node: int) -> void:
 
 	ConnectionManager.chunk_stream.RecordFootfall(
 		entity_id, stepped_from.x, stepped_from.z, stepped_to.x, stepped_to.z, stepped_to.y)
+
+
+## Lets the grass give way to the body, walking or standing.
+func _brush_grass(drawn_before: Vector3) -> void:
+	var visual := get_visual()
+	if not _is_creature or not visible or visual == null or ConnectionManager.chunk_stream == null:
+		return
+
+	ConnectionManager.chunk_stream.BrushGrass(drawn_before, position, visual.ground_radius() + _GRASS_MARGIN_METRES)
 
 
 ## Ground distance between two logical positions, ignoring height - the same measure MoveSystem charges a
@@ -670,41 +682,34 @@ func turn_towards(direction: Vector3) -> void:
 	_face_direction(direction)
 
 
+## Yaw only, so the model does not pitch on sloped segments.
 func _face_direction(direction: Vector3) -> void:
-	# Yaw only, so the model does not pitch on sloped segments.
-	var flat_direction = Vector3(direction.x, 0.0, direction.z)
-	if flat_direction.length_squared() < 0.0001:
+	if Vector2(direction.x, direction.z).length_squared() < 0.0001:
 		return
+	# The model's front is +Z.
+	_yaw_target = atan2(direction.x, direction.z)
+	_is_turning = true
 
-	var visual = get_node_or_null(_VISUAL_NODE_NAME) as Node3D
+
+## A critically damped spring, solved exactly so that a long frame cannot make it overshoot.
+func _update_turn(delta: float) -> void:
+	if not _is_turning:
+		return
+	var visual := get_node_or_null(_VISUAL_NODE_NAME) as Node3D
 	if visual == null:
 		return
 
-	# use_model_front = true since the model's forward axis is +Z, not Godot's default -Z.
-	_visual_rotation_start = visual.quaternion
-	_visual_rotation_target = Basis.looking_at(flat_direction, Vector3.UP, true).get_rotation_quaternion()
-	_visual_rotation_start_time = Time.get_ticks_msec() / 1000.0
-	_visual_rotating = true
-
-
-func _update_visual_rotation() -> void:
-	if not _visual_rotating:
+	var offset := angle_difference(_yaw_target, visual.rotation.y)
+	if absf(offset) < 0.001 and absf(_yaw_speed) < 0.01:
+		visual.rotation.y = _yaw_target
+		_yaw_speed = 0.0
+		_is_turning = false
 		return
 
-	var visual = get_node_or_null(_VISUAL_NODE_NAME) as Node3D
-	if visual == null:
-		_visual_rotating = false
-		return
-
-	var current_time = Time.get_ticks_msec() / 1000.0
-	var progress = (current_time - _visual_rotation_start_time) / _ROTATION_DURATION
-
-	# Node3D.quaternion writes the rotation and leaves the scale alone, which is the whole point.
-	if progress >= 1.0:
-		visual.quaternion = _visual_rotation_target
-		_visual_rotating = false
-	else:
-		visual.quaternion = _visual_rotation_start.slerp(_visual_rotation_target, _ease_out_cubic(progress))
+	var decay := exp(-_TURN_RATE * delta)
+	var push := (_yaw_speed + _TURN_RATE * offset) * delta
+	_yaw_speed = (_yaw_speed - _TURN_RATE * push) * decay
+	visual.rotation.y = _yaw_target + (offset + push) * decay
 
 
 func show_chat(msg: ChatSMSG) -> void:
@@ -1322,7 +1327,6 @@ func _follow_path(waypoints: Array[Vector3], start_offset: float = 0.0) -> void:
 	_know_arc(share * _arc[1] if is_own_step else _arc[1] - (1.0 - share))
 	_travelled = _known_arc if is_own_step and _known_at <= 0.0 else 0.0
 	_error = 0.0
-	_faced_seg = -1
 	_is_moving = _nodes.size() >= 2
 	_is_predicted_walk = false
 	_awaiting_arrival = false
@@ -1338,7 +1342,6 @@ func _stand() -> void:
 	_predicted_path.clear()
 	_travelled = 0.0
 	_error = 0.0
-	_faced_seg = -1
 	_seg = 0
 	_footfall_node = 0
 	_nodes = [_logical_position]
@@ -1442,7 +1445,7 @@ func _bleed() -> void:
 	_bled = true
 
 	var tile := _logical_position.round()
-	ConnectionManager.chunk_stream.RecordDeath(tile.x, tile.z)
+	ConnectionManager.chunk_stream.RecordDeath(tile.x, tile.z, tile.y)
 
 
 ## A posture from the server: a pose no observer could work out for itself - sleep, or an emote. Walk
@@ -1967,9 +1970,3 @@ func _set_driven(driven: bool) -> void:
 	var visual := get_visual()
 	if visual != null:
 		visual.set_pickable(not driven)
-
-
-func _ease_out_cubic(t: float) -> float:
-	# Cubic ease-out function for smooth corrections
-	var f = t - 1.0
-	return f * f * f + 1.0

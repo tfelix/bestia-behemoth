@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BestiaBehemothClient.Game.World.Blood;
 
 namespace BestiaBehemothClient.Game.World
 {
@@ -32,6 +33,9 @@ namespace BestiaBehemothClient.Game.World
 
     /// <summary>A column's cells changed in ways a single cell cannot say; rewrite all of them.</summary>
     void LevelsChanged(ChunkKey column);
+
+    /// <summary>Blood stains came or went, or aged; <see cref="IBloodStainSource"/> says what there is now.</summary>
+    void StainsChanged();
 
     /// <summary>A column is no longer held, so nothing of it may stay drawn.</summary>
     void ColumnDropped(ChunkKey column);
@@ -67,7 +71,7 @@ namespace BestiaBehemothClient.Game.World
   /// server's snapshots; scorch is kept as sent. Nothing is laid before <see cref="SetRules"/>. Godot-free: the
   /// manager supplies the world and the sink.
   /// </remarks>
-  public sealed class ClientGroundMarks : IGroundStampSource
+  public sealed class ClientGroundMarks : IGroundStampSource, IBloodStainSource
   {
     private sealed class Column
     {
@@ -105,6 +109,7 @@ namespace BestiaBehemothClient.Game.World
     private readonly IGroundMarkSink _sink;
     private readonly SurfaceBlockAt _blockAt;
     private readonly Dictionary<ChunkKey, Column> _columns = new();
+    private readonly ClientBloodStains _stains = new();
 
     /// <summary>Reused between calls, so a footfall allocates nothing.</summary>
     private readonly List<CellAmount> _amounts = new();
@@ -130,13 +135,23 @@ namespace BestiaBehemothClient.Game.World
 
     public void SetRules(GroundRules rules) => Rules = rules;
 
-    public void Clear() => _columns.Clear();
+    public void Clear()
+    {
+      _columns.Clear();
+      _stains.Clear();
+      _sink.StainsChanged();
+    }
 
     /// <summary>
     /// Forgets a column that is no longer held.
     /// </summary>
     public void Drop(ChunkKey column)
     {
+      if (_stains.Drop(column))
+      {
+        _sink.StainsChanged();
+      }
+
       if (_columns.Remove(column))
       {
         _sink.ColumnDropped(column);
@@ -187,6 +202,8 @@ namespace BestiaBehemothClient.Game.World
 
       var worn = default(LevelsMerge);
       var bloodied = default(LevelsMerge);
+      var hadBlood = state.Bloodied != null;
+      var bloodSent = false;
 
       foreach (var entry in entries)
       {
@@ -198,6 +215,7 @@ namespace BestiaBehemothClient.Game.World
 
           case GroundLayers.Id.Bloodied:
             bloodied = ReplaceLevels(ref state.Bloodied, entry, Rules?.Blood);
+            bloodSent = true;
             break;
 
           default:
@@ -213,6 +231,11 @@ namespace BestiaBehemothClient.Game.World
 
       Retire(column, state);
       _sink.LevelsChanged(column);
+
+      if (bloodSent)
+      {
+        ReadStains(column, isFirst: !hadBlood);
+      }
 
       return new LayersMerge(worn, bloodied);
     }
@@ -279,7 +302,8 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>Soaks the pool a death leaves into the ground around a tile.</summary>
-    public void Death(long voxelX, long voxelY)
+    /// <param name="nearZ">The voxel height the body stood at.</param>
+    public void Death(long voxelX, long voxelY, int nearZ)
     {
       var now = _world.NowSecond;
       if (Rules == null || now < 0)
@@ -289,6 +313,22 @@ namespace BestiaBehemothClient.Game.World
 
       GroundSpread.Blood(Rules.Blood, voxelX, voxelY, _amounts);
       AddAll(GroundLayers.Id.Bloodied, Rules.Blood, now, requireHeld: true);
+
+      var column = ColumnOf(voxelX, voxelY, out _);
+      if (_world.HoldsColumn(column))
+      {
+        _stains.Spill(column, new BloodStain(voxelX, voxelY, nearZ, now));
+        _sink.StainsChanged();
+      }
+    }
+
+    public void ForEachStain(Action<BloodStain, double> visit)
+    {
+      var now = _world.NowSecond;
+      if (Rules != null && now >= 0)
+      {
+        _stains.ForEach(Rules.Blood, now, visit);
+      }
     }
 
     /// <summary>Drops expired prints and tells the sink about every column whose prints visibly changed.</summary>
@@ -344,6 +384,9 @@ namespace BestiaBehemothClient.Game.World
           _sink.LevelsChanged(key);
         }
       }
+
+      _stains.Age(Rules.Blood, now);
+      _sink.StainsChanged();
     }
 
     public void ForEachStamp(Action<ChunkKey, GroundStamp> visit)
@@ -367,6 +410,40 @@ namespace BestiaBehemothClient.Game.World
         }
       }
     }
+
+    /// <summary>
+    /// Works out the stains of a column from the blood levels just sent, and those beside it again when this is
+    /// the first anybody heard of blood here.
+    /// </summary>
+    private void ReadStains(ChunkKey column, bool isFirst)
+    {
+      var now = _world.NowSecond;
+      if (Rules == null || now < 0)
+      {
+        return;
+      }
+
+      for (var dy = -1; dy <= 1; dy++)
+      {
+        for (var dx = -1; dx <= 1; dx++)
+        {
+          var key = Wrap.Normalise(new ChunkKey(column.X + dx, column.Y + dy, 0));
+          if (isFirst && !key.Equals(column) && _columns.TryGetValue(key, out var beside) && beside.Bloodied != null)
+          {
+            _stains.ForgetGuessesBeside(column, key, _size);
+            _stains.Reconcile(key, _size, Rules.Blood, now, BloodAt);
+          }
+        }
+      }
+
+      _stains.Reconcile(column, _size, Rules.Blood, now, BloodAt);
+      _sink.StainsChanged();
+    }
+
+    private int BloodAt(long voxelX, long voxelY) =>
+      _columns.TryGetValue(ColumnOf(voxelX, voxelY, out var cell), out var state) && state.Bloodied != null
+        ? state.Bloodied[cell]
+        : 0;
 
     private void LayPrint(long entityId, long fromX, long fromY, long toX, long toY)
     {

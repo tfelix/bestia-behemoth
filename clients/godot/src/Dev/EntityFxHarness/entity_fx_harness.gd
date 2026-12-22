@@ -104,7 +104,6 @@ func _spawn_master(at: Vector3) -> EntityFx:
 	look.Name = "Harness"
 	look.HairColor = Color(0.35, 0.2, 0.1)
 	look.SkinColor = Color(0.96, 0.8, 0.68)
-	look.Hair = 1
 	var visual: MasterVisual = MasterVisualScn.instantiate()
 	visual.setup_visual(look)
 	host.add_child(visual)

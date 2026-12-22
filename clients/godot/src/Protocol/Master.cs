@@ -67,23 +67,20 @@ namespace Protocol {
 
   }
   #region Enums
+  /// <summary>
+  /// Each body has its own faces and hairstyles, see BodyType on the zone server.
+  /// </summary>
   public enum BodyType {
     [pbr::OriginalName("BODY_M_1")] BodyM1 = 0,
     [pbr::OriginalName("BODY_F_1")] BodyF1 = 1,
   }
 
-  /// <summary>
-  /// Faces and hairstyles are parts of the client's master_head_parts.glb, in the same order.
-  /// </summary>
   public enum Face {
     [pbr::OriginalName("FACE_1")] _1 = 0,
     [pbr::OriginalName("FACE_2")] _2 = 1,
     [pbr::OriginalName("FACE_3")] _3 = 2,
     [pbr::OriginalName("FACE_4")] _4 = 3,
     [pbr::OriginalName("FACE_5")] _5 = 4,
-    /// <summary>
-    /// FACE_6 to FACE_10 are feminine. Every face goes with every body.
-    /// </summary>
     [pbr::OriginalName("FACE_6")] _6 = 5,
     [pbr::OriginalName("FACE_7")] _7 = 6,
     [pbr::OriginalName("FACE_8")] _8 = 7,
@@ -92,13 +89,13 @@ namespace Protocol {
   }
 
   public enum Hairstyle {
+    /// <summary>
+    /// bald
+    /// </summary>
     [pbr::OriginalName("HAIR_1")] Hair1 = 0,
     [pbr::OriginalName("HAIR_2")] Hair2 = 1,
     [pbr::OriginalName("HAIR_3")] Hair3 = 2,
     [pbr::OriginalName("HAIR_4")] Hair4 = 3,
-    /// <summary>
-    /// bald
-    /// </summary>
     [pbr::OriginalName("HAIR_5")] Hair5 = 4,
   }
 

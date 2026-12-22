@@ -65,6 +65,11 @@ global uniform vec3 weather_wind;
 // error grows with how long the client has been open.
 global uniform vec2 weather_gust_drift;
 
+// Which way the bodies walking through it push the grass, as `GrassBendField` encodes it. The window is the
+// field's centre, how far from it the field holds, and the metres it covers; nought is grass nothing walks in.
+global uniform sampler2D grass_bend : filter_linear, repeat_enable;
+global uniform vec4 grass_bend_window;
+
 // Grass sways in its own vertex shader, which the object overlay cannot follow, so it reads the weather here.
 global uniform float weather_wetness;
 #include "res://Game/World/Shader/weather_snow.gdshaderinc"
@@ -111,6 +116,29 @@ uniform float gust_depth : hint_range(0.0, 1.0) = 0.45;
 // blades rather than as one sheet of cloth.
 uniform float flutter_amount : hint_range(0.0, 1.0) = 0.18;
 uniform float flutter_speed : hint_range(0.0, 20.0) = 4.5;
+
+group_uniforms brushed_aside;
+
+// How far a body pushes a blade's tip out, as a share of the blade's height, and at most in metres: a reed is
+// taller than what walks through it is wide.
+uniform float brush_lean : hint_range(0.0, 1.4) = 1.15;
+uniform float brush_reach : hint_range(0.0, 3.0) = 0.8;
+
+// How much darker a blade pushed over is drawn: it turns its lit side away, which is what shows a wake.
+uniform float brush_shade : hint_range(0.0, 1.0) = 0.3;
+
+group_uniforms worn_and_bloodied;
+
+// The first mark texture again, blended between square metres: worn is G, blood is B. Read only where
+// `burns_with_ground` is set, like the marks below.
+uniform sampler2D ground_marks_soft : filter_linear, repeat_enable, hint_default_transparent;
+
+// The wear at which blades start to shrink, and at which only the shortest stubble is left.
+uniform float worn_from : hint_range(0.0, 1.0) = 0.08;
+uniform float worn_to : hint_range(0.0, 1.0) = 0.6;
+
+// How far blades lie down in blood. Set by `TerrainGrass` from `blood_look.tres`.
+uniform float blood_flatten : hint_range(0.0, 1.0) = 0.7;
 
 group_uniforms;
 
@@ -194,6 +222,32 @@ global uniform float ground_fire_clock;
 // 4.8 s burn (`GroundFireConfig`), so both are done before the scar replaces the fire record.
 global uniform float ground_fire_burn_seconds;
 
+// The push at a plant's root, 1 long for a blade pushed all the way over.
+vec2 brushed_at(vec2 root) {
+	float reach = distance(root, grass_bend_window.xy);
+	if (reach >= grass_bend_window.z) {
+		return vec2(0.0);
+	}
+
+	vec2 stored = textureLod(grass_bend, fract(root / grass_bend_window.w), 0.0).rg;
+
+	return (stored * 255.0 - 128.0) / 127.0 * (1.0 - smoothstep(0.8, 1.0, reach / grass_bend_window.z));
+}
+
+// How far the plant at `root` lies down in blood, away from where it was spilled: the level falls outward.
+vec2 matted_at(vec2 root, float seed) {
+	// A death soaks the ground around the corner of its square metre, and the texture holds the middle.
+	vec2 at = (root + 0.5) / ground_marks_extent;
+	vec2 metre = vec2(1.0 / ground_marks_extent, 0.0);
+
+	vec2 outward = vec2(
+		texture(ground_marks_soft, at - metre.xy).b - texture(ground_marks_soft, at + metre.xy).b,
+		texture(ground_marks_soft, at - metre.yx).b - texture(ground_marks_soft, at + metre.yx).b);
+	float bearing = atan(outward.y, outward.x) + (seed - 0.5) * 2.4;
+
+	return vec2(cos(bearing), sin(bearing)) * blood_flatten * smoothstep(0.08, 0.35, texture(ground_marks_soft, at).b);
+}
+
 varying vec3 worldPos;
 
 // 0 for a plant untouched by fire, 1 for one burnt away.
@@ -211,6 +265,9 @@ varying flat float plant_seed;
 // 0 at the base of a blade and 1 at its tip, whichever way this mesh was unwrapped.
 varying float blade_v;
 
+// How far this plant is pushed over, 0 to 1.
+varying flat float pushed_over;
+
 // How grown this blade is at the reveal front, 0 to 1. Drawn as size, as a dissolve, or as a fade into the ground.
 varying flat float reveal_grow;
 
@@ -221,6 +278,8 @@ void vertex() {
 	alight = 0.0;
 	wither = 0.0;
 	plant_seed = 0.0;
+	float standing = 1.0;
+	vec2 matted = vec2(0.0);
 	if (burns_with_ground) {
 		vec3 p3 = fract(vec3(mod(MODEL_MATRIX[3].xz, 256.0).xyx) * 0.1031);
 		p3 += dot(p3, p3.yzx + 33.33);
@@ -237,6 +296,16 @@ void vertex() {
 		}
 
 		wither = texture(ground_marks_2, cell).r;
+
+		vec4 marks = texture(ground_marks_soft, cell);
+
+		// A path thins out plant by plant and what is left gets shorter, so its edge stays ragged.
+		float worn = smoothstep(worn_from, worn_to, marks.g);
+		standing = (1.0 - 0.75 * worn) * (1.0 - smoothstep(plant_seed, plant_seed + 0.15, worn * 1.15 - 0.1));
+
+		if (marks.b > 0.0) {
+			matted = matted_at(MODEL_MATRIX[3].xz, plant_seed);
+		}
 	}
 
 	// How grown this blade is: nothing at the reveal front, full size a span behind it. The half-instance
@@ -267,7 +336,7 @@ void vertex() {
 	// drop below already guards for. Uniformly, never a squash in y - that would flatten the splayed blades of
 	// a clump into a disc lying on the ground, which from this camera is worse than the pop it would fix.
 	float extra = 1.0 + grass_extra_scale;
-	VERTEX *= grow * (1.0 - smoothstep(0.25, 1.0, burn));
+	VERTEX *= grow * standing * (1.0 - smoothstep(0.25, 1.0, burn));
 	VERTEX *= (1.0 - 0.4 * wither) * (1.0 - smoothstep(0.85, 1.0, wither));
 	VERTEX *= grass_widen_only ? vec3(extra, 1.0, extra) : vec3(extra);
 
@@ -341,6 +410,13 @@ void vertex() {
 	// root instead of tipping like a plank, and a vertex on the ground does not move at all.
 	vec2 offset = above * blade_v * lean * (dir * gust + across * flutter * flutter_amount);
 
+	// A blade held down by a body or by blood no longer follows the wind.
+	vec2 brushed = brushed_at(MODEL_MATRIX[3].xz);
+	brushed = dot(brushed, brushed) > dot(matted, matted) ? brushed : matted;
+	pushed_over = min(length(brushed), 1.0);
+	offset *= 1.0 - pushed_over;
+	offset += blade_v * min(above * brush_lean, brush_reach) * brushed;
+
 	// A wilting plant flops over to a side of its own, whatever the wind does.
 	float flop = plant_seed * TAU;
 	offset += above * blade_v * blade_v * wither * 0.8 * vec2(cos(flop), sin(flop));
@@ -371,6 +447,7 @@ void vertex() {
 void fragment() {
 	vec3 noiseLevel = texture(noise, worldPos.xz / noiseScale).rgb;
 	ALBEDO = mix(color, color2, 1.0 - blade_v) * mix(color, color2, noiseLevel.r);
+	ALBEDO *= 1.0 - brush_shade * pushed_over;
 
 #ifdef GRASS_DISSOLVE
 	// Interleaved gradient noise: a screen-space threshold with no visible pattern, so a half-grown blade shows
@@ -408,6 +485,8 @@ void fragment() {
 	float wet = clamp(weather_wetness, 0.0, 1.0) * (1.0 - snowed);
 	ALBEDO = mix(ALBEDO * mix(1.0, 0.75, wet), snow_colour, snowed);
 	ROUGHNESS = mix(1.0, 0.6, wet * (1.0 - far));
+	// A blade lying down mirrors the whole sky, which greys whatever colour it has.
+	SPECULAR = mix(0.5, 0.2, pushed_over);
 	EMISSION = ember_colour * ember_energy * edge * alight * flicker;
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;

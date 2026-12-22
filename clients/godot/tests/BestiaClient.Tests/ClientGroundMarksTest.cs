@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BestiaBehemothClient.Game.World;
+using BestiaBehemothClient.Game.World.Blood;
 using Xunit;
 
 namespace BestiaBehemothClient.Tests
@@ -47,6 +48,7 @@ namespace BestiaBehemothClient.Tests
       internal readonly List<(ChunkKey Column, int Cell, GroundLayers.Id Layer, int Level)> LevelChanges = new();
       internal readonly List<ChunkKey> LevelsChanged = new();
       internal readonly List<ChunkKey> Dropped = new();
+      internal int StainChanges;
 
       void IGroundMarkSink.StampPressed(ChunkKey column, GroundStamp stamp) => Pressed.Add((column, stamp));
 
@@ -56,6 +58,8 @@ namespace BestiaBehemothClient.Tests
         LevelChanges.Add((column, cellIndex, layer, level));
 
       void IGroundMarkSink.LevelsChanged(ChunkKey column) => LevelsChanged.Add(column);
+
+      void IGroundMarkSink.StainsChanged() => StainChanges++;
 
       void IGroundMarkSink.ColumnDropped(ChunkKey column) => Dropped.Add(column);
     }
@@ -106,7 +110,7 @@ namespace BestiaBehemothClient.Tests
       var (marks, _, sink) = Marked(rules: false);
 
       marks.Footfall(1, -1, 0, 0, 0, 40);
-      marks.Death(5, 5);
+      marks.Death(5, 5, 40);
       var merge = marks.ApplyStamps(Origin, new[] { new GroundStamp(0, 1, 0, 0, 255) });
 
       Assert.Equal(0, merge.Prior);
@@ -387,7 +391,7 @@ namespace BestiaBehemothClient.Tests
     {
       var (marks, _, sink) = Marked();
 
-      marks.Death(10, 10);
+      marks.Death(10, 10, 40);
 
       Assert.Equal(13, sink.LevelChanges.Count);
       Assert.All(sink.LevelChanges, change => Assert.Equal(GroundLayers.Id.Bloodied, change.Layer));
@@ -400,13 +404,55 @@ namespace BestiaBehemothClient.Tests
     }
 
     [Fact]
+    public void ADeathLeavesAStainWhereTheBodyStood()
+    {
+      var (marks, world, sink) = Marked();
+
+      marks.Death(10, 12, 40);
+
+      Assert.Equal(new BloodStain(10, 12, 40, world.NowSecond), Assert.Single(StainsOf(marks)));
+      Assert.Equal(1, sink.StainChanges);
+    }
+
+    [Fact]
+    public void BloodFromTheServerIsAStainWithoutAHeight()
+    {
+      var (marks, _, _) = Marked();
+
+      marks.ApplyLayers(Origin, new[] { GroundLayerEntry.FromLevels(GroundLayers.Id.Bloodied, Levels((330, 220)), 500_000) });
+
+      var stain = Assert.Single(StainsOf(marks));
+      Assert.Equal((10L, 10L), (stain.VoxelX, stain.VoxelY));
+      Assert.Equal(BloodStain.UnknownHeight, stain.NearZ);
+    }
+
+    [Fact]
+    public void StainsGoWithTheirColumn()
+    {
+      var (marks, _, _) = Marked();
+      marks.Death(10, 12, 40);
+
+      marks.Drop(Origin);
+
+      Assert.Empty(StainsOf(marks));
+    }
+
+    private static List<BloodStain> StainsOf(ClientGroundMarks marks)
+    {
+      var stains = new List<BloodStain>();
+      marks.ForEachStain((stain, _) => stains.Add(stain));
+
+      return stains;
+    }
+
+    [Fact]
     public void BloodIsLaidOnlyInColumnsTheClientHolds()
     {
       var (marks, world, sink) = Marked();
       world.Held.Remove(West);
       world.Held.Remove(new ChunkKey(0, -1, 0));
 
-      marks.Death(0, 0);
+      marks.Death(0, 0, 40);
 
       // Of the thirteen cells, only the six with neither coordinate negative are in the held column.
       Assert.Equal(6, sink.LevelChanges.Count);

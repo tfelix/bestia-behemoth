@@ -7,7 +7,7 @@ const _BESTIA_FRAME_MARGIN := 1.25
 @onready var _viewport: SubViewport = %PortraitViewport
 @onready var _camera: Camera3D = $PortraitViewport/PortraitScene/Camera3D
 
-## Framed by hand in the scene for a master; a bestia is framed from its own bounds instead.
+## A master's body says where to stand for its head; a bestia is framed from its own bounds instead.
 @onready var _master_camera_transform: Transform3D = _camera.transform
 
 var _bestia_visual: Node3D = null
@@ -15,7 +15,9 @@ var _bestia_visual: Node3D = null
 
 func apply_visual(msg: MasterVisualComponentSMSG) -> void:
 	_master_visual.setup_visual(msg)
+	_master_camera_transform = _master_visual.portrait_view()
 	if _bestia_visual == null:
+		_camera.transform = _master_camera_transform
 		_render_once()
 
 

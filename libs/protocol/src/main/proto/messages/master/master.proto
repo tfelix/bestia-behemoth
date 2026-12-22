@@ -10,19 +10,18 @@ option java_package = "net.bestia.protocol";
 option java_outer_classname = "MasterProto";
 
 
+// Each body has its own faces and hairstyles, see BodyType on the zone server.
 enum BodyType {
   BODY_M_1 = 0;
   BODY_F_1 = 1;
 }
 
-// Faces and hairstyles are parts of the client's master_head_parts.glb, in the same order.
 enum Face {
   FACE_1 = 0;
   FACE_2 = 1;
   FACE_3 = 2;
   FACE_4 = 3;
   FACE_5 = 4;
-  // FACE_6 to FACE_10 are feminine. Every face goes with every body.
   FACE_6 = 5;
   FACE_7 = 6;
   FACE_8 = 7;
@@ -31,11 +30,11 @@ enum Face {
 }
 
 enum Hairstyle {
-  HAIR_1 = 0;
+  HAIR_1 = 0; // bald
   HAIR_2 = 1;
   HAIR_3 = 2;
   HAIR_4 = 3;
-  HAIR_5 = 4; // bald
+  HAIR_5 = 4;
 }
 
 message Color {

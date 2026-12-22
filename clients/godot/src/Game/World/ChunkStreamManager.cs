@@ -94,6 +94,7 @@ namespace BestiaBehemothClient.Game.World
 
         // The prints are read from the ring itself, so handing it over redraws them.
         value.StampSource = _marks;
+        value.BloodSource = _marks;
 
         foreach (var column in _fire.Columns)
         {
@@ -1378,9 +1379,31 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>
     /// Soaks the pool a death leaves into the ground around a tile. Axes as in <see cref="RecordFootfall"/>.
     /// </summary>
-    public void RecordDeath(float worldX, float worldZ)
+    public void RecordDeath(float worldX, float worldZ, float nearY)
     {
-      _marks.Death(VoxelOf(worldX), VoxelOf(worldZ));
+      _marks.Death(VoxelOf(worldX), VoxelOf(worldZ), (int)VoxelOf(nearY));
+    }
+
+    /// <summary>
+    /// Pushes the grass aside for a body drawn at <paramref name="from"/> last frame and at <paramref name="to"/>
+    /// now. A body in a cave pushes nothing: the meadow over it would show where it walks.
+    /// </summary>
+    public void BrushGrass(Vector3 from, Vector3 to, float radius)
+    {
+      var grass = Renderer?.Grass;
+      if (grass == null || !grass.IsWithinBrushReach(to))
+      {
+        return;
+      }
+
+      const float voxelSize = (float)WorldLayout.VoxelSizeMetres;
+
+      if (!SurfaceProbe.IsCovered(
+            Store, (long)Math.Floor(to.X / voxelSize), (long)Math.Floor(to.Z / voxelSize),
+            (int)Math.Floor(to.Y / voxelSize), WorldLayout.ChunkSize, WorldLayout.ChunkHeight, _wrap))
+      {
+        grass.Brush(from, to, radius);
+      }
     }
 
     /// <summary>The voxel a position in metres falls on, rounded to the nearest like the server's tile.</summary>
@@ -1444,6 +1467,8 @@ namespace BestiaBehemothClient.Game.World
           renderer.WriteGroundMarks(column.X, column.Y, cells);
         }
       }
+
+      public void StainsChanged() => _owner.Renderer?.RefreshBlood();
 
       public void ColumnDropped(ChunkKey column)
       {

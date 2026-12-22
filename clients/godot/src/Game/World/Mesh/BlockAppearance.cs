@@ -159,7 +159,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
       /// </remarks>
       Trodden = 9,
 
-      /// <summary>Spilled where something died. A ground layer, like <see cref="Trodden"/>.</summary>
+      /// <summary>Not drawn: blood is laid as decals by <c>BloodStains</c>. The ordinal stays taken.</summary>
       Bloodied = 10,
 
       /// <summary>

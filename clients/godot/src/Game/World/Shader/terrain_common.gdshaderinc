@@ -51,7 +51,6 @@ const int TERRAIN_SLOT_ROCK = 5;
 const int TERRAIN_SLOT_SNOW = 6;
 const int TERRAIN_SLOT_SCORCHED = 8;
 const int TERRAIN_SLOT_TRODDEN = 9;
-const int TERRAIN_SLOT_BLOODIED = 10;
 const int TERRAIN_SLOT_COBBLESTONE = 11;
 const int TERRAIN_SLOT_CORRUPTED = 12;
 
@@ -254,7 +253,6 @@ uniform float ground_marks_disturb_snow : hint_range(0.0, 1.0) = 0.85;
 // path - visible, and wrong in a way that reads as a bug rather than as unfinished art.
 uniform vec3 mark_scorched_colour : source_color = vec3(0.07, 0.06, 0.06);
 uniform vec3 mark_trodden_colour : source_color = vec3(0.34, 0.26, 0.18);
-uniform vec3 mark_bloodied_colour : source_color = vec3(0.29, 0.05, 0.05);
 uniform vec3 mark_corrupted_colour : source_color = vec3(0.27, 0.25, 0.29);
 
 // The second mark texture, laid out like `ground_marks`. Red is the Withering's rot; the rest is free.
@@ -984,18 +982,19 @@ TerrainSurface terrain_surface(vec4 vertex_colour, vec3 eye) {
 
 	float corrupted = terrain_corruption(v_world_pos.xz);
 
-	float mark_levels[4] = { marks.r, marks.g, marks.b, corrupted };
-	int mark_slots[4] = { TERRAIN_SLOT_SCORCHED, TERRAIN_SLOT_TRODDEN, TERRAIN_SLOT_BLOODIED, TERRAIN_SLOT_CORRUPTED };
-	vec3 mark_colours[4] = { mark_scorched_colour, mark_trodden_colour, mark_bloodied_colour, mark_corrupted_colour };
+	// Blood, the third channel, is not composited: `BloodStains` draws it as decals.
+	float mark_levels[3] = { marks.r, marks.g, corrupted };
+	int mark_slots[3] = { TERRAIN_SLOT_SCORCHED, TERRAIN_SLOT_TRODDEN, TERRAIN_SLOT_CORRUPTED };
+	vec3 mark_colours[3] = { mark_scorched_colour, mark_trodden_colour, mark_corrupted_colour };
 
-	if (max(max(mark_levels[0], mark_levels[1]), max(mark_levels[2], mark_levels[3])) > TERRAIN_WEIGHT_EPSILON) {
+	if (max(max(mark_levels[0], mark_levels[1]), mark_levels[2]) > TERRAIN_WEIGHT_EPSILON) {
 		float remaining = 1.0;
 
 		for (int drawn = 0; drawn < 2; drawn++) {
 			int strongest = -1;
 			float strength = TERRAIN_WEIGHT_EPSILON;
 
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < 3; i++) {
 				if (mark_levels[i] > strength) {
 					strongest = i;
 					strength = mark_levels[i];
