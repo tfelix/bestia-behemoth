@@ -18,7 +18,6 @@ import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.ecs.Dead
@@ -95,9 +94,6 @@ class BrawlerEnduranceScenarios : BestiaNoSocketScenario(autoClientConnect = fal
 
   @Autowired
   private lateinit var sight: LineOfSightService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   private lateinit var client: GameClientMock
 
@@ -254,8 +250,7 @@ class BrawlerEnduranceScenarios : BestiaNoSocketScenario(autoClientConnect = fal
   fun `without a staff Staff Sweep is refused at the button`() {
     client.sendMessage(UnequipItemCMSG(accountId, EquipmentSlot.RIGHT_HAND))
     await { assertEquals(null, worn(EquipmentSlot.RIGHT_HAND)) }
-    val sweep = skillId("M_STAFF_SWEEP")
-    await { assertTrue(world.read { cooldowns.isReady(this, brawler(), sweep) }) }
+    clearCooldowns(brawler())
     client.clearMessages()
 
     cast("M_STAFF_SWEEP")

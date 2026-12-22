@@ -117,6 +117,8 @@ class PriestHolyScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
     client = gameClientFactory.getGameClient(accountId = account.id)
     client.connect(masterId)
+    // The client is shown a hit only on what stands in a chunk it holds, and a neighbour tile can be the next chunk.
+    holdTerrain(client)
   }
 
   /** Every Spring context shares one world and one H2 database, see `PlayerBestiaRespawnScenario`. */

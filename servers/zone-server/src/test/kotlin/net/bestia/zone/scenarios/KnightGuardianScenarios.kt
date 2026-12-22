@@ -26,7 +26,6 @@ import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
@@ -106,9 +105,6 @@ class KnightGuardianScenarios : BestiaNoSocketScenario(autoClientConnect = false
   @Autowired
   private lateinit var statusEffects: StatusEffectService
 
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
-
   private lateinit var client: GameClientMock
 
   private var masterId = 0L
@@ -138,6 +134,8 @@ class KnightGuardianScenarios : BestiaNoSocketScenario(autoClientConnect = false
 
     client = gameClientFactory.getGameClient(accountId = account.id)
     client.connect(masterId)
+    // The client is shown a hit only on what stands in a chunk it holds, and a neighbour tile can be the next chunk.
+    holdTerrain(client)
   }
 
   /** Every Spring context shares one world and one H2 database, see `PlayerBestiaRespawnScenario`. */
@@ -240,8 +238,7 @@ class KnightGuardianScenarios : BestiaNoSocketScenario(autoClientConnect = false
   fun `without a shield Shield Wall is refused at the button`() {
     client.sendMessage(UnequipItemCMSG(accountId, EquipmentSlot.LEFT_HAND))
     await { assertEquals(null, worn(EquipmentSlot.LEFT_HAND)) }
-    val shieldWall = skillId("M_SHIELD_WALL")
-    await { assertTrue(world.read { cooldowns.isReady(this, knight(), shieldWall) }) }
+    clearCooldowns(knight())
     client.clearMessages()
 
     cast("M_SHIELD_WALL")

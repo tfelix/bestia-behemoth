@@ -21,7 +21,6 @@ import net.bestia.zone.battle.mark.MarkedPrey
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -96,9 +95,6 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   @Autowired
   private lateinit var statusEffects: StatusEffectService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   @Autowired
   private lateinit var playerBestiaCreateOperation: PlayerBestiaCreateOperation
@@ -250,7 +246,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     assertNull(worn(EquipmentSlot.RIGHT_HAND), "the spear came off")
 
     repeat(2) { thrown ->
-      awaitReady(javelin)
+      clearCooldowns(hunter())
       client.clearMessages()
       cast("M_JAVELIN", target = blob)
 
@@ -262,7 +258,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
       await { assertEquals(1 - thrown, javelinsInTheBag()) }
     }
 
-    awaitReady(javelin)
+    clearCooldowns(hunter())
     client.clearMessages()
     cast("M_JAVELIN", target = blob)
 
@@ -275,7 +271,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
   fun `with empty hands and nothing to throw Javelin is refused`() {
     client.sendMessage(SetQuiverCMSG(accountId, emptyList()))
     await { assertNull(combat(hunter()).heldWeaponType) }
-    awaitReady(skillId("M_JAVELIN"))
+    clearCooldowns(hunter())
     client.clearMessages()
 
     cast("M_JAVELIN", target = assertNotNull(prey))
@@ -297,10 +293,6 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     val skillId = skillId(identifier)
     world.modify(hunter()) { id -> get(id, Mana::class)!!.apply { max = MANA; current = MANA } }
     client.sendMessage(ActivateSkillCMSG(accountId, skillId, SKILLS.toMap().getValue(identifier), positionOf(hunter()), target))
-  }
-
-  private fun awaitReady(skillId: Long) {
-    await { assertTrue(world.read { cooldowns.isReady(this, hunter(), skillId) }) }
   }
 
   private fun equip(identifier: String, slot: EquipmentSlot) {
