@@ -99,6 +99,16 @@ tasks.named('test') {
 	// test worker with it and reporting the crash against whichever unrelated test happened to be running.
 	// Every master and bestia now keeps the walk data around it resident, so each context holds more.
 	maxHeapSize = '3g'
+
+	// CI runs the suite in parts, one runner each: -PtestPart=cluster, scenarios or rest. Without it, all tests run.
+	def parts = [cluster: 'net.bestia.zone.cluster.*', scenarios: 'net.bestia.zone.scenarios.*']
+	def part = providers.gradleProperty('testPart').orNull
+	if (part == 'rest') {
+		parts.values().each { filter.excludeTestsMatching(it) }
+	} else if (part != null) {
+		if (!parts.containsKey(part)) throw new GradleException("Unknown testPart '$part', use ${parts.keySet()} or rest")
+		filter.includeTestsMatching(parts[part])
+	}
 }
 
 /**

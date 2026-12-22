@@ -16,7 +16,22 @@ permissions:
   contents: read
 
 jobs:
+  # The zone's suite is the long one, so it runs in parts. A test belongs to one by its package, see `testPart` in
+  # servers/zone-server/build.gradle.
   servers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: zone cluster
+            tasks: :zone-server:test -PtestPart=cluster
+          - name: zone scenarios
+            tasks: :zone-server:test -PtestPart=scenarios
+          - name: zone rest
+            tasks: :zone-server:test -PtestPart=rest
+          - name: login, api, bus
+            tasks: :login-server:test :api-server:test :bus:test
+    name: servers (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -30,7 +45,14 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
       - run: ./bestiarium/crates/table/build.sh
       # bus, login and api tests start Valkey and MariaDB with Testcontainers on the runner's Docker.
-      - run: ./gradlew :zone-server:test :login-server:test :api-server:test :bus:test
+      - run: ./gradlew ${{ matrix.tasks }}
+      - name: Keep the test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report ${{ matrix.name }}
+          path: servers/*/build/reports/tests/test
+          retention-days: 7
 
   client:
     runs-on: ubuntu-latest
