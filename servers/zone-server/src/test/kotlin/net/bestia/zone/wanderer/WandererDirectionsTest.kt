@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -79,8 +80,8 @@ class WandererDirectionsTest {
     fixture.runAt(100_000)
     assertEquals(Phase.AWAY, fixture.state().phase)
 
-    assertTrue(sut.place(fixture.company, Destination(WanderRoute.Point(7, 7), null)))
-    assertEquals(WanderRoute.Point(7, 7), fixture.state().positionAt(fixture.now))
+    assertTrue(sut.place(fixture.company, Destination(GroundRoute.Point(7, 7), null)))
+    assertEquals(GroundRoute.Point(7, 7), fixture.state().positionAt(fixture.now))
     assertTrue(fixture.state().stop.isShow)
   }
 
@@ -89,14 +90,14 @@ class WandererDirectionsTest {
     fixture.standIn(fixture.townA)
     sut.setDate(fixture.company, fixture.townB, realNow.plus(Duration.ofDays(1)))
 
-    losses.killed("band", "singer", WanderRoute.Point(12, 0))
-    losses.killed("band", "drummer", WanderRoute.Point(13, 0))
+    losses.killed("band", "singer", GroundRoute.Point(12, 0))
+    losses.killed("band", "drummer", GroundRoute.Point(13, 0))
 
     assertEquals(Phase.BROKEN_UP, fixture.state().phase)
     assertEquals("singer", fixture.state().lostMember)
     assertTrue(fixture.dateRows.isEmpty())
-    verify(exactly = 1) { fixture.news.brokeUp(fixture.company, any(), WanderRoute.Point(12, 0), listOf(1)) }
-    assertFalse(sut.place(fixture.company, Destination(WanderRoute.Point(7, 7), null)))
+    verify(exactly = 1) { fixture.news.brokeUp(fixture.company, any(), GroundRoute.Point(12, 0), listOf(1)) }
+    assertFalse(sut.place(fixture.company, Destination(GroundRoute.Point(7, 7), null)))
     assertFalse(sut.send(fixture.company, Destination(fixture.townB.at, 2)))
   }
 }

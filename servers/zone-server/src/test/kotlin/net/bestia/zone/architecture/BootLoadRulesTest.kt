@@ -42,6 +42,7 @@ class BootLoadRulesTest {
     "boot/StatusEffectImporterBootRunner.kt" to "content import",
     "boot/TradeReservationCleanupBootRunner.kt" to "it frees the trades this node began",
     "boot/WorldBootRunner.kt" to "it starts this node's tick",
+    "boot/WorldBossBootRunner.kt" to "every node reads the world bosses again from the database every few seconds",
     "boot/WorldGenerationBootRunner.kt" to "every node rebuilds the generated world",
     "boot/YmlImporterBootRunner.kt" to "the base class of the content imports",
     "boot/ZoneReadyBootRunner.kt" to "it marks this node ready",
@@ -121,7 +122,6 @@ class BootLoadRulesTest {
     "boot/ScorchBootRunner.kt" to "ground/fire/ScorchRegistry.kt",
     "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
     "boot/WaterBootRunner.kt" to "water/WaterJournal.kt",
-    "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
   )
 
   @Test
@@ -174,7 +174,6 @@ class BootLoadRulesTest {
     "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
     "boot/WaterBootRunner.kt" to "water/WaterJournal.kt",
     "boot/WildSpawnerBootRunner.kt" to "spawn/ecs/WildDens.kt",
-    "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
     "reliquary/ReliquaryBootRunner.kt" to "reliquary/ReliquaryBoxes.kt",
     "settlement/TownBootRunner.kt" to "settlement/CitySigns.kt",
   )

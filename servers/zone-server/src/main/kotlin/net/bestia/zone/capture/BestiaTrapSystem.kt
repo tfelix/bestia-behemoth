@@ -38,11 +38,10 @@ import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.spawn.ecs.DenMember
-import net.bestia.zone.spawn.ecs.Spawner
 import net.bestia.zone.util.EntityId
-import net.bestia.zone.worldboss.FreedWorldBosses
+import net.bestia.zone.worldboss.WorldBossDefeats
 import net.bestia.zone.worldboss.WorldBossFates
-import net.bestia.zone.worldboss.WorldBossLairService
+import net.bestia.zone.worldboss.ecs.WorldBossBody
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component as SpringComponent
 import java.util.Random
@@ -63,9 +62,7 @@ class BestiaTrapSystem(
   private val outMessageProcessor: OutMessageProcessor,
   private val skillIds: SkillIds,
   private val statusEffects: StatusEffectService,
-  private val lairs: WorldBossLairService,
-  private val freedBosses: FreedWorldBosses,
-  private val fates: WorldBossFates,
+  private val bossDefeats: WorldBossDefeats,
   private val catchObservers: List<CatchObserver> = emptyList(),
   private val random: Random = ThreadLocalRandomSource,
 ) : System {
@@ -76,16 +73,13 @@ class BestiaTrapSystem(
 
   override val reads: ComponentClassSet = setOf(
     Position::class, EntityVisual::class, Health::class, CombatStats::class, KnownSkills::class, Persistent::class,
-    Level::class, DenMember::class, EventCreature::class
-  ) + WildBestia.READS + DamageGate.READS + WorldBossFates.READS + FreedWorldBosses.READS + EntityAudience.READS +
+    Level::class, DenMember::class, EventCreature::class, WorldBossBody::class
+  ) + WildBestia.READS + DamageGate.READS + WorldBossFates.READS + EntityAudience.READS +
     catchObservers.flatMap { it.reads }
 
-  /**
-   * [TakenDamage] and [StatusEffects] are written on the creature that broke free, so it turns on the trapper. A
-   * caught lair boss takes its lair's [Spawner] with it.
-   */
+  /** [TakenDamage] and [StatusEffects] are written on the creature that broke free, so it turns on the trapper. */
   override val writes: ComponentClassSet = setOf(
-    BestiaTrap::class, TakenDamage::class, StatusEffects::class, IsStatusValueDirty::class, Spawner::class
+    BestiaTrap::class, TakenDamage::class, StatusEffects::class, IsStatusValueDirty::class
   )
 
   /** Resolved by identifier, because the id in `skills.yml` is content and this is code. */
@@ -157,11 +151,8 @@ class BestiaTrapSystem(
     val level = levelOf(world, s.targetId, bestiaCatalogue.byId(speciesId))
 
     val den = world.get(s.targetId, DenMember::class)?.den
-    val lair = den?.featureId?.takeIf(lairs::isLair)
-    lair?.let { lairs.defeatedByPlayers(world, it, s.trap.ownerAccountId, by = s.trap.trapperEntityId, caught = true) }
-    if (lair == null && freedBosses.isFreed(world, s.targetId)) {
-      fates.defeated(world, speciesId, s.trap.trapperEntityId, caught = true)
-    }
+    val boss = world.get(s.targetId, WorldBossBody::class)
+    boss?.let { bossDefeats.byPlayers(world, it.bossId, s.trap.ownerAccountId, by = s.trap.trapperEntityId, caught = true) }
     reportCatch(world, s, speciesId, level, den?.featureId)
 
     // A den or ambient spawner notices the gap by itself; only the persisted row has to be told.
@@ -172,7 +163,7 @@ class BestiaTrapSystem(
 
     LOG.info { "Master ${s.trap.masterId} caught bestia $speciesId (entity ${s.targetId}) at ${s.at}" }
 
-    val denBringsItBack = den != null && lair == null
+    val denBringsItBack = den != null && boss == null
     events.publishEvent(
       BestiaCapturedEvent(s.trap.ownerAccountId, s.trap.masterId, speciesId, level, s.at, denBringsItBack)
     )

@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
@@ -17,7 +18,7 @@ class CompanyLosses(
 ) {
 
   /** [member] was killed at [at]. From the tick. */
-  fun killed(companyId: String, member: String, at: WanderRoute.Point) {
+  fun killed(companyId: String, member: String, at: GroundRoute.Point) {
     val company = catalogue.company(companyId) ?: return
     val lost = catalogue.character(member) ?: return
     val before = companies.stateOf(companyId)

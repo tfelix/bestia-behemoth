@@ -1,5 +1,7 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.battle.Element
+import net.bestia.zone.battle.Size
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,8 +22,6 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import net.bestia.zone.battle.Element
-import net.bestia.zone.battle.Size
 import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.ecs.level.Level
@@ -141,6 +141,24 @@ class DeathSystemTest {
     world.tick(0f)
 
     assertEquals(listOf(1L to 2L), spilledAt)
+  }
+
+  @Test
+  fun `what a wild boss hunts down leaves nothing to pick up, what a player's boss kills does`() {
+    val world = testWorld()
+    val boss = world.createEntity { eid -> add(eid, Nature(Element.NORMAL, Size.BIG, boss = true)) }
+    val prey = world.deadBestia(owner = null)
+    world.add(prey, TakenDamage().apply { addDamage(boss, 10) })
+
+    sut.update(world, 0f)
+    verify(exactly = 0) { lootSpawner.spawnLoot(any(), any(), any(), any(), any(), any()) }
+
+    world.add(boss, Account(42L))
+    val quarry = world.deadBestia(owner = null)
+    world.add(quarry, TakenDamage().apply { addDamage(boss, 10) })
+
+    sut.update(world, 0f)
+    verify(exactly = 1) { lootSpawner.spawnLoot(any(), any(), any(), any(), any(), any()) }
   }
 
   @Test

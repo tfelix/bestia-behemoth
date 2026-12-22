@@ -7,9 +7,9 @@ import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.prop.PropRemoval
 import net.bestia.zone.prop.WorldObjectResidencyService
-import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
+import net.bestia.zone.worldboss.FreedWorldBosses
 import net.bestia.zone.worldboss.WorldBossFates
 import net.bestia.zone.worldboss.WorldTremors
 import net.bestia.zone.worldevent.creature.EventOrderHandler
@@ -25,7 +25,7 @@ class OldSealBreaking(
   private val seals: OldSeals,
   private val residency: WorldObjectResidencyService,
   private val removal: PropRemoval,
-  private val spawner: BestiaEntitySpawner,
+  private val freed: FreedWorldBosses,
   private val shattering: SealStoneShattering,
   private val worldService: WorldService,
   private val tremors: WorldTremors,
@@ -52,7 +52,7 @@ class OldSealBreaking(
       return
     }
     removal.removedUnseen(crystal.propId, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD)
-    spawner.spawnMob(world, crystal.bossId, crystal.at, persistent = true)
+    freed.free(crystal.bossId, crystal.at)
     tremors.feel(world, crystal.at)
     fates.freed(crystal.bossId)
   }

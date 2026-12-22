@@ -14,6 +14,8 @@ import net.bestia.zone.world.settlement.SettlementFates
 import net.bestia.zone.world.settlement.SettlementSite
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.stereotype.Service
+import java.time.Clock
+import java.time.Instant
 
 /**
  * Decides when a settlement has fallen: when every one of its buildings is destroyed, whatever destroyed them.
@@ -30,6 +32,7 @@ class SettlementFateService(
   private val worldService: WorldService,
   /** Null on a node that is alone. */
   private val news: NodeNews? = null,
+  private val clock: Clock = Clock.systemUTC(),
 ) : SettlementFates, NewsListener<SettlementFateService.Fell> {
 
   data class Fell(val settlement: Int)
@@ -91,13 +94,40 @@ class SettlementFateService(
       if (resident != null) {
         removal.removed(world, resident, PropRemoval.Cause.GONE_FOR_GOOD)
       } else {
-        val kind = StaticEntityKind.of(PropKind.BUILDING, blighted = false, large = false, building.function.ordinal)
-        removal.removedUnseen(building.propId, kind, PropRemoval.Cause.GONE_FOR_GOOD)
+        removal.removedUnseen(building.propId, kindOf(building), PropRemoval.Cause.GONE_FOR_GOOD)
       }
       razed++
     }
 
     return razed
+  }
+
+  /** Every building of [settlement] that can be knocked down, standing or not. */
+  fun housesOf(settlement: Int): List<SettlementSite.Building> {
+    return sites.siteOf(settlement)?.let(::propsOf).orEmpty()
+  }
+
+  fun isStanding(propId: Long): Boolean {
+    val entry = divergence.of(propId) ?: return true
+
+    return entry.resumeAt?.isAfter(clock.instant()) == false
+  }
+
+  /**
+   * Brings the building [propId] of [settlement] down until its people have built it up again at [rebuiltAt]. Does
+   * nothing to one that does not stand. On the tick.
+   *
+   * It never makes the settlement fall: only a building that is gone for good counts towards that.
+   */
+  fun wreck(world: World, settlement: Int, propId: Long, rebuiltAt: Instant) {
+    val building = sites.siteOf(settlement)?.buildingOf(propId) ?: return
+    if (!isStanding(propId)) return
+
+    removal.wrecked(world, propId, kindOf(building), residentEntityOf(world, propId), rebuiltAt)
+  }
+
+  private fun kindOf(building: SettlementSite.Building): StaticEntityKind {
+    return StaticEntityKind.of(PropKind.BUILDING, blighted = false, large = false, building.function.ordinal)
   }
 
   private fun onDepleted(propId: Long, entry: DivergenceEntry) {

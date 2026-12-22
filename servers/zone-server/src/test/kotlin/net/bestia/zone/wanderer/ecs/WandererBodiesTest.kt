@@ -7,7 +7,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
-import net.bestia.zone.wanderer.WanderRoute
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.wanderer.WandererCharacter
 import net.bestia.zone.wanderer.WandererConfig
 import net.bestia.zone.wanderer.WandererFixture
@@ -91,7 +91,7 @@ class WandererBodiesTest {
     val player = player(50)
     sut.update(world, STEP)
     world.destroy(bodies().getValue("singer"))
-    fixture.companies.brokeUp("band", "singer", WanderRoute.Point(0, 0))
+    fixture.companies.brokeUp("band", "singer", GroundRoute.Point(0, 0))
 
     repeat(3) { sut.update(world, STEP) }
     assertEquals(setOf("drummer"), bodies().keys)

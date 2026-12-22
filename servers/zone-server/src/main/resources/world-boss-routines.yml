@@ -1,0 +1,59 @@
+# What each world boss does with its day, whether or not anybody is near. Hours are Bestia hours, and each entry
+# lasts until the next one begins. A boss heals only while it rests in its lair, so every day needs a REST.
+#
+# territory-metres: how far from its lair it patrols and hunts.
+# along-shore:      it patrols the coast instead of open country.
+# raids:            every how many Bestia days it marches on the nearest town, and how many buildings it wrecks there.
+bosses:
+  - species: behemoth
+    territory-metres: 1000
+    day:
+      - { from: 5, does: PATROL }
+      - { from: 12, does: HUNT }
+      - { from: 16, does: FEED }
+      - { from: 18, does: PATROL }
+      - { from: 21, does: REST }
+    raids: { min-days: 4, max-days: 7, buildings: 5 }
+
+  - species: leviathan
+    territory-metres: 800
+    along-shore: true
+    day:
+      - { from: 0, does: REST }
+      - { from: 4, does: PATROL }
+      - { from: 9, does: HUNT }
+      - { from: 13, does: FEED }
+      - { from: 15, does: REST }
+      - { from: 20, does: PATROL }
+    raids: { min-days: 6, max-days: 10, buildings: 4 }
+
+  - species: mire_mother
+    territory-metres: 400
+    day:
+      - { from: 5, does: PATROL }
+      - { from: 8, does: REST }
+      - { from: 13, does: HUNT }
+      - { from: 17, does: FEED }
+      - { from: 19, does: PATROL }
+      - { from: 22, does: REST }
+    raids: { min-days: 8, max-days: 12, buildings: 3 }
+
+  # The dead do not eat, so it never feeds.
+  - species: ossuary_wyrm
+    territory-metres: 700
+    day:
+      - { from: 3, does: PATROL }
+      - { from: 6, does: REST }
+      - { from: 20, does: PATROL }
+      - { from: 23, does: HUNT }
+    raids: { min-days: 6, max-days: 10, buildings: 4 }
+
+  - species: ember_sovereign
+    territory-metres: 700
+    day:
+      - { from: 2, does: FEED }
+      - { from: 4, does: PATROL }
+      - { from: 6, does: REST }
+      - { from: 19, does: PATROL }
+      - { from: 22, does: HUNT }
+    raids: { min-days: 5, max-days: 9, buildings: 4 }

@@ -2,52 +2,58 @@ package net.bestia.zone.worldboss
 
 import io.mockk.every
 import io.mockk.mockk
-import net.bestia.zone.ecs.core.testWorld
-import net.bestia.zone.entity.ecs.EntityVisual
-import net.bestia.zone.entity.ecs.VisualKind
-import net.bestia.zone.identity.ecs.Account
-import net.bestia.zone.movement.ecs.Position
-import net.bestia.zone.spawn.ecs.DenIdentity
-import net.bestia.zone.spawn.ecs.DenMember
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.navigation.route.GroundRoute.Point
+import net.bestia.zone.worldboss.WorldBossFixture.Companion.HOUR
+import net.bestia.zone.worldboss.WorldBossFixture.Companion.SPECIES
 import org.junit.jupiter.api.Test
+import java.time.Instant
+import kotlin.random.Random
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FreedWorldBossesTest {
 
+  private val fixture = WorldBossFixture()
   private val monsters = mockk<WorldBossMonsters> {
     every { monsterOf(any()) } returns null
-    every { monsterOf(WYRM_SPECIES) } returns 2
+    every { monsterOf(SPECIES) } returns 2
   }
-  private val freed = FreedWorldBosses(monsters)
-  private val world = testWorld()
+  private val freed = FreedWorldBosses(monsters, fixture.bosses, fixture.routines, fixture.clock, Random(1))
 
-  private fun boss(species: Long = WYRM_SPECIES) = world.createEntity { id ->
-    add(id, EntityVisual(VisualKind.BESTIA, species))
-    add(id, Position(10, 20, 3))
+  @Test
+  fun `a boss whose seal broke makes its lair there and stands on the board under its own id`() {
+    freed.free(SPECIES, Vec3L(10, 20, 3))
+
+    assertEquals(listOf(FreedWorldBosses.Standing(BOARD_ID, SPECIES, Point(10, 20))), freed.standing())
+    assertEquals(Point(10, 20), fixture.rows.getValue(BOARD_ID).let { Point(it.lairX, it.lairY, it.lairZ) })
   }
 
   @Test
-  fun `a world boss nobody owns and no den holds walks free`() {
-    val wyrm = boss()
+  fun `it stays at the broken seal for a while before its days begin`() {
+    fixture.now = 8 * HOUR
+    freed.free(SPECIES, Vec3L(10, 20, 3))
 
-    assertTrue(freed.isFreed(world, wyrm))
-    assertEquals(listOf(FreedWorldBosses.Standing(-3, WYRM_SPECIES, net.bestia.zone.geometry.Vec3L(10, 20, 3))), freed.standing(world))
+    fixture.liveUntil(9.4)
+    assertEquals(Point(10, 20), freed.standing().single().at)
+
+    fixture.liveUntil(11.0)
+    assertEquals(WorldBossFixture.PATROL_SPOT, freed.standing().single().at)
   }
 
   @Test
-  fun `a boss in its lair, a caught one and a plain beast are not freed bosses`() {
-    val inLair = boss().also { world.add(it, DenMember(DenIdentity(5, 1, 1))) }
-    val caught = boss().also { world.add(it, Account(8)) }
-    val wolf = boss(species = 3)
+  fun `a boss in its lair, a defeated one and a plain beast are not freed bosses`() {
+    fixture.planner.runAt(0)
+    freed.free(SPECIES, Vec3L(10, 20, 3))
+    fixture.bosses.change(BOARD_ID) { it.defeated(by = 8, Instant.EPOCH) }
+    freed.free(3, Vec3L(1, 1, 1))
 
-    assertFalse(freed.isFreed(world, inLair))
-    assertFalse(freed.isFreed(world, caught))
-    assertFalse(freed.isFreed(world, wolf))
+    assertTrue(freed.standing().isEmpty())
+    assertNull(freed.boardIdOf(3))
   }
 
   private companion object {
-    const val WYRM_SPECIES = 70L
+    const val BOARD_ID = -3L
   }
 }

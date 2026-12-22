@@ -587,6 +587,15 @@ wanderers:
   time-zone: Europe/Berlin
 
 # How often the World Event Director may start an event in a province. Events themselves are in world_events.yml.
+# What each boss does with its day is in `world-boss-routines.yml`.
+world-bosses:
+  # How near a player must be for a boss to have a body. Its day goes on without one.
+  activation-radius-tiles: 240
+  # The farthest town a boss marches on, in a straight line from where it sets out.
+  raid-reach-metres: 20000
+  # Real hours until the houses a boss wrecked stand again.
+  rebuilt-after-hours: 72
+
 world-events:
   enabled: true
   # A province's budget grows by this each Bestia day, up to the cap. An event costs 1 (small) to 5 (big).

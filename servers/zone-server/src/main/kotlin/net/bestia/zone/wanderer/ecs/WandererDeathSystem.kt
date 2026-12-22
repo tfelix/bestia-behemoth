@@ -14,7 +14,7 @@ import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.spawn.ecs.DeathSystem
 import net.bestia.zone.wanderer.CompanyLosses
-import net.bestia.zone.wanderer.WanderRoute
+import net.bestia.zone.navigation.route.GroundRoute
 import org.springframework.stereotype.Component
 
 /**
@@ -44,7 +44,7 @@ class WandererDeathSystem(
 
       val wanderer = get<Wanderer>()
       val at = get<Position>()
-      losses.killed(wanderer.companyId, wanderer.characterId, WanderRoute.Point(at.x, at.y))
+      losses.killed(wanderer.companyId, wanderer.characterId, GroundRoute.Point(at.x, at.y))
 
       val killerAccount = damage.topAccount(world) ?: return@each
       val killer = masters.masterEntityOrGhostOf(world, killerAccount) ?: return@each

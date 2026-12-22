@@ -16,7 +16,6 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.place.ecs.ProvinceService
 import net.bestia.zone.prop.PropRemoval
 import net.bestia.zone.prop.WorldObjectResidencyService
-import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
@@ -35,6 +34,7 @@ import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.world.time.BestiaDateTime
+import net.bestia.zone.worldboss.FreedWorldBosses
 import net.bestia.zone.worldevent.ProvinceSignals
 import net.bestia.zone.worldevent.contract.ContributionLedger
 import net.bestia.zone.worldevent.persistence.StoredSealStone
@@ -71,7 +71,7 @@ class OldSealEventTest {
 
   private val residency = mockk<WorldObjectResidencyService>(relaxed = true) { every { entitiesIn(any(), any()) } returns LongArray(0) }
   private val removal = mockk<PropRemoval>(relaxed = true)
-  private val spawner = mockk<BestiaEntitySpawner>(relaxed = true)
+  private val freed = mockk<FreedWorldBosses>(relaxed = true)
   private val stones = mockk<SealStones>(relaxed = true)
   private val mana = mockk<ManaConcentrationService>(relaxed = true)
   private val rumours = mockk<RumourService>(relaxed = true)
@@ -92,7 +92,7 @@ class OldSealEventTest {
   private val sut = OldSealEvent(
     seals, cracking, provinces, tiers, clock,
     OldSealBreaking(
-      seals, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService), worldService,
+      seals, residency, removal, freed, SealStoneShattering(residency, stones, mana, worldService), worldService,
       mockk(relaxed = true), fates,
     ),
     rumours, worldService, view,
@@ -147,7 +147,7 @@ class OldSealEventTest {
     sut.isOver(instance)
 
     verify { removal.removedUnseen(999, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD) }
-    verify { spawner.spawnMob(world, 101, crystal.at, persistent = true) }
+    verify { freed.free(101, crystal.at) }
     verify { fates.freed(101) }
   }
 
@@ -202,7 +202,7 @@ class OldSealEventTest {
     sut.isOver(instance)
 
     assertTrue(world.has(prop, Dead::class))
-    verify(exactly = 0) { spawner.spawnMob(any(), any<Long>(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { freed.free(any(), any()) }
   }
 
   private fun started(): WorldEventInstance {

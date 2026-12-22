@@ -10,7 +10,7 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.wanderer.Companies
 import net.bestia.zone.wanderer.CompanyState
-import net.bestia.zone.wanderer.WanderRoute
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.wanderer.WandererCatalogue
 import net.bestia.zone.wanderer.WandererConfig
 import net.bestia.zone.wanderer.WandererDirections
@@ -166,7 +166,7 @@ class WandererChatCommand(
     val at = world.read {
       get(connectionInfoService.getActiveEntityId(playerId), Position::class)?.toVec3L()
     } ?: return null
-    val point = WanderRoute.Point(at.x, at.y)
+    val point = GroundRoute.Point(at.x, at.y)
 
     return Destination(point, towns.covering(point)?.index)
   }

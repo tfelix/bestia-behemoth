@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer.persistence
 
+import net.bestia.zone.navigation.route.GroundRoute
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -43,7 +44,7 @@ class StoredCompany(
   @Column(name = "until_second", nullable = false)
   var untilSecond: Long = 0,
 
-  /** The way it walks while [Phase.TRAVELLING], as `WanderRoute.encode` writes it; empty otherwise. */
+  /** The way it walks while [Phase.TRAVELLING], as `GroundRoute.encode` writes it; empty otherwise. */
   @Column(columnDefinition = "MEDIUMTEXT", nullable = false)
   var route: String = "",
 

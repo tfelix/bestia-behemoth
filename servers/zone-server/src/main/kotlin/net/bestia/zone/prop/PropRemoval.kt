@@ -10,8 +10,10 @@ import net.bestia.zone.entity.ecs.StaticSync
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.prop.persistence.DivergenceState
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Instant
 
 /**
  * What a generated prop leaves behind when it is removed, whatever removed it.
@@ -58,6 +60,12 @@ class PropRemoval(
   /** As [removed], for a prop whose column nobody holds. What it leaves appears when the column next loads. */
   fun removedUnseen(propId: Long, kind: StaticEntityKind, cause: Cause) {
     record(propId, kind, cause)
+  }
+
+  /** Takes the building [propId] away until [rebuiltAt]. [resident] is its entity, or null when nobody holds its column. */
+  fun wrecked(world: World, propId: Long, kind: StaticEntityKind, resident: EntityId?, rebuiltAt: Instant) {
+    divergence.recordDepletion(propId, kind, rebuiltAt)
+    resident?.let { residency.remove(world, it) }
   }
 
   /** @return what now stands at the prop's place, or null for nothing */

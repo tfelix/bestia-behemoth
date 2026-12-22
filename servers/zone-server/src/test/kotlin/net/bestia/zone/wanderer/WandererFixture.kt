@@ -1,5 +1,7 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoutes
+import net.bestia.zone.navigation.route.GroundRoute
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.civ.SettlementTier
@@ -30,9 +32,9 @@ class WandererFixture {
     every { character(any()) } answers { character(firstArg(), mortal = true) }
   }
 
-  val townA = WandererTowns.Town(1, WanderRoute.Point(0, 0), SettlementTier.TOWN, 200.0)
-  val townB = WandererTowns.Town(2, WanderRoute.Point(10_000, 0), SettlementTier.TOWN, 200.0)
-  val village = WandererTowns.Town(3, WanderRoute.Point(5_000, 0), SettlementTier.VILLAGE, 80.0)
+  val townA = WandererTowns.Town(1, GroundRoute.Point(0, 0), SettlementTier.TOWN, 200.0)
+  val townB = WandererTowns.Town(2, GroundRoute.Point(10_000, 0), SettlementTier.TOWN, 200.0)
+  val village = WandererTowns.Town(3, GroundRoute.Point(5_000, 0), SettlementTier.VILLAGE, 80.0)
   val fallen = HashSet<Int>()
   val towns = mockk<WandererTowns> {
     every { standing() } answers { listOf(townA, townB, village).filter { it.index !in fallen } }
@@ -40,8 +42,8 @@ class WandererFixture {
     every { covering(any()) } returns null
     every { nameOf(any()) } answers { "Town ${firstArg<Int>()}" }
   }
-  val roads = mockk<WandererRoads> {
-    every { between(any(), any()) } answers { WanderRoute(listOf(firstArg(), secondArg())) }
+  val roads = mockk<GroundRoutes> {
+    every { between(any(), any()) } answers { GroundRoute(listOf(firstArg(), secondArg())) }
   }
   val news = mockk<WandererNews>(relaxed = true)
 

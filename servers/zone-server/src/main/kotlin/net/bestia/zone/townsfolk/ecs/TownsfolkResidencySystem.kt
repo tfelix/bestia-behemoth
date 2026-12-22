@@ -19,6 +19,7 @@ import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.settlement.SettlementSiteIndex
+import net.bestia.zone.worldboss.ecs.WorldBossBodies
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
@@ -57,7 +58,7 @@ class TownsfolkResidencySystem(
   private val distant: DistantAnchors = DistantAnchors(),
 ) : System {
   override val phase = Phase.SPAWN
-  override val after = setOf(AmbientSpawnerSystem::class)
+  override val after = setOf(AmbientSpawnerSystem::class, WorldBossBodies::class)
 
   /** The ambient layer's period, for its reason, and a tick later. */
   override val schedule: Schedule = Schedule.EverySeconds(0.25f, offsetSeconds = 0.1f)

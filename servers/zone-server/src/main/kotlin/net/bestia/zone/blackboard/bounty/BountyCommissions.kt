@@ -76,11 +76,9 @@ class BountyCommissions(
   data class KnownLair(val featureId: Long, val speciesId: Long, val x: Long, val y: Long)
 
   fun knownLairs(masterId: Long): List<KnownLair> {
-    val (inLairs, free) = world.read {
-      lairs.lairs.filterNot { lairs.isSlain(it.identity.featureId) } to freedBosses.standing(this)
-    }
+    val inLairs = lairs.lairs.filterNot { lairs.isSlain(it.identity.featureId) }
     val known = inLairs.map { KnownLair(it.identity.featureId, it.bestiaId, it.position.x, it.position.y) } +
-      free.map { KnownLair(it.boardId, it.speciesId, it.at.x, it.at.y) }
+      freedBosses.standing().map { KnownLair(it.boardId, it.speciesId, it.at.x, it.at.y) }
 
     return known.filter { compendium.hasSeen(masterId, it.speciesId) }
   }

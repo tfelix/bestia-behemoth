@@ -1,10 +1,6 @@
 package net.bestia.zone.worldboss
 
-import net.bestia.zone.cluster.CellLoader
 import net.bestia.zone.geometry.UndividedGround
-import net.bestia.zone.geometry.CellSet
-import net.bestia.zone.persistence.Rehydration
-import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.coast.CoastChannels
 import net.bestia.worldgen.coast.ShoreKind
@@ -17,141 +13,72 @@ import net.bestia.worldgen.vector.MarkerFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.ai.ecs.Leash
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.spawn.ecs.DenIdentity
-import net.bestia.zone.spawn.ecs.Spawner
-import net.bestia.zone.spawn.ecs.SpawnerCellIndex
-import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkCoords
-import net.bestia.zone.worldboss.persistence.SlainWorldBoss
-import net.bestia.zone.worldboss.persistence.SlainWorldBossRepository
+import net.bestia.zone.worldboss.agenda.BossRoutines
+import net.bestia.zone.worldboss.agenda.CaveWays
 import org.springframework.stereotype.Service
-import java.time.Instant
 
-/**
- * The world bosses that live in a lair today: one den each, holding the boss alone.
- *
- * A lair boss that players kill or catch is gone for the rest of the world. Any other death, like a fall or the
- * cold, lets the den bring it back after [RESPAWN_SECONDS].
- *
- * Tick thread only after boot, like `WorldObjectDivergenceRegistry`.
- */
+/** Where the world bosses that live in a lair today have it. What each of them does is in [WorldBosses]. */
 @Service
 class WorldBossLairService(
   private val worldService: WorldService,
   private val bestiaCatalogue: BestiaCatalogue,
-  private val cellIndex: SpawnerCellIndex,
-  private val repository: SlainWorldBossRepository,
-  private val asyncJobExecutor: AsyncJobExecutor,
-  private val fates: WorldBossFates,
-  private val ownedCells: OwnedCells,
-) : CellLoader, UndividedGround {
+  private val routines: BossRoutines,
+  private val bosses: WorldBosses,
+) : UndividedGround {
 
+  /**
+   * @property monster index into `Chronicle.monsters`
+   * @property wayOut from the lair to the open, for a lair in a cave; null for one under the sky
+   */
   data class Lair(
     val identity: DenIdentity,
     val bestiaId: Long,
-    /** Index into `Chronicle.monsters`. */
     val monster: Int,
     val position: Vec3L,
-  )
+    val wayOut: GroundRoute? = null,
+  ) {
+
+    /** Where the boss steps into the open, the middle of its territory. */
+    val gate: GroundRoute.Point
+      get() {
+        return wayOut?.points?.last() ?: GroundRoute.Point(position.x, position.y)
+      }
+
+    /** The lair as a point of a way: only one in a cave has a height of its own. */
+    val spot: GroundRoute.Point
+      get() {
+        return GroundRoute.Point(position.x, position.y, position.z.takeIf { wayOut != null })
+      }
+  }
 
   val lairs: List<Lair> by lazy { resolve() }
 
-  /** A fight with a boss must not cross to another node. */
+  /** The routine of a boss must not cross to another node, nor a fight at the edge of its territory. */
   override fun grounds(): List<UndividedGround.Ground> {
     val metres = worldService.config.voxelSize
 
-    return lairs.map { UndividedGround.Ground(it.position.x * metres, it.position.y * metres, FIGHT_RADIUS_METRES) }
-  }
-
-  private val denByLair = HashMap<Long, EntityId>()
-
-  private val slain = HashSet<Long>()
-
-  fun isLair(featureId: Long): Boolean = featureId in denByLair
-
-  /** Tick thread only, like the rest of this. */
-  fun isSlain(featureId: Long): Boolean = featureId in slain
-
-  /** Boot only. Places a dormant den at every lair whose boss players have not killed. */
-  fun placeDens(world: World) {
-    loadSlain()
-    read(ownedCells.current()).into(world)
-
-    LOG.info { "World bosses: ${lairs.size} lair(s), ${slain.size} slain by players, ${denByLair.size} den(s) placed" }
-  }
-
-  /** Which bosses are slain is known from the boot on, see [defeatedByPlayers]. */
-  override fun read(cells: CellSet): Rehydration {
-    val here = lairs.filter { ownedCells.owns(it.position, cells) }
-
-    return Rehydration { world -> place(world, here) }
-  }
-
-  private fun place(world: World, here: List<Lair>) {
-    for (lair in here) {
-      if (lair.identity.featureId in slain) continue
-
-      val den = world.createEntity { id ->
-        add(
-          id,
-          Spawner(
-            identity = lair.identity,
-            bestiaId = lair.bestiaId,
-            maxSpawnCount = 1,
-            position = lair.position,
-            range = 1,
-            respawnSeconds = RESPAWN_SECONDS,
-          )
-        )
-      }
-      cellIndex.add(den, lair.position)
-      denByLair[lair.identity.featureId] = den
+    return lairs.flatMap { lair ->
+      val territory = routines.of(lair.bestiaId).territoryMetres + FIGHT_RADIUS_METRES
+      listOf(
+        UndividedGround.Ground(lair.position.x * metres, lair.position.y * metres, FIGHT_RADIUS_METRES),
+        UndividedGround.Ground(lair.gate.x * metres, lair.gate.y * metres, territory),
+      )
     }
   }
 
-  /**
-   * Players killed or caught the boss of this lair. Its den goes away, now and on every later boot.
-   *
-   * @param by the master or bestia who did most of it, for the history
-   */
-  fun defeatedByPlayers(world: World, lairFeatureId: Long, slayer: Long, by: EntityId? = null, caught: Boolean = false) {
-    val den = denByLair.remove(lairFeatureId) ?: return
-    val lair = lairs.first { it.identity.featureId == lairFeatureId }
-
-    world.destroy(den)
-    slain.add(lairFeatureId)
-    fates.defeated(world, lair.bestiaId, by, caught)
-    LOG.info { "World boss ${lair.bestiaId} of lair $lairFeatureId defeated by account $slayer" }
-
-    val row = SlainWorldBoss(
-      lairFeatureId = lairFeatureId,
-      worldId = lair.identity.worldId,
-      pipelineVersion = lair.identity.worldVersion,
-      bestiaId = lair.bestiaId,
-      slainBy = slayer,
-      slainAt = Instant.now(),
-    )
-    asyncJobExecutor.submit(lairFeatureId) { repository.save(row) }
+  fun lairOf(featureId: Long): Lair? {
+    return lairs.firstOrNull { it.identity.featureId == featureId }
   }
 
-  private fun loadSlain() {
-    val worldId = worldService.record.id
-    val pipelineVersion = worldService.generated.world.pipelineVersion
-
-    val (valid, stale) = repository.findAll().partition {
-      it.worldId == worldId && it.pipelineVersion == pipelineVersion
-    }
-    valid.mapTo(slain) { it.lairFeatureId }
-
-    // A row from another world or build names a lair that is gone or is now a different one.
-    if (stale.isNotEmpty()) {
-      LOG.info { "Dropping ${stale.size} slain world boss row(s) of an earlier world" }
-      repository.deleteAll(stale)
-    }
+  /** Killed or caught by players, and so gone for the rest of this world. */
+  fun isSlain(featureId: Long): Boolean {
+    return bosses.of(featureId)?.defeat != null
   }
 
   private fun resolve(): List<Lair> {
@@ -167,9 +94,7 @@ class WorldBossLairService(
   internal companion object {
     private val LOG = KotlinLogging.logger { }
 
-    val RESPAWN_SECONDS = 3600f..7200f
-
-    /** Room for the fight round a lair. A chosen number: no rule keeps a boss this close to its den. */
+    /** Room for a fight, which ends a [Leash] away from where it began. */
     const val FIGHT_RADIUS_METRES = 150.0
 
     internal fun lairsOf(generated: GeneratedWorld, worldId: Long, bestiaIdOf: (String) -> Long?): List<Lair> {
@@ -197,6 +122,7 @@ class WorldBossLairService(
               y = (home.y / config.voxelSize).toLong(),
               z = ChunkCoords.standingZ(config, floor)
             ),
+            wayOut = if (caveFloor.isNaN()) null else CaveWays.out(generated, marker.position),
           )
         }
     }

@@ -822,6 +822,15 @@ RUMOUR_WANDERER_BROKE_UP_2,"You will not see {who} again. {name} is dead, and th
 RUMOUR_WANDERER_DIED_ASK,Whatever became of that odd traveller?,Was ist eigentlich aus dieser seltsamen Gestalt geworden?
 RUMOUR_WANDERER_DIED_1,"{name}? Killed, they say. The road is quieter now, and I do not like it.","{name}? Getötet, heißt es. Auf der Straße ist es stiller geworden, und das gefällt mir nicht."
 RUMOUR_WANDERER_DIED_2,Somebody killed {name}. Who does a thing like that?,Jemand hat {name} getötet. Wer tut denn so etwas?
+RUMOUR_BOSS_MARCHES_ASK,Why is everybody so afraid?,Warum haben alle solche Angst?
+RUMOUR_BOSS_MARCHES_1,"Something huge has left its lair, and it is heading for {town}. Whoever can fight should go there now.","Etwas Riesiges hat seinen Bau verlassen und zieht auf {town} zu. Wer kämpfen kann, sollte jetzt dorthin."
+RUMOUR_BOSS_MARCHES_2,"The ground shook, and the trees fell in a line. That line points straight at {town}.","Die Erde hat gebebt, und die Bäume sind in einer Linie umgestürzt. Diese Linie zeigt genau auf {town}."
+RUMOUR_BOSS_RAIDED_ASK,What happened here?,Was ist hier passiert?
+RUMOUR_BOSS_RAIDED_1,"A monster walked through {town} and pulled houses down like dry branches. They are rebuilding, but it will be back.","Ein Ungeheuer ist durch {town} gezogen und hat Häuser umgeworfen wie trockene Äste. Sie bauen wieder auf, aber es wird wiederkommen."
+RUMOUR_BOSS_RAIDED_2,Nobody stood in its way at {town}. It took its time with every house and then went home.,In {town} hat sich ihm niemand in den Weg gestellt. Es hat sich für jedes Haus Zeit genommen und ist dann heimgegangen.
+RUMOUR_BOSS_DRIVEN_OFF_ASK,Is there any good news?,Gibt es auch gute Nachrichten?
+RUMOUR_BOSS_DRIVEN_OFF_1,"The monster came to {town}, and somebody drove it off! The town still stands because of them.","Das Ungeheuer kam nach {town}, und jemand hat es vertrieben! Nur deshalb steht die Stadt noch."
+RUMOUR_BOSS_DRIVEN_OFF_2,"They fought it at {town}, and it gave up first. I would not have believed it.","Bei {town} haben sie gegen das Ungeheuer gekämpft, und es hat zuerst aufgegeben. Ich hätte es nicht geglaubt."
 DIALOG_4_TITLE,Tracks,Spuren
 DIALOG_4_TEXT,"{what}, level {level}.
 {passages} prints, heading {heading}.

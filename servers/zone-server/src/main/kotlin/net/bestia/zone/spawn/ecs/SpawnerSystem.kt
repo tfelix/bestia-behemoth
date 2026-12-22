@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.entity.GameMetrics
@@ -115,7 +116,7 @@ class SpawnerSystem(
    * decides what may run in parallel purely from these sets, and it is this entry that keeps `MoveSystem`,
    * which writes `Position`, out of the same wave.
    */
-  override val reads: ComponentClassSet = setOf(SimulationAnchor::class, Position::class, DenMember::class)
+  override val reads: ComponentClassSet = setOf(SimulationAnchor::class, Position::class, DenMember::class, NotRestocked::class, InCombat::class)
   override val writes: ComponentClassSet = setOf(Spawner::class)
 
   /**
@@ -209,17 +210,27 @@ class SpawnerSystem(
     strays.sweep(world, players, elapsed)
   }
 
-  /** Takes the pack out of any den that has now been idle for the whole delay. */
+  /** Takes the pack out of any den that has now been idle for the whole delay, unless somebody still fights it. */
   private fun expireIdleDens(world: World) {
     val iterator = idleSince.entries.iterator()
     while (iterator.hasNext()) {
-      val (id, since) = iterator.next()
-      if (elapsed - since < UNLOAD_DELAY_SECONDS) continue
+      val entry = iterator.next()
+      val id = entry.key
+      if (elapsed - entry.value < UNLOAD_DELAY_SECONDS) continue
+      if (isFighting(world, id)) {
+        entry.setValue(elapsed)
+        continue
+      }
 
       iterator.remove()
       stocked.remove(id)
       world.get(id, Spawner::class)?.let { despawnPack(it, world) }
     }
+  }
+
+  /** A fight can lead far from the den, so a player out of its range may still be in one. */
+  private fun isFighting(world: World, den: EntityId): Boolean {
+    return world.get(den, Spawner::class)?.spawnedEntities?.any { world.has(it, InCombat::class) } == true
   }
 
   /**
