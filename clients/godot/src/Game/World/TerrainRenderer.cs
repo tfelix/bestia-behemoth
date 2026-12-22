@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BestiaBehemothClient.Bnet.Message.Map;
+using BestiaBehemothClient.Game.World.Blood;
 using BestiaBehemothClient.Game.World.Mesh;
 using Godot;
 
@@ -240,6 +241,8 @@ namespace BestiaBehemothClient.Game.World
 
     private GroundFlames _flames;
 
+    private BloodStains _blood;
+
     /// <summary>
     /// Where the prints come from, which is <c>ChunkStreamManager</c>'s ring and not a copy of it.
     /// </summary>
@@ -263,6 +266,55 @@ namespace BestiaBehemothClient.Game.World
         _stampSource = value;
         _disturbanceStale = true;
       }
+    }
+
+    private IBloodStainSource _bloodSource;
+
+    /// <summary>Which blood stains there are, for <see cref="BloodStains"/> to draw.</summary>
+    public IBloodStainSource BloodSource
+    {
+      get => _bloodSource;
+
+      set
+      {
+        _bloodSource = value;
+        if (_blood != null)
+        {
+          _blood.Source = value;
+        }
+      }
+    }
+
+    /// <summary>Has the blood drawn again after its stains changed.</summary>
+    public void RefreshBlood() => _blood?.Refresh();
+
+    private TopSurface _topSurface;
+
+    /// <summary>
+    /// Where a stain lies: near the height the body fell at when that was seen, else on the highest ground.
+    /// </summary>
+    private Vector3? GroundUnder(BloodStain stain)
+    {
+      const int size = WorldLayout.ChunkSize;
+
+      var at = new Vector3(stain.VoxelX * VoxelSize, 0.0f, stain.VoxelY * VoxelSize);
+
+      if (stain.NearZ == BloodStain.UnknownHeight)
+      {
+        var column = ChunkAt(at);
+        _topSurface.Enter(column);
+
+        return _topSurface.TryCentreOf(
+          (int)(stain.VoxelX - (long)column.X * size), (int)(stain.VoxelY - (long)column.Y * size), out var centre)
+          ? at with { Y = centre.Y }
+          : null;
+      }
+
+      var height = SurfaceProbe.ShapedSurfaceAt(
+        _store, BlockAppearance.Current, _store.Shores, stain.VoxelX, stain.VoxelY, stain.NearZ,
+        size, WorldLayout.ChunkHeight, _wrap);
+
+      return at with { Y = (float)(double.IsNaN(height) ? stain.NearZ : height) * VoxelSize };
     }
 
     /// <summary>
@@ -364,6 +416,15 @@ namespace BestiaBehemothClient.Game.World
 
       _flames.Configure(store, _wrap);
 
+      if (_blood == null)
+      {
+        _blood = new BloodStains { Name = "Blood", Source = BloodSource };
+        AddChild(_blood);
+      }
+
+      _topSurface = new TopSurface(store, _wrap);
+      _blood.Configure(GroundUnder);
+
       Clear();
     }
 
@@ -386,6 +447,7 @@ namespace BestiaBehemothClient.Game.World
 
       _groundFire?.Clear();
       _flames?.Clear();
+      _blood?.Clear();
 
       _tiles.Clear();
       _pending.Clear();
@@ -896,7 +958,11 @@ namespace BestiaBehemothClient.Game.World
 
       if (instance == null)
       {
-        instance = new MeshInstance3D { Name = name };
+        instance = new MeshInstance3D
+        {
+          Name = name,
+          Layers = transparent ? RenderLayers.Everything : RenderLayers.Everything | RenderLayers.Terrain
+        };
         AddChild(instance);
 
         if (transparent)

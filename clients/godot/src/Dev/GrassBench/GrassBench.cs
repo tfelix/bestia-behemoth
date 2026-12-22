@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using BestiaBehemothClient.Game.World;
+using BestiaBehemothClient.Game.World.Blood;
 using BestiaBehemothClient.Game.World.Mesh;
 using BestiaBehemothClient.Bnet.Message;
 using BestiaBehemothClient.Bnet.Message.Map;
@@ -26,6 +27,7 @@ namespace BestiaBehemothClient.Dev
   /// <c>DISPLAY=:0 godot --path clients/godot/src --resolution 1600x900 res://Dev/GrassBench/GrassBench.tscn --
   /// --out=DIR [--label=name] [--budget=2000000] [--fade=150] [--reach=176] [--margin=20] [--chunks=11]
   /// [--patches | --patch-mask=png] [--creep=metres] [--pitch=-20] [--zoom=10] [--nolod] [--stats] [--hide-grass] [--shot-only] [--walk=seconds]
+  /// [--body=metres] [--look=degrees off the walk] [--blood] [--path]
   /// [--set=Property=value,...]</c>.
   /// </para>
   ///
@@ -320,37 +322,97 @@ namespace BestiaBehemothClient.Dev
         _terrain.Invalidate(key);
       }
 
+      var marks = new List<(GroundLayers.Id Layer, Func<float, float, float> LevelAt)>();
+
       if (_args.ContainsKey("creep"))
       {
-        LayCreep(keys, Float("creep", 40.0f));
+        marks.Add((GroundLayers.Id.Corrupted, CreepLevelWithin(Float("creep", 40.0f))));
       }
+
+      if (_args.ContainsKey("blood"))
+      {
+        marks.Add((GroundLayers.Id.Bloodied, KillLevelAt));
+        _terrain.BloodSource = new Kills();
+      }
+
+      if (_args.ContainsKey("path"))
+      {
+        marks.Add((GroundLayers.Id.Worn, (x, _) => 1.0f - Mathf.Abs(x - 2.5f) / 2.0f));
+      }
+
+      LayMarks(keys, marks);
+    }
+
+    /// <summary>Three deaths near the player, the one furthest away half a day old.</summary>
+    private sealed class Kills : IBloodStainSource
+    {
+      internal static readonly (BloodStain Stain, double Age)[] All =
+      {
+        (new BloodStain(3, 1, BloodStain.UnknownHeight, 0), 0.0),
+        (new BloodStain(-3, -3, BloodStain.UnknownHeight, 0), 0.0),
+        (new BloodStain(1, -8, BloodStain.UnknownHeight, 0), 0.4)
+      };
+
+      public void ForEachStain(Action<BloodStain, double> visit)
+      {
+        foreach (var (stain, age) in All)
+        {
+          visit(stain, age);
+        }
+      }
+    }
+
+    /// <summary>What <see cref="Kills"/> soaked in, by <c>ground-blood</c>'s spill weight and radius.</summary>
+    /// <param name="x">The middle of a square metre, half a metre past the tile it is named after.</param>
+    private static float KillLevelAt(float x, float y)
+    {
+      const float SpillShare = 220.0f / 255.0f;
+      const float SpillRadius = 2.0f;
+
+      var level = 0.0f;
+      foreach (var (stain, age) in Kills.All)
+      {
+        var distance = new Vector2(stain.VoxelX, stain.VoxelY).DistanceTo(new Vector2(x - 0.5f, y - 0.5f));
+        level = Mathf.Max(level, distance > SpillRadius ? 0.0f : SpillShare * (1.0f - distance / (SpillRadius + 1.0f)) - (float)age);
+      }
+
+      return level;
     }
 
     /// <summary>
     /// The Withering's rot as the server sends it: a corrupted layer, here a ragged disc of this radius around
     /// the meadow's centre that fades out over a dozen metres.
     /// </summary>
-    private void LayCreep(List<ChunkKey> keys, float radius)
+    private static Func<float, float, float> CreepLevelWithin(float radius)
     {
       var edge = new FastNoiseLite { Seed = 12, Frequency = 0.12f, FractalOctaves = 2 };
-      var corrupted = GroundLayers.ChannelOf(GroundLayers.Id.Corrupted);
 
+      return (x, y) => (radius - Mathf.Sqrt(x * x + y * y)) / 12.0f + edge.GetNoise2D(x, y) * 0.8f;
+    }
+
+    /// <param name="marks">Each layer with how strong it is at a world position, 0 to 1. Clamped.</param>
+    private void LayMarks(List<ChunkKey> keys, List<(GroundLayers.Id Layer, Func<float, float, float> LevelAt)> marks)
+    {
       foreach (var key in keys)
       {
         var cells = new byte[GroundLayers.Channels][];
-        var nibbles = new byte[GroundLayerCells.ByteLength(ChunkSize)];
 
-        for (var index = 0; index < ChunkSize * ChunkSize; index++)
+        foreach (var (layer, levelAt) in marks)
         {
-          var x = key.X * ChunkSize + index % ChunkSize + 0.5f;
-          var y = key.Y * ChunkSize + index / ChunkSize + 0.5f;
-          var shown = (radius - Mathf.Sqrt(x * x + y * y)) / 12.0f + edge.GetNoise2D(x, y) * 0.8f;
-          var level = (int)(Mathf.Clamp(shown, 0.0f, 1.0f) * GroundLayerCells.MaxLevel);
+          var nibbles = new byte[GroundLayerCells.ByteLength(ChunkSize)];
 
-          nibbles[index >> 1] |= (byte)((index & 1) == 0 ? level : level << 4);
+          for (var index = 0; index < ChunkSize * ChunkSize; index++)
+          {
+            var x = key.X * ChunkSize + index % ChunkSize + 0.5f;
+            var y = key.Y * ChunkSize + index / ChunkSize + 0.5f;
+            var level = (int)(Mathf.Clamp(levelAt(x, y), 0.0f, 1.0f) * GroundLayerCells.MaxLevel);
+
+            nibbles[index >> 1] |= (byte)((index & 1) == 0 ? level : level << 4);
+          }
+
+          cells[GroundLayers.ChannelOf(layer)] = nibbles;
         }
 
-        cells[corrupted] = nibbles;
         _terrain.WriteGroundMarks(key.X, key.Y, cells);
       }
     }
@@ -432,11 +494,13 @@ namespace BestiaBehemothClient.Dev
 
       for (var frame = 0; frame * Step < seconds; frame++)
       {
+        var from = _focus;
         var at = start + heading * RunMetresPerSecond * frame * Step;
         _focus = new Vector3(at.X, (float)ElevationAt(Mathf.RoundToInt(at.X), Mathf.RoundToInt(at.Z)), at.Z);
         _grass.SetFocusAt(_focus);
         player.Position = _focus + new Vector3(0.0f, 0.9f, 0.0f);
-        Aim(0.0f);
+        _grass.Brush(from, _focus, Float("body", 0.75f));
+        Aim(Float("look", 0.0f));
 
         await Frames(1);
 

@@ -223,6 +223,7 @@ const _TURN_RATE: float = 14.0
 # diagonal of single tiles. About what the turn itself lags behind.
 const _LOOK_AHEAD_SECONDS: float = 0.18
 const _VISUAL_NODE_NAME = "Visual"
+const _GRASS_MARGIN_METRES := 0.35  # a blade is as wide as this and gives way before the body is on its root
 const _LEVEL_UP_SOUND: AudioStream = preload("res://Manager/AudioManager/audio/fx/level_up.wav")
 const _WARDED_EFFECT_ID: int = 10  # the server's StatusEffectId.WARDED
 const _SPELL_BINDING_GLYPH_EFFECT_ID: int = 18  # the server's SpellBindingGlyphs.GLYPH_VISUAL_ID
@@ -309,6 +310,7 @@ func _process(frame_delta: float) -> void:
 	_update_visible_on_held_ground(delta)
 
 	_log_jerk(delta, drawn_before, error_before, ground_before)
+	_brush_grass(drawn_before)
 	_last_drawn = position
 	_jerk_cause = ""
 
@@ -474,6 +476,15 @@ func _report_footfall(node: int) -> void:
 
 	ConnectionManager.chunk_stream.RecordFootfall(
 		entity_id, stepped_from.x, stepped_from.z, stepped_to.x, stepped_to.z, stepped_to.y)
+
+
+## Lets the grass give way to the body, walking or standing.
+func _brush_grass(drawn_before: Vector3) -> void:
+	var visual := get_visual()
+	if not _is_creature or not visible or visual == null or ConnectionManager.chunk_stream == null:
+		return
+
+	ConnectionManager.chunk_stream.BrushGrass(drawn_before, position, visual.ground_radius() + _GRASS_MARGIN_METRES)
 
 
 ## Ground distance between two logical positions, ignoring height - the same measure MoveSystem charges a
@@ -1434,7 +1445,7 @@ func _bleed() -> void:
 	_bled = true
 
 	var tile := _logical_position.round()
-	ConnectionManager.chunk_stream.RecordDeath(tile.x, tile.z)
+	ConnectionManager.chunk_stream.RecordDeath(tile.x, tile.z, tile.y)
 
 
 ## A posture from the server: a pose no observer could work out for itself - sleep, or an emote. Walk

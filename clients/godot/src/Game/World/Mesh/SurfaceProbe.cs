@@ -225,6 +225,40 @@ namespace BestiaBehemothClient.Game.World.Mesh
     }
 
     /// <summary>
+    /// Whether anything but air is held above a body standing at <paramref name="feetZ"/>: a cave's roof, a deck.
+    /// </summary>
+    public static bool IsCovered(
+      IChunkSource source, long voxelX, long voxelY, int feetZ, int chunkSize, int chunkHeight, ChunkWrap wrap)
+    {
+      if (source == null || chunkSize <= 0 || chunkHeight <= 0)
+      {
+        return false;
+      }
+
+      var x = (int)voxelX;
+      var y = (int)voxelY;
+      var chunkX = FloorDiv(x, chunkSize);
+      var chunkY = FloorDiv(y, chunkSize);
+      var cursor = new Cursor(wrap);
+
+      for (var z = feetZ + SearchVoxels; ; z++)
+      {
+        var chunkZ = FloorDiv(z, chunkHeight);
+        var chunk = cursor.Get(source, new ChunkKey(chunkX, chunkY, chunkZ));
+        if (chunk == null)
+        {
+          return false;
+        }
+
+        if (chunk.BlockAt(x - chunkX * chunkSize, y - chunkY * chunkSize, z - chunkZ * chunkHeight)
+            != VoxelChunk.AirBlockId)
+        {
+          return true;
+        }
+      }
+    }
+
+    /// <summary>
     /// The voxel height of the water's top over a tile, or -1 if the column above <paramref name="bedZ"/> is not
     /// water up to air within <see cref="MaxWaterDepthVoxels"/>, or a chunk it needs is not held.
     /// </summary>
