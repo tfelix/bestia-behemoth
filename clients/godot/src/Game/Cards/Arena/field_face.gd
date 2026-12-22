@@ -9,6 +9,7 @@ const _ICON := 58
 
 var rules_id := 0
 var keywords: Array[String] = []
+var picture_frame: Control
 
 
 func _ready() -> void:
@@ -19,13 +20,13 @@ func _ready() -> void:
 	add_child(column)
 	column.add_child(_title(card.get("name", "?")))
 
-	var frame := Control.new()
-	frame.clip_contents = true
-	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(frame)
+	picture_frame = Control.new()
+	picture_frame.clip_contents = true
+	picture_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(picture_frame)
 	var frame_size := size - Vector2(26, 26 + _NAME_HEIGHT + 5)
-	CardArt.hang(frame, frame_size, rules_id, tint)
-	frame.add_child(_keyword_row(tint, frame_size.y))
+	CardArt.hang(picture_frame, frame_size, rules_id, tint)
+	picture_frame.add_child(_keyword_row(tint, frame_size.y))
 
 
 func _frame(tint: Color) -> StyleBoxFlat:
