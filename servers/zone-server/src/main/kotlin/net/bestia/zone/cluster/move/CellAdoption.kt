@@ -48,11 +48,42 @@ class CellAdoption(
   /** Counted from the call on, so the giving node does not take a table this node has not read yet for "loaded". */
   private val givenAndNotLoaded = AtomicInteger()
 
+  /** Cells on their way to another node. The table names this node for them until they are saved. */
+  @Volatile
+  private var leaving: Set<Int> = emptySet()
+
   override val topic = LinkTopic.CELLS_GIVEN
 
   @EventListener(ApplicationReadyEvent::class)
   fun booted() {
     isBooted = true
+  }
+
+  /**
+   * Off the tick, one move at a time. This node stops simulating [cells], and [adoptGained] leaves them alone until
+   * [move] is over. By then the table names their new owner, or the next [adoptGained] loads them here again.
+   */
+  fun <T> whileLeaving(cells: Set<Int>, move: () -> T): T {
+    letGo(cells)
+    try {
+      return move()
+    } finally {
+      stopLeaving()
+    }
+  }
+
+  /** Waits for a running [adoptGained]: that one ends by setting the cells the node held when it began. */
+  @Synchronized
+  private fun letGo(cells: Set<Int>) {
+    leaving = cells
+    val held = (owned.current() as? CellSet.Of)?.cells ?: table.cellsOf(self.nodeId)
+    owned.take(held - cells, worldCells.count)
+  }
+
+  /** Waits too: a running [adoptGained] may have read the table before the cells were given. */
+  @Synchronized
+  private fun stopLeaving() {
+    leaving = emptySet()
   }
 
   fun takesCells(): Boolean {
@@ -90,7 +121,7 @@ class CellAdoption(
     if (givenAndNotLoaded.get() > 0) return false
     val held = (owned.current() as? CellSet.Of)?.cells ?: return true
 
-    return held.containsAll(table.cellsOf(self.nodeId))
+    return held.containsAll(table.cellsOf(self.nodeId) - leaving)
   }
 
   /** Off the tick. @return false when this node cannot take cells now */
@@ -101,7 +132,7 @@ class CellAdoption(
     table.refresh()
     val mine = table.cellsOf(self.nodeId)
     val held = (owned.current() as? CellSet.Of)?.cells ?: return true
-    val gained = mine - held
+    val gained = mine - held - leaving
     if (gained.isEmpty()) return true
 
     val read = cellLoad.read(CellSet.Of(gained))
