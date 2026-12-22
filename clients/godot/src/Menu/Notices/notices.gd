@@ -57,11 +57,6 @@ static func ask(kind: Kind, title: String, text: String, confirm_label := "NOTIC
 	return notice
 
 
-## The popup that waits for an answer, or null.
-static func open_question() -> NoticePopup:
-	return _instance._popup if _instance != null else null
-
-
 static func _submit(notice: Notice) -> void:
 	if _instance != null:
 		_instance._enqueue(notice)

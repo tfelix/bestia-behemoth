@@ -20,7 +20,8 @@ func _ready() -> void:
 	create_tween().tween_property(_root, "modulate:a", 1.0, _FADE_SECONDS)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Before a dialog behind it, which Esc closes too.
+func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close(true)

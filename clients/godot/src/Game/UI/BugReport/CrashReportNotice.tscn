@@ -9,7 +9,7 @@
 layer = 100
 script = ExtResource("1_script")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." groups=["screen_question"]]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15

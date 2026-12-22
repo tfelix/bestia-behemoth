@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Menu/Notices/notice_popup.gd" id="1_popup"]
 
-[node name="NoticePopup" type="Control"]
+[node name="NoticePopup" type="Control" groups=["screen_question"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
