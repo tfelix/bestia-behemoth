@@ -34,6 +34,11 @@ func follows() -> bool:
 	return false
 
 
+## Whether what it is about is walking right now, so that where it stands is already behind it.
+func is_on_the_move() -> bool:
+	return false
+
+
 ## Runs once on arrival; for a goal that [method follows], on every arrival after a walk.
 func on_arrival() -> void:
 	pass

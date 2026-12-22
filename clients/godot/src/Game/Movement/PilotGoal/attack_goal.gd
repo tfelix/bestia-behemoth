@@ -60,6 +60,11 @@ func follows() -> bool:
 	return true
 
 
+func is_on_the_move() -> bool:
+	var entity := EntityManager.get_instance().get_entity(_entity_id)
+	return entity != null and entity.is_moving()
+
+
 func on_arrival() -> void:
 	PlayerRequests.send_attack_entity(_entity_id)
 

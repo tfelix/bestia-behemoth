@@ -31,12 +31,19 @@ const _MAX_STALLS := 2
 ## until `PathComponentSMSG` comes back, and without a wait every one of those frames would send another.
 const _WALK_COOLDOWN := 0.4
 
+## The same for a goal that has moved off since. Shorter, or the body stands still while the creature it is after
+## walks on, and still below the server's ten walks a second.
+const _CHASE_COOLDOWN := 0.15
+
 ## How far inside the goal's reach a walk is aimed, in tiles. Rounding the aim to a whole tile moves it by up
 ## to half a diagonal, and this keeps it in reach after that.
 const _AIM_INSIDE_REACH := 0.75
 
+## The same for a goal on the move: a walk that ends at the edge of its reach has lost it again on arrival.
+const _CHASE_INSIDE_REACH := 1.5
+
 ## How far a goal has to move, in tiles, before a walk under way is turned after it.
-const _RETARGET_TILES := 1.5
+const _RETARGET_TILES := 1.0
 
 ## How far ahead [method steer] walks, in tiles, and with how much of that left it walks on. Far enough apart that a
 ## held stick costs the server a click or two a second, and near enough that a turn never has far to be taken back.
@@ -64,7 +71,10 @@ var _has_arrived := false
 ## Where the goal was when the last walk to it was sent.
 var _aimed_for := Vector2.ZERO
 var _stalls := 0
-var _cooldown := 0.0
+## Whether the last walk to the goal was aimed at something on the move, and so further in than a body should stand.
+var _is_catching_up := false
+## Seconds since the last walk to the goal was sent.
+var _since_walk := INF
 
 ## How many walks have been ordered. The server sends the number back with its answer.
 static var _clicks := 0
@@ -202,10 +212,14 @@ func halt() -> void:
 		MoveRequests.stop(entity.entity_id)
 
 
-func _finish_step(entity: Entity) -> void:
+## Ends the walk under way on the tile being stepped onto. False if it ends there anyway.
+func _finish_step(entity: Entity) -> bool:
 	var next: Vector3 = entity.joining_tile()
-	if _horizontal(next) != _horizontal(entity.path_end()):
-		_send_path(entity, next, [next])
+	if _horizontal(next) == _horizontal(entity.path_end()):
+		return false
+
+	_send_path(entity, next, [next])
+	return true
 
 
 ## Stops steering. Safe to call when idle, which is what lets every manual order call it without
@@ -246,6 +260,8 @@ func _process(delta: float) -> void:
 		cancel()
 		return
 
+	_since_walk += delta
+
 	# Both the walk and the arrival action are refused without it. A socket dropped mid-goal is a frame or two ahead
 	# of the scene change.
 	if not ConnectionManager.is_ready_to_send():
@@ -264,7 +280,8 @@ func _process(delta: float) -> void:
 	# Tested before the cast hold below, so a prop already in reach is collected while channelling
 	# rather than waiting out a cast that walking would only have cancelled.
 	if gap <= _goal.arrival_tiles():
-		if not _has_arrived:
+		var cut_short := _is_catching_up and _is_close_enough(entity) and _finish_step(entity)
+		if cut_short or not _has_arrived:
 			_arrive()
 		return
 	_has_arrived = false
@@ -275,15 +292,15 @@ func _process(delta: float) -> void:
 	if entity.is_casting():
 		return
 
-	if _cooldown > 0.0:
-		_cooldown -= delta
+	var has_moved_off := _aimed_for.distance_to(_goal.destination()) >= _RETARGET_TILES
+	if _since_walk < (_CHASE_COOLDOWN if has_moved_off else _WALK_COOLDOWN):
 		return
 
 	# The server is still walking it there, unless what it walks to has moved on.
-	var has_moved_off := _aimed_for.distance_to(_goal.destination()) >= _RETARGET_TILES
 	if entity.is_moving() and not has_moved_off:
 		return
-	if has_moved_off:
+	# Coming no closer to something that walks away is no wall.
+	if has_moved_off or _goal.is_on_the_move():
 		_stalls = 0
 		_closest = INF
 
@@ -302,6 +319,16 @@ func _process(delta: float) -> void:
 	_send_walk(entity)
 
 
+## Whether a walk after something on the move should end with the step being taken: it has stopped, or the step after
+## this one would be into it.
+func _is_close_enough(entity: Entity) -> bool:
+	if not entity.is_moving():
+		return false
+
+	var apart := (_goal.destination() - _horizontal(entity.joining_tile())).abs()
+	return not _goal.is_on_the_move() or maxf(apart.x, apart.y) <= 1.0
+
+
 func _start(goal: PilotGoal) -> void:
 	# A walk is only ever sent when the gap is larger than this, so at least one of its axes spans a
 	# whole tile. That is what makes PathCalculator's empty-path case unreachable from _send_walk, and it
@@ -311,9 +338,10 @@ func _start(goal: PilotGoal) -> void:
 	_goal = goal
 	walk_order = null
 	_stalls = 0
-	_cooldown = 0.0
+	_since_walk = INF
 	_closest = INF
 	_has_arrived = false
+	_is_catching_up = false
 	_aimed_for = goal.destination()
 
 
@@ -334,8 +362,9 @@ func _arrive() -> void:
 ## so a raw tile coordinate would aim up to a whole tile short. The height is the player's own; the server
 ## puts each step on the ground anyway.
 func _send_walk(entity: Entity) -> void:
-	_cooldown = _WALK_COOLDOWN
+	_since_walk = 0.0
 	_aimed_for = _goal.destination()
+	_is_catching_up = _goal.is_on_the_move()
 	var at: Vector3 = entity.get_logical_position()
 	var aim := _walk_aim(_horizontal(at))
 	_walk(TileSpace.tile_centre(Vector3(aim.x, at.y, aim.y)))
@@ -343,7 +372,8 @@ func _send_walk(entity: Entity) -> void:
 
 ## The tile a walk is sent to: on our side of the goal and just inside its reach, so the body stops where the
 ## action reaches from rather than walking on into the person it came to talk to. The goal's own tile once a walk
-## has stalled, in case the tile in front of it is one the server will not walk onto.
+## has stalled, in case the tile in front of it is one the server will not walk onto, or when a swing has to catch up
+## with something that walks away.
 func _walk_aim(here: Vector2) -> Vector2:
 	var goal := _goal.destination()
 	var away := here - goal
@@ -351,7 +381,7 @@ func _walk_aim(here: Vector2) -> Vector2:
 		return goal
 
 	var reach := _goal.arrival_tiles()
-	var short_by := reach - _AIM_INSIDE_REACH
+	var short_by := reach - (_CHASE_INSIDE_REACH if _is_catching_up else _AIM_INSIDE_REACH)
 	while short_by > 0.0:
 		var aim := (goal + away.normalized() * short_by).round()
 		if aim.distance_to(goal) <= reach:
