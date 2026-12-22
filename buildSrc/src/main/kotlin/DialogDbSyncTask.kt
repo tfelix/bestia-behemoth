@@ -74,6 +74,11 @@ abstract class DialogDbSyncTask : DefaultTask() {
   @get:Optional
   abstract val occupationsYml: RegularFileProperty
 
+  /** The written characters, `wanderers.yml`. Optional for [conversationYml]'s reason. */
+  @get:InputFile
+  @get:Optional
+  abstract val wanderersYml: RegularFileProperty
+
   /** If true, add TODO stubs for missing keys. If false, only report drift and fail the build on any. */
   @get:Input
   abstract val fix: Property<Boolean>
@@ -112,6 +117,22 @@ abstract class DialogDbSyncTask : DefaultTask() {
   private data class OccupationsFile(
     val occupations: List<OccupationDto> = emptyList(),
     val unstaffed: List<String> = emptyList(),
+  )
+
+  private data class RiddleDto(val id: String = "", val answers: Int = 0, val right: Int = 0)
+
+  private data class CharacterDto(
+    val id: String = "",
+    val lines: Map<String, Int> = emptyMap(),
+    val stories: List<String> = emptyList(),
+    val riddles: List<RiddleDto> = emptyList(),
+  )
+
+  private data class CompanyDto(val id: String = "")
+
+  private data class WanderersFile(
+    val characters: List<CharacterDto> = emptyList(),
+    val companies: List<CompanyDto> = emptyList(),
   )
 
   @TaskAction
@@ -166,6 +187,7 @@ abstract class DialogDbSyncTask : DefaultTask() {
     problems += rumourProblems(mapper, csv)
     problems += eraProblems(mapper, csv)
     problems += tradeProblems(mapper, csv)
+    problems += wandererProblems(mapper, csv)
 
     if (shouldFix && csvDirty) {
       dialogsCsv.get().asFile.writeText(csv.render())
@@ -322,6 +344,60 @@ abstract class DialogDbSyncTask : DefaultTask() {
     csv.keys()
       .filter { RUMOUR_KEY_PATTERN.matches(it) && it !in expected }
       .forEach { problems += "dialogs.csv: '$it' matches no kind or variant in rumours.yml (orphaned row)" }
+
+    return problems
+  }
+
+  /**
+   * The written characters: their lines, stories and riddles, in every language. The key shapes are those of
+   * `WandererKeys` on the server. Only a character's `HEADING` line is sent with a slot.
+   */
+  private fun wandererProblems(mapper: ObjectMapper, csv: LocalizationCsv): List<String> {
+    if (!wanderersYml.isPresent) {
+      return emptyList()
+    }
+
+    val file = mapper.readValue(wanderersYml.get().asFile, WanderersFile::class.java)
+    val slotsByKey = LinkedHashMap<String, Set<String>>()
+    listOf("WANDERER_ASK_HEADING", "WANDERER_ASK_RIDDLE").forEach { slotsByKey[it] = emptySet() }
+    file.companies.forEach { slotsByKey["WANDERER_COMPANY_${it.id.uppercase()}"] = emptySet() }
+
+    for (character in file.characters) {
+      val prefix = "WANDERER_${character.id.uppercase()}"
+      character.lines.forEach { (line, variants) ->
+        val slots = if (line == "HEADING") setOf("town") else emptySet()
+        (1..variants).forEach { slotsByKey["${prefix}_${line}_$it"] = slots }
+      }
+      character.stories.forEach {
+        slotsByKey["${prefix}_STORY_$it"] = emptySet()
+        slotsByKey["${prefix}_STORY_${it}_ASK"] = emptySet()
+      }
+      character.riddles.forEach { riddle ->
+        slotsByKey["${prefix}_RIDDLE_${riddle.id}"] = emptySet()
+        (1..riddle.answers).forEach { slotsByKey["${prefix}_RIDDLE_${riddle.id}_ANSWER_$it"] = emptySet() }
+        (1..riddle.answers).filter { it != riddle.right }
+          .forEach { slotsByKey["${prefix}_RIDDLE_${riddle.id}_WRONG_$it"] = emptySet() }
+      }
+    }
+
+    val problems = mutableListOf<String>()
+    for ((key, slots) in slotsByKey) {
+      val text = csv.get(key)
+      if (text.isNullOrBlank()) {
+        problems += "dialogs.csv: '$key' is missing, so a written character says the key itself"
+        continue
+      }
+
+      val used = PLACEHOLDER_PATTERN.findAll(text).map { it.groupValues[1] }.toSet()
+      (used - slots).forEach { problems += "dialogs.csv: '$key' uses {$it}, which is not sent with that line" }
+
+      csv.translations().filter { csv.get(key, it).isNullOrBlank() }
+        .forEach { problems += "dialogs.csv: '$key' has no text in '$it'" }
+    }
+
+    csv.keys()
+      .filter { it.startsWith("WANDERER_") && it !in slotsByKey }
+      .forEach { problems += "dialogs.csv: '$it' matches nothing in wanderers.yml (orphaned row)" }
 
     return problems
   }

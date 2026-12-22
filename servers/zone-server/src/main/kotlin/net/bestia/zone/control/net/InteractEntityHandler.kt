@@ -20,6 +20,7 @@ import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.townsfolk.ecs.Townsfolk
+import net.bestia.zone.wanderer.ecs.Wanderer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.TickMessageHandler
@@ -125,7 +126,7 @@ class InteractEntityHandler(
 
     // A townsperson: clicking one is how you speak to them. `TalkService` owns the range check and the
     // refusal it sends, so this is the dispatch and nothing more.
-    if (world.has(targetId, Townsfolk::class)) {
+    if (world.has(targetId, Townsfolk::class) || world.has(targetId, Wanderer::class)) {
       world.get(actorId, Account::class)?.accountId?.let { accountId ->
         talkService.open(accountId, actorId, targetId)
       }

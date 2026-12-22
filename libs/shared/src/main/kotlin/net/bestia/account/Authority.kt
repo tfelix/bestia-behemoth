@@ -73,6 +73,9 @@ enum class Authority {
   /** Searching the game log and reading the numbers of the running world. */
   GAME_LOG,
 
+  /** Calling, sending and dating the wandering companies of hand-written characters. */
+  WANDERERS,
+
   /** Moving ground between the zone nodes of a cluster. */
   CLUSTER
 }

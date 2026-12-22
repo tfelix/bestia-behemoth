@@ -108,6 +108,8 @@ class Rumour(
    *
    * Linear decay to nothing at expiry. A week-old kill still ranks above a treaty signed two provinces
    * away and below the fire last night, which is the whole ordering a conversation needs from this.
+   *
+   * The other way round for a kind that [RumourKind.buildsUp]: it starts at half and is full on the day.
    */
   fun importanceOn(day: Double): Int {
     val life = expiresOnDay - postedOnDay
@@ -117,7 +119,9 @@ class Rumour(
 
     val remaining = ((expiresOnDay - day) / life).coerceIn(0.0, 1.0)
 
-    return (kind.baseImportance * strength * remaining).toInt()
+    val share = if (kind.buildsUp) 1.0 - remaining * BUILD_UP else remaining
+
+    return (kind.baseImportance * strength * share).toInt()
   }
 
   fun hasExpired(day: Double): Boolean {
@@ -147,6 +151,9 @@ class Rumour(
      * `RumourKnowledgeTest` holds both ends against real worlds.
      */
     const val TOPIC_BASE = 50_000
+
+    /** The share of its importance news about a date still lacks when it is first told. */
+    private const val BUILD_UP = 0.5
   }
 
   /**

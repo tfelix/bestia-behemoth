@@ -1,0 +1,15 @@
+# A written character on its travels. Home is where its company is right now: WandererBodies moves it along the
+# road, and GoHome walks after it. No sleep and no meals, or it would lie down while its company walks on.
+identifier: wanderer
+domain: townsfolk
+faction: townsfolk
+perception:
+  sight_radius: 8
+# Tiles it may lag behind or stroll about.
+wander_radius: 5
+goals:
+  - { name: GoHome }
+  - { name: Loiter }
+actions:
+  - goHome
+  - loiter

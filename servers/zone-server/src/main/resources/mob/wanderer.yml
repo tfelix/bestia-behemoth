@@ -1,0 +1,21 @@
+id: 131
+identifier: wanderer
+# The level is the character's own, from wanderers.yml.
+level-min: 1
+level-max: 60
+name: Wanderer
+description: >-
+  Somebody who is at home on the road, with a story of their own.
+kind: HUMANOID
+ai: wanderer
+health: 300
+mana: 0
+experience: 0
+# Put into the world by its company only; no den or ambient site ever places one.
+event-only: true
+compendium: false
+habitat: []
+spawn-weight: 0
+equip-slots: []
+armor-types: []
+loot: []
