@@ -10,9 +10,9 @@ import net.bestia.zone.ai.core.state.WorldState
  * blackboard (perception the agent knows that the shared world may not), and the [actionResolver] that
  * grounds this agent's action templates against a state.
  *
- * [teamMemory] is the shared board for this agent's pack/faction (e.g. a shared foraging map), or null
- * for agents that don't belong to one. The world-wide board is *not* held here — one instance is
- * shared by every agent, so it is passed in at plan time instead (see [snapshotState]).
+ * [teamMemory] is the shared board for this agent's faction, or null for agents that don't belong to one.
+ * The world-wide board is *not* held here — one instance is shared by every agent, so it is passed in at
+ * plan time instead (see [snapshotState]).
  *
  * This is an interface so the planner stays free of the ECS: the live game's agent is an ECS
  * component that also carries plan-execution state, while a domain test uses the plain [SimpleAgent].

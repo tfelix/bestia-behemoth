@@ -12,13 +12,15 @@ import net.bestia.zone.ai.core.planner.Planner
 import net.bestia.zone.ai.core.precondition.Precondition
 import net.bestia.zone.ai.core.precondition.Preconditions
 import net.bestia.zone.ai.core.state.Blackboard
+import net.bestia.zone.ai.core.state.MemoryScope
+import net.bestia.zone.ai.core.state.StateKey
 import net.bestia.zone.geometry.Vec3L
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Proves the three-tier memory model actually shares, in both directions: [BestiaDomain.KNOWN_VEGETATION]
- * (team-scoped) cascades from one agent's own action into the shared pack board via [PlanExecutor],
+ * Proves the three-tier memory model actually shares, in both directions: a team-scoped key cascades
+ * from one agent's own action into the shared pack board via [PlanExecutor],
  * and [BestiaDomain.ATTACK_EFFECTIVENESS] (world-scoped) is visible to any agent at all, even across
  * different packs, once it lands on the single world board.
  */
@@ -27,36 +29,38 @@ class SharedMemoryTest {
   private val planner = Planner()
   private val executor = PlanExecutor()
 
+  private val alarmPosition = StateKey<Vec3L>("testAlarmPosition", MemoryScope.TEAM)
+
   @Test
-  fun `vegetation one packmate discovers becomes visible to another via the shared team board`() {
+  fun `what one packmate learns becomes visible to another via the shared team board`() {
     val team = Blackboard()
     val world = Blackboard()
-    val spot = VegetationMemory(Vec3L(2, 0, 0), discoveredAtMs = 0L)
+    val spot = Vec3L(2, 0, 0)
 
-    val discoverGoal = Goal(
-      name = "TestDiscoverVegetation",
+    val raiseAlarmGoal = Goal(
+      name = "TestRaiseAlarm",
       priority = priority(base = 50f),
       availability = Precondition { true },
       desiredState = listOf(
-        Preconditions.satisfies(BestiaDomain.KNOWN_VEGETATION, "found something") { !it.isNullOrEmpty() },
+        Preconditions.satisfies(alarmPosition, "raised the alarm") { it != null },
       ),
     )
-    val discoverAction = Action(
-      name = "discover",
-      effects = listOf(Effects.set(BestiaDomain.KNOWN_VEGETATION, listOf(spot))),
+    val raiseAlarmAction = Action(
+      name = "raiseAlarm",
+      effects = listOf(Effects.set(alarmPosition, spot)),
     )
     val scout = SimpleAgent(
       name = "scout",
-      goals = listOf(discoverGoal),
+      goals = listOf(raiseAlarmGoal),
       memory = Blackboard(),
-      actionResolver = ActionResolver { listOf(discoverAction) },
+      actionResolver = ActionResolver { listOf(raiseAlarmAction) },
       teamMemory = team,
     )
 
     val plan = planner.makePlanForAgent(scout, world)
     executor.execute(plan!!, scout, world)
 
-    assertEquals(listOf(spot), team.get(BestiaDomain.KNOWN_VEGETATION))
+    assertEquals(spot, team.get(alarmPosition))
 
     val packmate = SimpleAgent(
       name = "packmate",
@@ -65,7 +69,7 @@ class SharedMemoryTest {
       actionResolver = ActionResolver { emptyList() },
       teamMemory = team,
     )
-    assertEquals(listOf(spot), packmate.snapshotState(world).get(BestiaDomain.KNOWN_VEGETATION))
+    assertEquals(spot, packmate.snapshotState(world).get(alarmPosition))
   }
 
   @Test

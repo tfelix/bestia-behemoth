@@ -33,7 +33,8 @@ class SharedMemoryService {
   fun worldBoard(): Blackboard = world
 
   /**
-   * The board shared by everyone in [teamId], created on first use. Null [teamId] means the agent belongs
+   * The board shared by everyone in [teamId], created on first use. The id is a profile's faction, whose members
+   * live all over the world, so a fact about one place does not belong here. Null [teamId] means the agent belongs
    * to no pack and gets no shared board, which is different from getting an empty one: a loner must not
    * be handed a board that a later packmate could join.
    */

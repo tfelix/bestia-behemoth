@@ -17,11 +17,8 @@ import net.bestia.zone.ai.domain.bestia.BestiaDomain
  * behaviour* — this is the case a parameterless action could not express at all, and the reason the
  * planner grounds against known values rather than searching over positions.
  *
- * [maxDistance] is a leash on that, and it is needed because the memory it grounds against is *shared*: a
- * pack board is keyed by faction alone, so a spot found by a packmate on the far side of the continent is on
- * the same list as the meadow next door. Nearest-first alone does not help when the nearest is still a
- * thousand tiles away — local pathfinding would fail on it, and the creature would keep planning a journey
- * it cannot make. No animal crosses a continent for a mouthful of grass.
+ * [maxDistance] is a leash on that: remembered spots never expire, so a creature that was taken far away, such as
+ * a bestia travelling with its master, would otherwise plan a walk back that local pathfinding cannot make.
  */
 class WalkToVegetationActionTemplate(
   private val locomotion: Locomotion,
