@@ -7,7 +7,6 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.entity.VanishEntitySMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -17,7 +16,7 @@ import org.springframework.stereotype.Component as SpringComponent
 /**
  * Drives the delayed-logout countdown. Every tick it advances each [LogoutIntent] and, on the tick it
  * elapses, finalises the logout: tells the owner their master vanished (the client uses that as the
- * "logout complete" signal to run its queued action), deactivates the session, and tags the entity
+ * "logout complete" signal to run its queued action), has the session ended, and tags the entity
  * [PersistAndRemove] so the existing persistence path saves-then-despawns it.
  *
  * Ordered before [net.bestia.zone.persistence.PersistAndRemoveSystem] (a later phase) so the tag is picked
@@ -27,7 +26,6 @@ import org.springframework.stereotype.Component as SpringComponent
 @SpringComponent
 class LogoutSystem(
   private val outMessageProcessor: OutMessageProcessor,
-  private val connectionInfoService: ConnectionInfoService,
   private val elsewhere: LogoutElsewhere,
 ) : System {
   override val phase = Phase.UPKEEP
@@ -70,7 +68,6 @@ class LogoutSystem(
         accountId,
         VanishEntitySMSG(entityId = entityId, kind = VanishEntitySMSG.VanishKind.GONE)
       )
-      connectionInfoService.deactivateSession(accountId)
       elsewhere.ended(accountId)
     }
 

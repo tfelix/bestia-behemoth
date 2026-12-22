@@ -34,7 +34,7 @@ class MasterOrders(
   }
 
   override fun ended(accountId: Long) {
-    playIsOver.tell(accountId)
+    playIsOver.end(accountId)
   }
 
   enum class Kind { LOGOUT, CANCEL_LOGOUT, PLAYER_LEFT }
