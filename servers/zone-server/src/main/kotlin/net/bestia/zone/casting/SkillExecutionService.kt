@@ -115,6 +115,17 @@ class SkillExecutionService(
     return isInReach(ctx) && strategy.isCastPossible(ctx)
   }
 
+  /** See [SkillStrategy.strengthOf]; 0 for a skill that cannot be cast at all. */
+  fun strengthOf(world: World, casterId: EntityId, skillId: Long, skillLevel: Int, targetEntityId: EntityId): Float {
+    val skill = skillOf(skillId) ?: return 0f
+    val strategy = strategyOf(skill) ?: return 0f
+    val cost = costFor(world, casterId, strategy, skill, skillLevel)
+    val ctx = skillContextFactory.create(world, casterId, skill, skillLevel, targetEntityId, targetPosition = null, cost)
+      ?: return 0f
+
+    return strategy.strengthOf(ctx)
+  }
+
   /**
    * Queues [skillId] for resolution on the tick thread and returns immediately, from any thread.
    *
@@ -331,7 +342,7 @@ class SkillExecutionService(
    * Whether the aim lies within the catalogue's range, for the skills whose script does not weigh that itself. An
    * enemy skill's does, because the weapon in hand may decide its reach.
    *
-   * A friendly skill aimed at a foe lands on its caster - an AI casts everything at its enemy - so it always reaches.
+   * A friendly skill aimed at a foe lands on its caster, so it always reaches.
    */
   private fun isInReach(ctx: SkillContext): Boolean {
     val hasRange = (ctx.skill.range ?: 0) > 0

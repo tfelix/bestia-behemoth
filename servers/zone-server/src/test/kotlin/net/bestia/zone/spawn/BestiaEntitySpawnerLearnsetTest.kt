@@ -108,6 +108,13 @@ class BestiaEntitySpawnerLearnsetTest {
   }
 
   @Test
+  fun `a shout only reaches as far as it is heard, whatever range its row names`() {
+    val growl = LearnedSkill(1, EMBER, 1, range = 6, mechanics = SkillMechanics(selfCentred = true, reach = 3))
+
+    assertEquals(3, growl.reach)
+  }
+
+  @Test
   fun `a mob without a learnset gets no KnownSkills at all`() {
     every { bestiaSkillRepository.findAllLearned() } returns emptyList()
     val world = testWorld()

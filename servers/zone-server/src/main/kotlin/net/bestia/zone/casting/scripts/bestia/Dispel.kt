@@ -4,8 +4,13 @@ import net.bestia.zone.battle.EntityBattleContext
 import net.bestia.zone.battle.GroundBattleContext
 import net.bestia.zone.battle.LineOfSightService
 import net.bestia.zone.battle.damage.Damage
+import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.status.StatusEffectPolarity
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
@@ -19,6 +24,12 @@ class Dispel(
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return (ctx.battle is EntityBattleContext || isAimedAtGroundItem(ctx)) && super.isCastPossible(ctx)
+  }
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    val effects = world.get(targetId, StatusEffects::class) ?: return false
+
+    return effects.activeEffects.any { it.polarity == StatusEffectPolarity.BUFF }
   }
 
   override fun execute(ctx: SkillContext): Damage? {

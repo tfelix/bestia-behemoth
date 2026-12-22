@@ -3,8 +3,12 @@ package net.bestia.zone.casting.scripts.bestia
 import net.bestia.zone.battle.LineOfSightService
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.ecs.effects.AreaEffect
+import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
@@ -16,6 +20,13 @@ import kotlin.math.roundToLong
 class BestiaZoneSkill(
   losService: LineOfSightService,
 ) : BasicMagicSkillStrategy(losService) {
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    val status = skill.mechanics.zoneStatus?.let { StatusEffectId.valueOf(it) } ?: return true
+    val meantFor = if (skill.archetype?.helpsOwnSide == true) casterId else targetId
+
+    return !BestiaSkillMechanics.isUp(world, meantFor, status)
+  }
 
   override fun execute(ctx: SkillContext): Damage? {
     val centre = BestiaSkillMechanics.centreOf(ctx)

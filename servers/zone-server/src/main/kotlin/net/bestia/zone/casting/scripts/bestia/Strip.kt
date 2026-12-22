@@ -6,7 +6,10 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.item.equip.SlotLock
+import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.util.EntityId
 
 /**
  * Takes a piece of gear off its target into the bag, and keeps that slot empty for a while. A wild bestia wears
@@ -20,6 +23,10 @@ abstract class Strip(
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return ctx.battle is EntityBattleContext && super.isCastPossible(ctx)
+  }
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    return !BestiaSkillMechanics.isUp(world, targetId, lock.status)
   }
 
   override fun execute(ctx: SkillContext): Damage? {

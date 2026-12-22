@@ -104,6 +104,22 @@ interface SkillStrategy {
   fun isCastPossible(ctx: SkillContext): Boolean
 
   /**
+   * Whether a cast at [targetId] would change anything now, unlike one for a status that is still up. A creature's AI
+   * asks this on every tick of a fight, so it may only look at a component or two. A player may cast anyway.
+   */
+  fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    return true
+  }
+
+  /**
+   * About what one use deals to one target before its defence, for a creature's AI to pick the hardest-hitting skill.
+   * 0 for a skill that deals no damage.
+   */
+  fun strengthOf(ctx: SkillContext): Float {
+    return 0f
+  }
+
+  /**
    * Who the client draws the cast on. A friendly skill without a range is cast on the caster only, whoever is
    * picked; a script that redirects its target or spreads out from the caster answers for itself.
    */

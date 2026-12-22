@@ -19,13 +19,8 @@ class BestiaDotSkill(
 ) : BasicMagicSkillStrategy(losService) {
 
   override fun execute(ctx: SkillContext): Damage? {
-    val caster = ctx.battle.attacker
     val element = ctx.battle.usedAttack.attackElement
     val radius = ctx.battle.usedAttack.aoeRadius?.roundToLong() ?: DEFAULT_RADIUS_TILES
-
-    val base = caster.level / 8 + caster.statusValues.intelligence / 2
-    val matk = caster.derivedStatusValues.matk + ctx.battle.weapon.matk
-    val perTick = ((base + matk / 4) * ctx.battle.usedAttack.level * ctx.attackCoefficient).toInt()
 
     val centre = BestiaSkillMechanics.centreOf(ctx)
     ctx.world.spawnAreaEffect(
@@ -36,7 +31,7 @@ class BestiaDotSkill(
         skillId = ctx.skillId,
         skillLevel = ctx.skillLevel,
         radiusTiles = radius,
-        damagePerTick = perTick.coerceAtLeast(MIN_DAMAGE_PER_TICK),
+        damagePerTick = damagePerTickOf(ctx),
         tickIntervalSeconds = TICK_INTERVAL_SECONDS,
         durationSeconds = DURATION_SECONDS,
         element = element,
@@ -49,6 +44,21 @@ class BestiaDotSkill(
     }
 
     return null
+  }
+
+  override fun strengthOf(ctx: SkillContext): Float {
+    val ticks = DURATION_SECONDS / TICK_INTERVAL_SECONDS
+
+    return damagePerTickOf(ctx) * ticks * BestiaSkillMechanics.SHARE_OF_LASTING_HITS
+  }
+
+  private fun damagePerTickOf(ctx: SkillContext): Int {
+    val caster = ctx.battle.attacker
+    val base = caster.level / 8 + caster.statusValues.intelligence / 2
+    val matk = caster.derivedStatusValues.matk + ctx.battle.weapon.matk
+    val perTick = (base + matk / 4) * ctx.battle.usedAttack.level * ctx.attackCoefficient
+
+    return perTick.toInt().coerceAtLeast(MIN_DAMAGE_PER_TICK)
   }
 
   private companion object {

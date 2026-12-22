@@ -84,6 +84,7 @@ import net.bestia.zone.townsfolk.perception.ThiefSense
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.casting.AiSkillCaster
+import net.bestia.zone.skill.SkillArchetype
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.identity.ecs.Master
@@ -153,7 +154,11 @@ class AiPipelineFixture(
   private val visibility: EntityVisibility = mockk<EntityVisibility>().also {
     every { it.observersOf(any()) } answers { observers[firstArg()] ?: emptySet() }
   }
-  val skills: AiSkillCaster = mockk(relaxed = true)
+  /** Every skill is an attack that is always ready, until a test says otherwise. */
+  val skills: AiSkillCaster = mockk<AiSkillCaster>(relaxed = true).also {
+    every { it.archetypeOf(any()) } returns SkillArchetype.BOLT
+    every { it.isWorthCasting(any(), any(), any(), any()) } returns true
+  }
   val attackExecution: AttackExecutionService = mockk(relaxed = true)
   val sharedMemory = SharedMemoryService()
 

@@ -9,8 +9,10 @@ import net.bestia.zone.battle.damage.HitDamage
 import net.bestia.zone.battle.damage.Miss
 import net.bestia.zone.battle.ecs.effects.AreaMechanics
 import net.bestia.zone.battle.ecs.effects.AreaStatus
+import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.skill.persistence.SkillMechanics
 import net.bestia.zone.util.EntityId
@@ -22,6 +24,20 @@ import kotlin.math.sqrt
  * leaves behind. The archetype scripts decide only how much a blow is worth.
  */
 object BestiaSkillMechanics {
+
+  /** The share of a lasting area's hits a target takes before it walks out, `uptime` in `bestia_blueprint.yaml`. */
+  const val SHARE_OF_LASTING_HITS = 0.5f
+
+  /** Whether [entityId] has [status] already. Stoning turns into stone, so either means the curse is on. */
+  fun isUp(world: World, entityId: EntityId, status: StatusEffectId): Boolean {
+    val effects = world.get(entityId, StatusEffects::class) ?: return false
+
+    return effects.hasEffect(status.id) || (status == StatusEffectId.STONING && effects.hasEffect(StatusEffectId.STONE.id))
+  }
+
+  fun averageHits(mechanics: SkillMechanics): Float {
+    return (mechanics.hitsMin + mechanics.hitsMax) / 2f
+  }
 
   /** Rolls [SkillMechanics.hitsMin]..[SkillMechanics.hitsMax] blows and adds them up; a crit among them shows. */
   fun strike(mechanics: SkillMechanics, random: Random, blow: () -> Damage): Damage {

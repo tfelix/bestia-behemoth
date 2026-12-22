@@ -13,6 +13,7 @@ import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.AiSkillCaster.Result
 import net.bestia.zone.casting.ecs.CastingSystem
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
@@ -44,6 +45,15 @@ class AiSkillCasterTest {
   private class Script : BasicMagicSkillStrategy(LineOfSightService()) {
     val aims = mutableListOf<Vec3L>()
     val targets = mutableListOf<EntityId?>()
+    var isUseful = true
+
+    override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+      return isUseful
+    }
+
+    override fun strengthOf(ctx: SkillContext): Float {
+      return ctx.skillLevel * 10f
+    }
 
     override fun execute(ctx: SkillContext): Damage? {
       aims += ctx.aimedAt
@@ -97,13 +107,14 @@ class AiSkillCasterTest {
   }
 
   @Test
-  fun `a skill at one target and an area heal land without a bar`() {
+  fun `a skill at one target and an area heal land without a bar, the heal on its caster`() {
     assertEquals(Result.LANDED, caster.cast(world, mob, BOLT, player))
     assertEquals(Result.LANDED, caster.cast(world, mob, HEAL, player))
     run(seconds = 0.1f)
 
     assertFalse(world.has(mob, Casting::class))
-    assertEquals(listOf<EntityId?>(player, player), script.targets)
+    assertEquals(listOf<EntityId?>(player, mob), script.targets)
+    assertEquals(listOf(Vec3L(4, 0, 0), Vec3L(0, 0, 0)), script.aims)
   }
 
   @Test
@@ -170,6 +181,40 @@ class AiSkillCasterTest {
     world.add(player, StatusEffects(mutableListOf(ActiveStatusEffect(StatusEffectId.HIDING.id, 1, 10f))))
 
     assertEquals(Result.REFUSED, caster.cast(world, mob, BURST, player))
+  }
+
+  @Test
+  fun `a skill is not worth a try before it has recovered`() {
+    assertTrue(caster.isWorthCasting(world, mob, BOLT, player))
+
+    cooldowns.start(world, mob, BOLT, seconds = 1f)
+    assertFalse(caster.isWorthCasting(world, mob, BOLT, player))
+
+    clock.advanceMillis(1_000)
+    assertTrue(caster.isWorthCasting(world, mob, BOLT, player))
+  }
+
+  @Test
+  fun `after a cast bar no other area attack is worth a try, but a bolt is`() {
+    caster.cast(world, mob, BURST, player)
+
+    assertFalse(caster.isWorthCasting(world, mob, INSTANT, player))
+    assertTrue(caster.isWorthCasting(world, mob, BOLT, player))
+  }
+
+  @Test
+  fun `a skill its script calls useless is not worth a try`() {
+    script.isUseful = false
+
+    assertFalse(caster.isWorthCasting(world, mob, BOLT, player))
+  }
+
+  @Test
+  fun `a skill is weighed at the level the creature knows it at`() {
+    world.add(mob, KnownSkills(mutableMapOf(BOLT to 7)))
+
+    assertEquals(70f, caster.strengthOf(world, mob, BOLT, player))
+    assertEquals(0f, caster.strengthOf(world, mob, HEAL, player), "it does not know it")
   }
 
   @Test

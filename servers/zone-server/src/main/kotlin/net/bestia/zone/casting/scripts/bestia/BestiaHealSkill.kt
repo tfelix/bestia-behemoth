@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component
 
 /**
  * The heal archetype: `(lv + INT) / 8 * (4 + 8 * skillLv) * coef` on the friend it was cast at, the caster itself
- * when none was picked. The AI casts every skill at its enemy, so a heal aimed at a foe lands on the caster.
+ * when none was picked. A heal aimed at a foe lands on the caster.
  */
 @Component
 class BestiaHealSkill : SkillStrategy {
