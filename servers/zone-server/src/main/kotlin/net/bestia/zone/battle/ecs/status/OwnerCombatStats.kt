@@ -61,7 +61,8 @@ class OwnerCombatStats(values: CombatValues) : Component, Dirtyable {
       aspd = aspd,
       attackRange = ranged?.range?.toInt() ?: BattleAttack.MELEE_REACH.toInt(),
       softMagicDefense = values.defense.magicDefense,
-      hardMagicDefense = values.defense.hardMagicDefense
+      hardMagicDefense = values.defense.hardMagicDefense,
+      castMovePercent = values.castMovePercent
     )
   }
 

@@ -1,6 +1,7 @@
 package net.bestia.zone.travel
 
 import net.bestia.zone.battle.ecs.attack.AttackCancelService
+import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
@@ -43,6 +44,7 @@ class JourneyService(
     if (!world.has(entity, Position::class)) return JourneyRefusal.NOT_IN_WORLD
     if (world.has(entity, Dead::class)) return JourneyRefusal.DEAD
     if (isAnyInWater(waypoints)) return JourneyRefusal.IN_WATER
+    if (Casting.holdsInPlace(world, entity)) return JourneyRefusal.CASTING
 
     if (order == JourneyOrder.PLAYER) attackCancel.cancelAttack(world, entity)
 

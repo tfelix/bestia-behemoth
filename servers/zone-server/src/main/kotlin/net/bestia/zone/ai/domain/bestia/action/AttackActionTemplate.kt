@@ -89,7 +89,7 @@ class AttackActionTemplate(
       condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
       if (attack is SkillAttack) {
         sequence {
-          node(UseSkill(targetId, attack.skillId, skills, locomotion))
+          node(UseSkill(targetId, attack.skillId, skills))
           run("still fighting") { Status.RUNNING }
         }
       }

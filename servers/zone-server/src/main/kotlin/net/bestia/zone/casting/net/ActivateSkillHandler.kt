@@ -2,7 +2,6 @@ package net.bestia.zone.casting.net
 
 import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.item.ecs.Inventory
-import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.zone.battle.ActionGuard
@@ -207,9 +206,8 @@ class ActivateSkillHandler(
       }
 
       if (cost.castTimeSeconds > 0f) {
-        // Starting a new cast supersedes whatever was being cast before.
-        add(
-          id, Casting(
+        Casting.begin(
+          this, id, Casting(
             skillId = skill.id,
             skillLevel = msg.skillLevel,
             targetEntityId = targetEntityId,
@@ -219,7 +217,6 @@ class ActivateSkillHandler(
             area = cost.area,
           )
         )
-        if (Casting.movesWhileCasting(this, id)) add(id, IsStatusValueDirty)
         // Suffragium shortens only the next cast bar, so the bar that used it spends it.
         statusEffects.removeEffect(this, id, StatusEffectId.SUFFRAGIUM.id, RemovalReason.CANCELLED)
       }

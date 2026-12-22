@@ -124,6 +124,14 @@ data class Path(
   fun indexOfColumn(tile: Vec3L): Int = _path.indexOfFirst { it.x == tile.x && it.y == tile.y }
 
   /**
+   * Ends the walk on the tile being stepped onto, or [further] tiles on, rather than putting the entity back on the one
+   * it is leaving.
+   */
+  fun endAfterStep(further: Int = 0) {
+    if (remainingSteps > further + 1) rerouteAfter(further, emptyList())
+  }
+
+  /**
    * Keeps the waypoints up to and including [index] and walks on along [points] instead of the rest: a new
    * destination picked mid-walk, joined where the old route passes. The step under way is kept, see [restartsStep].
    *

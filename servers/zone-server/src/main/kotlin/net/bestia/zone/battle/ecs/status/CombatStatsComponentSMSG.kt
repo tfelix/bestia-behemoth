@@ -18,7 +18,8 @@ data class CombatStatsComponentSMSG(
   val aspd: Int,
   val attackRange: Int = 1,
   val softMagicDefense: Int,
-  val hardMagicDefense: Int
+  val hardMagicDefense: Int,
+  val castMovePercent: Int = 0
 ) : EntitySMSG {
 
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
@@ -36,6 +37,7 @@ data class CombatStatsComponentSMSG(
       .setAttackRange(attackRange)
       .setSoftMagicDefense(softMagicDefense)
       .setHardMagicDefense(hardMagicDefense)
+      .setCastMovePercent(castMovePercent)
 
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setCombatStats(combatStats))
   }

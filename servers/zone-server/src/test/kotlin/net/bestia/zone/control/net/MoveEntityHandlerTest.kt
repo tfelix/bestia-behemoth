@@ -4,6 +4,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.cartography.chart.ChartedStops
+import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.zone.battle.ActionGuard
@@ -187,6 +190,50 @@ class MoveEntityHandlerTest {
 
     val stray = world.getOrThrow(id, Journey::class).waypoints.single()
     assertTrue(abs(stray.x) <= MoveEntityHandler.CONFUSED_STRAY_TILES && abs(stray.y) <= MoveEntityHandler.CONFUSED_STRAY_TILES)
+  }
+
+  @Test
+  fun `a caster stays where it is and keeps its cast, whatever is clicked`() {
+    val world = testWorld()
+    val id = caster(world)
+    val handler = handlerFor(world, id, OpenWalkQuery())
+
+    handler.handle(world, moveAlong(id, listOf(Vec3L(1, 0, 0), Vec3L(2, 0, 0))))
+
+    assertTrue(world.has(id, Casting::class))
+    assertFalse(world.has(id, Journey::class))
+    assertFalse(world.has(id, Path::class))
+  }
+
+  @Test
+  fun `an empty stop calls the cast off`() {
+    val world = testWorld()
+    val id = caster(world)
+    val handler = handlerFor(world, id, OpenWalkQuery())
+
+    handler.handle(world, MoveEntityCMSG(accountId, id, waypoints = emptyList()))
+
+    assertFalse(world.has(id, Casting::class))
+  }
+
+  @Test
+  fun `a caster with Free Cast walks off and keeps its cast`() {
+    val world = testWorld()
+    val id = caster(world, castMovePercent = 20)
+    val handler = handlerFor(world, id, OpenWalkQuery())
+
+    handler.handle(world, moveAlong(id, listOf(Vec3L(1, 0, 0), Vec3L(2, 0, 0))))
+
+    assertTrue(world.has(id, Casting::class))
+    assertEquals(listOf(Vec3L(1, 0, 0), Vec3L(2, 0, 0)), world.get(id, Path::class)?.path)
+  }
+
+  private fun caster(world: EcsWorld, castMovePercent: Int = 0): EntityId {
+    return world.createEntity { id ->
+      add(id, Position(0, 0, 0))
+      add(id, CombatStats(CombatValues.OBJECT_BASELINE.copy(castMovePercent = castMovePercent)))
+      add(id, Casting(skillId = 1L, skillLevel = 1, targetEntityId = id, targetPosition = null, totalSeconds = 2f))
+    }
   }
 
   private fun effect(id: StatusEffectId, locks: Set<ActionLock>): ActiveStatusEffect {

@@ -22,6 +22,7 @@ class OwnerCombatStatsTest {
     context.addAttack(atk = 10, matk = 7)
     context.addDefense(hardDefense = 4, hardMagicDefense = 2)
     context.weaponUpgradeLevel = 3
+    context.castMovePercent = 20
     return CombatValues.fromContext(level = 20, base = base, context = context)
   }
 
@@ -43,6 +44,7 @@ class OwnerCombatStatsTest {
     assertEquals(4, msg.hardDefense)
     assertEquals(bare.defense.magicDefense, msg.softMagicDefense)
     assertEquals(2, msg.hardMagicDefense)
+    assertEquals(20, msg.castMovePercent)
   }
 
   @Test

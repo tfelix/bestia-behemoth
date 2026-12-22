@@ -111,6 +111,8 @@ var _construction: ConstructionComponentSMSG = null
 
 # True while channelling a skill; on the owned entity it also blocks movement input.
 var _casting: bool = false
+# Whether that bar is a skill's. A craft's is the same bar, and it breaks off when its worker walks.
+var _is_cast_a_skill: bool = false
 var _cast_ends_msec: int = 0
 var _cast_deadline_msec: int = 0    # when a cast shown before the server confirmed it is given up, 0 for none
 var _strike_shown_until_msec: int = 0
@@ -1606,6 +1608,7 @@ func get_stamina() -> ConditionPool:
 
 func update_casting(msg: CastingComponentSMSG) -> void:
 	_casting = true
+	_is_cast_a_skill = msg.SkillId != 0
 	_cast_deadline_msec = 0
 	_cast_ends_msec = Time.get_ticks_msec() + int(msg.RemainingSeconds * 1000.0)
 	if _driven:
@@ -1678,6 +1681,7 @@ func predict_cast(seconds: float, area: SkillArea = null, aimed_at: Vector3 = Ve
 
 	var due := seconds + maxf(ConnectionManager.latency_msec, 0.0) / 1000.0
 	_casting = true
+	_is_cast_a_skill = true
 	_cast_ends_msec = Time.get_ticks_msec() + int(due * 1000.0)
 	_cast_deadline_msec = Time.get_ticks_msec() + _prediction_grace_msec()
 	_mark_cast_area(area, aimed_at)
@@ -1751,9 +1755,14 @@ func update_construction(msg: ConstructionComponentSMSG) -> void:
 		visual.update_construction(msg)
 
 
-## Movement clicks are suppressed while this is true - see MovementPilot.walk_to.
-func is_casting() -> bool:
-	return _casting
+## Whether a cast or a craft keeps the body from walking - see MovementPilot.walk_to.
+func is_held_by_cast() -> bool:
+	return _casting and not (_is_cast_a_skill and may_walk_while_casting())
+
+
+## Free Cast lets its bearer walk on through a cast. Known for our own bodies only.
+func may_walk_while_casting() -> bool:
+	return _combat_stats.get("cast_move_percent", 0) > 0
 
 
 ## Whether the predicted walk is still running. Good for spotting one that stopped short, no good
@@ -1939,6 +1948,7 @@ static func combat_stats_of(msg: CombatStatsComponentSMSG) -> Dictionary:
 		"hard_magic_defense": msg.HardMagicDefense,
 		"aspd": msg.Aspd,
 		"attack_range": msg.AttackRange,
+		"cast_move_percent": msg.CastMovePercent,
 	}
 
 

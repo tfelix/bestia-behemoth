@@ -85,11 +85,14 @@ class MoveEntityHandler(
     // A bestia far above its master's level may refuse; its own AI walks it meanwhile.
     if (unrulyGuard.refuses(world, request.playerId, id)) return true
 
+    // A cast holds its caster in place until it ends. The empty stop gets through: it calls the cast off.
+    if (request.waypoints.isNotEmpty() && Casting.holdsInPlace(world, id)) return true
+
     val msg = if (isConfused(world, id)) strayed(world, request) else request
 
     cancelWhatMovingInterrupts(world, msg.playerId, id)
 
-    // After the cancels, so a spammed click still counts as intent and cannot be used to keep a cast alive.
+    // After the cancels, so a spammed click still counts as intent and cannot be used to keep a craft alive.
     if (!rateLimit.spend(msg.playerId)) {
       LOG.debug { "Dropping move for account ${msg.playerId}: over its request rate" }
       return true
@@ -126,7 +129,7 @@ class MoveEntityHandler(
 
   /**
    * Any move counts as activity and aborts a pending logout, even the empty stop the logout's Cancel button
-   * sends. Casting and crafting are stationary, and walking away is how a fight is called off.
+   * sends. Channelling and crafting are stationary, and walking away is how a fight is called off.
    */
   private fun cancelWhatMovingInterrupts(world: World, accountId: Long, id: EntityId) {
     runCatching { connectionInfoService.getActiveEntityId(accountId) }.getOrNull()

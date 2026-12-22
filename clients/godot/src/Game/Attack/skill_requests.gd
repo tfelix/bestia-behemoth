@@ -39,6 +39,14 @@ static func activate_skill(
 			return
 		wait = 0.0
 
+	var attack: AttackResource = AttackDB.get_instance().get_attack(attack_id)
+	var seconds := SkillCasts.expected_seconds(attack_id, skill_level)
+	# Before the skill is ready the server ends a toggle or takes a free choice, and casts nothing.
+	var starts_cast := wait <= 0.0 and entity != null and attack != null
+	if starts_cast and seconds > 0.0 and _can_pay(entity, attack) and not entity.may_walk_while_casting():
+		# Ahead of the skill: once the cast runs the server takes no walk any more, not even this last step.
+		_stand_still()
+
 	var msg = ActivateSkillCMSG.new()
 	msg.AttackId = attack_id
 	msg.SkillLevel = skill_level
@@ -48,15 +56,23 @@ static func activate_skill(
 	ConnectionManager.send(msg)
 
 	SkillCasts.asked(attack_id, skill_level)
-	var attack: AttackResource = AttackDB.get_instance().get_attack(attack_id)
-	# Before the skill is ready the server ends a toggle or takes a free choice, and casts nothing.
-	if wait > 0.0 or entity == null or attack == null:
+	if not starts_cast:
 		return
 	if target_entity_id != 0 or attack.target_type in [AttackResource.TARGET_TYPE_GROUND, AttackResource.TARGET_TYPE_AOE_GROUND]:
 		entity.face_position(target_position)
-	entity.predict_cast(
-		SkillCasts.expected_seconds(attack_id, skill_level), SkillAreas.area_of(attack, skill_level), target_position
-	)
+	entity.predict_cast(seconds, SkillAreas.area_of(attack, skill_level), target_position)
+
+
+## Only a guess, the server prices each level: it keeps a key pressed without mana from ending a walk.
+static func _can_pay(entity: Entity, attack: AttackResource) -> bool:
+	var mana := entity.get_mana()
+	return mana == null or mana.current >= attack.mana_cost
+
+
+static func _stand_still() -> void:
+	var pilot := MovementPilot.get_instance()
+	if pilot != null:
+		pilot.stand_still()
 
 
 static func _controlled_entity() -> Entity:

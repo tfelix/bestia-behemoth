@@ -13,6 +13,7 @@ import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.skill.Casting
+import net.bestia.zone.battle.ecs.skill.Channel
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.entity.ecs.Animation
@@ -63,7 +64,7 @@ class AiActSystem(
   override val after = setOf(AiThinkSystem::class)
 
   override val reads: ComponentClassSet = setOf(
-    Position::class, Dead::class
+    Position::class, Dead::class, Channel::class
   ) + PlayerHold.READS + AiSkillCaster.READS + AttackExecutionService.READS + QuiverAmmoSupply.READS + runtimes.flatMap { it.reads }
 
   /**
@@ -110,7 +111,7 @@ class AiActSystem(
       if (PlayerHold.isHeld(world, id)) return@each
 
       // Casting is all it does until the bar is full or broken off: a step now would walk or swing it out of the cast.
-      if (world.has(id, Casting::class)) return@each
+      if (world.has(id, Casting::class) || world.has(id, Channel::class)) return@each
 
       val action = agent.currentAction()
       // Before the two early returns: an agent that has just run out of plan is standing about doing nothing,

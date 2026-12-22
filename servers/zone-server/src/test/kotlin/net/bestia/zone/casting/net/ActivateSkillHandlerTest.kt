@@ -4,6 +4,8 @@ import io.mockk.mockk
 import io.mockk.every
 import io.mockk.verify
 import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.movement.ecs.Speed
+import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.battle.ActionGuard
 import net.bestia.zone.battle.damage.ownByPlayer
 import net.bestia.zone.battle.damage.wardPlayer
@@ -128,6 +130,49 @@ class ActivateSkillHandlerTest {
 
     assertTrue(world.has(caster, Casting::class), "a skill with a cast time is resolved by CastingSystem later")
     verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
+  }
+
+  @Test
+  fun `a cast ends the walk under way on the tile being stepped onto`() {
+    val caster = world.spawnCaster()
+    val walk = world.add(caster, Path(eastwards(tiles = 6)))
+
+    handlerFor(caster, skill(castTime = 2f)).handle(world, activate(world.spawnCaster()))
+
+    assertEquals(eastwards(tiles = 1), walk.path)
+  }
+
+  @Test
+  fun `a player's walk ends no earlier than where the client may already be`() {
+    val caster = world.spawnCaster()
+    world.add(caster, Speed(5f))
+    val walk = world.add(caster, Path(eastwards(tiles = 6)))
+    walk.answer(click = 1)
+
+    handlerFor(caster, skill(castTime = 2f)).handle(world, activate(world.spawnCaster()))
+
+    assertEquals(eastwards(tiles = 3), walk.path, "0.4 s at 5 tiles a second past the tile being stepped onto")
+  }
+
+  @Test
+  fun `neither an instant skill nor a cast under Free Cast stops the walk`() {
+    val target = world.spawnCaster()
+    val instant = world.spawnCaster()
+    val instantWalk = world.add(instant, Path(eastwards(tiles = 6)))
+    val free = world.spawnCaster()
+    world.add(free, CombatStats(CombatValues.OBJECT_BASELINE.copy(castMovePercent = 20)))
+    val freeWalk = world.add(free, Path(eastwards(tiles = 6)))
+
+    handlerFor(instant, skill(castTime = 0f)).handle(world, activate(target))
+    handlerFor(free, skill(castTime = 2f)).handle(world, activate(target))
+
+    assertEquals(eastwards(tiles = 6), instantWalk.path)
+    assertTrue(world.has(free, Casting::class))
+    assertEquals(eastwards(tiles = 6), freeWalk.path)
+  }
+
+  private fun eastwards(tiles: Long): MutableList<Vec3L> {
+    return (1L..tiles).map { Vec3L(it, 0, 0) }.toMutableList()
   }
 
   @Test

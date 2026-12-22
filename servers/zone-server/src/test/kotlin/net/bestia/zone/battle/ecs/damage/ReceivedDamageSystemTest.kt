@@ -1,8 +1,15 @@
 package net.bestia.zone.battle.ecs.damage
 
 import net.bestia.zone.battle.attack.BasicAttackResolver
+import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.status.Nature
+import net.bestia.zone.battle.ecs.skill.Channel
+import net.bestia.zone.battle.ecs.skill.Casting
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.zone.battle.Element
+import net.bestia.zone.battle.Size
 import net.bestia.zone.battle.BattleContextFactory
 import net.bestia.zone.battle.FixedRandom
 import net.bestia.zone.battle.LineOfSightService
@@ -182,6 +189,47 @@ class ReceivedDamageSystemTest {
     world.tick(0f)
 
     assertFalse(world.has(bestia, Dead::class))
+  }
+
+  @Test
+  fun `a hit breaks off a cast and a channel, but not a boss's`() {
+    val world = testWorld(systems = listOf(sut))
+    val caster = world.casterTaking(damage = 3)
+    val boss = world.casterTaking(damage = 3, isBoss = true)
+
+    world.tick(0f)
+
+    assertFalse(world.has(caster, Casting::class))
+    assertFalse(world.has(caster, Channel::class))
+    assertTrue(world.has(boss, Casting::class))
+    assertTrue(world.has(boss, Channel::class))
+    assertEquals(7, world.getOrThrow(boss, Health::class).current, "it is hurt all the same")
+  }
+
+  @Test
+  fun `the killing blow ends every cast, a boss's and an unshakable caster's too`() {
+    val world = testWorld(systems = listOf(sut))
+    val boss = world.casterTaking(damage = 10, isBoss = true)
+    val focused = world.casterTaking(damage = 10)
+    world.add(focused, CombatStats(CombatValues.OBJECT_BASELINE.copy(castInterruptResistance = 100)))
+
+    world.tick(0f)
+
+    for (id in listOf(boss, focused)) {
+      assertTrue(world.has(id, Dead::class))
+      assertFalse(world.has(id, Casting::class))
+      assertFalse(world.has(id, Channel::class))
+    }
+  }
+
+  private fun World.casterTaking(damage: Int, isBoss: Boolean = false): EntityId {
+    return createEntity { id ->
+      add(id, Health(current = 10, max = 100))
+      add(id, Nature(Element.NORMAL, Size.MEDIUM, boss = isBoss))
+      add(id, Casting(skillId = 1L, skillLevel = 1, targetEntityId = id, targetPosition = null, totalSeconds = 2f))
+      add(id, Channel(1L, 1, targetEntityId = id, targetPosition = null, intervalSeconds = 1f, totalSeconds = 4f))
+      add(id, IncomingDamage().also { it.add(damage, sourceEntity = 99L) })
+    }
   }
 
   @Test
