@@ -1,15 +1,18 @@
 [gd_resource type="Resource" script_class="EntityFxDef" format=3]
 
 [ext_resource type="Script" path="res://Game/Entity/Fx/entity_fx_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Fx/Particles/StoneChips.tscn" id="2_stonechips"]
 
-[sub_resource type="Curve" id="Curve_tint"]
-_data = [Vector2(0, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0.85), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="Curve_stone"]
+_data = [Vector2(0, 0.42), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [resource]
 script = ExtResource("1_def")
 status_effect_id = 27
-duration = 0.3
+duration = 0.8
 freeze = true
-tint_strength = SubResource("Curve_tint")
-tint_colour = Color(0.55, 0.55, 0.55, 1)
+stone = SubResource("Curve_stone")
+glow_colour = Color(0.42, 0.42, 0.41, 1)
+particles = ExtResource("2_stonechips")
+particles_at = 1

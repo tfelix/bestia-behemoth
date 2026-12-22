@@ -10,6 +10,10 @@ class_name EntityFx extends Node
 
 signal finished(def: EntityFxDef)
 
+## The body that effects around a body are built for: how tall a master stands, and how much room its arms take.
+const _MASTER_HEIGHT := 1.8
+const _MASTER_WIDTH := 1.0
+
 const UBER_SHADER_PATH := "res://Game/Entity/Fx/Shader/entity_uber.gdshader"
 
 ## Each scalar knob with the def curve that drives it and its resting value.
@@ -19,7 +23,11 @@ const _SCALAR_KNOBS := {
 	&"fx_dissolve": [&"dissolve", 0.0],
 	&"fx_rim": [&"rim", 0.0],
 	&"fx_flash": [&"flash", 0.0],
+	&"fx_stone": [&"stone", 0.0],
 }
+
+## About what one UV unit covers on every skinned body and hairstyle.
+const _SKIN_METRES_PER_UV := 1.2
 
 
 class Layer:
@@ -77,6 +85,8 @@ func bind(visual: Visual) -> void:
 			_warn_not_uber(visual, mesh)
 			continue
 		_meshes.append(mesh)
+		if mesh.skin != null:
+			mesh.set_instance_shader_parameter(&"fx_uv_metres", _SKIN_METRES_PER_UV)
 		var mesh_bounds: AABB = entity_space * mesh.global_transform * mesh.get_aabb()
 		bounds = mesh_bounds if bounds.size == Vector3.ZERO else bounds.merge(mesh_bounds)
 
@@ -86,11 +96,12 @@ func bind(visual: Visual) -> void:
 
 
 ## Plays [param def] once. [param seconds] overrides its duration, for an effect the server times.
-## Ends every effect held at its end state, since that was waiting for exactly this.
+## An effect of the server's ends every one held at its end state, since that was waiting for exactly this.
 func play(def: EntityFxDef, seconds := -1.0) -> void:
 	if def == null:
 		return
-	_layers = _layers.filter(func(held: Layer) -> bool: return held.sustain_key != null or held.is_moving())
+	if def.kind != "":
+		_layers = _layers.filter(func(held: Layer) -> bool: return held.sustain_key != null or held.is_moving())
 	var layer := Layer.new(def, seconds if seconds > 0.0 else def.duration)
 	_layers.append(layer)
 	if def.particles_at == EntityFxDef.ParticlesAt.START:
@@ -130,6 +141,23 @@ func pose(def: EntityFxDef, progress: float) -> void:
 	layer.paused = true
 	_layers.append(layer)
 	_resume()
+
+
+## How tall the body stands, in metres.
+func body_height() -> float:
+	return _body_bounds.size.y
+
+
+## Metres from the middle of the body to its skin, going in [param direction].
+func body_reach(direction: Vector3) -> float:
+	var half := (_body_bounds.size * 0.5).max(Vector3.ONE * 0.05)
+	return 1.0 / (direction.normalized() / half).length()
+
+
+## How many times larger than a master the body is, so that what surrounds a master surrounds it as well.
+func body_scale() -> float:
+	var size := _body_bounds.size
+	return maxf(size.y / _MASTER_HEIGHT, maxf(size.x, size.z) / _MASTER_WIDTH)
 
 
 func is_playing() -> bool:
@@ -174,6 +202,7 @@ func _apply() -> void:
 			tint.a = layer.sample(layer.def.tint_strength)
 			if not mix.has(&"fx_tint") or tint.a > mix[&"fx_tint"].a:
 				mix[&"fx_tint"] = tint
+				mix[&"fx_tint_reach"] = layer.sample(layer.def.tint_reach) if layer.def.tint_reach != null else 1.0
 
 	if mix.has(&"fx_glow") or mix.has(&"fx_silhouette") or mix.has(&"fx_dissolve"):
 		var glowing: EntityFxDef = strongest.get(&"fx_glow", strongest.get(&"fx_silhouette", strongest.get(&"fx_dissolve")))
@@ -182,6 +211,8 @@ func _apply() -> void:
 		mix[&"fx_rim_colour"] = strongest[&"fx_rim"].rim_colour
 	if mix.has(&"fx_dissolve"):
 		_add_sweep(mix, strongest[&"fx_dissolve"].dissolve_direction)
+	elif mix.has(&"fx_stone") or mix.has(&"fx_tint_reach"):
+		_add_sweep(mix, Vector3.UP)
 
 	for knob in _driven.keys():
 		if not mix.has(knob):
@@ -199,7 +230,7 @@ func _apply() -> void:
 	_frozen = frozen
 
 
-## Where the dissolve edge starts and how far it travels: across the body, along [param direction].
+## Where an edge starts and how far it travels: across the body, along [param direction].
 func _add_sweep(mix: Dictionary, direction: Vector3) -> void:
 	var entity := get_parent() as Node3D
 	var world_direction := direction.normalized()
