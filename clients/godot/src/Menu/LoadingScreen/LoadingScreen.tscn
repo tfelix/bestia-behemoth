@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cesuwccgw6vjw" path="res://Menu/LoadingScreen/loading_screen_15.jpg" id="16_art"]
 [ext_resource type="Texture2D" uid="uid://d0pqoyau1piay" path="res://Menu/LoadingScreen/loading_screen_16.jpg" id="17_art"]
 [ext_resource type="Shader" uid="uid://cvhoronmir7g1" path="res://Menu/LoadingScreen/loading_reveal.gdshader" id="18_reveal"]
+[ext_resource type="Shader" uid="uid://b4ei0sifm4d7g" path="res://Menu/LoadingScreen/loading_sheen.gdshader" id="19_sheen"]
 
 [sub_resource type="Gradient" id="Gradient_rising"]
 
@@ -89,6 +90,15 @@ shader_parameter/width = 0.9
 shader_parameter/rim = Color(1, 0.72, 0.35, 0.9)
 shader_parameter/rim_width = 0.045
 
+[sub_resource type="ShaderMaterial" id="Sheen"]
+shader = ExtResource("19_sheen")
+shader_parameter/strength = 0.35
+shader_parameter/width = 110.0
+shader_parameter/spacing = 900.0
+shader_parameter/speed = 320.0
+shader_parameter/slant = 0.8
+shader_parameter/bevel = 0.16
+
 [node name="LoadingScreen" type="CanvasLayer" unique_id=1288041131]
 layer = 128
 script = ExtResource("1_wlscr")
@@ -150,17 +160,45 @@ theme_override_constants/margin_left = 80
 theme_override_constants/margin_right = 80
 theme_override_constants/margin_bottom = 60
 
-[node name="Panel" type="VBoxContainer" parent="Fade/Bottom" unique_id=1683557206]
+[node name="Bar" type="MarginContainer" parent="Fade/Bottom"]
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 8
-theme_override_constants/separation = 10
 
-[node name="Caption" type="Label" parent="Fade/Bottom/Panel" unique_id=1748667974]
+[node name="Progress" type="ProgressBar" parent="Fade/Bottom/Bar" unique_id=217369284]
+unique_name_in_owner = true
+material = SubResource("Sheen")
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"LoadingBar"
+show_percentage = false
+
+[node name="Frame" type="Panel" parent="Fade/Bottom/Bar"]
+layout_mode = 2
+theme_type_variation = &"LoadingFrame"
+
+[node name="Text" type="MarginContainer" parent="Fade/Bottom/Bar"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 9
+
+[node name="Line" type="HBoxContainer" parent="Fade/Bottom/Bar/Text"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Caption" type="Label" parent="Fade/Bottom/Bar/Text/Line" unique_id=1748667974]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LoadingLabel"
 text = "Loading..."
+text_overrun_behavior = 3
 
-[node name="Progress" type="ProgressBar" parent="Fade/Bottom/Panel" unique_id=217369284]
+[node name="Percent" type="Label" parent="Fade/Bottom/Bar/Text/Line"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+auto_translate_mode = 2
 layout_mode = 2
+theme_type_variation = &"LoadingLabel"
+text = "0%"

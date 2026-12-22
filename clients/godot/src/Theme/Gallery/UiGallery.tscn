@@ -1394,3 +1394,32 @@ layout_mode = 2
 value = 62.0
 show_percentage = false
 theme_type_variation = &"WearBar"
+
+[node name="LoadingBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/LoadingBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "LoadingFrame, LoadingBar, LoadingLabel"
+
+[node name="Sample" type="MarginContainer" parent="Scroll/Margin/Sections/Bars/Items/LoadingBarCell"]
+custom_minimum_size = Vector2(420, 40)
+layout_mode = 2
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/LoadingBarCell/Sample"]
+layout_mode = 2
+size_flags_vertical = 1
+value = 62.0
+show_percentage = false
+theme_type_variation = &"LoadingBar"
+
+[node name="Frame" type="Panel" parent="Scroll/Margin/Sections/Bars/Items/LoadingBarCell/Sample"]
+layout_mode = 2
+theme_type_variation = &"LoadingFrame"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Bars/Items/LoadingBarCell/Sample"]
+layout_mode = 2
+text = "    Loading..."
+theme_type_variation = &"LoadingLabel"

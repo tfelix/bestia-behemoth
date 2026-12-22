@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Theme/Frames/frame_style_box.gd" id="7_frame_box"]
 [ext_resource type="Texture2D" path="res://Theme/Frames/assembly.png" id="8_frame"]
 [ext_resource type="Texture2D" path="res://Theme/Frames/button_frame_1px.png" id="9_button_frame"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/button_frame_2px.png" id="10_menu_frame"]
 [ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_normal.tres" id="plain_normal"]
 [ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_hover.tres" id="plain_hover"]
 [ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_pressed.tres" id="plain_pressed"]
@@ -948,6 +949,23 @@ frame = ExtResource("8_frame")
 fill = Color(1, 1, 1, 1)
 line = Color(0.55, 0.36, 0.14, 1)
 
+[sub_resource type="StyleBox" id="StyleBox_loading_frame"]
+script = ExtResource("7_frame_box")
+frame = ExtResource("10_menu_frame")
+corner = 12
+rim = 0.0
+fill = Color(0, 0, 0, 0)
+line = Color(0.639, 0.62, 0.576, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_loading_track"]
+bg_color = Color(0.059, 0.055, 0.047, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_loading_fill"]
+bg_color = Color(0.094, 0.47, 0.361, 1)
+border_width_right = 2
+border_color = Color(0.624, 0.882, 0.796, 1)
+expand_margin_right = 2.0
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -1135,6 +1153,15 @@ LineEdit/colors/selection_color = Color(0.365, 0.792, 0.647, 0.35)
 LineEdit/styles/focus = SubResource("StyleBox_focus_ring")
 LineEdit/styles/normal = SubResource("StyleBox_field")
 LineEdit/styles/read_only = SubResource("StyleBox_field_read_only")
+LoadingBar/base_type = &"ProgressBar"
+LoadingBar/styles/background = SubResource("StyleBox_loading_track")
+LoadingBar/styles/fill = SubResource("StyleBox_loading_fill")
+LoadingFrame/base_type = &"Panel"
+LoadingFrame/styles/panel = SubResource("StyleBox_loading_frame")
+LoadingLabel/base_type = &"Label"
+LoadingLabel/colors/font_outline_color = Color(0, 0, 0, 0.75)
+LoadingLabel/constants/outline_size = 5
+LoadingLabel/font_sizes/font_size = 15
 ManaBar/base_type = &"ProgressBar"
 ManaBar/styles/background = SubResource("StyleBox_bar_track")
 ManaBar/styles/fill = SubResource("StyleBox_bar_mana")
