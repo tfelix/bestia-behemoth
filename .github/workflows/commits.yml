@@ -1,0 +1,28 @@
+name: Commits
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Release Please builds the changelog from Conventional Commit prefixes; a commit without one is left out.
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Every commit has a Conventional Commit prefix
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          bad=$(git log --format='%h %s' "$BASE..$HEAD" \
+            | grep -v -E '^[0-9a-f]+ (feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)(\(.+\))?!?: ' || true)
+          if [ -n "$bad" ]; then
+            echo "Commits without a Conventional Commit prefix:"
+            echo "$bad"
+            exit 1
+          fi

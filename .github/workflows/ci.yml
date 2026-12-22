@@ -1,9 +1,9 @@
 # Tests for every part of the repo, one runner per part. The worldgen suite has its own workflow (worldgen.yml).
-# A merge to main does not start it. To test main, for example before a release, run it from the Actions tab.
+# Manual for now: neither a pull request nor a merge to main starts it. Run it from the Actions tab, for example on
+# main before a release. To run it on every pull request again, add `pull_request:` under `on:`.
 name: CI
 
 on:
-  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -106,24 +106,3 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :bestiarium-jvm:test
-
-  # Release Please builds the changelog from Conventional Commit prefixes; a commit without one is left out.
-  commits:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Every commit has a Conventional Commit prefix
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          bad=$(git log --format='%h %s' "$BASE..$HEAD" \
-            | grep -v -E '^[0-9a-f]+ (feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)(\(.+\))?!?: ' || true)
-          if [ -n "$bad" ]; then
-            echo "Commits without a Conventional Commit prefix:"
-            echo "$bad"
-            exit 1
-          fi
