@@ -171,9 +171,9 @@ const _GROUP := "environment"
 
 ## How much of the sun's specular highlight survives a closed deck, as a share of a clear day's.
 ##
-## Dimming and widening the sun leave its highlight in place, and on rain-wet grass and puddles a wide sun
-## draws one broad white glare. A sun behind full cloud casts no highlight worth the name; the sky's reflection
-## is what wet ground shows instead. Driven from WeatherLook.Diffusion, like the energy and the disc.
+## Dimming the sun leaves its highlight in place, which glares on rain-wet grass and puddles. A sun behind full
+## cloud casts no highlight worth the name; the sky's reflection is what wet ground shows instead. Driven from
+## WeatherLook.Diffusion, like the energy and the shadow blur.
 @export_range(0, 1, 0.01) var overcast_sun_specular: float = 0.15
 
 ## Where the fog closes to in a whiteout, in metres. The authored distances are the clear-day end.
@@ -185,9 +185,17 @@ const _GROUP := "environment"
 @export_range(1, 100, 1) var whiteout_fog_begin: float = 22.0
 @export_range(2, 200, 1) var whiteout_fog_end: float = 60.0
 
+## How the fog thickens between the two in a whiteout. The authored curve is the clear-day end; it rises so
+## steeply that fog this close would show its beginning as a line on the ground.
+@export_range(0.1, 4, 0.05) var whiteout_fog_curve: float = 1.2
+
 ## How far up the sky the haze reaches, clear air to a whiteout, as the sine of an elevation.
 @export_range(0, 1, 0.01) var clear_haze_height: float = 0.035
 @export_range(0, 1, 0.01) var max_haze_height: float = 0.6
+
+## How wet the ground has to be before trees and characters are mirrored in its puddles, on the highest graphics
+## quality. Below this there are hardly any, and the reflections cost the same however few there are.
+@export_range(0, 1, 0.01) var mirror_from_wetness: float = 0.4
 
 @export_subgroup("Lightning")
 
@@ -223,11 +231,14 @@ var _base_fog_colour: Color = Color.WHITE
 # The authored clear-day fog distances, read once. Weather only ever pulls them in from here.
 var _clear_fog_begin: float = 0.0
 var _clear_fog_end: float = 0.0
+var _clear_fog_curve: float = 1.0
 
 # What the last throttled pass was told, so a sky that drifts between passes can force an early one.
 var _applied_overcast: float = -1.0
 var _applied_visibility: float = -1.0
 var _applied_mood: float = -1.0
+
+var _puddles_mirror: bool = false
 
 var _flash: float = 0.0
 var _next_strike: float = -1.0
@@ -238,6 +249,8 @@ var _bolt: LightningBolt = null
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _moon: DirectionalLight3D = $Moon
 @onready var _flash_light: DirectionalLight3D = $Flash
+@onready var _precipitation: Precipitation = $Precipitation
+@onready var _haze: Haze = $Haze
 @onready var _environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
 
 # The sky material is reached through the Environment rather than exported separately, because the two have
@@ -287,6 +300,7 @@ func _ready() -> void:
 
 	_clear_fog_begin = _environment.fog_depth_begin
 	_clear_fog_end = _environment.fog_depth_end
+	_clear_fog_curve = _environment.fog_depth_curve
 	apply_graphics_quality()
 
 
@@ -294,8 +308,7 @@ func _ready() -> void:
 func apply_graphics_quality() -> void:
 	var level := GraphicsSettings.quality()
 	_environment.ssao_enabled = level >= GraphicsSettings.Quality.MEDIUM
-	_environment.ssil_enabled = level >= GraphicsSettings.Quality.HIGH
-	_environment.sdfgi_enabled = level >= GraphicsSettings.Quality.HIGH
+	_puddles_mirror = level >= GraphicsSettings.Quality.HIGH
 
 
 func _process(delta: float) -> void:
@@ -305,6 +318,7 @@ func _process(delta: float) -> void:
 	var overcast := _overcast()
 	var visibility := _visibility()
 	_follow_moods()
+	_environment.ssr_enabled = _puddles_mirror and _wetness() >= mirror_from_wetness
 
 	_last_updated_since += delta
 
@@ -358,25 +372,20 @@ func _apply_lights(daylight: float, twilight: float) -> void:
 	var azimuth: float = _arc_azimuth(progress)
 
 	# Both of these come off one curve - see WeatherLook.Diffusion. A broken deck leaves the sun where it was;
-	# only a deck that has closed over dims it, and it widens it in the same breath.
+	# only a deck that has closed over dims it, and it softens its shadows in the same breath.
 	var dimming := _sun_energy_scale()
-
-	# Widening the disc as well as dimming it. Cloud does not merely block light, it scatters it: an
-	# overcast sky is one enormous area light, and its shadows have no edge left to speak of. Dimming alone
-	# gives sharp black shadows in a grey world, which is what an eclipse looks like rather than a dull day.
-	var softness := _sun_angular_degrees()
 
 	_sun.light_energy = sun_energy * daylight * dimming
 	_sun.light_specular = lerpf(1.0, overcast_sun_specular, _diffusion())
 	_sun.light_color = _graded(sun_day_colour.lerp(sun_twilight_colour, twilight), &"light_tint")
-	_sun.light_angular_distance = softness
+	_sun.shadow_blur = _sun_shadow_blur()
 
 	# Hidden rather than merely dark. A DirectionalLight3D at zero energy still renders its shadow map,
 	# and the whole of full night would be paying for a pass that contributes nothing.
 	_sun.visible = daylight > 0.002
 
 	_apply_sun_disc(elevation, azimuth, twilight, dimming)
-	_apply_moon(progress, daylight, dimming, softness)
+	_apply_moon(progress, daylight, dimming)
 
 
 ## Places the moon on the sun's arc, trailing it by its phase: beside the sun at new moon, a whole night behind
@@ -384,7 +393,7 @@ func _apply_lights(daylight: float, twilight: float) -> void:
 ##
 ## Cloud is between the player and both lights, so `dimming` takes the same cut out of each. A moon still
 ## picking out every hillside through a blizzard is the tell that the weather stopped at the sun.
-func _apply_moon(sun_progress: float, daylight: float, dimming: float, softness: float) -> void:
+func _apply_moon(sun_progress: float, daylight: float, dimming: float) -> void:
 	var phase: float = _clock.MoonPhase
 	var illumination: float = _clock.MoonIllumination
 
@@ -401,7 +410,6 @@ func _apply_moon(sun_progress: float, daylight: float, dimming: float, softness:
 	_moon.rotation = _light_rotation(elevation, azimuth)
 	_moon.light_color = _graded(moon_colour, &"light_tint")
 	_moon.light_energy = moon_energy * strength * (1.0 - daylight) * dimming
-	_moon.light_angular_distance = softness
 	_moon.visible = daylight < 0.998
 
 	var toward_moon := Basis.from_euler(Vector3(-elevation, azimuth, 0.0)).z
@@ -498,7 +506,7 @@ func _apply_sky(daylight: float, twilight: float, overcast: float, visibility: f
 	_base_fog_colour = _graded(_weathered(
 		fog_night, fog_day, fog_twilight, overcast_fog, overcast, daylight, twilight).lerp(
 			_haze_colour(), _haze_tint()), &"fog_tint")
-	_environment.fog_light_color = _base_fog_colour
+	_colour_air(_base_fog_colour)
 
 	# The fog does not reach the sky (fog_sky_affect is 0), so the sky draws its own haze band in the same
 	# colour. Thicker air hides more of the sky as well as more of the ground.
@@ -517,6 +525,14 @@ func _apply_sky(daylight: float, twilight: float, overcast: float, visibility: f
 	# effect at different strengths and all of them belong here rather than in a per-kind branch.
 	_environment.fog_depth_begin = lerpf(whiteout_fog_begin, _clear_fog_begin, visibility)
 	_environment.fog_depth_end = lerpf(whiteout_fog_end, _clear_fog_end, visibility)
+	_environment.fog_depth_curve = lerpf(whiteout_fog_curve, _clear_fog_curve, visibility)
+
+
+## Lights everything that hangs in the air: the fog, the haze and what falls.
+func _colour_air(colour: Color) -> void:
+	_environment.fog_light_color = colour
+	_precipitation.air_colour = colour
+	_haze.air_colour = colour
 
 
 ## Takes the stronger of the mana's and the doomsday's moods here, and lets go of both once neither is felt. A mood
@@ -674,7 +690,7 @@ func _show_flash() -> void:
 
 	# The air lights up as well as the ground. Without this the flash stops at whatever the fog is drawn
 	# over, and a storm at distance flickers only in the near field.
-	_environment.fog_light_color = _base_fog_colour.lerp(lightning_colour, energy * 0.75)
+	_colour_air(_base_fog_colour.lerp(lightning_colour, energy * 0.75))
 
 
 ## The weather readings, each with the value that means "no weather" when there is nobody to ask.
@@ -708,6 +724,15 @@ func _visibility() -> float:
 	return value
 
 
+func _wetness() -> float:
+	if _weather == null:
+		return 0.0
+
+	var value: float = _weather.Wetness
+
+	return value
+
+
 func _sun_energy_scale() -> float:
 	if _weather == null:
 		return 1.0
@@ -717,11 +742,11 @@ func _sun_energy_scale() -> float:
 	return value
 
 
-func _sun_angular_degrees() -> float:
+func _sun_shadow_blur() -> float:
 	if _weather == null:
-		return 0.0
+		return 1.0
 
-	var value: float = _weather.SunAngularDegrees
+	var value: float = _weather.SunShadowBlur
 
 	return value
 

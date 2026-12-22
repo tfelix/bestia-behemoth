@@ -17,7 +17,7 @@ void vertex() {
 }
 
 void fragment() {
-	TerrainSurface surface = terrain_surface(COLOR);
+	TerrainSurface surface = terrain_surface(COLOR, CAMERA_POSITION_WORLD);
 
 	ALBEDO = surface.albedo;
 	EMISSION = surface.emission;
@@ -41,4 +41,5 @@ void fragment() {
 	// A uniform rather than a constant, now that the slots supply measured roughness for the lobe to vary
 	// across - see `specular` in terrain_common.gdshaderinc for why it still ships at zero.
 	SPECULAR = specular;
+	METALLIC = surface.mirror;
 }

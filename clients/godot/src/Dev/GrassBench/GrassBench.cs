@@ -25,7 +25,7 @@ namespace BestiaBehemothClient.Dev
   /// Run it with a window, because the headless renderer draws nothing and measures nothing:
   /// <c>DISPLAY=:0 godot --path clients/godot/src --resolution 1600x900 res://Dev/GrassBench/GrassBench.tscn --
   /// --out=DIR [--label=name] [--budget=2000000] [--fade=150] [--reach=176] [--margin=20] [--chunks=11]
-  /// [--patches | --patch-mask=png] [--creep=metres] [--pitch=-20] [--zoom=10] [--nolod] [--stats] [--gi-off] [--hide-grass] [--shot-only] [--walk=seconds]
+  /// [--patches | --patch-mask=png] [--creep=metres] [--pitch=-20] [--zoom=10] [--nolod] [--stats] [--hide-grass] [--shot-only] [--walk=seconds]
   /// [--set=Property=value,...]</c>.
   /// </para>
   ///
@@ -47,11 +47,8 @@ namespace BestiaBehemothClient.Dev
     /// <summary>Ground level at the centre, in voxels. Clear of the chunk floor and ceiling at any relief.</summary>
     private const double BaseElevation = 24.5;
 
-    /// <summary>
-    /// Frames before the first sample. SDFGI paints black blotches until it has settled, and its cost moves
-    /// with it.
-    /// </summary>
-    private const int WarmupFrames = 700;
+    /// <summary>Frames before the first sample, for shaders to compile and the new cells to grow in.</summary>
+    private const int WarmupFrames = 200;
 
     /// <summary>Frames after a camera turn before sampling: the budget controller settles in a handful.</summary>
     private const int SettleFrames = 30;
@@ -191,12 +188,6 @@ namespace BestiaBehemothClient.Dev
       // The render-debug readout is an overlay on the viewport, so it would land in the image - unless the
       // image is meant to show its frame times.
       var debug = GetNodeOrNull("RenderDebug");
-      if (_args.ContainsKey("gi-off"))
-      {
-        debug?.Call("_toggle_all_gi");
-        await Frames(120);
-      }
-
       if (_args.ContainsKey("hide-grass"))
       {
         _grass.Visible = false;
@@ -205,10 +196,10 @@ namespace BestiaBehemothClient.Dev
 
       if (_args.ContainsKey("stats"))
       {
-        debug?.Call("_toggle_stats");
+        debug?.Call("_set_stats", true);
         await Frames(60);
       }
-      else if (debug?.Get("_layer").As<CanvasLayer>() is { } readout)
+      else if (debug?.Get("readout").As<Control>() is { } readout)
       {
         readout.Visible = false;
         await Frames(2);
@@ -430,7 +421,7 @@ namespace BestiaBehemothClient.Dev
 
       Directory.CreateDirectory(frameDir);
 
-      if (GetNodeOrNull("RenderDebug")?.Get("_layer").As<CanvasLayer>() is { } readout)
+      if (GetNodeOrNull("RenderDebug")?.Get("readout").As<Control>() is { } readout)
       {
         readout.Visible = false;
       }
