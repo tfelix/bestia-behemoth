@@ -1,6 +1,7 @@
 package net.bestia.zone.ai.core.goal
 
 import net.bestia.zone.ai.core.precondition.Precondition
+import net.bestia.zone.ai.core.state.StateKey
 import net.bestia.zone.ai.core.state.WorldState
 
 /**
@@ -21,12 +22,19 @@ class Goal(
   val priority: Priority,
   val availability: Precondition,
   val desiredState: List<Precondition>,
+  /** The facts a plan for this goal is tied to: once one of them changes, the plan is made anew. */
+  val replanOn: Set<StateKey<*>> = emptySet(),
 ) {
 
   fun isAvailable(state: WorldState): Boolean = availability.isSatisfied(state)
 
   /** True once every desired condition holds — the A* goal test. */
   fun isSatisfiedBy(state: WorldState): Boolean = desiredState.all { it.isSatisfied(state) }
+
+  /** Whether a plan made in [planned] no longer fits what is known [now]. */
+  fun isOutdated(planned: WorldState, now: WorldState): Boolean {
+    return replanOn.any { planned.get(it) != now.get(it) }
+  }
 
   /**
    * Admissible-ish A* heuristic: the number of desired conditions not yet
@@ -40,11 +48,14 @@ class Goal(
 
   /** A copy of this goal with its priority's base value overridden, e.g. per-archetype tuning. */
   fun withBasePriority(base: Float): Goal =
-    Goal(name, Priority(base, priority.combine, priority.considerations), availability, desiredState)
+    Goal(name, Priority(base, priority.combine, priority.considerations), availability, desiredState, replanOn)
 
   /** This goal, available only while [gate] holds as well. */
-  fun onlyWhen(gate: Precondition): Goal =
-    Goal(name, priority, Precondition { s -> availability.isSatisfied(s) && gate.isSatisfied(s) }, desiredState)
+  fun onlyWhen(gate: Precondition): Goal {
+    val gated = Precondition { s -> availability.isSatisfied(s) && gate.isSatisfied(s) }
+
+    return Goal(name, priority, gated, desiredState, replanOn)
+  }
 
   override fun toString(): String = name
 }

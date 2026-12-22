@@ -112,7 +112,7 @@ data class AiProfile(
       ),
       goals = dto.goals.map { GoalTuning(it.name, it.basePriority) },
       actionIds = dto.actions,
-      attacks = dto.attacks.map { SkillAttack(id = it.id, range = it.range, baseCost = it.baseCost, skillId = it.skillId) },
+      attacks = dto.attacks.map { SkillAttack(id = it.id, range = it.range, skillId = it.skillId) },
       minDetail = dto.minDetail,
     )
   }

@@ -6,6 +6,7 @@ import net.bestia.zone.ai.domain.bestia.SkillAttack
 import net.bestia.zone.battle.ecs.skill.Channel
 import net.bestia.zone.battle.attack.AttackOutcome
 import net.bestia.zone.battle.ecs.skill.Casting
+import net.bestia.zone.battle.ecs.status.Taunted
 import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Position
@@ -13,7 +14,9 @@ import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** A mob whose area attack has a cast bar: it does nothing else until the bar is gone. */
@@ -22,6 +25,7 @@ class CastingMobTest {
   private lateinit var ai: AiPipelineFixture
   private lateinit var mobCasting: Casting
   private var swings = 0
+  private val struck = mutableListOf<EntityId>()
 
   @BeforeEach
   fun setup() {
@@ -29,6 +33,7 @@ class CastingMobTest {
     mobCasting = Casting(SKILL, 1, targetEntityId = null, targetPosition = Vec3L(1, 0, 0), totalSeconds = 2f)
     every { ai.attackExecution.attack(any(), any(), any(), any()) } answers {
       swings++
+      struck += thirdArg<EntityId>()
       AttackOutcome.SWUNG
     }
     every { ai.skills.cast(any(), any(), any(), any()) } returns AiSkillCaster.Result.REFUSED
@@ -77,6 +82,22 @@ class CastingMobTest {
 
     ai.world.remove(mob, Casting::class)
     ai.tickUntilGoal(mob, "KillAttacker")
+  }
+
+  @Test
+  fun `a taunt does not make it plan its way out of the cast, but it strikes the taunter afterwards`() {
+    val player = ai.spawnPlayer(Vec3L(1, 0, 0))
+    val taunter = ai.spawnPlayer(Vec3L(-1, 0, 0))
+    val mob = castingMob(at = Vec3L(0, 0, 0))
+    val plan = ai.agentOf(mob).currentPlan
+
+    ai.world.add(mob, Taunted(taunter))
+    ai.tick(times = 40)
+    assertSame(plan, ai.agentOf(mob).currentPlan)
+
+    ai.world.remove(mob, Casting::class)
+    ai.tickUntil(describe = { "it never struck the taunter" }) { taunter in struck }
+    assertFalse(player in struck)
   }
 
   @Test

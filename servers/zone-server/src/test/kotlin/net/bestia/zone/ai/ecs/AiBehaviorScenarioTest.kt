@@ -146,9 +146,9 @@ class AiBehaviorScenarioTest {
     val player = ai.spawnPlayer(Vec3L(1, 0, 0))
 
     ai.tickUntilGoal(mob, "KillEnemy")
-    assertEquals(listOf("attack(ember)"), ai.agentOf(mob).currentPlan?.actions?.map { it.name })
     ai.tick(times = 20)
 
+    verify(atLeast = 1) { ai.skills.cast(ai.world, mob, 1000, player) }
     verify(atLeast = 1) { ai.attackExecution.attack(ai.world, mob, player, any()) }
   }
 

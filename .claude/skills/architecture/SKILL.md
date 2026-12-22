@@ -278,8 +278,9 @@ SenseSystem       @Order(11)  EverySeconds(0.5) -> runs each registered Sense ov
                                                    its own Sense.intervalSeconds (ForageSense: 2s)
 AiDriveSystem     @Order(15)  EverySeconds(1)   -> moves hunger/tiredness/restlessness, ticks TTLs;
                                                    tiredness runs *backwards* while asleep
-AiThinkSystem     @Order(20)  EveryTick         -> selects a goal; replans only if it changed or the
-                                                   plan is spent; staggered per entity by tickCount
+AiThinkSystem     @Order(20)  EveryTick         -> selects a goal; replans only if it changed, the
+                                                   plan is spent or a fact in the goal's
+                                                   `replanOn` changed; staggered per entity by tickCount
 AiActSystem       @Order(30)  EveryTick         -> ticks the current step's tree; on SUCCESS applies
                                                    that action's effects, then advances the plan.
                                                    Also derives the `Animation` component from the
@@ -326,6 +327,12 @@ that bolted the moment its health dipped could not be fought at all. Two consequ
 against `Flee` on the same threshold — leaving that gate in place would have given a hurt hunter no combat
 goal at all), and `KillAttacker`'s base of 95 is what keeps a creature under attack from wandering off to
 graze (80) or sleep (90), so do not tune it down per-profile.
+
+A fight is one `attack` action for one target: `AttackActionTemplate`'s tree runs until the target is dead, takes the
+attack skills in turn (`SkillRotation`, 2 s between two of them) and strikes with the default attack in between. The
+kill goals name `TARGET_ID` in `replanOn`, so a taunt or another change of target makes a new plan. `PerceptionSystem`
+keeps the target it has until another foe of the same rank is clearly nearer (`TargetChoice`), or it would replan with
+every step of two players.
 
 Who is an enemy is `ai/perception/Hostility`, filtered by `DamageGate`. A guard (`GUARD_AREA`) asks
 `Hostility.isIntruder` instead: wild creatures whose profile has `KillEnemy`, and other players' masters and bestias

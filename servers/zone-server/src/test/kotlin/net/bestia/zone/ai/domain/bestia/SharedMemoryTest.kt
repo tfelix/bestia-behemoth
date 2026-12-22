@@ -21,8 +21,8 @@ import kotlin.test.assertEquals
 /**
  * Proves the three-tier memory model actually shares, in both directions: a team-scoped key cascades
  * from one agent's own action into the shared pack board via [PlanExecutor],
- * and [BestiaDomain.ATTACK_EFFECTIVENESS] (world-scoped) is visible to any agent at all, even across
- * different packs, once it lands on the single world board.
+ * and a world-scoped key is visible to any agent at all, even across different packs, once it lands on the
+ * single world board.
  */
 class SharedMemoryTest {
 
@@ -73,22 +73,34 @@ class SharedMemoryTest {
   }
 
   @Test
-  fun `attack effectiveness learned by one pack is visible world-wide to an unrelated pack`() {
+  fun `a world-scoped fact one pack learns is visible to an unrelated pack`() {
     val world = Blackboard()
-    AttackEffectiveness.record(world, EffectivenessKey("golem", "fireBolt"), observed = 0.9)
+    val rumour = StateKey<String>("rumour", MemoryScope.WORLD)
+    val hearRumour = Action(name = "hear", effects = listOf(Effects.set(rumour, "wolves in the pass")))
+    val listener = SimpleAgent(
+      name = "listener",
+      goals = listOf(
+        Goal(
+          name = "TestHearRumour",
+          priority = priority(base = 50f),
+          availability = Precondition { true },
+          desiredState = listOf(Preconditions.equalTo(rumour, "wolves in the pass")),
+        )
+      ),
+      memory = Blackboard(),
+      actionResolver = ActionResolver { listOf(hearRumour) },
+      teamMemory = Blackboard(),
+    )
+    executor.execute(planner.makePlanForAgent(listener, world)!!, listener, world)
 
     val otherPackAgent = SimpleAgent(
-      name = "other-pack-golem-hunter",
+      name = "other-pack",
       goals = emptyList(),
       memory = Blackboard(),
       actionResolver = ActionResolver { emptyList() },
       teamMemory = Blackboard(),
     )
 
-    val estimate = otherPackAgent.snapshotState(world)
-      .get(BestiaDomain.ATTACK_EFFECTIVENESS)
-      ?.get(EffectivenessKey("golem", "fireBolt"))
-
-    assertEquals(0.5 + 0.3 * (0.9 - 0.5), estimate)
+    assertEquals("wolves in the pass", otherPackAgent.snapshotState(world).get(rumour))
   }
 }

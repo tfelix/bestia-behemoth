@@ -9,12 +9,10 @@ import net.bestia.zone.bestia.DefaultAttack
 import net.bestia.zone.geometry.Vec3L
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 /**
- * Exercises the combat goals: closing to attack range before attacking, preferring whichever
- * remembered-effective attack is cheapest once several are in range, falling back to the species' default
- * attack, and standing and fighting however badly hurt the bestia is.
+ * Exercises the combat goals: closing to attack range before attacking, opening the fight from as far as any
+ * attack reaches, and standing and fighting however badly hurt the bestia is.
  *
  * That last one used to be the opposite assertion — a wounded creature was expected to break off and run.
  * There is no flee goal any more, so the cases that asserted it now assert that being hurt changes nothing
@@ -35,7 +33,6 @@ class AggroScenarioTest {
 
   private fun aggroMemory(
     targetPosition: Vec3L,
-    archetype: String = "human",
     healthPct: Int = 100,
     attackRange: Long = 1L,
   ): Blackboard = Blackboard().apply {
@@ -47,7 +44,6 @@ class AggroScenarioTest {
     set(BestiaDomain.IS_AGGRO, true)
     set(BestiaDomain.ENEMY_IN_SIGHT, true)
     set(BestiaDomain.TARGET_ID, 42L)
-    set(BestiaDomain.TARGET_ARCHETYPE, archetype)
     set(BestiaDomain.TARGET_POSITION, targetPosition)
   }
 
@@ -71,34 +67,12 @@ class AggroScenarioTest {
   }
 
   @Test
-  fun `prefers the attack remembered as more effective against this archetype`() {
-    val memory = aggroMemory(targetPosition = Vec3L(0, 0, 0), archetype = "golem")
-    AttackEffectiveness.record(memory, EffectivenessKey("golem", "slash"), observed = 0.1)
-    AttackEffectiveness.record(memory, EffectivenessKey("golem", "fireBolt"), observed = 0.9)
-
-    val attacks = listOf(
-      SkillAttack(id = "slash", range = 1, skillId = 2001),
-      SkillAttack(id = "fireBolt", range = 4, skillId = 2002),
-    )
-    val agent = SimpleAgent(
-      name = "golem-hunter",
-      goals = combatGoals,
-      memory = memory,
-      actionResolver = BestiaDomainFixture.resolver(listOf("approachTarget", "attack"), attacks),
-    )
-
-    val plan = planner.makePlanForAgent(agent, Blackboard())
-    assertNotNull(plan)
-    assertEquals("attack(fireBolt)", plan.actions.single().name)
-  }
-
-  @Test
-  fun `uses a skill in range before the default attack`() {
-    val memory = aggroMemory(targetPosition = Vec3L(1, 0, 0))
+  fun `opens the fight from where a skill reaches, though its bite does not`() {
+    val memory = aggroMemory(targetPosition = Vec3L(5, 0, 0))
     val attacks = listOf(SkillAttack(id = "ember", range = 6, skillId = 1000), melee)
 
     val plan = planner.makePlanForAgent(wolf(memory, attacks), Blackboard())
-    assertEquals(listOf("attack(ember)"), plan?.actions?.map { it.name })
+    assertEquals(listOf("attack(melee)"), plan?.actions?.map { it.name })
   }
 
   @Test

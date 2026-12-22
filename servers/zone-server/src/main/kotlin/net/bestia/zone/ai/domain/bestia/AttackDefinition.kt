@@ -4,16 +4,10 @@ import net.bestia.zone.battle.attack.BattleAttack
 import net.bestia.zone.battle.status.AttackSpeed
 import net.bestia.zone.bestia.DefaultAttack
 
-/**
- * One attack a bestia can throw at a target, in whatever detail the planner needs to reason about it:
- * how close it has to be ([range]) and how expensive it nominally is ([baseCost]) before remembered
- * [EffectivenessKey] effectiveness adjusts that cost up or down. [id] is the name a log line and the
- * effectiveness memory use.
- */
+/** One attack a bestia can throw at a target from at most [range] tiles. [id] is what a log line calls it. */
 sealed interface AttackDefinition {
   val id: String
   val range: Long
-  val baseCost: Float
 }
 
 /**
@@ -23,7 +17,6 @@ sealed interface AttackDefinition {
 data class SkillAttack(
   override val id: String,
   override val range: Long,
-  override val baseCost: Float = 5f,
   val skillId: Long,
 ) : AttackDefinition
 
@@ -36,23 +29,19 @@ data class HeldWeaponShot(
   val baseAttackMotionMs: Int,
 ) : AttackDefinition {
   override val id: String = "shot"
-  override val baseCost: Float = DefaultAttackDefinition.COST
 }
 
 /**
  * What a bestia attacks with when it uses no skill: the species' [DefaultAttack] at the species' ASPD, never
- * authored in a profile. It costs a little more than a skill, so a skill that can be used is preferred.
+ * authored in a profile.
  */
 data class DefaultAttackDefinition(
   override val id: String,
   val attack: BattleAttack,
 ) : AttackDefinition {
   override val range: Long get() = attack.range
-  override val baseCost: Float get() = COST
 
   companion object {
-    const val COST = 6f
-
     fun of(defaultAttack: DefaultAttack, aspd: Int): List<DefaultAttackDefinition> {
       val motionMs = AttackSpeed.baseMotionMs(aspd)
       val melee = DefaultAttackDefinition("melee", BattleAttack.getBasicMeleeAttack(baseAttackMotionMs = motionMs))

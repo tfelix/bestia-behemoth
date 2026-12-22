@@ -3,6 +3,7 @@ package net.bestia.zone.ai.domain.bestia.action
 import net.bestia.zone.ai.bt.ActionLeaf
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.bt.leaves.Pursue
+import net.bestia.zone.ai.core.behavior.BtContext
 import net.bestia.zone.ai.core.behavior.BtNode
 import net.bestia.zone.ai.bt.selector
 import net.bestia.zone.ai.core.action.Action
@@ -14,24 +15,20 @@ import net.bestia.zone.ai.bt.leaves.BasicAttack
 import net.bestia.zone.ai.bt.leaves.ShootHeldWeapon
 import net.bestia.zone.ai.bt.leaves.UseSkill
 import net.bestia.zone.ai.domain.bestia.AttackDefinition
-import net.bestia.zone.ai.domain.bestia.AttackEffectiveness
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.domain.bestia.DefaultAttackDefinition
-import net.bestia.zone.ai.domain.bestia.EffectivenessKey
 import net.bestia.zone.ai.domain.bestia.HeldWeaponShot
 import net.bestia.zone.ai.domain.bestia.SkillAttack
 import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.battle.attack.BasicAttackResolver
 import net.bestia.zone.battle.status.AttackSpeed
 import net.bestia.zone.casting.AiSkillCaster
+import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.util.EntityId
 
 /**
- * Grounds one attack action per known [attacks] entry currently in range. All of them lead to the same
- * [BestiaDomain.TARGET_DEAD] outcome, so which one the planner picks comes down purely to
- * [Action.cost] — and that cost is scaled by [BestiaDomain.ATTACK_EFFECTIVENESS] (cheaper the more
- * effective it's remembered to be, a neutral [AttackEffectiveness.UNKNOWN_ESTIMATE] for anything never
- * tried against this archetype). This is what "pick the most suitable attack, try attacks out, remember
- * what works well" reduces to: no separate decision mechanism needed, A* already picks the cheapest path.
+ * Grounds the whole fight as one action as soon as any of its [attacks] reaches the target. Which attack comes next
+ * is decided in the fight, blow by blow, so the planner never has to choose between them.
  */
 class AttackActionTemplate(
   private val attacks: List<AttackDefinition>,
@@ -46,26 +43,22 @@ class AttackActionTemplate(
     val position = state.get(BestiaDomain.POSITION) ?: return emptyList()
     val targetPosition = state.get(BestiaDomain.TARGET_POSITION) ?: return emptyList()
     val targetId = state.get(BestiaDomain.TARGET_ID) ?: return emptyList()
-    val archetype = state.get(BestiaDomain.TARGET_ARCHETYPE) ?: UNKNOWN_ARCHETYPE
     val distance = position.distance(targetPosition)
-    val effectiveness = state.get(BestiaDomain.ATTACK_EFFECTIVENESS) ?: emptyMap()
 
     val available = attacksAvailable(state)
     val inRange = available.filter { distance <= it.range }
-    val defaultAttack = closestDefaultAttack(inRange)
-    val fallback = defaultAttack ?: furthestDefaultAttack(available)
+    if (inRange.isEmpty()) return emptyList()
 
-    return inRange
-      .filter { it !is DefaultAttackDefinition || it == defaultAttack }
-      .map { attack ->
-        val estimate = effectiveness[EffectivenessKey(archetype, attack.id)] ?: AttackEffectiveness.UNKNOWN_ESTIMATE
-        Action(
-          name = "attack(${attack.id})",
-          effects = listOf(Effects.set(BestiaDomain.TARGET_DEAD, true)),
-          cost = { attack.baseCost * (1.5f - estimate.toFloat()) },
-          behavior = { fightUntilDead(targetId, attack, fallback) },
-        )
-      }
+    val skillAttacks = available.filterIsInstance<SkillAttack>()
+    val strike = closestStrike(inRange) ?: furthestStrike(available)
+
+    return listOf(
+      Action(
+        name = "attack(${strike?.id ?: "skills"})",
+        effects = listOf(Effects.set(BestiaDomain.TARGET_DEAD, true)),
+        behavior = { fightUntilDead(targetId, skillAttacks, strike) },
+      )
+    )
   }
 
   /**
@@ -80,22 +73,22 @@ class AttackActionTemplate(
    * strike, and go after a target out of reach. The cadence is the strike's own attack delay, not a `cooldown { }`
    * around it, so it survives a replan instead of resetting with the tree.
    *
-   * Between two uses of its skill the bestia fights with [fallback], which may have a shorter reach than the skill.
+   * Between two skills the bestia fights with [strike], which may have a shorter reach than they do.
    */
-  private fun fightUntilDead(targetId: Long, attack: AttackDefinition, fallback: DefaultAttackDefinition?): BtNode {
-    val strike = if (attack is SkillAttack) fallback else attack
+  private fun fightUntilDead(targetId: Long, skillAttacks: List<SkillAttack>, strike: AttackDefinition?): BtNode {
+    val reach = strike?.range ?: skillAttacks.minOf { it.range }
 
     return selector {
       condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
-      if (attack is SkillAttack) {
+      if (skillAttacks.isNotEmpty()) {
         sequence {
-          node(UseSkill(targetId, attack.skillId, skills))
+          node(SkillRotation(targetId, skillAttacks, skills, locomotion))
           run("still fighting") { Status.RUNNING }
         }
       }
       sequence {
         strike?.let { node(strikeOnce(targetId, it)) }
-        optional { node(Pursue(targetId, (strike ?: attack).range, locomotion)) }
+        optional { node(Pursue(targetId, reach, locomotion)) }
         run("still fighting") { Status.RUNNING }
       }
     }
@@ -125,18 +118,61 @@ class AttackActionTemplate(
   }
 
   /**
-   * The default attack with the shortest reach that still reaches. A species that bites and shoots bites
-   * whoever stands next to it.
+   * The strike with the shortest reach that still reaches. A species that bites and shoots bites whoever stands next
+   * to it.
    */
-  private fun closestDefaultAttack(inRange: List<AttackDefinition>) =
-    inRange.filterIsInstance<DefaultAttackDefinition>().minByOrNull { it.range }
-
-  /** The default attack a bestia still out of reach gets to use first as it closes in. */
-  private fun furthestDefaultAttack(attacks: List<AttackDefinition>): DefaultAttackDefinition? {
-    return attacks.filterIsInstance<DefaultAttackDefinition>().maxByOrNull { it.range }
+  private fun closestStrike(inRange: List<AttackDefinition>): AttackDefinition? {
+    return inRange.filter { it !is SkillAttack }.minByOrNull { it.range }
   }
 
-  companion object {
-    private const val UNKNOWN_ARCHETYPE = "unknown"
+  /** The strike a bestia still out of reach gets to use first as it closes in. */
+  private fun furthestStrike(attacks: List<AttackDefinition>): AttackDefinition? {
+    return attacks.filter { it !is SkillAttack }.maxByOrNull { it.range }
+  }
+
+  /**
+   * Uses the skills in reach in turn, with a pause between two of them. SUCCESS once one has landed, RUNNING while
+   * one is cast, FAILURE otherwise, so the bestia strikes instead. Tries one skill per tick, as a refused cast is
+   * not free.
+   */
+  private class SkillRotation(
+    private val targetId: EntityId,
+    skillAttacks: List<SkillAttack>,
+    private val caster: AiSkillCaster,
+    private val locomotion: Locomotion,
+  ) : BtNode {
+
+    private val leastRecentFirst = ArrayDeque(skillAttacks)
+
+    /** A lone skill is paced by its own cooldown. */
+    private val pausesBetweenSkills = skillAttacks.size > 1
+    private var hasJustUsedOne = false
+    private var nextUseTick = 0L
+
+    override fun tick(context: BtContext): Status {
+      // Counted from the first tick it is free to act again, so a cast bar does not eat up the pause.
+      if (hasJustUsedOne) {
+        hasJustUsedOne = false
+        nextUseTick = context.currentTick + context.ticksFor(SECONDS_BETWEEN_SKILLS)
+      }
+      if (context.currentTick < nextUseTick) return Status.FAILURE
+
+      val target = context.world.get(targetId, Position::class)?.toVec3L() ?: return Status.FAILURE
+      val distance = locomotion.distanceTo(context.world, context.entityId, target)
+      val skill = leastRecentFirst.firstOrNull { distance <= it.range } ?: return Status.FAILURE
+      leastRecentFirst.remove(skill)
+      leastRecentFirst.addLast(skill)
+
+      val status = UseSkill(targetId, skill.skillId, caster).tick(context)
+      hasJustUsedOne = pausesBetweenSkills && status != Status.FAILURE
+      return status
+    }
+
+    override fun toString(): String = "SkillRotation(target=$targetId, skills=${leastRecentFirst.map { it.id }})"
+  }
+
+  private companion object {
+    /** Keeps a boss from opening with all its skills at once. */
+    const val SECONDS_BETWEEN_SKILLS = 2f
   }
 }

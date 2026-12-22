@@ -78,7 +78,7 @@ import net.bestia.zone.item.container.ItemHandover
  *    written only by the perception system, from the real world. No action's effect may claim them.
  *  - **Profile knobs** ([WANDER_RADIUS], [HUNGER_THRESHOLD], [AGGRESSION], [ACTIVITY_CYCLE], ...) are written
  *    once, permanently, when a profile is attached, and read by goal availability and priority.
- *  - **Beliefs** ([KNOWN_VEGETATION], [ATTACK_EFFECTIVENESS], [TARGET_DEAD], [RESTED], and the drives
+ *  - **Beliefs** ([KNOWN_VEGETATION], [TARGET_DEAD], [RESTED], and the drives
  *    [HUNGER]/[TIREDNESS]/[RESTLESSNESS]) are what an action's effects may update, and only once that
  *    action's behaviour tree has actually reported success. Perception may *clear* a belief its observations
  *    contradict — that is how [RESTED] and [TARGET_DEAD] end — but it never asserts one.
@@ -140,7 +140,6 @@ object BestiaDomain : AiDomainCatalogue {
   val HEALTH_PCT = CommonKeys.HEALTH_PCT
   val ENEMY_IN_SIGHT = CommonKeys.ENEMY_IN_SIGHT
   val TARGET_ID = CommonKeys.TARGET_ID
-  val TARGET_ARCHETYPE = CommonKeys.TARGET_ARCHETYPE
   val TARGET_POSITION = CommonKeys.TARGET_POSITION
   val IS_AGGRO = CommonKeys.IS_AGGRO
   val IS_NIGHT = CommonKeys.IS_NIGHT
@@ -393,10 +392,6 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** The nearest grazeable spots this creature itself walked over; see `ForageSense`. */
   val KNOWN_VEGETATION = StateKey<List<VegetationMemory>>("knownVegetation", retain = Blackboard.PERMANENT)
-
-  /** Shared world-wide: "fire hurts golems" is knowledge the whole species can learn once. */
-  val ATTACK_EFFECTIVENESS =
-    StateKey<Map<EffectivenessKey, Double>>("attackEffectiveness", MemoryScope.WORLD, retain = Blackboard.PERMANENT)
 
   /**
    * What a creature's body does to it while nothing else is happening.
@@ -700,6 +695,7 @@ object BestiaDomain : AiDomainCatalogue {
       priority = priority(base = 95f),
       availability = Preconditions.equalTo(IS_AGGRO, true),
       desiredState = listOf(Preconditions.equalTo(TARGET_DEAD, true)),
+      replanOn = setOf(TARGET_ID),
     )
 
     /**
@@ -726,6 +722,7 @@ object BestiaDomain : AiDomainCatalogue {
       },
       availability = Precondition { s -> enemyInSight(s) && !courageHoldsBack(s) && !holdsWork(s) },
       desiredState = listOf(Preconditions.equalTo(TARGET_DEAD, true)),
+      replanOn = setOf(TARGET_ID),
     )
 
     /**
@@ -740,6 +737,7 @@ object BestiaDomain : AiDomainCatalogue {
         s.get(ALLY_ATTACKED) == true && s.get(FLEES_ON_SIGHT) != true && !courageHoldsBack(s) && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(TARGET_DEAD, true)),
+      replanOn = setOf(TARGET_ID),
     )
 
     /**
