@@ -26,6 +26,10 @@ class EntityWriteBehindTest {
       runCatching { secondArg<() -> Unit>().invoke() }
       true
     }
+    every { it.submit(any(), any()) } answers {
+      keys.add(firstArg())
+      runCatching { secondArg<() -> Unit>().invoke() }
+    }
   }
 
   private val meters = SimpleMeterRegistry()
@@ -167,16 +171,28 @@ class EntityWriteBehindTest {
   }
 
   @Test
-  fun `a write the executor dropped is not remembered as saved`() {
+  fun `a write the executor refused is not remembered as saved`() {
     val world = testWorld()
     queueFull = true
 
-    sut.persist(world, listOf(1L), onlyChanged = true)
+    sut.persist(world, listOf(1L), onlyChanged = true, isRepeated = true)
     queueFull = false
-    sut.persist(world, listOf(1L), onlyChanged = true)
+    sut.persist(world, listOf(1L), onlyChanged = true, isRepeated = true)
 
     assertEquals(1, written.size, "the entity was written once the queue had room, though it had not changed")
     assertEquals(1.0, entities("rejected"))
+  }
+
+  /** Nothing saves a master again once it has left the world. */
+  @Test
+  fun `a save that nothing repeats is written though the queue is full`() {
+    queueFull = true
+
+    sut.persist(testWorld(), listOf(1L))
+    sut.persist(testWorld(), listOf(2L), onlyChanged = true)
+
+    assertEquals(listOf(1L, 2L), written.flatten().map { it.entityId })
+    assertEquals(0.0, entities("rejected"))
   }
 
   @Test
@@ -184,7 +200,7 @@ class EntityWriteBehindTest {
     val world = testWorld()
     queueFull = true
 
-    sut.persist(world, listOf(1L, 3L))
+    sut.persist(world, listOf(1L, 3L), isRepeated = true)
 
     assertEquals(0.0, meters.get("zone.persist.pending").gauge().value(), "a dropped write is not waiting")
     assertEquals(0.0, meters.get("zone.persist.oldest.age").gauge().value())

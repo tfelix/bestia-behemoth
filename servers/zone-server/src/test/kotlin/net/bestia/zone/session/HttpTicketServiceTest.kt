@@ -6,21 +6,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
-/**
- * The ticket's lifetime, which is the whole point of it existing.
- *
- * Plain unit tests: the service holds two maps and listens to two events, and nothing about that needs a
- * Spring context to be interesting.
- */
+/** The ticket's lifetime, which is the whole point of it existing. */
 class HttpTicketServiceTest {
 
   private val service = HttpTicketService()
 
   @Test
   fun `asking twice gives the same ticket`() {
-    // Mint-or-return, not always-mint: the handshake asks for one to put on the reply and the
-    // AccountConnectedEvent that follows asks again, and a second ticket would invalidate the one the client
-    // was just handed.
     val first = service.ticketFor(ACCOUNT)
 
     assertEquals(first, service.ticketFor(ACCOUNT))
@@ -48,37 +40,22 @@ class HttpTicketServiceTest {
   }
 
   @Test
-  fun `connecting mints a ticket for the paths that never run the handshake`() {
-    service.handleAccountConnected(AccountConnectedEvent(this, ACCOUNT, emptySet()))
+  fun `a login gets a new ticket and voids the one before`() {
+    val before = service.mint(ACCOUNT)
+    val after = service.mint(ACCOUNT)
 
-    assertEquals(ACCOUNT, service.accountFor(service.ticketFor(ACCOUNT)))
+    assertNotEquals(before, after)
+    assertNull(service.accountFor(before))
+    assertEquals(ACCOUNT, service.accountFor(after))
+    assertEquals(after, service.ticketFor(ACCOUNT))
   }
 
   @Test
-  fun `disconnecting forgets the ticket`() {
-    val ticket = service.ticketFor(ACCOUNT)
-
-    service.handleAccountDisconnected(AccountDisconnectedEvent(this, ACCOUNT))
-
-    assertNull(service.accountFor(ticket))
-  }
-
-  @Test
-  fun `reconnecting is a different ticket`() {
-    // So a client that kept the old one cannot present it, and so the ticket cannot be the long-lived thing
-    // the login token turned out to be.
-    val before = service.ticketFor(ACCOUNT)
-    service.handleAccountDisconnected(AccountDisconnectedEvent(this, ACCOUNT))
-
-    assertNotEquals(before, service.ticketFor(ACCOUNT))
-  }
-
-  @Test
-  fun `one account disconnecting leaves another's ticket alone`() {
+  fun `a forgotten ticket is void, and only that account's`() {
     val mine = service.ticketFor(ACCOUNT)
     val theirs = service.ticketFor(OTHER_ACCOUNT)
 
-    service.handleAccountDisconnected(AccountDisconnectedEvent(this, OTHER_ACCOUNT))
+    service.forget(OTHER_ACCOUNT)
 
     assertEquals(ACCOUNT, service.accountFor(mine))
     assertNull(service.accountFor(theirs))

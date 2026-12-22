@@ -1,8 +1,8 @@
 # One more zone node, on a host of its own. The first host runs compose.yaml with compose.cluster.yaml and holds
 # the database and Valkey; this node reaches them at CLUSTER_FIRST_HOST over the private network.
 #   docker compose -f compose.node.yaml up -d
-# The .env here needs: NODE_NUMBER, NODE_PUBLIC_HOST, CLUSTER_BIND_ADDRESS, CLUSTER_FIRST_HOST, and the first
-# host's values of ZONE_DB_PASSWORD, GAME_JWT_SECRET, BUS_ZONE_PASSWORD and CLUSTER_LINK_SECRET.
+# The .env here needs: NODE_NUMBER, NODE_PUBLIC_HOST, NODE_TLS_DIR, CLUSTER_BIND_ADDRESS, CLUSTER_FIRST_HOST, and
+# the first host's values of ZONE_DB_PASSWORD, GAME_JWT_SECRET, BUS_ZONE_PASSWORD and CLUSTER_LINK_SECRET.
 #
 # A new node owns no ground: the first node took the whole world. Give it ground in the game with
 # `/cells move <group|here> <node number>`, or set CLUSTER_BALANCER=true in the .env of every host.
@@ -25,6 +25,8 @@ services:
       BUS_USERNAME: zone
       BUS_PASSWORD: ${BUS_ZONE_PASSWORD:?}
       SOCKET_IP_ADDRESS: 0.0.0.0
+      SOCKET_TLS_CERTIFICATE: /tls/zone.crt
+      SOCKET_TLS_KEY: /tls/zone.key
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
       # Where game clients reach this node. The login server hands it out.
       ZONE_CLUSTER_PUBLIC_ENDPOINT: ${NODE_PUBLIC_HOST:?}:8090
@@ -42,6 +44,7 @@ services:
       - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
     volumes:
       - zone-data:/data
+      - ${NODE_TLS_DIR:?}:/tls:ro
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       start_period: 5m

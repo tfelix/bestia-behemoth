@@ -195,6 +195,10 @@ class ChunkStreamSystem(
 
     for (entityId in ungrounded) {
       val position = world.get(entityId, Position::class) ?: continue
+      // A creature is often put down beyond everybody's terrain. It keeps the height its spawner gave it until
+      // the ground there is known; only a player cannot wait.
+      if (!world.has(entityId, ActivePlayer::class) && !chunkService.isGroundKnownAt(position.x, position.y)) continue
+
       moveInsideWorld(position)
       val z = groundHeight.standingZAt(position.toVec3L())
 
@@ -233,10 +237,16 @@ class ChunkStreamSystem(
    *
    * Any [Path] is discarded. A player who was walking has a queue of waypoints back where they came from, and
    * `MoveSystem` would otherwise spend the next few seconds dragging them home across the world.
+   *
+   * The player stays where they are until a worker has the ground at the far end ready.
    */
   private fun applyTeleports(world: World) {
-    val teleports = inbox.drainTeleports()
+    inbox.drainTeleports().forEach { waitingTeleports[it.accountId] = WaitingTeleport(it) }
+    if (waitingTeleports.isEmpty()) return
+
+    val teleports = waitingTeleports.values.filter { isDue(it) }.map { it.teleport }
     if (teleports.isEmpty()) return
+    teleports.forEach { waitingTeleports.remove(it.accountId) }
 
     val entities = HashMap<Long, EntityId>()
     world.query(Position::class, Account::class, ActivePlayer::class).each { id ->
@@ -269,6 +279,18 @@ class ChunkStreamSystem(
       LOG.info { "Moved account ${teleport.accountId} to (${teleport.x},${teleport.y},$z)" }
     }
   }
+
+  private class WaitingTeleport(val teleport: ChunkStreamInbox.Teleport) {
+    var ticksLeft = TELEPORT_WAIT_TICKS
+  }
+
+  private fun isDue(waiting: WaitingTeleport): Boolean {
+    val at = Vec3L(waiting.teleport.x, waiting.teleport.y, 0)
+    return chunkService.prepareArrival(at) || waiting.ticksLeft-- <= 0
+  }
+
+  /** At most one per account: a later teleport replaces one that is still waiting. */
+  private val waitingTeleports = LinkedHashMap<Long, WaitingTeleport>()
 
   // ---------------------------------------------------------------- step 2
 
@@ -627,6 +649,7 @@ class ChunkStreamSystem(
     // Whatever looked through it has gone with the connection, and must not open again on the next login.
     viewpoints.close(accountId)
     inbox.forget(accountId)
+    waitingTeleports.remove(accountId)
     queued.remove(accountId)
     settledManifests.remove(accountId)
   }
@@ -714,6 +737,9 @@ class ChunkStreamSystem(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+
+    /** Two seconds. After that the tick generates the ground itself, so that no teleport is lost. */
+    private const val TELEPORT_WAIT_TICKS = 40
 
     /**
      * Above this a patch is taken to cost more than its chunk when the chunk's encoded size is not cached. A

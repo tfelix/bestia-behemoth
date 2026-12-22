@@ -57,8 +57,8 @@ class AmbientSpawnerSystem(
 ) : System {
   override val phase = Phase.SPAWN
 
-  /** Matches `SpawnerSystem`: activation is a coarse gate and a quarter second disappears into the margin. */
-  override val schedule: Schedule = Schedule.EverySeconds(0.25f)
+  /** `SpawnerSystem`'s period, for its reason, and a tick later. */
+  override val schedule: Schedule = Schedule.EverySeconds(0.25f, offsetSeconds = 0.05f)
 
   override val reads: ComponentClassSet = setOf(SimulationAnchor::class, Position::class)
 

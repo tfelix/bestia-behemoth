@@ -116,6 +116,29 @@ class AiAgent(
   /** Goals no plan was found for, by name, with the tick they may be tried again. Usually empty. */
   private val blockedGoals = HashMap<String, Long>()
 
+  private var failedGoal: String? = null
+  private var failuresInARow = 0
+
+  /**
+   * Notes that a step towards the current goal failed. A second failure in a row sets the goal aside until
+   * [untilTick]: replanning at once would only find the same way and fail on it again.
+   */
+  fun stepFailed(untilTick: Long) {
+    val goal = currentGoal?.name ?: return
+    failuresInARow = if (failedGoal == goal) failuresInARow + 1 else 1
+    failedGoal = goal
+
+    if (failuresInARow >= MAX_FAILURES_IN_A_ROW) {
+      blockGoal(goal, untilTick)
+      stepSucceeded()
+    }
+  }
+
+  fun stepSucceeded() {
+    failedGoal = null
+    failuresInARow = 0
+  }
+
   /** Sets [goalName] aside until [untilTick], so the next think tries another goal instead. */
   fun blockGoal(goalName: String, untilTick: Long) {
     blockedGoals[goalName] = untilTick
@@ -166,5 +189,9 @@ class AiAgent(
     nextActTick = 0L
     lastActTick = -1L
     postureStale = true
+  }
+
+  private companion object {
+    const val MAX_FAILURES_IN_A_ROW = 2
   }
 }

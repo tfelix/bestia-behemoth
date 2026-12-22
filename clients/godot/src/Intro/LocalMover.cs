@@ -58,6 +58,8 @@ namespace BestiaBehemothClient.Intro
 
       Adopt(DeltaPathConvert.Decode(move.FirstLeg));
       ExtendTowards(move.Waypoints[move.Waypoints.Count - 1]);
+      _click = move.Click;
+      _pathChanged = true;
     }
 
     /// <summary>
@@ -83,6 +85,9 @@ namespace BestiaBehemothClient.Intro
       StartWalk(steps);
     }
 
+    /// <summary>The newest click the walk answers, as the real zone's Path carries it.</summary>
+    private uint _click;
+
     public bool IsWalking => _walking;
 
     /// <summary>Advances the walk by one server tick and returns what the server would sync at its end.</summary>
@@ -96,13 +101,16 @@ namespace BestiaBehemothClient.Intro
       var changes = new List<ComponentDelta>();
       if (_stopped)
       {
-        changes.Add(new ComponentDelta { Path = new PathComponentSMSG { StopPosition = Position.Clone() } });
+        changes.Add(new ComponentDelta { Path = new PathComponentSMSG { StopPosition = Position.Clone(), Click = _click } });
       }
       else if (_pathChanged && _walking)
       {
         changes.Add(new ComponentDelta
         {
-          Path = new PathComponentSMSG { Path = DeltaPathConvert.Encode(_path), StartOffset = StartOffset() }
+          Path = new PathComponentSMSG
+          {
+            Path = DeltaPathConvert.Encode(_path), StartOffset = StartOffset(), Click = _click
+          }
         });
       }
 

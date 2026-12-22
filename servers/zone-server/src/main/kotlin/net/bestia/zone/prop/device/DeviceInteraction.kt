@@ -17,6 +17,8 @@ abstract class DeviceInteraction(
   private val devices: DeviceService,
 ) : PropInteraction {
 
+  override val checksReachItself = true
+
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val structureId = world.get(propId, PlayerStructureIdentity::class)?.structureId ?: return null
     val accountId = world.get(actorId, Account::class)?.accountId ?: return null

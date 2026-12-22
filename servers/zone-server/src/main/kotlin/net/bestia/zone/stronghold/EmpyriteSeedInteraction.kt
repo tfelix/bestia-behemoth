@@ -16,6 +16,7 @@ class EmpyriteSeedInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.EMPYRITE_SEED
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     return founding.offer(world, actorId, propId)

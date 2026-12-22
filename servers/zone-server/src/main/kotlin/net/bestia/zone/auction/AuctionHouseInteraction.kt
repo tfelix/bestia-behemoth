@@ -18,6 +18,7 @@ class AuctionHouseInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.AUCTION_HOUSE
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val at = houses.houseInReach(world, actorId, propId) ?: return OpError.AUCTION_OUT_OF_RANGE

@@ -22,6 +22,8 @@ class Journey(
   val name: String? = null,
   val routeKey: String? = null,
   leaseExpiresAt: Long? = null,
+  /** The player's click that ordered it, see [net.bestia.zone.movement.ecs.Path.click]; 0 for any other order. */
+  val click: Int = 0,
 ) : Component, Removable {
 
   override val dirtyFlag = DirtyFlag()

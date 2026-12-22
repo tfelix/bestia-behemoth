@@ -29,6 +29,7 @@ class InMessageProcessor(
   private val metersByMessage: Map<KClass<*>, MessageMetrics.Handler> = handlers.associate { handler ->
     val lane = when (handler) {
       is TickMessageHandler -> MessageMetrics.Lane.TICK
+      is SlowIoMessageHandler -> MessageMetrics.Lane.SLOW_IO
       is IoMessageHandler -> MessageMetrics.Lane.IO
     }
 
@@ -52,6 +53,7 @@ class InMessageProcessor(
       }
 
       is TickMessageHandler -> inbox.onTick(msg.playerId) { process(handler, msg) { handler.handle(this, msg) } }
+      is SlowIoMessageHandler -> inbox.onSlowIo(msg.playerId) { process(handler, msg) { handler.handle(msg) } }
       is IoMessageHandler -> inbox.onIo(msg.playerId) { process(handler, msg) { handler.handle(msg) } }
     }
   }

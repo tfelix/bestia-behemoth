@@ -38,6 +38,10 @@ const FORMAT_VERSION := 1
 
 @export var game_server_port: int = 8090
 
+## Whether the game socket is encrypted. The client never falls back to an unencrypted one by itself. Off in
+## `default_settings.tres`, because a local server has no certificate.
+@export var game_server_tls: bool = true
+
 ## How much the game socket reports about its traffic: "off", "summary" for one line per second per
 ## direction, or "detail" to add a line per message for whatever [member net_log_filter] allows.
 ##

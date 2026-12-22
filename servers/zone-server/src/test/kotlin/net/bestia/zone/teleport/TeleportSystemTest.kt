@@ -38,6 +38,7 @@ class TeleportSystemTest {
   private val start = Vec3L(10_000, 10_000, 70)
   private val settings = TeleportItemSettings()
 
+  private var isGroundReady = true
   private lateinit var world: World
   private lateinit var out: OutMessageProcessor
   private lateinit var chunks: ChunkService
@@ -50,6 +51,7 @@ class TeleportSystemTest {
     chunks = mockk()
     every { chunks.config } returns WorldConfig(seed = 1L)
     every { chunks.normalise(any()) } answers { firstArg() }
+    every { chunks.prepareArrival(any()) } answers { isGroundReady }
     subscriptions = mockk()
   }
 
@@ -100,6 +102,33 @@ class TeleportSystemTest {
     system().update(world, 0f)
 
     assertEquals(Vec3L(500, 600, 77), positionOf(id))
+  }
+
+  @Test
+  fun `a body stays vanished until the ground at the far end is ready`() {
+    isGroundReady = false
+    val id = teleporting(Teleporting.Destination.Spot(Vec3L(500, 600, 10)))
+    val system = system()
+
+    system.update(world, 0.05f)
+    assertEquals(start, positionOf(id))
+    assertTrue(world.has(id, Teleporting::class))
+
+    isGroundReady = true
+    system.update(world, 0.05f)
+    assertEquals(Vec3L(500, 600, 77), positionOf(id))
+  }
+
+  @Test
+  fun `ground that never gets ready does not keep a body vanished for good`() {
+    isGroundReady = false
+    val id = teleporting(Teleporting.Destination.Spot(Vec3L(500, 600, 10)))
+    val system = system()
+
+    repeat(60) { system.update(world, 0.05f) }
+
+    assertEquals(Vec3L(500, 600, 77), positionOf(id))
+    assertFalse(world.has(id, Teleporting::class))
   }
 
   @Test

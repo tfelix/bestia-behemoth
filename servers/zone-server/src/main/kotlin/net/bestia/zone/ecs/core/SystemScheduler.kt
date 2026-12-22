@@ -51,7 +51,7 @@ class SystemScheduler(
      * keeps its sub-period remainder across firings so the cadence stays phase-locked to the schedule
      * rather than rounding up to a whole number of ticks each time.
      */
-    var accumulator = 0f
+    var accumulator = -((system.schedule as? Schedule.EverySeconds)?.offsetSeconds ?: 0f)
 
     /** Time actually elapsed since this entry last ran, and therefore what [effectiveDelta] is taken from. */
     var sinceLastRun = 0f

@@ -36,16 +36,17 @@ class JourneyService(
     name: String? = null,
     routeKey: String? = null,
     leaseExpiresAt: Long? = null,
+    click: Int = 0,
   ): JourneyRefusal? {
     if (waypoints.isEmpty()) return JourneyRefusal.NO_DESTINATION
-    if (waypoints.size > config.maxWaypoints) return JourneyRefusal.TOO_MANY_WAYPOINTS
+    if (hasTooManyStops(waypoints)) return JourneyRefusal.TOO_MANY_WAYPOINTS
     if (!world.has(entity, Position::class)) return JourneyRefusal.NOT_IN_WORLD
     if (world.has(entity, Dead::class)) return JourneyRefusal.DEAD
     if (isAnyInWater(waypoints)) return JourneyRefusal.IN_WATER
 
     if (order == JourneyOrder.PLAYER) attackCancel.cancelAttack(world, entity)
 
-    world.add(entity, Journey(waypoints, order, name, routeKey, leaseExpiresAt))
+    world.add(entity, Journey(waypoints, order, name, routeKey, leaseExpiresAt, click))
     if (!world.has(entity, Vicinity::class)) world.add(entity, Vicinity())
     world.get(entity, SimulationAnchor::class)?.priority = AnchorPriority.TRAVELLER
 
@@ -64,6 +65,11 @@ class JourneyService(
     val room = config.maxWaypoints - journey.waypoints.size
     if (room > 0) journey.append(waypoints.take(room))
     return true
+  }
+
+  /** Asked before anything looks at each waypoint: a hostile client can put tens of thousands into one message. */
+  fun hasTooManyStops(waypoints: List<Vec3L>): Boolean {
+    return waypoints.size > config.maxWaypoints
   }
 
   /**

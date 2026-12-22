@@ -38,6 +38,14 @@ class InMessageProcessorTest {
     }
   }
 
+  private class SlowPokeHandler : SlowIoMessageHandler<Poke> {
+    override val wire = decoder(MessageCase.PING) { accountId, _ -> Poke(accountId) }
+
+    override fun handle(msg: Poke): Boolean {
+      return true
+    }
+  }
+
   /** Runs every task at once and records which kind of work it was asked to do, and for whom. */
   private class RecordingInbox(private val world: World) : AccountTaskExecutor {
     var submitted: Pair<AccountId, String>? = null
@@ -50,6 +58,12 @@ class InMessageProcessorTest {
 
     override fun onIo(accountId: AccountId, task: () -> Unit): CompletableFuture<Unit> {
       submitted = accountId to "io"
+      task()
+      return CompletableFuture.completedFuture(Unit)
+    }
+
+    override fun onSlowIo(accountId: AccountId, task: () -> Unit): CompletableFuture<Unit> {
+      submitted = accountId to "slow io"
       task()
       return CompletableFuture.completedFuture(Unit)
     }
@@ -94,6 +108,15 @@ class InMessageProcessorTest {
 
     assertEquals(7L to "io", inbox.submitted)
     assertEquals(1, handler.handled)
+  }
+
+  @Test
+  fun `a slow handler does not run on the ordinary IO lane`() {
+    val inbox = RecordingInbox(world)
+
+    InMessageProcessor(listOf(SlowPokeHandler()), inbox, messages).submit(Poke(playerId = 7L))
+
+    assertEquals(7L to "slow io", inbox.submitted)
   }
 
   @Test

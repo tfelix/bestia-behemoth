@@ -2,7 +2,7 @@ package net.bestia.zone.mocks
 
 import net.bestia.account.Authority
 import net.bestia.zone.session.AccountConnectedEvent
-import net.bestia.zone.session.AccountDisconnectedEvent
+import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.message.CMSG
 import net.bestia.zone.message.EntitySMSG
 import net.bestia.zone.message.SMSG
@@ -23,6 +23,7 @@ class GameClientMock(
   val connectedPlayerId: Long,
   private val inMessageProcessor: InMessageProcessor,
   private val inbox: AccountTaskExecutor,
+  private val inbound: ClientInbound,
   private val applicationEventPublisher: ApplicationEventPublisher,
   private val rxBuffer: MutableList<SMSG>,
   // Authorities granted to the mocked client. Defaults to all so authority-gated commands work.
@@ -54,7 +55,7 @@ class GameClientMock(
 
   /** What [net.bestia.zone.socket.ClientMessageHandler] does with a connection event. */
   private fun publishInOrder(event: Any) {
-    inbox.onIo(connectedPlayerId) { applicationEventPublisher.publishEvent(event) }
+    inbox.onSessionChange(connectedPlayerId) { applicationEventPublisher.publishEvent(event) }
       .get(SERVER_TIMEOUT.toSeconds(), TimeUnit.SECONDS)
   }
 
@@ -97,7 +98,9 @@ class GameClientMock(
 
   fun disconnect() {
     if (isConnected) {
-      publishInOrder(AccountDisconnectedEvent(this, connectedPlayerId))
+      inbound.disconnected(connectedPlayerId)
+      // The inbox runs in order, so once this has run the disconnect has been handled.
+      inbox.onSessionChange(connectedPlayerId) { }.get(SERVER_TIMEOUT.toSeconds(), TimeUnit.SECONDS)
       isConnected = false
     }
   }

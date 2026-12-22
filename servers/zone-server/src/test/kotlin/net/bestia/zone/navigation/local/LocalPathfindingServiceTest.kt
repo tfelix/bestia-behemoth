@@ -75,7 +75,7 @@ class LocalPathfindingServiceTest {
   @Test
   fun `spends a bounded number of searches per tick and recovers after a reset`() {
     // The budget that keeps a whole pack running out of waypoints on one tick from starting a search each.
-    val service = service(NavigationConfig(localPathfindsPerTick = 2))
+    val service = service(NavigationConfig(localPathfindsPerTick = 2, localPathfindsReservedForChase = 0))
 
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(3, 0, 0)))
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
@@ -83,6 +83,23 @@ class LocalPathfindingServiceTest {
 
     service.resetBudget()
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(5, 0, 0)), "a new tick should allow searching again")
+  }
+
+  @Test
+  fun `a chase still gets a search once the others have spent theirs`() {
+    val service = service(NavigationConfig(localPathfindsPerTick = 2, localPathfindsReservedForChase = 1))
+
+    assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(3, 0, 0)))
+    assertNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
+    assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0), isChase = true))
+  }
+
+  @Test
+  fun `a goal nothing can stand on costs no search`() {
+    val service = service(NavigationConfig(localPathfindsPerTick = 1, localPathfindsReservedForChase = 0)) { it.x != 5L }
+
+    assertNull(service.path(Vec3L(0, 0, 0), Vec3L(5, 0, 0)))
+    assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
   }
 
   @Test

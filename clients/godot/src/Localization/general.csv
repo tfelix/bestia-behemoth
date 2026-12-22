@@ -1744,6 +1744,8 @@ ERROR_SKILL_NEEDS_BOW,You need a bow in hand for this.,Dafür brauchst du einen 
 ERROR_SKILL_NEEDS_WHIP,You need a whip in hand for this.,Dafür brauchst du eine Peitsche in der Hand.
 ERROR_SKILL_NEEDS_INSTRUMENT,You need an instrument in hand for this.,Dafür brauchst du ein Instrument in der Hand.
 ERROR_SKILL_NEEDS_ALLY,This skill only helps an ally.,Diese Fertigkeit hilft nur einem Verbündeten.
+ERROR_SKILL_OUT_OF_REACH,Your target is out of reach.,Dein Ziel ist außer Reichweite.
+ERROR_SKILL_FIZZLED,Your cast has no effect.,Dein Zauber bleibt wirkungslos.
 SUCCESS_SPELL_LEARNED,Your bestia learned the attack.,Deine Bestia hat den Angriff gelernt.
 SUCCESS_SPELL_INSCRIBED,The attack is written on a new spell scroll.,Der Angriff steht nun auf einer neuen Zauberrolle.
 SPELL_SCROLL_PICK,%s Lv. %d,%s St. %d

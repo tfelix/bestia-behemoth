@@ -5,6 +5,8 @@ import net.bestia.zone.aoi.EntityAudience
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.Mana
+import net.bestia.zone.battle.ecs.status.ManaComponentSMSG
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualComponentSMSG
@@ -106,7 +108,25 @@ class EntitySnapshotBuilderTest {
 
     val snapshot = world.read { builder.snapshotOf(this, entity) }
 
-    assertEquals(world.read { builder.build(this, entity, observer) }.map { it::class }, snapshot.visibleTo(observer).map { it::class })
-    assertSame(snapshot.visibleTo(observer).first(), snapshot.visibleTo(99L).first())
+    assertEquals(
+      world.read { builder.build(this, entity, observer) }.map { it::class },
+      snapshot.updateFor(observer).messages.map { it::class },
+    )
+    assertSame(snapshot.updateFor(observer), snapshot.updateFor(99L), "one update is one serialisation")
+  }
+
+  @Test
+  fun `a viewer named by a component gets it on top of what everyone sees`() {
+    val world = testWorld()
+    val entity = world.createEntity { id ->
+      add(id, Position(1, 0, 0))
+      add(id, Account(observer))
+      add(id, Mana(current = 5, max = 10))
+    }
+
+    val snapshot = world.read { builder.snapshotOf(this, entity) }
+
+    assertTrue(snapshot.updateFor(observer).messages.any { it is ManaComponentSMSG })
+    assertTrue(snapshot.updateFor(99L).messages.none { it is ManaComponentSMSG })
   }
 }

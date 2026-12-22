@@ -38,6 +38,11 @@ open class AreaOfInterestService {
     static.remove(entity)
   }
 
+  /** Where [entity] was last put, or null when it is in neither layer. */
+  fun positionOf(entity: Long): Vec3L? {
+    return dynamic.positionOf(entity) ?: static.positionOf(entity)
+  }
+
   /**
    * Entities inside an axis-aligned cube of [size] centred on [center], bounds inclusive.
    *
@@ -134,6 +139,13 @@ open class AreaOfInterestService {
       xs[slot] = x
       ys[slot] = y
       zs[slot] = z
+    }
+
+    fun positionOf(id: Long): Vec3L? {
+      val slot = slotOf.get(id)
+      if (slot == Long2IntOpenHashMap.ABSENT) return null
+
+      return Vec3L(xs[slot], ys[slot], zs[slot])
     }
 
     fun remove(id: Long) {

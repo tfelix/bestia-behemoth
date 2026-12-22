@@ -14,6 +14,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan
  *   deliberately generous; what it exists to stop is the pathological case of a whole pack running out of
  *   waypoints on the same tick and each starting a search. A refused search costs nothing - the NPC keeps
  *   walking what it had and asks again next tick.
+ * @property localPathfindsReservedForChase how many of those only a creature in a fight may use, so a crowd that
+ *   wanders and grazes cannot make a hunter stumble after its prey a tile at a time.
  * @property localSearchSpan longest straight-line distance, in position units, that the *local* tier will
  *   accept at all. Beyond this the caller wants the macro graph: a search that expands a few thousand columns
  *   to conclude the target is a kilometre away has already wasted the tick. At 32 this is one chunk, which is
@@ -36,6 +38,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 @ConfigurationPropertiesScan
 data class NavigationConfig(
   val localPathfindsPerTick: Int = 8,
+  val localPathfindsReservedForChase: Int = 3,
   val localSearchSpan: Long = 32,
   val localSearchMargin: Long = 12,
   val localExpansionLimit: Int = 2_048,
@@ -45,6 +48,7 @@ data class NavigationConfig(
 
   init {
     require(localPathfindsPerTick >= 0) { "localPathfindsPerTick must not be negative" }
+    require(localPathfindsReservedForChase >= 0) { "localPathfindsReservedForChase must not be negative" }
     require(localSearchSpan > 0) { "localSearchSpan must be positive" }
     require(localSearchMargin >= 0) { "localSearchMargin must not be negative" }
     require(localExpansionLimit > 0) { "localExpansionLimit must be positive" }

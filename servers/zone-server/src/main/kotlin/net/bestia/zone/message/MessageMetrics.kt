@@ -20,10 +20,11 @@ import java.util.concurrent.TimeUnit
 @Component
 class MessageMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
-  /** Which thread runs a handler; see [TickMessageHandler] and [IoMessageHandler]. */
+  /** Which thread runs a handler; see [TickMessageHandler], [IoMessageHandler] and [SlowIoMessageHandler]. */
   enum class Lane(val tag: String) {
     TICK("tick"),
     IO("io"),
+    SLOW_IO("slow_io"),
   }
 
   /** The meters of one message type. */

@@ -10,6 +10,7 @@ import net.bestia.zone.message.InMessageProcessor
 import net.bestia.zone.message.ClientSockets
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.zone.message.OutMessageHandler
+import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.util.AccountId
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Profile
@@ -24,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 class GameClientMockFactory(
   private val inMessageProcessor: InMessageProcessor,
   private val inbox: AccountTaskExecutor,
+  private val inbound: ClientInbound,
   private val applicationEventPublisher: ApplicationEventPublisher,
   private val accountRepository: AccountRepository,
   private val connectionAdapter: MockConnectionAdapter
@@ -100,6 +102,7 @@ class GameClientMockFactory(
       accountId,
       inMessageProcessor,
       inbox,
+      inbound,
       applicationEventPublisher,
       buffer,
       authorities

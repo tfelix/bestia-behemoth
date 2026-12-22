@@ -43,7 +43,7 @@ class EntityPersistenceService(
       }
 
       if (due.isNotEmpty()) {
-        writeBehind.persist(world, due, onlyChanged = true)
+        writeBehind.persist(world, due, onlyChanged = true, isRepeated = true)
       }
     }
   }

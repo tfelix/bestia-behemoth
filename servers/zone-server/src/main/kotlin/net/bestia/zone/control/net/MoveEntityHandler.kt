@@ -95,6 +95,11 @@ class MoveEntityHandler(
       return true
     }
 
+    if (journeys.hasTooManyStops(msg.waypoints)) {
+      LOG.warn { "Account ${msg.playerId} asked for a journey with ${msg.waypoints.size} stops, ignoring it" }
+      return true
+    }
+
     // Before append as well as start: a stop added in a lake is as unreachable as a first one.
     if (journeys.isAnyInWater(msg.waypoints)) {
       outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OpError.TRAVEL_DESTINATION_IN_WATER))
@@ -113,7 +118,7 @@ class MoveEntityHandler(
     when {
       msg.waypoints.isEmpty() -> stop(world, id)
       msg.append && journeys.append(world, id, msg.waypoints) -> Unit
-      startJourney(world, msg) -> clientLeg.adopt(world, id, msg.firstLeg)
+      startJourney(world, msg) -> clientLeg.adopt(world, id, msg.firstLeg, msg.click)
     }
 
     return true
@@ -166,7 +171,9 @@ class MoveEntityHandler(
   /** @return whether it set off */
   private fun startJourney(world: World, msg: MoveEntityCMSG): Boolean {
     val name = msg.name.trim().take(MAX_NAME_LENGTH).ifEmpty { null }
-    return journeys.start(world, msg.entityId, msg.waypoints, JourneyOrder.PLAYER, name, msg.routeKey) == null
+    return journeys.start(
+      world, msg.entityId, msg.waypoints, JourneyOrder.PLAYER, name, msg.routeKey, click = msg.click
+    ) == null
   }
 
   private fun stop(world: World, id: EntityId) {

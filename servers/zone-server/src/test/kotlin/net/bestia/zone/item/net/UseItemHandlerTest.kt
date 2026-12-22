@@ -2,7 +2,11 @@ package net.bestia.zone.item.net
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
+import net.bestia.zone.item.script.ItemScript
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.battle.ActionGuard
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -16,9 +20,7 @@ import net.bestia.zone.item.script.ItemScriptExecutionService
 import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Test
-import java.util.Optional
 import net.bestia.zone.item.persistence.Item
-import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.protocol.OperationErrorProto
 import net.bestia.zone.message.OperationErrorSMSG
@@ -35,13 +37,17 @@ import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
 class UseItemHandlerTest {
 
   private val world = testWorld()
+  private val countedWorld = spyk<WorldView>(world)
   private val inventoryService = mockk<InventoryService>(relaxed = true)
-  private val scripts = mockk<ItemScriptExecutionService>()
 
-  private val itemRepository = mockk<ItemRepository> {
-    every { findById(POTION.id) } returns Optional.of(POTION)
-    every { findById(NOVICE_POTION.id) } returns Optional.of(NOVICE_POTION)
+  private val potion = mockk<ItemScript>()
+  private val novicePotion = mockk<ItemScript>()
+  private val scripts = mockk<ItemScriptExecutionService> {
+    every { scriptOf(POTION.id) } returns potion
+    every { scriptOf(NOVICE_POTION.id) } returns novicePotion
   }
+
+  private val itemTemplates = ItemTemplateRegistry(mockk { every { findAll() } returns listOf(POTION, NOVICE_POTION) })
 
   private val messages = mockk<OutMessageProcessor>(relaxed = true)
 
@@ -63,19 +69,34 @@ class UseItemHandlerTest {
 
     handler(user).handle(UseItemCMSG(ACCOUNT_ID, potions.playerItemId, ScriptArgs.EMPTY))
 
-    verify(exactly = 0) { scripts.useItem(any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { scripts.use(any(), any(), any(), any(), any()) }
   }
 
   @Test
   fun `an item whose script refuses it is given back durably`() {
     every { inventoryService.removeNamedFromOwner(MASTER_ID, null, POTION.id, 1, 0L, null) } returns
       ItemContainer.RemovedItem(uniqueId = 0L, instance = null)
-    every { scripts.useItem(any(), any(), POTION, any(), any()) } returns false
+    every { scripts.use(any(), any(), potion, any(), any()) } returns false
     val user = user()
 
     handler(user).handle(UseItemCMSG(ACCOUNT_ID, potions.playerItemId, ScriptArgs.EMPTY))
 
     verify { inventoryService.grantToOwner(MASTER_ID, null, POTION.id, 1, 0L, provenance = null) }
+  }
+
+  /** Off the tick every scope is a lease that may wait for a whole tick. */
+  @Test
+  fun `using an item takes the world twice, once to judge it and once for its effect`() {
+    every { inventoryService.removeNamedFromOwner(MASTER_ID, null, POTION.id, 1, 0L, null) } returns
+      ItemContainer.RemovedItem(uniqueId = 0L, instance = null)
+    every { scripts.use(any(), any(), potion, any(), any()) } returns true
+    val user = user()
+
+    handler(user).handle(UseItemCMSG(ACCOUNT_ID, potions.playerItemId, ScriptArgs.EMPTY))
+
+    verify(exactly = 1) { scripts.use(any(), user, potion, potions.playerItemId, any()) }
+    verify(exactly = 2) { countedWorld.modify<Any?>(user, any()) }
+    verify(exactly = 0) { countedWorld.read<Any?>(any()) }
   }
 
   @Test
@@ -85,7 +106,7 @@ class UseItemHandlerTest {
     handler(user).handle(UseItemCMSG(ACCOUNT_ID, novicePotions.playerItemId, ScriptArgs.EMPTY))
 
     verify(exactly = 0) { inventoryService.removeNamedFromOwner(any(), any(), any(), any(), any(), any()) }
-    verify(exactly = 0) { scripts.useItem(any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { scripts.use(any(), any(), any(), any(), any()) }
     verify { messages.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OperationErrorProto.OpError.ITEM_NOVICE_ONLY)) }
   }
 
@@ -93,12 +114,12 @@ class UseItemHandlerTest {
   fun `a novice may use a novice-only item`() {
     every { inventoryService.removeNamedFromOwner(MASTER_ID, null, NOVICE_POTION.id, 1, 0L, null) } returns
       ItemContainer.RemovedItem(uniqueId = 0L, instance = null)
-    every { scripts.useItem(any(), any(), NOVICE_POTION, any(), any()) } returns true
+    every { scripts.use(any(), any(), novicePotion, any(), any()) } returns true
     val user = user(KnownSkills(mutableMapOf()))
 
     handler(user).handle(UseItemCMSG(ACCOUNT_ID, novicePotions.playerItemId, ScriptArgs.EMPTY))
 
-    verify { scripts.useItem(any(), any(), NOVICE_POTION, any(), any()) }
+    verify { scripts.use(any(), any(), novicePotion, any(), any()) }
   }
 
   @Test
@@ -134,7 +155,7 @@ class UseItemHandlerTest {
 
     return UseItemHandler(
       itemScriptExecutionService = scripts,
-      itemRepository = itemRepository,
+      itemTemplates = itemTemplates,
       connectionInfoService = connectionInfoService,
       inventoryService = inventoryService,
       asyncJobExecutor = inlineJobs,
@@ -142,7 +163,7 @@ class UseItemHandlerTest {
       actionGuard = ActionGuard(),
       noviceGate = NoviceGate(skillTree),
       outMessageProcessor = messages,
-      world = world,
+      world = countedWorld,
       eatingService = mockk { every { isMeal(any()) } returns false },
     )
   }

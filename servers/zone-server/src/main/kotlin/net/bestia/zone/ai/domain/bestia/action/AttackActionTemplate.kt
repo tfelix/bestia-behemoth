@@ -1,5 +1,7 @@
 package net.bestia.zone.ai.domain.bestia.action
 
+import net.bestia.zone.ai.bt.Locomotion
+import net.bestia.zone.ai.bt.leaves.Pursue
 import net.bestia.zone.ai.core.behavior.BtNode
 import net.bestia.zone.ai.bt.selector
 import net.bestia.zone.ai.core.action.Action
@@ -35,6 +37,7 @@ class AttackActionTemplate(
   private val skills: SkillExecutionService,
   private val attackExecution: AttackExecutionService,
   private val basicAttacks: BasicAttackResolver,
+  private val locomotion: Locomotion,
 ) : ActionTemplate {
   override val id = "attack"
 
@@ -71,13 +74,14 @@ class AttackActionTemplate(
    * honest, and the whole fight is one plan step rather than a replan per swing.
    *
    * The selector reads in priority order: if the target is gone we are done; otherwise swing (`optional`,
-   * because being mid-attack-delay is not a failure) and report RUNNING. The cadence is the swing's own
+   * because being mid-attack-delay is not a failure), go after a target that walked away, and report RUNNING. The cadence is the swing's own
    * attack delay, not a `cooldown { }` around it, so it survives a replan instead of resetting with the tree.
    */
   private fun fightUntilDead(targetId: Long, attack: AttackDefinition, defaultAttack: DefaultAttackDefinition?) = selector {
     condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
     sequence {
       optional { node(swing(targetId, attack, defaultAttack)) }
+      optional { node(Pursue(targetId, attack.range.toLong(), locomotion)) }
       run("still fighting") { Status.RUNNING }
     }
   }

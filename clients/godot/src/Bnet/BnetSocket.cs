@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message
@@ -26,6 +27,10 @@ namespace BestiaBehemothClient.Bnet.Message
     [Export]
     public int Port { get; set; } = 8090;
 
+    /// Whether the zone speaks TLS. Without it the login token and all play cross the network readable.
+    [Export]
+    public bool UseTls { get; set; } = true;
+
     /// How much the network log says: <c>off</c>, <c>summary</c> or <c>detail</c>. See
     /// <see cref="NetLog"/>.
     [Export]
@@ -41,7 +46,11 @@ namespace BestiaBehemothClient.Bnet.Message
     [Signal]
     public delegate void ConnectionStatusChangedEventHandler(ConnectionStatus status);
 
-    private ConcurrentQueue<Envelope> _messageQueue;
+    private ConcurrentQueue<(Envelope Envelope, double ReceivedAt)> _messageQueue;
+    private readonly ServerClock _serverClock = new();
+
+    private const double MessageMillisPerFrame = 6;
+    private const double OldestMessageMillis = 100;
     private readonly object _connectionLock = new();
     private ConnectionStatus _currentStatus = ConnectionStatus.Disconnected;
     private volatile IZoneTransport _transport;
@@ -52,9 +61,20 @@ namespace BestiaBehemothClient.Bnet.Message
     /// <summary>The server tick of the newest entity state received; see <c>StateBatchSMSG.server_tick</c>.</summary>
     public ulong LastServerTick { get; private set; }
 
+    /// <summary>
+    /// What the newest entity state describes, in the server's milliseconds; see <c>StateBatchSMSG.server_time_ms</c>.
+    /// 0 before the first.
+    /// </summary>
+    public double LastServerTime { get; private set; }
+
+    /// <summary>The server time to draw other entities at in this frame, or 0 before any is known.</summary>
+    public double PlaybackTime() => _serverClock.IsSynced ? _serverClock.PlaybackTime(Now()) : 0;
+
+    private static double Now() => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
+
     public override void _Ready()
     {
-      _messageQueue = new ConcurrentQueue<Envelope>();
+      _messageQueue = new ConcurrentQueue<(Envelope, double)>();
       foreach (var unrouted in EnvelopeCases.Unrouted(EnvelopeDecoder.RoutedCases))
       {
         GD.PushError($"BnetSocket: the server sends '{unrouted}', which EnvelopeDecoder does not route");
@@ -67,9 +87,17 @@ namespace BestiaBehemothClient.Bnet.Message
 
       _transport?.Tick(delta);
 
-      // Process any complete messages from the queue
-      while (_messageQueue.TryDequeue(out Envelope envelope))
+      // A burst, such as the first sight of a town, is spread over frames as long as nothing gets old by it.
+      var frameStart = Now();
+      while (_messageQueue.TryPeek(out var next))
       {
+        var now = Now();
+        if (now - frameStart > MessageMillisPerFrame && now - next.ReceivedAt < OldestMessageMillis)
+        {
+          break;
+        }
+        _messageQueue.TryDequeue(out var message);
+        var envelope = message.Envelope;
         NetLog.TraceRx(envelope);
 
         if (envelope.Disconnected != null)
@@ -82,6 +110,12 @@ namespace BestiaBehemothClient.Bnet.Message
           if (envelope.StateBatch.ServerTick != 0)
           {
             LastServerTick = envelope.StateBatch.ServerTick;
+          }
+
+          if (envelope.StateBatch.ServerTimeMs != 0)
+          {
+            LastServerTime = envelope.StateBatch.ServerTimeMs;
+            _serverClock.Observe(LastServerTime, message.ReceivedAt);
           }
 
           foreach (var msg in Entity.StateBatchMessages.Unpack(envelope.StateBatch))
@@ -112,7 +146,7 @@ namespace BestiaBehemothClient.Bnet.Message
     /// <summary>
     /// Connects to the server in a background thread
     /// </summary>
-    public Error ConnectToServer() => Connect(new TcpZoneTransport(ServerName, Port), $"{ServerName}:{Port}");
+    public Error ConnectToServer() => Connect(new TcpZoneTransport(ServerName, Port, UseTls), $"{ServerName}:{Port}");
 
     /// <summary>Connects to a zone running in this process instead of a server; see <see cref="ILocalZone"/>.</summary>
     public Error ConnectToLocalZone(ILocalZone zone) => Connect(new LocalZoneTransport(zone), "a local zone");
@@ -133,6 +167,8 @@ namespace BestiaBehemothClient.Bnet.Message
         GD.Print($"Starting connection to {zoneName}");
         LastDisconnectReason = "";
         LastServerTick = 0;
+        LastServerTime = 0;
+        _serverClock.Reset();
 
         // A transport the server closed is still here; it has nothing left to stop.
         _transport?.Close();
@@ -155,7 +191,7 @@ namespace BestiaBehemothClient.Bnet.Message
         LastDisconnectReason = envelope.Disconnected.Reason;
       }
 
-      _messageQueue.Enqueue(envelope);
+      _messageQueue.Enqueue((envelope, Now()));
       NetLog.NoteQueueDepth(_messageQueue.Count);
     }
 

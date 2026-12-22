@@ -16,6 +16,8 @@ import net.bestia.zone.account.MasterNotFoundException
 interface MasterRepository : JpaRepository<Master, Long> {
   fun findByName(name: String): Master?
 
+  fun existsByIdAndAccountId(id: Long, accountId: Long): Boolean
+
   fun countByFaction(faction: Faction): Long
 
   fun findAllByAccountIdOrderBySlot(accountId: Long): List<Master>

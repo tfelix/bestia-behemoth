@@ -23,6 +23,7 @@ class BestiaCenterInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.BESTIA_CENTER
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val visual = world.get(propId, StaticVisual::class) ?: return null

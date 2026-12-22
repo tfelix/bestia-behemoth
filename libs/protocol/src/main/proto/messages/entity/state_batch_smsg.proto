@@ -62,6 +62,9 @@ message StateBatchSMSG {
   // tick's sync, in answer to a request.
   uint64 server_tick = 1;
   repeated EntityUpdate updates = 2;
+  // The moment of simulated time the state is from, in Unix milliseconds. Unlike server_tick it also counts the
+  // time an overrunning server skipped, so a client can play walks back on it. 0 whenever server_tick is.
+  uint64 server_time_ms = 3;
 }
 
 message EntityUpdate {

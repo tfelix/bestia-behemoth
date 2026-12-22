@@ -16,6 +16,7 @@ class PostOfficeInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.POST_OFFICE
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val counter = counters.playerOfficeInReach(world, actorId, propId) ?: return OpError.TALK_OUT_OF_RANGE

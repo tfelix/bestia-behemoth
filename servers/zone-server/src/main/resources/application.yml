@@ -1053,6 +1053,10 @@ socket:
   max-write-backlog-bytes: 4194304
   # The client pings every 5 s, so this is six missed pings.
   read-idle-timeout-seconds: 30
+  # PEM files of the certificate chain and its PKCS#8 key. Set, the game socket speaks TLS only; empty, it is not
+  # encrypted, which is for a local server. A renewed certificate is picked up without a restart.
+  tls-certificate: ""
+  tls-key: ""
   filter-log-messages:
     # Every tick's entity state for every client, mostly positions and paths.
     - "!state_batch"

@@ -59,8 +59,8 @@ class TownsfolkResidencySystem(
   override val phase = Phase.SPAWN
   override val after = setOf(AmbientSpawnerSystem::class)
 
-  /** Matches the ambient layer: activation is a coarse gate and a quarter second is inside the margin. */
-  override val schedule: Schedule = Schedule.EverySeconds(0.25f)
+  /** The ambient layer's period, for its reason, and a tick later. */
+  override val schedule: Schedule = Schedule.EverySeconds(0.25f, offsetSeconds = 0.1f)
 
   override val reads: ComponentClassSet = setOf(ActivePlayer::class, Position::class)
 

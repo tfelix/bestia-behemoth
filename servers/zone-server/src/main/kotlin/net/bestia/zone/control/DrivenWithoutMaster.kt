@@ -71,7 +71,7 @@ class DrivenWithoutMaster(
     roundsWithout.remove(accountId)
     // What a logout sends when the master has left the world.
     outMessageProcessor.sendToPlayer(accountId, VanishEntitySMSG(masterEntityId, VanishEntitySMSG.VanishKind.GONE))
-    inbox.onIo(accountId) { taker.playIsOver(accountId) }
+    inbox.onSessionChange(accountId) { taker.playIsOver(accountId) }
   }
 
   private companion object {
