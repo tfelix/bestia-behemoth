@@ -8,7 +8,6 @@ signal pressed(card: BoosterCard)
 
 ## Room around the card for its glow and for the corners that swing out, in card widths.
 const _MARGIN := 0.55
-const _FOIL_RARITIES: Array[String] = ["RARE", "ULTRA_RARE"]
 const _SPARKS := {"UNCOMMON": 70, "RARE": 190, "ULTRA_RARE": 300}
 const _COMMON_SPARKS := 26
 ## The stone in the back of a card that is not a foil.
@@ -64,6 +63,8 @@ var _tilt := Vector2.ZERO
 var _sway_offset := randf() * TAU
 var _hovered := false
 var _face: CardFace
+## The face the turning card shows, drawn into [member _face_view].
+var _turning_face: CardFace
 var _face_view: SubViewport
 
 @onready var _aura: ColorRect = $Aura
@@ -73,7 +74,6 @@ var _face_view: SubViewport
 @onready var _gather: CPUParticles2D = $Gather
 @onready var _twinkle: CPUParticles2D = $Twinkle
 @onready var _turning: ColorRect = $Turning
-@onready var _foil: ColorRect = $Foil
 @onready var _turn_material: ShaderMaterial = _turning.material
 
 
@@ -93,9 +93,6 @@ func setup(card_rules_id: int, card_width: int) -> void:
 	var aura := _aura.material as ShaderMaterial
 	aura.set_shader_parameter("inner_colour", color)
 	aura.set_shader_parameter("outer_colour", _OUTER_GLOW.get(rarity, color))
-	var foil := _foil.material as ShaderMaterial
-	foil.set_shader_parameter("tint", color)
-	foil.set_shader_parameter("iridescence", 1.0 if rarity == "ULTRA_RARE" else 0.0)
 	_sparks.amount = _SPARKS.get(rarity, _COMMON_SPARKS)
 	for emitter: CPUParticles2D in [_sparks, _embers, _gather]:
 		emitter.color = color
@@ -114,7 +111,6 @@ func fit(card_width: int) -> void:
 		rect.position = -room
 		rect.size = size + room * 2.0
 		(rect.material as ShaderMaterial).set_shader_parameter("card_share", size / rect.size)
-	_foil.size = size
 	for emitter: CPUParticles2D in [_sparks, _trail, _embers, _gather, _twinkle]:
 		emitter.position = size / 2.0
 		emitter.emission_rect_extents = size * 0.46
@@ -124,7 +120,7 @@ func fit(card_width: int) -> void:
 
 
 func is_foil() -> bool:
-	return rarity in _FOIL_RARITIES
+	return CardFace.RARITY_FOILS.has(rarity)
 
 
 func is_settled() -> bool:
@@ -163,12 +159,13 @@ func settle() -> void:
 	_face.width = int(size.x)
 	_face.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_face)
-	move_child(_face, _foil.get_index())
+	move_child(_face, _twinkle.get_index())
+	_face.lean = _tilt
 	_turn_material.set_shader_parameter("shadow_only", true)
-	_foil.visible = is_foil()
 	if _face_view != null:
 		_face_view.queue_free()
 		_face_view = null
+		_turning_face = null
 
 
 ## Hovering then shows the card larger. Left off while cards are still being turned, as the preview would cover them.
@@ -186,6 +183,8 @@ func _process(delta: float) -> void:
 		wanted = (get_local_mouse_position() / size - Vector2(0.5, 0.5)) * Vector2(_HOVER_TILT, -_HOVER_TILT)
 	_tilt = _tilt.lerp(wanted, 1.0 - exp(-delta * 10.0))
 	_turn_material.set_shader_parameter("tilt", _tilt)
+	if _turning_face != null:
+		_turning_face.lean = Vector2(turn, 0.0) + _tilt
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -202,11 +201,13 @@ func _draw_face(face_width: int) -> void:
 	_face_view.disable_3d = true
 	_face_view.gui_disable_input = true
 	_face_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var face := CardFace.new()
-	face.rules_id = rules_id
-	face.width = face_width
-	_face_view.add_child(face)
+	_turning_face = CardFace.new()
+	_turning_face.rules_id = rules_id
+	_turning_face.width = face_width
+	_face_view.add_child(_turning_face)
 	add_child(_face_view)
+	# It leans with the turning card, not on its own.
+	_turning_face.set_process(false)
 	_turn_material.set_shader_parameter("face", _face_view.get_texture())
 
 

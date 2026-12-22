@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://Game/Cards/Booster/booster_card.gd" id="1_card"]
 [ext_resource type="Shader" path="res://Game/Cards/Booster/card_aura.gdshader" id="2_aura"]
 [ext_resource type="Shader" path="res://Game/Cards/Booster/card_turn.gdshader" id="3_turn"]
-[ext_resource type="Shader" path="res://Game/Cards/Booster/card_foil.gdshader" id="4_foil"]
 [ext_resource type="Texture2D" path="res://Game/Cards/Booster/spark.tres" id="5_spark"]
 [ext_resource type="Texture2D" path="res://Game/Cards/Booster/glint.png" id="6_glint"]
 
@@ -14,10 +13,6 @@ shader = ExtResource("2_aura")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_turn"]
 resource_local_to_scene = true
 shader = ExtResource("3_turn")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_foil"]
-resource_local_to_scene = true
-shader = ExtResource("4_foil")
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -128,12 +123,6 @@ color_ramp = SubResource("Gradient_gather")
 
 [node name="Turning" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_turn")
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Foil" type="ColorRect" parent="."]
-visible = false
-material = SubResource("ShaderMaterial_foil")
 layout_mode = 0
 mouse_filter = 2
 

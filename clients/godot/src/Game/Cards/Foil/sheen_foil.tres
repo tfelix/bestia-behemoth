@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Cards/Foil/card_foil.gdshader" id="1_foil"]
+
+[resource]
+shader = ExtResource("1_foil")
+shader_parameter/pattern = 0
+shader_parameter/strength = 0.85
+shader_parameter/bare_foil = 0.25
+shader_parameter/hue_speed = 1.4
+shader_parameter/sway = 0.07

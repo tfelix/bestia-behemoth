@@ -28,6 +28,17 @@ const RARITY_COLORS := {
 	"ULTRA_RARE": Color(0.95, 0.45, 0.85),
 }
 
+## The holographic foil a card of this rarity is printed on.
+const RARITY_FOILS := {
+	"RARE": preload("res://Game/Cards/Foil/sheen_foil.tres"),
+	"ULTRA_RARE": preload("res://Game/Cards/Foil/streak_foil.tres"),
+}
+
+## How far a foil card leans when the mouse is at its edge, in radians.
+const _HOVER_LEAN := 0.35
+## The dark frame carries the name and the kind line, so its foil is held back.
+const _FRAME_SHINE := 0.55
+
 ## The card's id in the rules file.
 @export var rules_id := 0:
 	set(value):
@@ -44,12 +55,37 @@ const RARITY_COLORS := {
 ## Shows a large copy of the card next to the mouse while it hovers.
 @export var preview_on_hover := false
 
+## Prints the card on this foil, whatever its rarity.
+@export var foil: ShaderMaterial:
+	set(value):
+		foil = value
+		if is_node_ready():
+			_build()
+
+## How far the card leans toward the light, in radians. Only a foil shows it.
+var lean := Vector2.ZERO:
+	set(value):
+		lean = value
+		for part in _foiled:
+			part.set_instance_shader_parameter("lean", value)
+
+## Darkens the card, its foil included, which [member CanvasItem.modulate] alone would leave shining.
+var dimmed := Color.WHITE:
+	set(value):
+		dimmed = value
+		modulate = value
+		for part in _foiled:
+			part.set_instance_shader_parameter("dimmed", Vector3(value.r, value.g, value.b))
+
 var _preview: CardFace
+## The parts of the card printed on foil.
+var _foiled: Array[Control] = []
+var _hovered := false
 
 
 func _ready() -> void:
-	mouse_entered.connect(_show_preview)
-	mouse_exited.connect(_hide_preview)
+	mouse_entered.connect(_set_hovered.bind(true))
+	mouse_exited.connect(_set_hovered.bind(false))
 	_build()
 
 
@@ -71,11 +107,36 @@ func _build() -> void:
 	var column := UiStyle.vbox(_px(5))
 	add_child(column)
 	column.add_child(_title_bar(card, tint))
-	column.add_child(_art_box(tint))
+	var art := _art_box(tint)
+	column.add_child(art)
 	column.add_child(_kind_line(card, element))
 	column.add_child(_rules_box(card))
 	if card.get("kind", "") == "bestia":
 		column.add_child(_strength(card, tint))
+
+	_print_on_foil(foil if foil != null else RARITY_FOILS.get(CardCatalog.rarity(rules_id)), art)
+	column.sort_children.connect(_place_foil.bind(column, art))
+
+
+func _print_on_foil(foil_material: ShaderMaterial, art: Control) -> void:
+	material = foil_material
+	art.material = foil_material
+	_foiled.clear()
+	if foil_material != null:
+		_foiled = [self, art]
+		set_instance_shader_parameter("shine", _FRAME_SHINE)
+	for part in _foiled:
+		part.set_instance_shader_parameter("phase", float(rules_id))
+		part.set_instance_shader_parameter("lean", lean)
+		part.set_instance_shader_parameter("dimmed", Vector3(dimmed.r, dimmed.g, dimmed.b))
+	set_process(not _foiled.is_empty())
+
+
+## Tells every part where it lies on the card, so the pattern runs across all of them.
+func _place_foil(column: Control, art: Control) -> void:
+	for part in _foiled:
+		part.set_instance_shader_parameter("card_size", size)
+	art.set_instance_shader_parameter("part_offset", column.position + art.position)
 
 
 func _title_bar(card: Dictionary, tint: Color) -> Control:
@@ -201,15 +262,38 @@ func _px(base: float) -> int:
 	return int(round(base * width / BASE_WIDTH))
 
 
+## A hovered card leans after the mouse, and its preview with it.
+func _process(delta: float) -> void:
+	var wanted := Vector2.ZERO
+	if _hovered:
+		wanted = (get_local_mouse_position() / size - Vector2(0.5, 0.5)) * 2.0 * _HOVER_LEAN
+	if lean.is_equal_approx(wanted):
+		return
+	lean = lean.lerp(wanted, 1.0 - exp(-delta * 8.0))
+	if _preview != null:
+		_preview.lean = lean
+
+
+func _set_hovered(hovered: bool) -> void:
+	_hovered = hovered
+	if hovered:
+		_show_preview()
+	else:
+		_hide_preview()
+
+
 func _show_preview() -> void:
 	if not preview_on_hover or _preview != null:
 		return
 	_preview = CardFace.new()
 	_preview.rules_id = rules_id
 	_preview.width = PREVIEW_WIDTH
+	_preview.foil = foil
 	_preview.top_level = true
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preview)
+	# It leans with this card, not on its own.
+	_preview.set_process(false)
 	_preview.global_position = _preview_spot()
 
 
