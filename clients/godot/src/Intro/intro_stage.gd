@@ -1,7 +1,9 @@
+class_name IntroStage
 extends Control
 
 ## Plays the intro story's effects that have no server message, as the story cues them through
-## [code]ConnectionManager.session.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names.
+## [code]ConnectionManager.session.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names. What
+## happens from the Herald's blade on is [RebirthSequence]'s.
 
 const _BLIND_SHADER := preload("res://Game/UI/BlindVignette/blind_vignette.gdshader")
 const _FLOORBOARDS_SHADER := preload("res://Intro/floorboards.gdshader")
@@ -30,27 +32,7 @@ const _RIFT_VIEW_PITCH := deg_to_rad(-35.0)
 const _RIFT_VIEW_METRES := 28.0
 const _RIFT_VIEW_SEC := 2.0
 
-## The fall: quickly to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body
-## alone in a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
-const _FALL_TO_BLACK_SEC := 0.35
-const _TO_BLACK_SEC := 1.5
-## Long enough past the field's clearing for the camera to settle on the body and the body to turn.
-const _BLACK_HOLD_SEC := 1.3
-## The view on the body: diagonally from above, close.
-const _BODY_VIEW_PITCH := deg_to_rad(-45.0)
-const _BODY_VIEW_METRES := 12.0
-const _VIEW_RETURNS_SEC := 1.2
-## The clear circle around the body, in screen heights.
-const _BODY_RADIUS := 0.16
-const _CALLED_FX := "WORLD_CALLED"
-## world_called.tres: how long the body takes to dissolve.
-const _DISSOLVE_SEC := 6.0
-const _WORDS_AFTER_SEC := 1.5
-const _WORDS_FADE_SEC := 1.0
-const _LAST_HOLD_SEC := 1.5
 const _WORDS_FONT_SIZE := 34
-## The cutscene that leads into the new world. Skipped while the file does not exist.
-const _VIDEO_PATH := "res://Intro/Video/rebirth.ogv"
 
 ## The music under the story: a quiet meadow song at home, silence once the world breaks, the fight's song at the
 ## circle. Cues of [code]music_library.tres[/code].
@@ -60,7 +42,7 @@ const _MUSIC_IN_SEC := 4.0
 const _MUSIC_OUT_SEC := 2.0
 
 var _vignette: ColorRect
-var _blackout: ColorRect
+var _cover: ColorRect
 var _words: Label
 
 
@@ -76,12 +58,11 @@ func _ready() -> void:
 	_vignette.visible = false
 	add_child(_vignette)
 
-	_blackout = ColorRect.new()
-	_blackout.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_blackout.color = Color.BLACK
-	_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_blackout.modulate.a = 0.0
-	add_child(_blackout)
+	_cover = ColorRect.new()
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.color = Color(Color.BLACK, 0.0)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cover)
 
 	_words = Label.new()
 	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -119,9 +100,8 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 				environment.strike_at(at)
 		"fireball":
 			_throw_fireball(at)
-		"master_falls":
-			AudioManager.music.play_cue(&"", _FALL_TO_BLACK_SEC)
-			_fall_and_dissolve()
+		"master_beaten":
+			AudioManager.music.play_cue(&"", _MUSIC_OUT_SEC)
 		_:
 			_play_sound(cue_name)
 
@@ -204,35 +184,6 @@ func _throw_fireball(target: Vector3) -> void:
 	CameraShaker.shake_at(target, _FIREBALL_SHAKE)
 
 
-## The master has fallen: the screen goes black, the body dissolves into mana in a circle of light, the player wonders
-## whether they are dead, and the intro ends.
-func _fall_and_dissolve() -> void:
-	# Nothing is left for the player to do; the black swallows every click from here on.
-	_blackout.mouse_filter = Control.MOUSE_FILTER_STOP
-	await _fade(_blackout, 1.0, _FALL_TO_BLACK_SEC)
-
-	var master := EntityManager.get_instance().get_controlled_entity()
-	_frame_the_body(master)
-	await get_tree().create_timer(_BLACK_HOLD_SEC).timeout
-
-	_vignette.material.set_shader_parameter("clear_radius", _BODY_RADIUS)
-	_vignette.visible = true
-	await _fade(_blackout, 0.0, _VIEW_RETURNS_SEC)
-
-	if master != null:
-		master.fx.sustain(_CALLED_FX, EntityFxDB.get_instance().get_fx(_CALLED_FX))
-
-	await get_tree().create_timer(_WORDS_AFTER_SEC).timeout
-	_words.text = tr("INTRO_DEATH_WORDS")
-	await _fade(_words, 1.0, _WORDS_FADE_SEC)
-	await get_tree().create_timer(_DISSOLVE_SEC - _WORDS_AFTER_SEC - _WORDS_FADE_SEC + _LAST_HOLD_SEC).timeout
-
-	_fade(_words, 0.0, _TO_BLACK_SEC)
-	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
-	await _play_video()
-	ConnectionManager.session.disconnect_to_main_menu()
-
-
 ## The great rift is taller than the usual view.
 func _show_the_rift() -> void:
 	var master := EntityManager.get_instance().get_controlled_entity()
@@ -241,36 +192,25 @@ func _show_the_rift() -> void:
 		rig.pull_back(_RIFT_VIEW_PITCH, _RIFT_VIEW_METRES, _RIFT_VIEW_SEC)
 
 
-## Behind the black: the camera looks down on the body diagonally, and the body lies feet first towards it. The
-## death clip lays a master on its back with its feet where it faced, so facing the camera is enough.
-func _frame_the_body(master: Entity) -> void:
-	if master == null:
-		return
-
-	var rig := master.get_camera_rig() as CameraRig
-	if rig == null:
-		return
-
-	rig.frame(_BODY_VIEW_PITCH, _BODY_VIEW_METRES)
-	# The spring arm, and the camera at its end, reach out along the rig's +Z.
-	master.turn_towards(rig.global_transform.basis.z)
-
-
-func _fade(control: Control, alpha: float, seconds: float) -> void:
+## Covers the screen with [param colour], or uncovers it again.
+func cover(colour: Color, seconds: float) -> void:
+	_cover.color = Color(colour, _cover.color.a)
 	var fade := create_tween()
-	fade.tween_property(control, "modulate:a", alpha, seconds)
+	fade.tween_property(_cover, "color:a", colour.a, seconds)
 	await fade.finished
 
 
-func _play_video() -> void:
-	if not ResourceLoader.exists(_VIDEO_PATH):
-		return
+## Shows a line at the bottom of the screen.
+func say(line: String, seconds: float) -> void:
+	_words.text = line
+	await _fade_words(1.0, seconds)
 
-	var video := VideoStreamPlayer.new()
-	video.set_anchors_preset(Control.PRESET_FULL_RECT)
-	video.expand = true
-	video.stream = load(_VIDEO_PATH)
-	add_child(video)
-	video.play()
-	await video.finished
-	video.queue_free()
+
+func fall_silent(seconds: float) -> void:
+	await _fade_words(0.0, seconds)
+
+
+func _fade_words(alpha: float, seconds: float) -> void:
+	var fade := create_tween()
+	fade.tween_property(_words, "modulate:a", alpha, seconds)
+	await fade.finished

@@ -44,10 +44,8 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The doom grows: the sky darkens further over the arena.</summary>
     void DeepenTheDoom();
 
-    /// <summary>The master stops and stays where they stand.</summary>
-    void HoldMaster();
-
-    /// <summary>The master is held where they stand under the immobilized debuff, until the fight begins.</summary>
+    /// <summary>The master is held where they stand under the immobilized debuff: until the fight begins, and for
+    /// good once it is lost.</summary>
     void RootMaster();
 
     void OpenRifts();
@@ -57,14 +55,31 @@ namespace BestiaBehemothClient.Intro
     /// <summary>Rift crawlers pour out of the small rifts and the Herald turns on the master, who may move again.</summary>
     void BeginFight();
 
-    /// <summary>The master's body falls dead, as a body does in the game.</summary>
-    void StrikeTheMasterDead();
+    /// <summary>
+    /// The Herald walks up to the beaten master, and <see cref="IntroStory.OnHeraldBeforeTheMaster"/> says he is there.
+    /// </summary>
+    void BringTheHerald();
+
+    /// <summary>The Herald's blade takes the last of the master's health.</summary>
+    void StabTheMaster();
 
     /// <summary>
-    /// Everything but the master leaves the arena: the creatures, the Herald and the rifts. A body that fell off the
-    /// stone circle is laid on it.
+    /// The master's body falls dead, as a body does in the game, and lies alone: the Herald, the rifts, the sigil and the
+    /// storm are gone.
     /// </summary>
-    void ClearTheField();
+    void LayTheMasterDown();
+
+    /// <summary>The master stands up again, full of the blade's mana, before the Herald and the great rift.</summary>
+    void RaiseTheMaster();
+
+    /// <summary>The Herald goes for the risen master.</summary>
+    void SendTheHerald();
+
+    /// <summary>The Herald stops where he is.</summary>
+    void HoldTheHerald();
+
+    /// <summary>The master's mana leaves them all at once and throws the Herald back into the rift.</summary>
+    void ThrowTheHerald();
   }
 
   /// <summary>
@@ -81,7 +96,13 @@ namespace BestiaBehemothClient.Intro
       public const string Fireball = "fireball";
       public const string RiftOpens = "rift_opens";
       public const string FightBegins = "fight_begins";
-      public const string MasterFalls = "master_falls";
+      public const string MasterBeaten = "master_beaten";
+      public const string BladeForms = "blade_forms";
+      public const string Stab = "stab";
+      public const string MasterRises = "master_rises";
+      public const string ManaHolds = "mana_holds";
+      public const string EruptionReady = "eruption_ready";
+      public const string Eruption = "eruption";
     }
 
     /// <summary>Across the path west, a few tiles out of the home.</summary>
@@ -123,11 +144,23 @@ namespace BestiaBehemothClient.Intro
     public const double RiftToHeraldSeconds = 2.0;
     public const double HeraldToSpeechSeconds = 2.5;
 
+    /// <summary>The beaten master and the player both take in that it is over before the Herald moves.</summary>
+    public const double BeatenToHeraldSeconds = 1.2;
+
+    /// <summary>The blade has taken shape before he speaks (<c>mana_blade.gd</c>).</summary>
+    public const double BladeToSpeechSeconds = 1.6;
+
     /// <summary>
-    /// The intro scene is black this long after the master falls (<c>intro_stage.gd</c>, <c>_FALL_TO_BLACK_SEC</c>); the
-    /// field is cleared behind the black, so the body lies alone when the view returns.
+    /// The intro scene is black this long after the stab (<c>rebirth_sequence.gd</c>, <c>_THRUST_SEC</c>); the body falls and
+    /// the field is cleared behind the black.
     /// </summary>
-    public const double FieldClearsAfterSeconds = 0.6;
+    public const double StabToBodySeconds = 0.6;
+
+    public const double RiseToSpeechSeconds = 3.5;
+
+    /// <summary>How long the Herald goes for the risen master before their mana catches him, short of them.</summary>
+    public const double RushSeconds = 0.8;
+    public const double HeldToEruptionSeconds = 1.8;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
@@ -154,7 +187,16 @@ namespace BestiaBehemothClient.Intro
 
     public bool FightHasBegun { get; private set; }
 
+    public bool MasterIsBeaten { get; private set; }
+
     public bool MasterHasFallen { get; private set; }
+
+    public bool MasterHasRisen { get; private set; }
+
+    /// <summary>Mana Eruption is on the master's bar, and using it ends the intro.</summary>
+    public bool EruptionIsReady { get; private set; }
+
+    public bool HasErupted { get; private set; }
 
     private bool _noteRead;
     private bool _inTheArena;
@@ -429,6 +471,14 @@ namespace BestiaBehemothClient.Intro
         _stage.Cue(Cues.FightBegins);
         _stage.BeginFight();
       }
+      else if (topicId == IntroHerald.HerNameTopic && MasterIsBeaten && !MasterHasFallen)
+      {
+        Stab();
+      }
+      else if (topicId == IntroHerald.ItIsMineTopic && MasterHasRisen && !EruptionIsReady && !HasErupted)
+      {
+        CatchTheHerald();
+      }
 
       var next = IntroHerald.After(topicId);
       if (next != null)
@@ -437,14 +487,71 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
-    /// <summary>The master cannot win: when they fall, they are held where they lie, and what comes after begins.</summary>
-    public void OnMasterFell()
+    /// <summary>The master cannot win. They are frozen where they stand, and the Herald comes to end it himself.</summary>
+    public void OnMasterBeaten()
+    {
+      MasterIsBeaten = true;
+      _stage.RootMaster();
+      _stage.Cue(Cues.MasterBeaten);
+      After(BeatenToHeraldSeconds, _stage.BringTheHerald);
+    }
+
+    public void OnHeraldBeforeTheMaster()
+    {
+      _stage.Cue(Cues.BladeForms);
+      After(BladeToSpeechSeconds, () => Herald(IntroHerald.LastWords));
+    }
+
+    /// <summary>The blade goes in. What the master thinks as they lie there is the intro scene's to play.</summary>
+    private void Stab()
     {
       MasterHasFallen = true;
-      _stage.HoldMaster();
-      _stage.StrikeTheMasterDead();
-      _stage.Cue(Cues.MasterFalls);
-      After(FieldClearsAfterSeconds, _stage.ClearTheField);
+      _stage.StabTheMaster();
+      _stage.Cue(Cues.Stab);
+      After(StabToBodySeconds, _stage.LayTheMasterDown);
+    }
+
+    /// <summary>The intro scene has played the master's last thoughts, and the blade is all in them.</summary>
+    public void OnBladeAbsorbed()
+    {
+      if (!MasterHasFallen || MasterHasRisen)
+      {
+        return;
+      }
+
+      MasterHasRisen = true;
+      _stage.RaiseTheMaster();
+      _stage.Cue(Cues.MasterRises);
+      After(RiseToSpeechSeconds, () => Herald(IntroHerald.Surprise));
+    }
+
+    private void CatchTheHerald()
+    {
+      _stage.SendTheHerald();
+      After(RushSeconds, () =>
+      {
+        _stage.HoldTheHerald();
+        _stage.Cue(Cues.ManaHolds);
+      });
+      After(RushSeconds + HeldToEruptionSeconds, () =>
+      {
+        EruptionIsReady = true;
+        _stage.Cue(Cues.EruptionReady);
+      });
+    }
+
+    /// <summary>The bar holds one skill, so any skill used is Mana Eruption. It ends the intro.</summary>
+    public void OnSkillUsed()
+    {
+      if (!EruptionIsReady)
+      {
+        return;
+      }
+
+      EruptionIsReady = false;
+      HasErupted = true;
+      _stage.ThrowTheHerald();
+      _stage.Cue(Cues.Eruption);
     }
 
     private void Herald(IntroTalk talk)

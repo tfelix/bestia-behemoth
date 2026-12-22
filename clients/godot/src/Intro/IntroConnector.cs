@@ -28,6 +28,9 @@ namespace BestiaBehemothClient.Intro
     /// <inheritdoc cref="LocalZone.WalkInto"/>
     public void WalkInto(Vector2I tile) => _zone?.WalkInto(tile.X, tile.Y);
 
+    /// <inheritdoc cref="IntroStory.OnBladeAbsorbed"/>
+    public void BladeAbsorbed() => _zone?.BladeAbsorbed();
+
     /// <summary>The middle of a cue's tile, on the ground, as Godot places it: x east, y up, z south.</summary>
     private static Vector3 PointOf(IntroCue cue) => cue.Tile is { } tile
       ? new Vector3(tile.X + 0.5f, IntroMap.GroundZ, tile.Y + 0.5f)
@@ -52,6 +55,9 @@ namespace BestiaBehemothClient.Intro
 
     /// <summary>Dörthe, so the intro can make a click on her start a talk.</summary>
     public long DoertheEntityId => (long)IntroDoerthe.EntityId;
+
+    /// <summary>The Herald, for the effects around him.</summary>
+    public long HeraldEntityId => (long)IntroHerald.EntityId;
 
     /// <summary>What master selection would have handed over for the premade master.</summary>
     public MasterInfo Master()

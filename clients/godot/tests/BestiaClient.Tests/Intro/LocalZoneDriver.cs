@@ -122,11 +122,48 @@ namespace BestiaBehemothClient.Tests.Intro
 
       foreach (var topic in new[] { IntroHerald.WhoAreYouTopic, IntroHerald.WhereIsDoertheTopic })
       {
-        Send(new Envelope { ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroHerald.EntityId, TopicId = topic } });
+        AnswerTheHerald(topic);
       }
 
       return this;
     }
+
+    /// <summary>Fights, standing still, until the master is beaten.</summary>
+    internal LocalZoneDriver LoseTheFight()
+    {
+      for (var seconds = 0; !Zone.Story.MasterIsBeaten && seconds < 120; seconds++)
+      {
+        Run(1.0);
+      }
+
+      return this;
+    }
+
+    /// <summary>From the beaten master to the blade in their chest and the body alone in the dark.</summary>
+    internal LocalZoneDriver TakeTheBlade()
+    {
+      Run(IntroStory.BeatenToHeraldSeconds + IntroHerald.ApproachSeconds + IntroStory.BladeToSpeechSeconds + 1.5);
+      AnswerTheHerald(IntroHerald.HerNameTopic);
+      Run(IntroStory.StabToBodySeconds + 0.2);
+      return this;
+    }
+
+    /// <summary>The intro scene reports the blade absorbed, and the master talks back to the Herald until he is held.</summary>
+    internal LocalZoneDriver RiseAndHoldTheHerald()
+    {
+      Zone.BladeAbsorbed();
+      Run(IntroStory.RiseToSpeechSeconds + 0.2);
+      AnswerTheHerald(IntroHerald.ItIsMineTopic);
+      Run(IntroStory.RushSeconds + IntroStory.HeldToEruptionSeconds + 0.2);
+      return this;
+    }
+
+    internal void UseTheSkill() => Send(new Envelope { ActivateSkill = new ActivateSkillCMSG { SkillLevel = 1 } });
+
+    internal void AnswerTheHerald(int topicId) => Send(new Envelope
+    {
+      ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroHerald.EntityId, TopicId = topicId }
+    });
 
     /// <summary>Clicks a far tile, as the client does with no steps of its own, and lets the master walk.</summary>
     internal void WalkTo(long x, long y, double seconds)

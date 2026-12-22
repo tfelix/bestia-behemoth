@@ -4,10 +4,15 @@ extends Control
 
 const _MARKER_SIZE := Vector2(56.0, 56.0)
 
+## A skill of the intro alone, which the server does not know.
+const _MANA_ERUPTION: AttackResource = preload("res://Intro/mana_eruption.tres")
+const _BAR_APPEARS_SEC := 0.5
+
 @onready var _master_profile: MasterProfile = $TopLeftColumn/MasterProfile
 @onready var _inventory_win: WidgetWindow = $InventoryWin
 @onready var _equipment_win: WidgetWindow = $EquipmentWin
 @onready var _coach: TutorialCoach = $TutorialCoach
+@onready var _shortcuts: Shortcuts = $Shortcuts
 
 var _chest_marker := Control.new()
 var _apple_marker := Control.new()
@@ -55,6 +60,10 @@ func _ready() -> void:
 	_coach.register_target(&"intro_doerthe", _doerthe_marker)
 	_coach.register_target(&"intro_tree", _tree_marker)
 
+	AttackDB.get_instance().add(_MANA_ERUPTION)
+	if ConnectionManager.session.intro_connector != null:
+		ConnectionManager.session.intro_connector.Cue.connect(_on_cue)
+
 	# The pilot is made by the scene around this one, after its children are ready.
 	_connect_pilot.call_deferred()
 
@@ -63,6 +72,27 @@ func _connect_pilot() -> void:
 	MovementPilot.get_instance().steering_blocked.connect(func(tile: Vector2i) -> void:
 		ConnectionManager.session.intro_connector.WalkInto(tile)
 	)
+
+
+## Nothing but the scene is on screen from the blade on, until the player has something to do again.
+func _on_cue(cue_name: String, _at: Vector3) -> void:
+	match cue_name:
+		"master_beaten":
+			for window: Control in [_master_profile, _inventory_win, _equipment_win]:
+				window.visible = false
+		"eruption_ready":
+			_master_profile.visible = true
+			_show_mana_eruption()
+		"eruption":
+			_master_profile.visible = false
+			_shortcuts.visible = false
+
+
+func _show_mana_eruption() -> void:
+	_coach.register_target(&"intro_eruption", _shortcuts.put_skill(0, 0, _MANA_ERUPTION.skill_id))
+	_shortcuts.modulate.a = 0.0
+	_shortcuts.visible = true
+	create_tween().tween_property(_shortcuts, "modulate:a", 1.0, _BAR_APPEARS_SEC)
 
 
 func _process(_delta: float) -> void:

@@ -106,6 +106,9 @@ TUTORIAL_INTRO_CHOP_TITLE,Firewood,Feuerholz
 TUTORIAL_INTRO_CHOP_TEXT_1,"With the hatchet in your hand, click a tree to chop it. Then click the logs it drops to pick them up.","Klicke mit dem Beil in der Hand auf einen Baum, um ihn zu fällen. Klicke dann auf die Baumstämme, die er fallen lässt, um sie aufzuheben."
 TUTORIAL_INTRO_CHOP_TEXT_1_DECK,"With the hatchet in your hand, stand by a tree and chop it with {pad:a}. Then pick up the logs it drops with {pad:x}.","Stelle dich mit dem Beil in der Hand an einen Baum und fälle ihn mit {pad:a}. Hebe dann die Baumstämme, die er fallen lässt, mit {pad:x} auf."
 TUTORIAL_INTRO_CHOP_CALLOUT_1,Tree,Baum
+TUTORIAL_INTRO_ERUPTION_TITLE,Mana Eruption,Mana-Eruption
+TUTORIAL_INTRO_ERUPTION_TEXT_1,The mana in you wants out. Press {key:shortcut_0_0} or click the skill on your bar.,Das Mana in dir will heraus. Drücke {key:shortcut_0_0} oder klicke die Fertigkeit auf deiner Leiste an.
+TUTORIAL_INTRO_ERUPTION_TEXT_1_DECK,"The mana in you wants out. {pad:menu} takes you to your buttons: go to the skill on your bar with {pad:dpad} and use it with {pad:a}.","Das Mana in dir will heraus. {pad:menu} bringt dich zu deinen Knöpfen: Gehe mit {pad:dpad} zur Fertigkeit auf deiner Leiste und nutze sie mit {pad:a}."
 TUTORIAL_FIRST_CARD_TITLE,Your First Card,Deine erste Karte
 TUTORIAL_FIRST_CARD_TEXT_1,"You found a Bestiarium card. Build decks from your cards in Card Decks, and challenge other players to a match. A card album keeps a growing collection sorted.",Du hast eine Bestiarium-Karte gefunden. Stelle in den Kartendecks Decks aus deinen Karten zusammen und fordere andere Spieler zu einer Partie heraus. Ein Kartenalbum hält eine wachsende Sammlung geordnet.
 TUTORIAL_FIRST_CARD_CALLOUT_1,Card Decks,Kartendecks

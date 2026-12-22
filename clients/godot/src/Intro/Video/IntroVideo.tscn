@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Intro/Video/intro_video.gd" id="1_video"]
+[ext_resource type="Script" path="res://Intro/Video/video_subtitle.gd" id="2_subtitle"]
+
+[sub_resource type="Resource" id="Subtitle_1"]
+script = ExtResource("2_subtitle")
+from_sec = 2.0
+to_sec = 6.0
+text_key = "INTRO_VIDEO_1"
+
+[sub_resource type="Resource" id="Subtitle_2"]
+script = ExtResource("2_subtitle")
+from_sec = 7.0
+to_sec = 12.0
+text_key = "INTRO_VIDEO_2"
+
+[sub_resource type="Resource" id="Subtitle_3"]
+script = ExtResource("2_subtitle")
+from_sec = 13.0
+to_sec = 18.0
+text_key = "INTRO_VIDEO_3"
+
+[sub_resource type="Resource" id="Subtitle_4"]
+script = ExtResource("2_subtitle")
+from_sec = 19.0
+to_sec = 23.5
+text_key = "INTRO_VIDEO_4"
+
+[sub_resource type="Resource" id="Subtitle_5"]
+script = ExtResource("2_subtitle")
+from_sec = 24.5
+to_sec = 28.0
+text_key = "INTRO_VIDEO_5"
+
+[node name="IntroVideo" type="Control" node_paths=PackedStringArray("frame", "player", "line")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_video")
+subtitles = Array[ExtResource("2_subtitle")]([SubResource("Subtitle_1"), SubResource("Subtitle_2"), SubResource("Subtitle_3"), SubResource("Subtitle_4"), SubResource("Subtitle_5")])
+frame = NodePath("Frame")
+player = NodePath("Frame/Player")
+line = NodePath("Line")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Frame" type="AspectRatioContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ratio = 1.7778
+
+[node name="Player" type="VideoStreamPlayer" parent="Frame"]
+layout_mode = 2
+expand = true
+
+[node name="Line" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_right = -80.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3

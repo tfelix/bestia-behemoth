@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Intro/Rebirth/mana_eruption_fx.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://Intro/Rebirth/mana_wave.gdshader" id="2_wave"]
+[ext_resource type="Shader" path="res://Intro/Rebirth/mana_crystal.gdshader" id="3_crystal"]
+[ext_resource type="Resource" path="res://Intro/Rebirth/eruption_shake.tres" id="4_shake"]
+
+[sub_resource type="FastNoiseLite" id="Noise_wave"]
+noise_type = 1
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_wave"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("Noise_wave")
+
+[sub_resource type="ShaderMaterial" id="Material_wave"]
+shader = ExtResource("2_wave")
+shader_parameter/noise_texture = SubResource("NoiseTexture_wave")
+shader_parameter/colour = Color(0.45, 0.2, 1, 1)
+shader_parameter/hot_colour = Color(0.86, 0.78, 1, 1)
+shader_parameter/brightness = 2.2
+
+[sub_resource type="ShaderMaterial" id="Material_crystal"]
+shader = ExtResource("3_crystal")
+shader_parameter/deep_colour = Color(0.16, 0.05, 0.36, 1)
+shader_parameter/glow_colour = Color(0.62, 0.34, 1, 1)
+shader_parameter/glow = 1.6
+
+[sub_resource type="SphereMesh" id="Sphere_wave"]
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[sub_resource type="CylinderMesh" id="Cylinder_pillar"]
+top_radius = 0.5
+bottom_radius = 0.35
+height = 40.0
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="ManaEruptionFx" type="Node3D" node_paths=PackedStringArray("wave", "pillar", "light")]
+script = ExtResource("1_fx")
+wave = NodePath("Wave")
+pillar = NodePath("Pillar")
+light = NodePath("Light")
+crystal_material = SubResource("Material_crystal")
+shake = ExtResource("4_shake")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material_override = SubResource("Material_wave")
+cast_shadow = 0
+mesh = SubResource("Sphere_wave")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+material_override = SubResource("Material_wave")
+cast_shadow = 0
+mesh = SubResource("Cylinder_pillar")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(0.7, 0.5, 1, 1)
+light_energy = 14.0
+omni_range = 24.0

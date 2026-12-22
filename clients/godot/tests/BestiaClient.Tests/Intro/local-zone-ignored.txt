@@ -2,7 +2,6 @@
 # neither here nor in LocalZone.Answered: decide whether the intro must answer it, then update this list.
 AbandonQuest
 AcceptPartyInvite
-ActivateSkill
 AddWood
 AnswerCardMatch
 AnswerGuildInvite

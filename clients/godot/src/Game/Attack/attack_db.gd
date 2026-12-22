@@ -44,6 +44,11 @@ func _load_attacks() -> void:
 	print("AttackDB: Loaded %s attacks" % [loaded_attacks_count])
 
 
+## For a skill outside the server's catalog, which [constant _attack_db_dir] mirrors: the intro's Mana Eruption.
+func add(attack: AttackResource) -> void:
+	_attacks[attack.skill_id] = attack
+
+
 func get_attack(skill_id: int) -> AttackResource:
 	return _attacks.get(skill_id, null)
 

@@ -7,8 +7,12 @@ extends Node
 ## `<file>-pond.png` over the pond and its stream, `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
-## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight
-## and `<file>-dissolve.png` as the fallen player's body dissolves. The intro then ends in the main menu by itself.
+## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight,
+## `<file>-blade.png` with the Herald's blade over the beaten player, `<file>-dying.png` and `<file>-absorbed.png` early
+## and late in the player's last thoughts, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
+## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, and `<file>-video.png` once there is a video. The
+## intro then ends in the main menu by itself.
+## `--speed=<n>` runs everything up to the end of the fight n times as fast.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -67,12 +71,21 @@ const _FIRST_CRAWLER := 920000
 const _CRAWLERS := 8
 ## IntroFight.FinishingBlowSeconds, and a little.
 const _FIGHT_TIMEOUT_SEC := 95.0
-## intro_stage.gd: from the fall until the player's last words are on screen, over the dissolving body.
-const _UNTIL_THE_WORDS_SEC := 5.5
-## From the words until the intro has faded out and left for the main menu, with no video to play.
+## IntroHerald: Dörthe's name, and whose mana it is.
+const _HER_NAME := 13
+const _IT_IS_MINE := 14
+const _HERALD_TIMEOUT_SEC := 10.0
+## rebirth_sequence.gd: from the stab until the first thought is on screen, and from there to the last.
+const _UNTIL_THE_FIRST_THOUGHT_SEC := 7.0
+const _UNTIL_THE_LAST_THOUGHT_SEC := 11.0
+const _RISING_TIMEOUT_SEC := 20.0
+const _UNTIL_THE_WAVE_SEC := 0.55
+## From Mana Eruption until the video's first line.
+const _INTO_THE_VIDEO_SEC := 5.0
+## From Mana Eruption until the intro has faded out and left for the main menu, with no video to play.
 const _UNTIL_THE_END_SEC := 15.0
 
-var _master_fell := false
+var _cues: PackedStringArray = []
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -108,6 +121,8 @@ func _run() -> void:
 		_fail("the Steam Deck's controls are on, on a computer that is none")
 
 	var shot := _argument("--shot=")
+	ConnectionManager.session.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void: _cues.append(cue_name))
+	Engine.time_scale = maxf(1.0, _argument("--speed=").to_float())
 	await _save_shot(shot)
 	if not shot.is_empty():
 		await _save_overview(shot.get_basename() + "-overview.png")
@@ -153,8 +168,10 @@ func _run() -> void:
 	await _answer_the_herald()
 	await _settle(0.6)
 	await _save_shot(shot.get_basename() + "-asked.png" if not shot.is_empty() else "")
-	await _fight_until_the_fall(shot)
-	await _wait_for_the_main_menu()
+	await _fight_until_beaten(shot)
+	Engine.time_scale = 1.0
+	await _die_and_rise(shot)
+	await _wait_for_the_main_menu(await _watch_the_video(shot))
 	_finish()
 
 
@@ -254,16 +271,11 @@ func _answer_the_herald() -> void:
 	print("[smoke] asked the Herald for Dörthe")
 
 
-## Fights the nearest crawler until the master falls, which always happens: the Herald cannot be harmed.
-func _fight_until_the_fall(shot: String) -> void:
-	ConnectionManager.session.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void:
-		if cue_name == "master_falls":
-			_master_fell = true
-	)
-
+## Fights the nearest crawler until the master is beaten, which always happens: the Herald cannot be harmed.
+func _fight_until_beaten(shot: String) -> void:
 	var attacked := false
 	var waited := 0.0
-	while not _master_fell and waited < _FIGHT_TIMEOUT_SEC:
+	while not "master_beaten" in _cues and waited < _FIGHT_TIMEOUT_SEC:
 		await _settle(0.5)
 		waited += 0.5
 		var crawler := _nearest_crawler()
@@ -273,12 +285,67 @@ func _fight_until_the_fall(shot: String) -> void:
 			await _settle(1.5)
 			await _save_shot(shot.get_basename() + "-fight.png" if not shot.is_empty() else "")
 
-	if not _master_fell:
-		_fail("the master still stands after %d s of the fight" % _FIGHT_TIMEOUT_SEC)
+	if not "master_beaten" in _cues:
+		_fail("the master still fights after %d s" % _FIGHT_TIMEOUT_SEC)
 		return
-	print("[smoke] the master fell after %d s of the fight" % waited)
-	await _settle(_UNTIL_THE_WORDS_SEC)
-	await _save_shot(shot.get_basename() + "-dissolve.png" if not shot.is_empty() else "")
+	print("[smoke] the master was beaten after %d s of the fight" % waited)
+
+
+## From the Herald's blade to Mana Eruption, answering him as the player would and pressing the skill's key.
+func _die_and_rise(shot: String) -> void:
+	var shots := shot.get_basename() if not shot.is_empty() else ""
+
+	if not await _herald_waits_for(_HER_NAME):
+		return
+	_snap(shots, "-blade.png")
+	_dialog()._on_option_pressed(_HER_NAME)
+
+	await _settle(_UNTIL_THE_FIRST_THOUGHT_SEC)
+	_snap(shots, "-dying.png")
+	await _settle(_UNTIL_THE_LAST_THOUGHT_SEC)
+	_snap(shots, "-absorbed.png")
+	if not await _comes("master_rises", _RISING_TIMEOUT_SEC):
+		return
+
+	if not await _herald_waits_for(_IT_IS_MINE):
+		return
+	_snap(shots, "-risen.png")
+	_dialog()._on_option_pressed(_IT_IS_MINE)
+	if not await _comes("eruption_ready", _HERALD_TIMEOUT_SEC):
+		return
+	await _settle(1.5)
+	_snap(shots, "-held.png")
+
+	var key: InputEventKey = InputMap.action_get_events(&"shortcut_0_0")[0].duplicate()
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _settle(_UNTIL_THE_WAVE_SEC)
+	_snap(shots, "-eruption.png")
+	if not "eruption" in _cues:
+		_fail("the key of the first slot did not use Mana Eruption")
+
+
+## True once the Herald has said the line that [param topic] answers.
+func _herald_waits_for(topic: int) -> bool:
+	var waited := 0.0
+	while not DialogManager.is_showing() and waited < _HERALD_TIMEOUT_SEC:
+		await _settle(0.1)
+		waited += 0.1
+	if not DialogManager.is_showing():
+		_fail("the Herald never spoke the line that answer %d belongs to" % topic)
+		return false
+	await _settle(0.8)
+	return true
+
+
+func _comes(cue_name: String, seconds: float) -> bool:
+	var waited := 0.0
+	while not cue_name in _cues and waited < seconds:
+		await _settle(0.1)
+		waited += 0.1
+	if not cue_name in _cues:
+		_fail("the story did not come to '%s' within %d s" % [cue_name, seconds])
+	return cue_name in _cues
 
 
 func _attack(crawler: Entity) -> void:
@@ -354,16 +421,26 @@ func _walk_to(click: Vector2i, expected: Vector2i, stray := 0) -> void:
 		print("[smoke] clicked %s, stopped on %s" % [click, reached])
 
 
-func _wait_for_the_main_menu() -> void:
+## How many seconds the video runs; 0 while there is none.
+func _watch_the_video(shot: String) -> float:
+	var video: IntroVideo = get_tree().current_scene.find_child("IntroVideo", true, false)
+	if not video.exists():
+		return 0.0
+	await _settle(_INTO_THE_VIDEO_SEC)
+	_snap(shot.get_basename() if not shot.is_empty() else "", "-video.png")
+	return video.player.get_stream_length()
+
+
+func _wait_for_the_main_menu(video_seconds: float) -> void:
 	var waited := 0.0
-	while waited < _UNTIL_THE_END_SEC:
+	while waited < _UNTIL_THE_END_SEC + video_seconds:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		var scene := get_tree().current_scene
 		if scene != null and scene.scene_file_path == _MAIN_MENU:
 			print("[smoke] the intro ended in the main menu")
 			return
-	_fail("the intro did not end in the main menu within %d s of the player's last words" % _UNTIL_THE_END_SEC)
+	_fail("the intro did not end in the main menu within %d s of Mana Eruption" % _UNTIL_THE_END_SEC)
 
 
 func _player() -> Entity:
@@ -378,6 +455,13 @@ func _tile_of(entity: Entity) -> Vector2i:
 
 func _flat(logical: Vector3) -> Vector2:
 	return Vector2(logical.x, logical.z)
+
+
+## What the screen shows this moment.
+func _snap(shots: String, suffix: String) -> void:
+	if not shots.is_empty():
+		get_viewport().get_texture().get_image().save_png(shots + suffix)
+		print("[smoke] saved ", shots + suffix)
 
 
 func _save_shot(path: String) -> void:
