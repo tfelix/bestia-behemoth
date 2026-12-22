@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign-in link expired</title>
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/login/favicon-32.png}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/login/favicon-dark-32.png}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
 <main class="card">
-  <h1 class="wordmark">BESTIA</h1>
+  <h1 class="logo"><img th:src="@{/img/login/wordmark.webp}" alt="Bestia" width="800" height="267"></h1>
   <p class="error" th:text="${reason}">This sign-in link has expired.</p>
   <p class="lead">You can close this tab and start again from the game.</p>
 </main>

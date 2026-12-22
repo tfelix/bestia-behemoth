@@ -223,6 +223,21 @@ class PasskeyLoginScenario : BasePasskeyScenario() {
   }
 
   @Test
+  fun `every picture the login page shows is served under the path the proxy routes here`() {
+    val page = restTemplate.getForObject("/game-login?session={s}", String::class.java, "nope")!!
+    val pictures = Regex("""(?:src|href)="([^"]+\.(?:png|webp))"""").findAll(page).map { it.groupValues[1] }.toList()
+
+    assertEquals(3, pictures.size)
+    pictures.forEach { path ->
+      assertTrue(path.startsWith("/img/login/"), path)
+
+      val response = restTemplate.getForEntity(path, ByteArray::class.java)
+      assertEquals(200, response.statusCode.value(), path)
+      assertEquals("image/${path.substringAfterLast('.')}", response.headers.contentType.toString())
+    }
+  }
+
+  @Test
   fun `every response carries the headers that keep the session id out of third party hands`() {
     val response = restTemplate.getForEntity("/game-login?session={s}", String::class.java, "nope")
 

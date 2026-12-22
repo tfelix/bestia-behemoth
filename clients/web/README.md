@@ -69,4 +69,5 @@ Every page is laid out for a phone first, and wider screens only add to it:
 - **Tabler Icons** (`src/lib/icons/`), tabler.io, MIT - the game client's set.
 - **Cinzel** (`@fontsource/cinzel`), The Cinzel Project Authors, SIL Open Font License 1.1.
 - **Leaflet** (`leaflet`), BSD-2-Clause.
-- The app icons in `static/icons/` are the repository's own `icon.png`, resized.
+- The logo (`static/img/`), the favicons and the app icons (`static/icons/`) are the repository's own, from
+  `assets/brand/`, resized.

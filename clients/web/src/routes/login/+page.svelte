@@ -19,8 +19,7 @@
 </script>
 
 <main class="page login">
-	<img class="crest" src="/icons/icon-192.png" alt="" width="128" height="128" />
-	<h1 class="wordmark">Bestia</h1>
+	<h1 class="logo"><img src="/img/wordmark.webp" alt="Bestia" width="800" height="267" /></h1>
 	<p class="muted lead">Your Masters are where you left them. Look in on them, and on your Bestia, from wherever you are.</p>
 
 	<section class="panel rise">
@@ -43,21 +42,24 @@
 		text-align: center;
 	}
 
-	.crest {
-		border-radius: 1.5rem;
-		box-shadow: 0 0 0 2px var(--brass-dim), 0 12px 32px rgb(0 0 0 / 50%);
+	/* The logo is the page's one ornament: larger than the panel below it, on a glow of its own gold. */
+	.logo {
+		width: 100%;
+		max-width: 32rem;
+		padding: 2rem 0 1rem;
+		background: radial-gradient(closest-side, color-mix(in srgb, var(--brass) 22%, transparent), transparent);
 	}
 
-	.wordmark {
-		margin-top: 1rem;
-		font-size: 2.2rem;
-		letter-spacing: 0.3em;
-		text-transform: uppercase;
-		color: var(--brass);
+	.logo img {
+		display: block;
+		width: 100%;
+		height: auto;
+		filter: drop-shadow(0 10px 18px rgb(0 0 0 / 55%));
 	}
 
 	.lead {
 		max-width: 22rem;
+		margin: 0 0 1.5rem;
 	}
 
 	.panel {
