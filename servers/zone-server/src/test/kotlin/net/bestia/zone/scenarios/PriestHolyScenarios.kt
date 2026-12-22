@@ -254,7 +254,7 @@ class PriestHolyScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     val skillId = skillId(identifier)
     // Stamina too: a skill costs it, and how much is left depends on how long the shared world has run.
     world.modify(priest()) { id ->
-      get(id, Mana::class)!!.apply { max = MANA; current = MANA }
+      get(id, Mana::class)!!.apply { current = max }
       get(id, Stamina::class)!!.apply { current = max }
     }
     val at = world.read { getOrThrow(priest(), Position::class).toVec3L() }
@@ -299,11 +299,13 @@ class PriestHolyScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   private companion object {
     const val LOGIN_ACCOUNT_ID = 33L
     const val BLOB = 1L
-    const val PRIEST_LEVEL = 50
-    const val BLOB_HEALTH = 100_000
 
-    /** Resurrection's 120 and then some: a cast sets the pool rather than waiting for a level that pays it. */
-    const val MANA = 500
+    /**
+     * Its own mana pool has to pay Resurrection's 120. A pool set by hand goes back to what the level gives when the
+     * status values are worked out again, as on a level-up in the middle of the ten second cast.
+     */
+    const val PRIEST_LEVEL = 80
+    const val BLOB_HEALTH = 100_000
 
     /** `empty_bottle` in `items.yml`, Aqua Benedicta's reagent. */
     const val EMPTY_BOTTLE_ITEM_ID = 128L
