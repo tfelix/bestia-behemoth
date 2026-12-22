@@ -2,7 +2,7 @@
 """Copy the approved bestia watercolours into the client as compendium portraits, and wire them up.
 
     python3 tools/client/install_bestia_paintings.py
-    python3 tools/client/install_bestia_paintings.py --raw /path/to/assets-raw/bestia-art
+    python3 tools/client/install_bestia_paintings.py --raw /path/to/bestia-art
 
 Reads the `done` list of batch-state.json in the raw folder; only those paintings are approved. Each
 <stem>/<stem>_compendium.png becomes Game/Bestia/DB/<id>_<identifier>.jpg beside the species' .tres, which gets
@@ -19,10 +19,12 @@ try:
 except ImportError as error:
     sys.exit(f"{error}. Install the dependency with: pip install pillow")
 
+from raw_assets import raw_assets_root
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CLIENT_SRC = REPO_ROOT / "clients" / "godot" / "src"
 BESTIA_DB = CLIENT_SRC / "Game" / "Bestia" / "DB"
-DEFAULT_RAW = REPO_ROOT / "assets-raw" / "bestia-art"
+DEFAULT_RAW = raw_assets_root(REPO_ROOT) / "bestia-art"
 
 # Over twice the 240 px detail portrait, so it stays sharp on a high-DPI screen.
 PORTRAIT_SIZE = 512

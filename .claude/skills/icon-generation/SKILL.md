@@ -17,7 +17,8 @@ without that OK. When neither candidate fits, show both, say what is off, and as
 `tools/client/generate_icons.py` (usage and setup in `tools/README.md`). Model `pro-flash`, endpoint
 `POST https://api.pixellab.ai/v2/create-image-pro-flash`, 64x64, `no_background`, then polling
 `/v2/background-jobs/<id>`. The token is in `$PIXELLAB_SECRET` (usually already set on this machine).
-Every candidate and raw reply lands in `assets-raw/pixellab/` (gitignored) of the checkout it runs in.
+Every candidate and raw reply lands in `pixellab/` of the `bestia-assets` repo beside the main checkout
+(`$BESTIA_ASSETS` overrides it), whichever worktree the script runs in.
 
 The script's review loop needs a real terminal (`input()`), so from a Bash tool call it cannot run
 interactively. Drive it from Python instead, importing the module:
@@ -32,7 +33,7 @@ print(g.save_candidates(asset, images))                      # path of the numbe
 ```
 
 Read the sheet PNG to look at it, send it to the user (SendUserFile, display render), and let them pick.
-Then copy `assets-raw/pixellab/<kind>/<stem>_<stamp>_<n>.png` to the asset's PNG.
+Then copy `bestia-assets/pixellab/<kind>/<stem>_<stamp>_<n>.png` to the asset's PNG.
 
 `--dry-run --only <id>` prints the prompt the script would use, at no cost.
 

@@ -2,6 +2,10 @@
 
 Helper scripts for development. Client helpers live in `client/`. Backend helpers can go next to them.
 
+Raw art (references, Blender files, downloaded packs, icon candidates) is not in this repo. It lives in
+`bestia-assets`, a repository of its own. The scripts look for it beside the main checkout, also when they run in a
+worktree. Set `BESTIA_ASSETS` to use another folder.
+
 ## client/generate_icons.py
 
 Generates missing item and skill icons with [Pixellab](https://www.pixellab.ai/) (model: pro-flash).
@@ -35,7 +39,7 @@ Run `--probe` first on a new machine or after Pixellab changes. It shows whether
 
 A run can be stopped at any time. The next run starts again from the icons that are still missing.
 
-Every candidate and raw API reply is kept in `assets-raw/pixellab/` (not committed).
+Every candidate and raw API reply is kept in `bestia-assets/pixellab/`.
 
 ### After a run
 

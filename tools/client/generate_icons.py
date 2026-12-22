@@ -35,13 +35,15 @@ try:
 except ImportError as error:
     sys.exit(f"{error}. Install the dependencies with: pip install requests pillow")
 
+from raw_assets import raw_assets_root
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CLIENT_SRC = REPO_ROOT / "clients" / "godot" / "src"
 ITEM_DB = CLIENT_SRC / "Game" / "Item" / "DB"
 SKILL_DB = CLIENT_SRC / "Game" / "Attack" / "DB"
 ITEM_CSV = CLIENT_SRC / "Localization" / "items.csv"
 SKILL_CSV = CLIENT_SRC / "Localization" / "skills.csv"
-STAGING = REPO_ROOT / "assets-raw" / "pixellab"  # gitignored; keeps every candidate and raw API reply
+STAGING = raw_assets_root(REPO_ROOT) / "pixellab"  # keeps every candidate and raw API reply
 
 # --- Settings -------------------------------------------------------------------------------------
 
