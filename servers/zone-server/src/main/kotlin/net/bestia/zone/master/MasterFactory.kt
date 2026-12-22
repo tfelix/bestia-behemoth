@@ -125,7 +125,7 @@ class MasterFactory(
 
     newMaster.spawnPosition = spawnPoint.position
     newMaster.homeSettlementName = spawnPoint.settlementName
-    // The save point stays on the ward stone; only the first appearance is scattered around it.
+    // The save point is the ward stone's own tile; whoever appears there is put down around it.
     newMaster.currentPosition = arrivalNear(spawnPoint)
 
     // Taken from the zone's one shared generator, so this id can never collide with one the ECS hands

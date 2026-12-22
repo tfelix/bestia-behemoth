@@ -164,7 +164,7 @@ class MasterEntityPersister(
       if (snap.died) {
         // Dying and then leaving resolves the respawn on the way out, so the player does not
         // re-materialise on top of whatever killed them - and cannot sit out the death by quitting.
-        master.currentPosition = savePoints.savePointOf(master, near = Vec3L(snap.x, snap.y, snap.z))
+        master.currentPosition = savePoints.forMaster(master, near = Vec3L(snap.x, snap.y, snap.z))
         master.currentHealth = 1
       } else {
         master.currentPosition = Vec3L(snap.x, snap.y, snap.z)

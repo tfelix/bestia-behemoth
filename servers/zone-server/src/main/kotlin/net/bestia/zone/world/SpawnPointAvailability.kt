@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service
 import kotlin.math.cos
 import kotlin.math.roundToLong
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * Which homes a new master is offered now: the first [MasterSpawnPointService.HOMES_OFFERED] spawn points, by
@@ -60,7 +61,14 @@ class SpawnPointAvailability(
   }
 
   override fun dryHome(): Vec3L? {
-    return offers.firstOrNull()?.position
+    val home = offers.firstOrNull()?.position ?: return null
+
+    return ArrivalScatter.pick(home, Random.Default) { x, y -> if (isDry(x, y)) groundZ(x, y) else null }
+  }
+
+  /** Whether [position] is a home's own tile, which its ward stone fills while there is one. */
+  fun isHomeTile(position: Vec3L): Boolean {
+    return points.any { it.position.x == position.x && it.position.y == position.y }
   }
 
   /** The name masters know [settlement] by as a home, or null for a settlement that never was one. */

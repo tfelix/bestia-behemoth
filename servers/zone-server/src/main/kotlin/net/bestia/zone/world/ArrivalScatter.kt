@@ -8,14 +8,7 @@ import net.bestia.worldgen.voxel.RiverWaterSampler
 import net.bestia.zone.geometry.Vec3L
 import kotlin.random.Random
 
-/**
- * Picks where a new master first stands: a random dry tile in the square around its ward stone, never the
- * stone's own tile.
- *
- * Reads the generated terrain rather than the live world because a master is created off the tick thread, so
- * player edits and props are not seen. Dry means the ground, with every feature stamped on it, is not under the
- * highest of the sea or lake, river and pond surfaces - the same contest `ChunkMaterializer` settles per column.
- */
+/** Picks where a body stands at a ward stone: a random dry tile in the square around it, never the stone's own tile. */
 object ArrivalScatter {
 
   /** Tiles either side of the stone, so the square is 15 x 15. */
@@ -23,7 +16,11 @@ object ArrivalScatter {
 
   private const val MAX_ATTEMPTS = 32
 
-  /** The stone itself when no dry tile turns up in [MAX_ATTEMPTS] tries. */
+  /**
+   * Reads the generated terrain, for callers off the tick thread: player edits and props are not seen. Dry means the
+   * ground, with every feature stamped on it, is not under the highest of the sea or lake, river and pond surfaces -
+   * the same contest `ChunkMaterializer` settles per column.
+   */
   fun pick(generated: GeneratedWorld, stone: Vec3L, random: Random): Vec3L {
     val config = generated.config
     val voxelSize = config.voxelSize
@@ -33,6 +30,17 @@ object ArrivalScatter {
 
     val terrain = Terrain(generated, Aabb(centreX - reach, centreY - reach, centreX + reach, centreY + reach))
 
+    return pick(stone, random) { x, y ->
+      terrain.dryGroundAt((x + 0.5) * voxelSize, (y + 0.5) * voxelSize)?.let { config.voxelZOf(it).toLong() }
+    }
+  }
+
+  /**
+   * The stone itself when no dry tile turns up in [MAX_ATTEMPTS] tries.
+   *
+   * @param dryGroundZ the ground's height at a tile, or null where nobody can stand
+   */
+  fun pick(stone: Vec3L, random: Random, dryGroundZ: (x: Long, y: Long) -> Long?): Vec3L {
     repeat(MAX_ATTEMPTS) {
       val dx = random.nextInt(-RADIUS_TILES, RADIUS_TILES + 1)
       val dy = random.nextInt(-RADIUS_TILES, RADIUS_TILES + 1)
@@ -40,9 +48,9 @@ object ArrivalScatter {
         return@repeat
       }
 
-      val ground = terrain.dryGroundAt(centreX + dx * voxelSize, centreY + dy * voxelSize)
-      if (ground != null) {
-        return Vec3L(stone.x + dx, stone.y + dy, config.voxelZOf(ground).toLong())
+      val z = dryGroundZ(stone.x + dx, stone.y + dy)
+      if (z != null) {
+        return Vec3L(stone.x + dx, stone.y + dy, z)
       }
     }
 

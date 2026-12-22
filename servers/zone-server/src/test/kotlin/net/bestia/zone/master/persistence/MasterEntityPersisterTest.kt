@@ -76,8 +76,9 @@ class MasterEntityPersisterTest {
       startTown("Far Town", Vec3L(5000, 5000, 10)),
       startTown("Near Town", Vec3L(100, 100, 10)),
     )
+    every { isHomeTile(any()) } returns false
   }
-  private val savePoints = SavePointService(mockk(), mockk(), startTowns)
+  private val savePoints = SavePointService(mockk(), mockk(), startTowns, worldService = mockk())
 
   private val sut = MasterEntityPersister(repository, learnedSkills, skills, skillTree, savePoints)
 
