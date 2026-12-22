@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/MoveMarkerHarness/MoveMarkerHarness.cs" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+[ext_resource type="PackedScene" path="res://Game/Mouse/MoveMarker/MoveMarker.tscn" id="3_marker"]
+[ext_resource type="Script" path="res://Dev/MoveMarkerHarness/stage_marker.gd" id="4_stage"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.3
+height = 1.8
+
+[node name="MoveMarkerHarness" type="Node3D"]
+script = ExtResource("1_harness")
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 50.0
+far = 1000.0
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="MoveMarker" parent="." instance=ExtResource("3_marker")]
+script = ExtResource("4_stage")

@@ -76,6 +76,19 @@ namespace BestiaBehemothClient.Tests
     }
 
     [Fact]
+    public void TheFloorTopIsThatOfWhatStandsOnTheGround()
+    {
+      var cells = Pieces(
+        (StructurePieces.Floor, 6, 8, 40, 0f), (StructurePieces.Stairs, 10, 8, 40, 0f), (StructurePieces.Floor, 20, 8, 43, 0f));
+
+      Assert.Equal(40.5, cells.FloorTopOn(6, 8, 40), 2);
+      Assert.Equal(41.5, cells.FloorTopOn(12, 8, 40), 2);
+      Assert.Equal(43.0, cells.FloorTopOn(15, 8, 40), 2);
+      Assert.Equal(double.NaN, cells.FloorTopOn(5, 8, 40));
+      Assert.Equal(double.NaN, cells.FloorTopOn(20, 8, 40));
+    }
+
+    [Fact]
     public void AMetreOfBuiltLedgeIsRefusedWhereAMetreOfTerrainIsNot()
     {
       // The stairs' second tile is a full cell standing on the ground: a metre up from beside it.

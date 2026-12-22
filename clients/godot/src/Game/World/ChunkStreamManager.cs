@@ -1127,6 +1127,18 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
+    /// The top of the floor or stairs built on the ground at <paramref name="ground"/>, or <c>NaN</c> where it is bare -
+    /// see <see cref="StructureCells.FloorTopOn"/>.
+    /// </summary>
+    public float BuiltFloorYAt(Vector3 ground)
+    {
+      const float voxelSize = (float)WorldLayout.VoxelSizeMetres;
+
+      return (float)_structures.FloorTopOn(
+        (long)Math.Floor(ground.X / voxelSize), (long)Math.Floor(ground.Z / voxelSize), VoxelOf(ground.Y)) * voxelSize;
+    }
+
+    /// <summary>
     /// The ore and gem blocks within <paramref name="radiusVoxels"/> of a spot, for Resource Sonar: each as the
     /// Godot position of the block's centre, with its block id in <c>w</c>. Nearest first.
     /// </summary>

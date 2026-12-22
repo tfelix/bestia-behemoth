@@ -100,6 +100,9 @@ const FORMAT_VERSION := 1
 ## Whether explosions and earthquakes shake the view, see [CameraShaker].
 @export var camera_shake: bool = true
 
+## A name out of [member GamePalette.move_marker_colors], drawn by [MoveMarker].
+@export var move_marker_color: String = "gold"
+
 @export_group("Language")
 
 ## A locale code such as "de", applied by [LanguageSettings]. Empty follows the system's language.

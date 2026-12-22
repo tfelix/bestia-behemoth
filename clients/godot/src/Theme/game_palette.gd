@@ -38,6 +38,11 @@ static var _current: GamePalette
 ## marks.
 @export var bestia_slots: Array[Color] = []
 
+@export_group("Move marker")
+## What the player may choose for the marker of a click on the ground, by the name kept in the settings. Each needs a
+## text [code]SETTINGS_MARKER_<NAME>[/code].
+@export var move_marker_colors: Dictionary[String, Color] = {}
+
 
 static func current() -> GamePalette:
 	if _current == null:

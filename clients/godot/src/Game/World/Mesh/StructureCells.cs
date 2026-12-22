@@ -108,6 +108,28 @@ namespace BestiaBehemothClient.Game.World.Mesh
       return false;
     }
 
+    /// <summary>
+    /// The top of what is built straight onto the ground, a floor or a step of stairs, or <c>NaN</c> where nothing is.
+    /// <paramref name="feet"/> is the voxel the feet of someone standing on the bare ground would be in.
+    /// </summary>
+    public double FloorTopOn(long x, long y, long feet)
+    {
+      var fill = FillAt(x, y, feet);
+      if (fill == 0)
+      {
+        return double.NaN;
+      }
+
+      var z = feet;
+      while (fill == 255 && FillAt(x, y, z + 1) > 0)
+      {
+        z++;
+        fill = FillAt(x, y, z);
+      }
+
+      return z + fill / 255.0;
+    }
+
     /// <summary>Voxels a body fills from its feet up: a cell lower than this is the floor stood on, not a roof.</summary>
     private const int HeadClearance = 2;
 
