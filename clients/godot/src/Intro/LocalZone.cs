@@ -98,6 +98,10 @@ namespace BestiaBehemothClient.Intro
 
     private IntroWoodcutter _chopping;
     private IntroFight _fight;
+
+    /// <summary>Walks the Herald out of the rift. The fight moves him once it has begun.</summary>
+    private LocalMover _heraldsEntrance;
+
     private ulong _nextLogEntityId = FirstLogEntityId;
 
     /// <summary>The story holds the master where they stand, and orders to walk are not taken.</summary>
@@ -133,6 +137,7 @@ namespace BestiaBehemothClient.Intro
         Story.Tick(TickSeconds);
         ChopOnce();
         _fight?.Tick(TickSeconds);
+        WalkTheHeraldOut();
         TellTheStoryWhereTheMasterIs();
 
         var changes = _master?.Tick((float)TickSeconds);
@@ -686,11 +691,26 @@ namespace BestiaBehemothClient.Intro
 
     void IIntroFightWorld.OnMasterFell() => Story.OnMasterFell();
 
-    public void SummonHerald() => SendBatch(IntroHerald.EntityId,
-      new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHerald.Tile) } },
-      new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
-      new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroHerald.Level } },
-      new ComponentDelta { Health = new HealthComponentSMSG { Current = IntroHerald.Health, Max = IntroHerald.Health } });
+    public void SummonHerald()
+    {
+      _heraldsEntrance = new LocalMover(_map, TileAt(IntroHerald.RiftTile), IntroHerald.EntranceSpeed);
+      SendBatch(IntroHerald.EntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = _heraldsEntrance.Position } },
+        new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
+        new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroHerald.EntranceSpeed } },
+        new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroHerald.Level } },
+        new ComponentDelta { Health = new HealthComponentSMSG { Current = IntroHerald.Health, Max = IntroHerald.Health } });
+      _heraldsEntrance.Head(TileAt(IntroHerald.Tile));
+    }
+
+    private void WalkTheHeraldOut()
+    {
+      var changes = _fight == null ? _heraldsEntrance?.Tick((float)TickSeconds) : null;
+      if (changes is { Count: > 0 })
+      {
+        SendBatch(IntroHerald.EntityId, changes.ToArray());
+      }
+    }
 
     /// <summary>The story goes by where the master stands; told only when that changes.</summary>
     private void TellTheStoryWhereTheMasterIs()

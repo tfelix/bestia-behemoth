@@ -52,6 +52,17 @@ func frame(pitch: float, length: float) -> void:
 	spring_arm.spring_length = length
 
 
+## Moves the view out to at least [param length] metres and lifts it to at least [param pitch], for something too tall
+## to see from close by. Unlike [method frame] it leaves the view to the player afterwards.
+func pull_back(pitch: float, length: float, seconds: float) -> void:
+	if _framed:
+		return
+
+	var pulling := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	pulling.tween_property(self, "rotation:x", maxf(rotation.x, pitch), seconds)
+	pulling.tween_property(spring_arm, "spring_length", maxf(spring_arm.spring_length, length), seconds)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _framed:
 		return

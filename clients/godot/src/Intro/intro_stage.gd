@@ -26,6 +26,10 @@ const _FIREBALL_FROM := Vector3(-9.0, 26.0, -7.0)
 const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
 const _FIREBALL_SHAKE: CameraShake = preload("res://Intro/fireball_shake.tres")
 
+const _RIFT_VIEW_PITCH := deg_to_rad(-35.0)
+const _RIFT_VIEW_METRES := 28.0
+const _RIFT_VIEW_SEC := 2.0
+
 ## The fall: quickly to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body
 ## alone in a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
 const _FALL_TO_BLACK_SEC := 0.35
@@ -103,6 +107,9 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 		"quake":
 			AudioManager.music.play_cue(&"", _MUSIC_OUT_SEC)
 			CameraShaker.shake_everywhere(_QUAKE_SHAKE)
+		"rift_opens":
+			_show_the_rift()
+			_play_sound(cue_name)
 		"fight_begins":
 			AudioManager.music.play_cue(_FIGHT_MUSIC, _MUSIC_OUT_SEC, MusicPlayer.Repeat.LOOP)
 			_play_sound(cue_name)
@@ -224,6 +231,14 @@ func _fall_and_dissolve() -> void:
 	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
 	await _play_video()
 	ConnectionManager.session.disconnect_to_main_menu()
+
+
+## The great rift is taller than the usual view.
+func _show_the_rift() -> void:
+	var master := EntityManager.get_instance().get_controlled_entity()
+	var rig := master.get_camera_rig() as CameraRig if master != null else null
+	if rig != null:
+		rig.pull_back(_RIFT_VIEW_PITCH, _RIFT_VIEW_METRES, _RIFT_VIEW_SEC)
 
 
 ## Behind the black: the camera looks down on the body diagonally, and the body lies feet first towards it. The

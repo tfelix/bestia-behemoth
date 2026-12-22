@@ -15,6 +15,10 @@ namespace BestiaBehemothClient.Intro
     public const ulong BestiaId = 122;
 
     public const uint Level = 80;
+
+    /// <summary>Tiles per second out of the rift: he is at <see cref="Tile"/> by the time he speaks.</summary>
+    public const float EntranceSpeed = 3.5f;
+
     public const uint Health = 99_999;
 
     /// <summary>zone-server's <c>StaticEntityKind.RIFT_GATE</c> ordinal, drawn as a structure.</summary>
@@ -34,7 +38,7 @@ namespace BestiaBehemothClient.Intro
     /// <summary>A little north of the circle's middle, so the Herald stands clear of it: both are dark violet.</summary>
     public static readonly (int X, int Y) RiftTile = (IntroLayout.CircleCentreX, IntroLayout.CircleCentreY - 3);
 
-    /// <summary>Out of the rift and towards the player, who comes from the south and stops at the ring.</summary>
+    /// <summary>Where he speaks: out of the rift and towards the player, who comes from the south and stops at the ring.</summary>
     public static readonly (int X, int Y) Tile = (IntroLayout.CircleCentreX, IntroLayout.CircleCentreY + 5);
 
     /// <summary>Where the four small rifts open, after the story's sketch.</summary>

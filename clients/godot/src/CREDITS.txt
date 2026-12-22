@@ -77,3 +77,8 @@ Title: Godot Modular Transitions (basis of Menu/LoadingScreen/loading_reveal.gds
 Author: Binbun
 Source: https://binbun3d.itch.io/godot-modular-transitions
 License: CC0 1.0
+
+Title: Godot Portal VFX (basis of Game/VFX/RiftPortal/rift_hole.gdshader and rift_rim.gdshader)
+Author: Binbun
+Source: https://binbun3d.itch.io/godot-portal-vfx
+License: CC0 1.0

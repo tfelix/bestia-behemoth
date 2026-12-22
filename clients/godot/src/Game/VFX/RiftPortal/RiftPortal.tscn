@@ -1,0 +1,320 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/RiftPortal/rift_portal.gd" id="1_script"]
+[ext_resource type="Shader" path="res://Game/VFX/RiftPortal/rift_hole.gdshader" id="2_hole"]
+[ext_resource type="Shader" path="res://Game/VFX/RiftPortal/rift_rim.gdshader" id="3_rim"]
+
+[sub_resource type="FastNoiseLite" id="Noise_torn"]
+noise_type = 1
+frequency = 0.018
+fractal_octaves = 1
+domain_warp_enabled = true
+domain_warp_frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_torn"]
+width = 256
+height = 256
+seamless = true
+seamless_blend_skirt = 0.3
+noise = SubResource("Noise_torn")
+
+[sub_resource type="ShaderMaterial" id="Material_hole"]
+resource_local_to_scene = true
+shader = ExtResource("2_hole")
+shader_parameter/noise_texture = SubResource("NoiseTexture_torn")
+shader_parameter/rim_colour = Color(0.72, 0.9, 1, 1)
+shader_parameter/depth_colour = Color(0.74, 0.1, 0.84, 1)
+shader_parameter/brightness = 1.2
+shader_parameter/open_amount = 1.0
+shader_parameter/shape_warp = 0.3
+shader_parameter/shrink_amount = 0.5
+shader_parameter/depth_amount = 1.4
+shader_parameter/fade_amount = 1.0
+shader_parameter/density = 0.3
+shader_parameter/layers = 20
+shader_parameter/spin_motion = 0.1
+shader_parameter/inward_motion = 0.2
+shader_parameter/base_motion = 0.2
+
+[sub_resource type="QuadMesh" id="Quad_hole"]
+size = Vector2(8, 8)
+subdivide_width = 32
+subdivide_depth = 32
+
+[sub_resource type="ShaderMaterial" id="Material_rim"]
+resource_local_to_scene = true
+shader = ExtResource("3_rim")
+shader_parameter/noise_texture = SubResource("NoiseTexture_torn")
+shader_parameter/rim_colour = Color(0.72, 0.9, 1, 1)
+shader_parameter/depth_colour = Color(0.74, 0.1, 0.84, 1)
+shader_parameter/brightness = 1.2
+shader_parameter/open_amount = 1.0
+shader_parameter/shape_warp = 0.3
+
+[sub_resource type="QuadMesh" id="Quad_rim"]
+size = Vector2(12, 12)
+subdivide_width = 16
+subdivide_depth = 16
+
+[sub_resource type="Gradient" id="Gradient_behind"]
+offsets = PackedFloat32Array(0, 0.36, 0.5, 0.72, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.6, 0.6, 0.6, 1, 0.42, 0.42, 0.42, 1, 0.1, 0.1, 0.1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_behind"]
+gradient = SubResource("Gradient_behind")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Material_behind"]
+render_priority = -4
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.48, 0.88, 1.6, 1)
+albedo_texture = SubResource("Texture_behind")
+proximity_fade_enabled = true
+proximity_fade_distance = 2.0
+
+[sub_resource type="QuadMesh" id="Quad_behind"]
+material = SubResource("Material_behind")
+size = Vector2(25.6, 25.6)
+
+[sub_resource type="Gradient" id="Gradient_front"]
+offsets = PackedFloat32Array(0, 0.2, 0.44, 0.6, 1)
+colors = PackedColorArray(0.06, 0.06, 0.06, 1, 0.12, 0.12, 0.12, 1, 0.75, 0.75, 0.75, 1, 0.3, 0.3, 0.3, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_front"]
+gradient = SubResource("Gradient_front")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Material_front"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.288, 0.528, 0.96, 1)
+albedo_texture = SubResource("Texture_front")
+proximity_fade_enabled = true
+proximity_fade_distance = 2.0
+
+[sub_resource type="QuadMesh" id="Quad_front"]
+material = SubResource("Material_front")
+size = Vector2(19.2, 19.2)
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.7, 0.9, 1, 0, 0.7, 0.9, 1, 1, 0.8, 0.2, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_spark"]
+gradient = SubResource("Gradient_spark")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_spark"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.6
+emission_ring_radius = 5.6
+emission_ring_inner_radius = 4.2
+emission_ring_cone_angle = 90.0
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -3.0
+radial_accel_max = -1.6
+tangential_accel_min = 0.6
+tangential_accel_max = 1.6
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("GradientTexture_spark")
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Material_spark"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.6, 1.6, 1.6, 1)
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Quad_spark"]
+material = SubResource("Material_spark")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 2.5
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tilt/Hole:material_override:shader_parameter/open_amount")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Tilt/Rim:material_override:shader_parameter/open_amount")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Tilt/Hole:material_override:shader_parameter/shrink_amount")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(2, 1),
+"update": 0,
+"values": [0.0, 0.5]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Tilt/Hole:material_override:shader_parameter/depth_amount")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(0.35, 0.2),
+"update": 0,
+"values": [14.0, 1.4]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Tilt/Hole:material_override:shader_parameter/fade_amount")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.5, 2),
+"transitions": PackedFloat32Array(2, 2, 1),
+"update": 0,
+"values": [0.1, 1.5, 1.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Tilt/HaloBehind:scale")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(1, 1, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Tilt/HaloInFront:scale")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(1, 1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Tilt/Light:light_energy")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [0.0, 8.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rift"]
+_data = {
+&"open": SubResource("Animation_open")
+}
+
+[node name="RiftPortal" type="Node3D" groups=["stays_dry"]]
+script = ExtResource("1_script")
+
+[node name="Tilt" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 3.5, 0)
+
+[node name="Hole" type="MeshInstance3D" parent="Tilt"]
+material_override = SubResource("Material_hole")
+cast_shadow = 0
+mesh = SubResource("Quad_hole")
+
+[node name="Rim" type="MeshInstance3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
+sorting_offset = 0.5
+material_override = SubResource("Material_rim")
+cast_shadow = 0
+mesh = SubResource("Quad_rim")
+
+[node name="HaloBehind" type="MeshInstance3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+cast_shadow = 0
+mesh = SubResource("Quad_behind")
+
+[node name="HaloInFront" type="MeshInstance3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4)
+sorting_offset = 1.0
+cast_shadow = 0
+mesh = SubResource("Quad_front")
+
+[node name="Sparks" type="GPUParticles3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+sorting_offset = 1.5
+cast_shadow = 0
+amount = 60
+lifetime = 1.8
+visibility_aabb = AABB(-7, -7, -2, 14, 14, 4)
+local_coords = true
+process_material = SubResource("Process_spark")
+draw_pass_1 = SubResource("Quad_spark")
+
+[node name="Light" type="OmniLight3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+light_color = Color(0.51, 0.685, 1, 1)
+light_energy = 8.0
+omni_range = 17.6
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_rift")
+autoplay = &"open"

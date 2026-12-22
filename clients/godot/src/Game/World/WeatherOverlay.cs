@@ -25,6 +25,8 @@ namespace BestiaBehemothClient.Game.World
     private static ShaderMaterial _moving;
 
     /// <summary>Whether the overlay is on, which every newly registered object follows too.</summary>
+    private static readonly StringName DryGroup = "stays_dry";
+
     public static bool Active { get; private set; }
 
     /// <summary>
@@ -41,11 +43,20 @@ namespace BestiaBehemothClient.Game.World
     /// its own weather instead.
     /// </para>
     ///
-    /// <para>Particles are skipped too: on wet ground each one would show the film as a dark rectangle.</para>
+    /// <para>
+    /// Particles are skipped too: on wet ground each one would show the film as a dark rectangle. A scene of flat
+    /// quads that glow has the same trouble and stays dry by the node group <see cref="DryGroup"/>, which covers
+    /// everything below the node.
+    /// </para>
     /// </remarks>
     /// <param name="moving">For what walks through the snow: it gets a frost rather than a cap.</param>
     public static void Register(Node root, bool moving)
     {
+      if (root.IsInGroup(DryGroup))
+      {
+        return;
+      }
+
       if (root is GeometryInstance3D geometry and not (GpuParticles3D or CpuParticles3D) &&
           !DrawsOwnWeather(geometry) &&
           !HasCutout(geometry))
