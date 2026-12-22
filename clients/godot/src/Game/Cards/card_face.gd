@@ -28,8 +28,10 @@ const RARITY_COLORS := {
 	"ULTRA_RARE": Color(0.95, 0.45, 0.85),
 }
 
-## The holographic foil a card of this rarity is printed on.
-const RARITY_FOILS := {
+## The holographic foil of every card that mobs and bosses drop in the world.
+const _DROPPED_FOIL := preload("res://Game/Cards/Foil/glitter_foil.tres")
+## The foil of any other card, by its rarity.
+const _RARITY_FOILS := {
 	"RARE": preload("res://Game/Cards/Foil/sheen_foil.tres"),
 	"ULTRA_RARE": preload("res://Game/Cards/Foil/streak_foil.tres"),
 }
@@ -55,7 +57,7 @@ const _FRAME_SHINE := 0.55
 ## Shows a large copy of the card next to the mouse while it hovers.
 @export var preview_on_hover := false
 
-## Prints the card on this foil, whatever its rarity.
+## Prints the card on this foil instead of its own.
 @export var foil: ShaderMaterial:
 	set(value):
 		foil = value
@@ -114,8 +116,15 @@ func _build() -> void:
 	if card.get("kind", "") == "bestia":
 		column.add_child(_strength(card, tint))
 
-	_print_on_foil(foil if foil != null else RARITY_FOILS.get(CardCatalog.rarity(rules_id)), art)
+	_print_on_foil(foil if foil != null else foil_of(rules_id), art)
 	column.sort_children.connect(_place_foil.bind(column, art))
+
+
+## Null for a card that is printed on plain paper.
+static func foil_of(card_rules_id: int) -> ShaderMaterial:
+	if CardCatalog.is_dropped_by_mobs(card_rules_id):
+		return _DROPPED_FOIL
+	return _RARITY_FOILS.get(CardCatalog.rarity(card_rules_id))
 
 
 func _print_on_foil(foil_material: ShaderMaterial, art: Control) -> void:
@@ -126,7 +135,7 @@ func _print_on_foil(foil_material: ShaderMaterial, art: Control) -> void:
 		_foiled = [self, art]
 		set_instance_shader_parameter("shine", _FRAME_SHINE)
 	for part in _foiled:
-		part.set_instance_shader_parameter("phase", float(rules_id))
+		part.set_instance_shader_parameter("cut", float(rules_id))
 		part.set_instance_shader_parameter("lean", lean)
 		part.set_instance_shader_parameter("dimmed", Vector3(dimmed.r, dimmed.g, dimmed.b))
 	set_process(not _foiled.is_empty())

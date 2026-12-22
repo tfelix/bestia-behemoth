@@ -120,7 +120,7 @@ func fit(card_width: int) -> void:
 
 
 func is_foil() -> bool:
-	return CardFace.RARITY_FOILS.has(rarity)
+	return CardFace.foil_of(rules_id) != null
 
 
 func is_settled() -> bool:

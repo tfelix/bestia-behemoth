@@ -28,8 +28,8 @@ instance uniform vec2 part_offset = vec2(0.0);
 instance uniform float shine = 1.0;
 // The card's modulate. COLOR already holds it, and the light of the foil has to dim with the ink.
 instance uniform vec3 dimmed = vec3(1.0);
-// Keeps neighbouring cards from swaying in step.
-instance uniform float phase = 0.0;
+// A number of the card's own: it picks the piece of foil the card is cut from, and when the card sways.
+instance uniform float cut = 0.0;
 
 varying vec2 on_card;
 
@@ -64,7 +64,7 @@ vec3 streaks(vec2 p, vec2 light) {
 
 	vec3 total = spectrum(p.x * 0.8 + light.x * hue_speed) * 0.10;
 	for (int i = 0; i < BARS; i++) {
-		vec2 key = vec2(float(i) + 1.0, 17.0);
+		vec2 key = vec2(float(i) + 1.0, 17.0 + cut * 31.0);
 		float speed = mix(0.7, 1.9, hash(key));
 		float middle = fract((float(i) + hash(key + 7.0)) / float(BARS) + light.x * speed) * 1.6 - 0.8;
 		float width = mix(0.025, 0.075, hash(key + 13.0));
@@ -99,14 +99,15 @@ vec3 glitter(vec2 p, vec2 light) {
 }
 
 void fragment() {
-	vec2 light = lean + sway * vec2(sin(TIME * 0.8 + phase), cos(TIME * 0.6 + phase * 1.7));
+	vec2 light = lean + sway * vec2(sin(TIME * 0.8 + cut), cos(TIME * 0.6 + cut * 1.7));
+	vec2 on_sheet = on_card + 8.0 * vec2(hash(vec2(cut, 3.0)), hash(vec2(cut, 7.0)));
 	vec3 foil;
 	if (pattern == STREAKS) {
 		foil = streaks(on_card, light);
 	} else if (pattern == GLITTER) {
-		foil = glitter(on_card, light);
+		foil = glitter(on_sheet, light);
 	} else {
-		foil = sheen(on_card, light);
+		foil = sheen(on_sheet, light);
 	}
 	foil *= strength * shine;
 
