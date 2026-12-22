@@ -169,10 +169,11 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
       assertEquals(unskilled.defense.hardDefense + 2 * 10 * 2, skilled.defense.hardDefense, "Heavy Armor Mastery 10, two heavy pieces")
     }
 
-    val at = positionOf(knight())
+    val at = levelGroundNear(positionOf(knight()))
+    world.modify(knight()) { id -> get(id, Position::class)!!.apply { x = at.x; y = at.y; z = at.z } }
     // Loads the learnset now: the spawner reads it inside the lease, where SQL is refused.
     catalogue.learnset(BLOB)
-    val blob = world.read { spawner.spawnMob(this, BLOB, at + Vec3L(1, 0, 0), persistent = false) }
+    val blob = world.read { spawner.spawnMob(this, BLOB, at.east(), persistent = false) }
     dummy = blob
     // A blob that strikes back or wanders off breaks the casts that follow.
     world.modify(blob) { id ->
@@ -283,12 +284,35 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
    * stands somewhere else each run, and a run-up climbing to the target hides it behind the slope.
    */
   private fun runUpTo(target: Vec3L): Vec3L {
+    return awaitValue { assertNotNull(findRunUpTo(target), "no run-up to the bestia the ground allows") }
+  }
+
+  private fun findRunUpTo(target: Vec3L): Vec3L? {
     val directions = listOf(-1 to 0, 0 to -1, 0 to 1, 1 to 0, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
 
+    return directions.firstNotNullOfOrNull { (dx, dy) -> walkableLine(target, dx, dy) }
+  }
+
+  /**
+   * The nearest tile for the Knight whose eastern neighbour, where the bestia goes, lies at the same height and has a
+   * run-up. The Knight starts at a random tile, which may be a hole, and Brandish Spear does not reach out of one.
+   */
+  private fun levelGroundNear(around: Vec3L): Vec3L {
+    val offsets = (-LEVEL_SEARCH_TILES..LEVEL_SEARCH_TILES)
+    val tiles = offsets.flatMap { dx -> offsets.map { dy -> around + Vec3L(dx, dy, 0) } }
+      .sortedBy { chebyshev(around, it) }
+
     return awaitValue {
-      val found = directions.firstNotNullOfOrNull { (dx, dy) -> walkableLine(target, dx, dy) }
-      assertNotNull(found, "no run-up to the bestia the ground allows")
+      val level = tiles.firstNotNullOfOrNull { tile ->
+        val at = world.read { walk.surfaceAt(tile) }?.let { tile.copy(z = it) }
+        at?.takeIf { world.read { walk.surfaceAt(at.east()) } == at.z && findRunUpTo(at.east()) != null }
+      }
+      assertNotNull(level, "no level ground near the Knight")
     }
+  }
+
+  private fun Vec3L.east(): Vec3L {
+    return this + Vec3L(1, 0, 0)
   }
 
   /** The start of a walkable straight line from [RUN_UP_TILES] out in direction ([dx], [dy]) to next to [target]. */
@@ -344,6 +368,7 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
     const val BLOB_HEALTH = 100_000
     const val MANA = 500
     const val RUN_UP_TILES = 4
+    const val LEVEL_SEARCH_TILES = 8L
     const val IRON_SPEAR = "iron_spear"
     const val IRON_AXE = "iron_axe"
     const val IRON_AXE_ID = 147L
