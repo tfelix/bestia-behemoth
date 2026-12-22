@@ -6,6 +6,8 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
@@ -28,7 +30,8 @@ class DiggingSystem(
 ) : System {
   override val phase = Phase.ACTIONS
 
-  override val reads: ComponentClassSet = setOf(KnownSkills::class) + pickaxeMining.reads
+  override val reads: ComponentClassSet =
+    setOf(KnownSkills::class, Master::class, OwnedBestia::class) + pickaxeMining.reads
 
   // A cast this tick has already decided whether it wears the tool or marks the status dirty.
   override val after = setOf(CastingSystem::class)

@@ -7,14 +7,12 @@ import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.cluster.WorldCells
-import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.world.WorldService
 import org.awaitility.Awaitility.await
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import java.time.Duration
@@ -25,6 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
+@PlaysOnTwoNodes
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TwoNodesTest {
 
@@ -32,12 +31,7 @@ class TwoNodesTest {
 
   @BeforeAll
   fun start() {
-    nodes = TwoNodes()
-  }
-
-  @AfterAll
-  fun stop() {
-    nodes.close()
+    nodes = SharedNodes.twoNodes()
   }
 
   @Test
@@ -49,7 +43,7 @@ class TwoNodesTest {
 
   @Test
   fun `the nodes reach each other over the link`() {
-    assertEquals(setOf(LinkPeer(TwoNodes.GATEWAY_NODE_ID, incarnation = 1)), nodes.sim.link.connectedPeers())
+    assertEquals(listOf(TwoNodes.GATEWAY_NODE_ID), nodes.sim.link.connectedPeers().map { it.nodeId })
 
     val answer = nodes.gateway.link.call(TwoNodes.SIM_NODE_ID, LinkTopic.ECHO, byteArrayOf(7)).get(5, TimeUnit.SECONDS)
 

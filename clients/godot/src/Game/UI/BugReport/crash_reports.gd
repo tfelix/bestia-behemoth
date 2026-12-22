@@ -1,6 +1,7 @@
 class_name CrashReports extends Node
 ## Sends crash reports without asking: unhandled C# exceptions, Godot errors, and a previous session that ended
-## without shutting down. Players can turn it off in Settings; the first start says so.
+## without shutting down. Players can turn it off in Settings; the first start says so. Off on every server but the
+## official one, see [BugReportUpload].
 ##
 ## Lives under the tree's root from the main menu on, not in one scene: errors happen in every scene, and the
 ## queue can only be sent once a later screen has a ticket. Reports wait as files in [constant QUEUE_DIR] until
@@ -17,6 +18,9 @@ const _NOTICE := preload("res://Game/UI/BugReport/CrashReportNotice.tscn")
 static var _installed := false
 
 var _logger := CrashLogger.new()
+var _hooks: RefCounted = load(_CRASH_HOOKS).new()
+## What [method _apply_enabled] last set up; the player may change a setting at any time.
+var _enabled := false
 var _upload := BugReportUpload.new()
 var _seen_signatures := {}
 var _queued_this_session := 0
@@ -36,10 +40,10 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(QUEUE_DIR)
 	if FileAccess.file_exists(SESSION_MARKER):
 		_queue_unclean_exit()
-	FileAccess.open(SESSION_MARKER, FileAccess.WRITE).store_string(Time.get_datetime_string_from_system())
 
 	OS.add_logger(_logger)
-	load(_CRASH_HOOKS).new().Install(ProjectSettings.globalize_path(QUEUE_DIR), SettingsManager.VERSION)
+	_hooks.Install(ProjectSettings.globalize_path(QUEUE_DIR), SettingsManager.VERSION)
+	_apply_enabled(_is_enabled())
 	add_child(_upload)
 	_upload.finished.connect(_on_sent)
 	_show_notice_once.call_deferred()
@@ -52,13 +56,25 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _is_enabled() != _enabled:
+		_apply_enabled(not _enabled)
 	for error: Dictionary in _logger.take():
 		_queue(error.signature, error.text)
 	_send_next()
 
 
 func _is_enabled() -> bool:
-	return SettingsManager.get_instance().send_crash_reports
+	return SettingsManager.get_instance().send_crash_reports and LoginServer.is_official()
+
+
+## While off, nothing is written down that a later start could send: no exception, and no marker of this session.
+func _apply_enabled(enabled: bool) -> void:
+	_enabled = enabled
+	_hooks.SetEnabled(enabled)
+	if enabled:
+		FileAccess.open(SESSION_MARKER, FileAccess.WRITE).store_string(Time.get_datetime_string_from_system())
+	elif FileAccess.file_exists(SESSION_MARKER):
+		DirAccess.remove_absolute(SESSION_MARKER)
 
 
 ## Kept with the context of now, which for an error just logged is the moment it happened.
@@ -128,7 +144,7 @@ func _queued_report_paths() -> Array:
 	return names.map(func(file: String) -> String: return QUEUE_DIR + "/" + file)
 
 
-## One report at a time, oldest first; a player who turned reports off has the queue dropped.
+## One report at a time, oldest first; while reports are off, the queue is dropped.
 func _send_next() -> void:
 	if _sending_path != "" or Time.get_ticks_msec() / 1000.0 < _next_send_at:
 		return
@@ -175,7 +191,7 @@ func _on_sent(accepted: bool, status: int) -> void:
 
 func _show_notice_once() -> void:
 	var settings := SettingsManager.get_instance()
-	if settings.crash_report_notice_shown:
+	if settings.crash_report_notice_shown or not LoginServer.is_official():
 		return
 	settings.crash_report_notice_shown = true
 	SettingsManager.save()

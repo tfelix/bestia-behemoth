@@ -97,12 +97,25 @@ class WebClientRequestDispatcherTest {
       ZoneQuery.Inventory(foreign.id),
       ZoneQuery.PartyRoster(foreign.id),
       ZoneQuery.Compendium(foreign.id),
+      ZoneQuery.Recap(foreign.id),
       ZoneQuery.MapTile(foreign.id, level = 0, x = 0, y = 0, ifNoneMatch = null),
       ZoneQuery.Theodolites(foreign.id),
       ZoneQuery.StartSurvey(foreign.id, structureId = 1, km = 1),
     )) {
       assertEquals(Status.NOT_FOUND, ask(1L, query).status, "for $query")
     }
+  }
+
+  @Test
+  fun `the numbers of the running world and the game log are answered`() {
+    val records = ask(1L, ZoneQuery.WorldRecords).answer
+    val log = ask(1L, ZoneQuery.GameLog())
+    val nobody = ask(1L, ZoneQuery.GameLog(masterName = "Nobody of this name"))
+
+    assertIs<ZoneAnswer.WorldRecords>(records)
+    assertEquals(worldService.record.name, records.worldName)
+    assertIs<ZoneAnswer.GameLogPage>(log.answer)
+    assertEquals(Status.NOT_FOUND, nobody.status)
   }
 
   @Test

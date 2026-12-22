@@ -5,6 +5,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.guild.persistence.Guild
 import net.bestia.zone.guild.persistence.GuildMember
 import net.bestia.zone.guild.persistence.GuildMemberRef
@@ -67,6 +70,7 @@ class GuildService(
   private val events: ApplicationEventPublisher,
   /** Null on a node that is alone. */
   private val distantMasters: DistantMasters? = null,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   data class SentInvitation(val invitedAccountId: AccountId, val invitation: GuildInvitationSMSG)
@@ -108,6 +112,9 @@ class GuildService(
     } catch (_: DataIntegrityViolationException) {
       throw GuildNameTakenException(name)
     }
+
+    val founded = GameEvent(GameEventKind.GUILD_FOUNDED, masterId, subject = "${guild.id}", detail = name)
+    afterCommit { gameLog.record(founded) }
 
     val leaderRank = GuildRank(
       guild = guild,
@@ -483,6 +490,8 @@ class GuildService(
 
     guild.houseDynasty = dynasty
     guild.houseName = houseName
+    val claimed = GameEvent(GameEventKind.HOUSE_CLAIMED, guild.leader.id, subject = "$dynasty", detail = houseName)
+    afterCommit { gameLog.record(claimed) }
     bearEmblem(guild, HouseSigils.of(nameSeed))
   }
 

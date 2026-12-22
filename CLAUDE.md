@@ -32,8 +32,9 @@ compat code.
 
 ## Running tests
 
-`./gradlew :zone-server:test` is the default for day-to-day work. It compiles `worldgen` but does
-not run its tests, so it costs ~3 minutes instead of ~8.
+`./gradlew :zone-server:test` runs the zone's whole suite, ~20 minutes. It compiles `worldgen` but does not run its
+tests. While iterating, run the classes you touch with `--tests`, or one part of the suite with
+`-PtestPart=cluster|scenarios|rest`, the same parts CI runs side by side.
 
 Run `./gradlew :worldgen:test` only when the change touches `libs/worldgen/`, a `Stage`, a params class,
 or worldgen configuration (`worldgen.*` in an `application.yml`). It takes ~5 minutes and uses most of

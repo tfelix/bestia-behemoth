@@ -5,7 +5,7 @@
 	import { chatFilter, setChatFilter } from '#lib/chatFilter.svelte.ts';
 	import type { Preferences } from '#lib/api/model.ts';
 	import { logout, startLogin } from '#lib/auth.ts';
-	import { gmAccess } from '#lib/gm.ts';
+	import { gmAccess, isAnyGm } from '#lib/gm.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { version } from '../../../package.json';
@@ -21,7 +21,7 @@
 	onMount(async () => {
 		// Not being a GM, or the login server being away, only leaves the link out.
 		void gmAccess()
-			.then((access) => (isGm = access.kick || access.ban || access.bugReports))
+			.then((access) => (isGm = isAnyGm(access)))
 			.catch(() => {});
 		unavailable = pushUnavailableReason();
 		if (!unavailable) pushOn = (await currentSubscription()) !== null;

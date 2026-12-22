@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
  * What a master keeps into a new world: themselves and the gear they wear. Their own database, because the
  * carry-over empties every bag and mailbox in it, which would take the fixtures from every other test.
  */
-@SpringBootTest(properties = ["spring.datasource.url=jdbc:h2:mem:rebirth-carry-over"])
+@SpringBootTest(properties = ["spring.datasource.url=jdbc:h2:mem:rebirth-carry-over;MODE=MariaDB"])
 @ActiveProfiles("no-socket", "test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class RebirthCarryOverTest {

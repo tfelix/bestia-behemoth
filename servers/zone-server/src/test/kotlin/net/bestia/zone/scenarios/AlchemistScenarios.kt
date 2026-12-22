@@ -12,7 +12,6 @@ import net.bestia.zone.aoi.EntityVisibility
 import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Mana
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -76,9 +75,6 @@ class AlchemistScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var inventoryService: InventoryService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   @Autowired
   private lateinit var visibility: EntityVisibility
@@ -158,7 +154,7 @@ class AlchemistScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   @Test
   @Order(2)
   fun `a mana potion thrown at the own feet fills the Alchemist's mana`() {
-    awaitReady()
+    clearCooldowns(alchemist())
     world.modify(alchemist()) { id -> get(id, Mana::class)!!.current = 1 }
 
     cast(alchemist(), SMALL_MANA_POTION)
@@ -183,7 +179,7 @@ class AlchemistScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   }
 
   private fun refusalOf(target: EntityId, itemId: Long): OpError {
-    awaitReady()
+    clearCooldowns(alchemist())
     client.clearMessages()
     cast(target, itemId)
 
@@ -218,10 +214,6 @@ class AlchemistScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   private fun cast(target: EntityId, itemId: Long) {
     world.modify(alchemist()) { id -> get(id, Mana::class)!!.apply { if (current < 1) current = 1 } }
     client.sendMessage(ActivateSkillCMSG(accountId, pitcherId, LEVEL, positionOf(target), target, listOf(itemId)))
-  }
-
-  private fun awaitReady() {
-    await { assertTrue(world.read { cooldowns.isReady(this, alchemist(), pitcherId) }) }
   }
 
   private fun liveAmount(itemId: Long): Int {

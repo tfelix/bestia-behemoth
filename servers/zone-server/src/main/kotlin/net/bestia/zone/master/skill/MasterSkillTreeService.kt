@@ -1,5 +1,8 @@
 package net.bestia.zone.master.skill
 
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.skill.NoviceTreeClosedException
 import net.bestia.zone.item.profession.ProfessionService
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -40,6 +43,7 @@ class MasterSkillTreeService(
   private val accountTasks: AccountTaskExecutor,
   private val events: ApplicationEventPublisher,
   private val professions: ProfessionService,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /**
@@ -144,6 +148,7 @@ class MasterSkillTreeService(
   ) {
     changed.forEach { (skillId, level) ->
       if (level == 0) known.forget(skillId) else known.learnOrUpdate(skillId, level)
+      logLearned(masterId, skillId, level)
     }
     // Before the event below: its listener takes off gear by the professions this spend may have changed.
     professions.refresh(world, entityId)
@@ -155,6 +160,18 @@ class MasterSkillTreeService(
     writeBehind.persist(world, listOf(entityId), withStatusEffects = false)
     // Off the tick: the listener takes off gear the master outgrew, and that reads the database.
     accountTasks.onIo(accountId) { events.publishEvent(MasterSkillsChangedEvent(this, masterId, entityId)) }
+  }
+
+  private fun logLearned(masterId: Long, skillId: Long, level: Int) {
+    if (level == 0) return
+
+    val isAtMax = masterSkillTreeRegistry.findBySkillId(skillId)?.maxLevel == level
+    gameLog.record(
+      GameEvent(
+        GameEventKind.SKILL_LEARNED, masterId, subject = skillId.toString(), amount = level.toLong(),
+        detail = GameEventKind.SKILL_AT_MAX.takeIf { isAtMax },
+      )
+    )
   }
 
   /**

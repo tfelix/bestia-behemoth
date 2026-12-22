@@ -102,7 +102,7 @@ func login_with_passkey() -> void:
 
 ## Whether a stored session exists, i.e. whether signing in can skip the browser.
 func has_stored_session() -> bool:
-	return _passkey_login.HasStoredSession()
+	return _passkey_login.HasStoredSession(SettingsManager.get_instance().login_server_url)
 
 
 ## Asks the login server in the background whether the stored session still works, without spending it. Ends in
@@ -117,6 +117,11 @@ func resume_session() -> void:
 	assert(_connection.is_disconnected())
 	last_connection_error = ConnectionError.NO_ERROR
 	_passkey_login.TryResume(SettingsManager.get_instance().login_server_url)
+
+
+## The api-server that belongs to the login in use.
+func api_url() -> String:
+	return LoginServer.api_url(_passkey_login.ApiUrl)
 
 
 ## Discards the stored session here and on the server, so the next start needs a passkey again.
@@ -216,10 +221,9 @@ func _accept_login_token(token: String) -> void:
 
 
 func _connect_to_zone() -> void:
-	# The socket and the two HTTP endpoints are all named by one settings file instead of one of the three needing a
-	# rebuild.
 	var settings := SettingsManager.get_instance()
-	var endpoint := ZoneEndpoint.parse(_passkey_login.ZoneEndpoint, settings.game_server_host, settings.game_server_port)
+	var endpoint := ZoneEndpoint.parse(
+		_passkey_login.ZoneEndpoint, LoginServer.fallback_zone_host(), settings.game_server_port)
 	_connection.connect_to_zone(_login_token, endpoint.host, endpoint.port, settings.game_server_tls)
 
 

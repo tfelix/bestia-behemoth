@@ -375,6 +375,12 @@ startup guard refuses the placeholder. The shared HMAC secret is meant to move t
 production.
 There is no DB call between the two servers; trust is entirely in the JWT signature.
 
+The login answer also names the servers to use: `zone_endpoint` and `api_url` (`game-login.api-base-url`). The login
+server's address is therefore the only one a player changes to play elsewhere; the client's `LoginServer`
+(`clients/godot/src/Settings/login_server.gd`) holds what follows from it, and turns bug and crash reports off on any
+server but the one the build ships with. Never send a stored token or a ticket to an address from the client's own
+settings while another login server is in use.
+
 Three tokens, each with an audience matched exactly so none stands in for another; all but the web client token are signed with that one secret:
 
 | Token | Audience | Lifetime | Used for |
@@ -474,6 +480,11 @@ Design and reasons: bestia-docs `server/api-server.md`. Where things are:
   `PartyAudience`/`GuildAudience` return all members (`identity.GroupMember`, kept below both for the tier rule);
   `ofMaster` reads the DB for a master nobody plays, and `ChatCommand` reads that master's stored Basic Skill rank
   (`skill` sits below `account`, so `BasicSkillGate` cannot). Chat is never pushed and never evicts the answer cache.
+- **Game log and recap.** `gamelog/GameLog` is where a slice reports what happened (`record`: queued, safe on the tick;
+  `recordWithin`: in the caller's transaction, used by `InventoryService` for every item). `gamelog/Derivation` says
+  what counts for which tally or highlight, `recap/WorldRecap` turns those into `ZoneAnswer.Fact`s, and the web client
+  words them (`src/lib/tales.ts`). Never log chat, addresses or anything about the player as a person: the privacy
+  notice promises it. Design: bestia-docs `server/services/game-log.md`.
 - **Tests without Docker.** zone tests run with `bus.enabled: false` (`NoBusConfiguration`: no-op directory and
   publisher, no request server); `WebClientRequestDispatcherTest` drives the dispatcher directly.
 - **Jackson trap on the bus.** A Kotlin property like `xMetres` serializes as `xmetres` and silently read back as

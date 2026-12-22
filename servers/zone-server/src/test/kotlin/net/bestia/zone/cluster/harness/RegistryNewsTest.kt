@@ -24,6 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 /** A registry that every node keeps whole: what the west node changes, the east node knows too. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RegistryNewsTest {
 
@@ -31,7 +32,7 @@ class RegistryNewsTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     // The player gives the east node its cells; once east knows of the player, the two nodes talk.
     val player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
@@ -39,7 +40,7 @@ class RegistryNewsTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="|Sign in to ${rpName}|">Sign in to Bestia</title>
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/login/favicon-32.png}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/login/favicon-dark-32.png}" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
@@ -11,7 +13,7 @@
       id="app"
       th:attr="data-session=${sessionId}, data-intent=${intent}, data-client=${client}">
 
-  <h1 class="wordmark" th:text="${rpName}">BESTIA</h1>
+  <h1 class="logo"><img th:src="@{/img/login/wordmark.webp}" th:alt="${rpName}" alt="Bestia" width="800" height="267"></h1>
 
   <p class="lead" id="lead">Sign in with your passkey to continue in the game.</p>
 

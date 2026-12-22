@@ -12,6 +12,9 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.GameMetrics.CoinSource
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.HonorableCitizen
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -74,6 +77,7 @@ class CourierService(
   private val clock: Clock = Clock.systemUTC(),
   private val leases: JobLeases = JobLeases.ALL_HELD,
   private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /** Fallen sacks by id, with the danger of their road; filled before a sack touches the ground. */
@@ -165,6 +169,9 @@ class CourierService(
       Handed(Delivery(carried.size, pay), sacks)
     } ?: return null
 
+    gameLog.record(
+      GameEvent(GameEventKind.PARCEL_DELIVERED, courier.masterId, amount = delivered.delivery.parcels.toLong())
+    )
     // Past the commit, like every move between the database and a live bag.
     removeFromLiveBag(courier.liveEntityId, delivered.sacks)
     liveBags.grant(courier.liveEntityId, listOf(ReservedItem.stack(coinId, delivered.delivery.pay.toInt(), weight = 0)))

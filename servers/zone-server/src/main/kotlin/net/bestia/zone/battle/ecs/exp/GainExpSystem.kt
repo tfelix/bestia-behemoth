@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.ecs.exp
 
+import net.bestia.zone.battle.ecs.level.MasterLevelObserver
 import net.bestia.zone.battle.passive.scripts.ExpertTaming
 import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.skill.SkillId
@@ -30,6 +31,7 @@ class GainExpSystem(
   private val writeBehind: EntityWriteBehind,
   private val levelUpListeners: List<LevelUpListener> = emptyList(),
   private val skillIds: SkillIds? = null,
+  private val levelObservers: List<MasterLevelObserver> = emptyList(),
 ) : System {
   override val phase = Phase.ITEMS
 
@@ -42,7 +44,7 @@ class GainExpSystem(
     OwnedBestia::class,
     GainExp::class,
     CombatStats::class,
-  ) + writeBehind.reads
+  ) + writeBehind.reads + levelObservers.flatMap { it.reads }
 
   override val writes: ComponentClassSet = setOf(
     Exp::class,
@@ -83,6 +85,7 @@ class GainExpSystem(
           world.get(entityId, StatusPoints::class)?.let { statusPoints ->
             statusPoints.value += 5 + levelComp.level / 2
           }
+          levelObservers.forEach { it.onLevelReached(world, entityId, levelComp.level) }
         }
 
         LOG.debug { "$entityId got level up: ${levelComp.level} (next req. exp: ${expComp.requiredExpNextLevel})" }

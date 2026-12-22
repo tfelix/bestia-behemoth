@@ -8,6 +8,9 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.message.OutMessageProcessor
@@ -29,6 +32,7 @@ class EmpyriteSeedDiscoverySystem(
   private val worldService: WorldService,
   private val messages: OutMessageProcessor,
   private val config: StrongholdConfig,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : System {
 
   override val phase = Phase.WORLD
@@ -49,7 +53,11 @@ class EmpyriteSeedDiscoverySystem(
       val north = position.y * voxel
       val seed = awake.firstOrNull { hypot(it.x - east, it.y - north) <= config.coreRadiusMetres } ?: return@each
 
-      if (discoveries.discover(get<Master>().masterId, seed.rank)) {
+      val masterId = get<Master>().masterId
+      if (discoveries.discover(masterId, seed.rank)) {
+        gameLog.record(
+          GameEvent(GameEventKind.EMPYRITE_SEED_FOUND, masterId, subject = "${seed.rank}", detail = seed.name)
+        )
         val found = SenseMark(
           SenseKind.EMPYRITE_SEED_FOUND, seed.x, seed.y, label = seed.name, refId = seed.rank.toLong()
         )

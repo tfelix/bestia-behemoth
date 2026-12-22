@@ -18,7 +18,6 @@ import net.bestia.zone.battle.ecs.status.Taunted
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
@@ -92,9 +91,6 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
 
   @Autowired
   private lateinit var sight: LineOfSightService
-
-  @Autowired
-  private lateinit var cooldowns: SkillCooldownService
 
   private lateinit var client: GameClientMock
 
@@ -248,8 +244,7 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
   @Order(7)
   fun `with an axe in hand Brandish Spear is refused`() {
     equip(IRON_AXE, EquipmentSlot.RIGHT_HAND)
-    val brandish = skillId("M_BRANDISH_SPEAR")
-    await { assertTrue(world.read { cooldowns.isReady(this, knight(), brandish) }) }
+    clearCooldowns(knight())
     client.clearMessages()
 
     cast("M_BRANDISH_SPEAR", target = assertNotNull(dummy))

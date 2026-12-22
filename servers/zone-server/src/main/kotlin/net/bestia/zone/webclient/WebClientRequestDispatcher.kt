@@ -10,6 +10,7 @@ import net.bestia.zone.webclient.query.BugReportSnapshots
 import net.bestia.zone.webclient.query.CatalogQueries
 import net.bestia.zone.webclient.query.ChatCommand
 import net.bestia.zone.webclient.query.CompendiumQueries
+import net.bestia.zone.webclient.query.GameLogQueries
 import net.bestia.zone.webclient.query.GuildEmblemQueries
 import net.bestia.zone.webclient.query.GuildQueries
 import net.bestia.zone.webclient.query.InventoryQueries
@@ -24,6 +25,7 @@ import net.bestia.zone.webclient.query.OrderPresetCommands
 import net.bestia.zone.webclient.query.DiaryQueries
 import net.bestia.zone.webclient.query.OrdersCommand
 import net.bestia.zone.webclient.query.PlaceCommands
+import net.bestia.zone.webclient.query.RecapQueries
 import net.bestia.zone.webclient.query.WorkshopCommands
 import net.bestia.zone.webclient.query.AuctionCommands
 import net.bestia.zone.webclient.query.PostOfficeCommands
@@ -66,6 +68,8 @@ class WebClientRequestDispatcher(
   private val bugReports: BugReportSnapshots,
   private val world: WorldQueries,
   private val covenant: CovenantQueries,
+  private val recaps: RecapQueries,
+  private val gameLog: GameLogQueries,
 ) : RequestHandler {
 
   override fun handle(request: BusRequest): BusReply {
@@ -137,6 +141,9 @@ class WebClientRequestDispatcher(
       is ZoneQuery.SurveyStops -> surveys.stops(id, account, query)
       is ZoneQuery.MergeCharts -> charts.merge(id, account, query)
       is ZoneQuery.CopyChart -> charts.copy(id, account, query)
+      is ZoneQuery.Recap -> found(id, recaps.recap(account, query.masterId))
+      ZoneQuery.WorldRecords -> BusReply.ok(id, recaps.worldRecords())
+      is ZoneQuery.GameLog -> found(id, gameLog.search(query))
     }
   }
 

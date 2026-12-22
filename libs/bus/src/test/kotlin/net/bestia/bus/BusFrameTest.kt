@@ -107,6 +107,14 @@ class BusFrameTest {
   fun `every answer survives the round trip`() {
     val answers = listOf(
       ZoneAnswer.Masters(listOf(ZoneAnswer.Masters.Master(1, 0, "Ayla", 3, "Ashfen", true))),
+      ZoneAnswer.Recap(
+        "Genesis", ZoneAnswer.GameDay(3, 2, 5), true, "Ayla",
+        listOf(ZoneAnswer.Fact("TOWN_FOUNDED", listOf("Ayla", ""), "blob", "Ashfen", 7, ZoneAnswer.GameDay(1, 4, 30), 2)), emptyList(),
+      ),
+      ZoneAnswer.WorldRecords("Genesis", ZoneAnswer.GameDay(3, 2, 5), listOf(ZoneAnswer.Fact("MOST_KILLS", listOf("Ayla"), amount = 3))),
+      ZoneAnswer.GameLogPage(
+        listOf(ZoneAnswer.GameLogPage.Row(1, 99, "ITEM", "Ayla", 4, "Bran", "s", "apple", 5, -2, "trade", "Trade.finish", 7, 8, 9)), true,
+      ),
       ZoneAnswer.CovenantData(5, false, listOf(ZoneAnswer.CovenantBar("CHAOS", 18, 40, null, 4)), "CHAOS", listOf("ETERNITY")),
       ZoneAnswer.Sheet(1, "Ayla", 3, 40, 1, 2, 10, 11, 12, 13, 14, 15, 18, "Ashfen", 61134.0, 27383.0, false, 99, listOf(ZoneAnswer.Sheet.Skill(2, 3))),
       ZoneAnswer.Roster(listOf(ZoneAnswer.Roster.Bestia(2, "Blobby", 1, "blob", 4, "GUARD", "BOLD", true, 1.5, 2.5, 7, 4.0))),

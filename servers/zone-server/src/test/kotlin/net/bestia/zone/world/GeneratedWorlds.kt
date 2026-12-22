@@ -34,10 +34,20 @@ object GeneratedWorlds {
 
   private val pinned = HashMap<WorldConfig, GeneratedWorld>()
 
+  /** The first call for one of [SEEDS] builds them all side by side: most of a build runs on one core. */
   @Synchronized
   fun of(seed: Long, cells: Int = CELLS): GeneratedWorld {
-    val config = WorldConfig(seed = seed, widthCells = cells, heightCells = cells)
+    val config = configOf(seed, cells)
+    if (config !in pinned && cells == CELLS && seed in SEEDS) {
+      val configs = SEEDS.map { configOf(it, cells) }
+      pinned += configs.zip(TestWorlds.getAll(configs))
+    }
+
     return pinned.getOrPut(config) { TestWorlds.get(config) }
+  }
+
+  private fun configOf(seed: Long, cells: Int): WorldConfig {
+    return WorldConfig(seed = seed, widthCells = cells, heightCells = cells)
   }
 
   @Synchronized

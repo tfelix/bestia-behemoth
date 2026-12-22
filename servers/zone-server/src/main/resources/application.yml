@@ -59,6 +59,13 @@ work-exp:
   travel-exp-per-km: 3
   travel-max-metres-per-second: 15
 
+game-log:
+  # What happened in the game is kept this long for GMs who follow up a hacked account, then deleted by whole days.
+  # The privacy notice names this number, so change both.
+  retention-days: 90
+  queue-capacity: 100000
+  rows-per-flush: 5000
+
 party:
   # Seats in a party, the owner's included. Open invitations hold a seat each.
   max-size: 12

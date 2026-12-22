@@ -342,4 +342,27 @@ sealed interface ZoneQuery {
    * [ZoneAnswer.Done]. A write: send it with an idempotency key.
    */
   data class CopyChart(val masterId: Long, val uniqueId: Long) : ZoneQuery
+
+  /** What is told of the world that ended last, and of [masterId] in it. Answered with [ZoneAnswer.Recap]. */
+  data class Recap(val masterId: Long) : ZoneQuery
+
+  /** Every number of the running world. For a GM: the api-server checks. Answered with [ZoneAnswer.WorldRecords]. */
+  data object WorldRecords : ZoneQuery
+
+  /**
+   * The game log, newest first. For a GM: the api-server checks. Every field that is set narrows it; not found when
+   * [masterName] or [item], an item identifier, names nothing. [before] is the last row of the page before.
+   * Answered with [ZoneAnswer.GameLogPage].
+   */
+  data class GameLog(
+    val masterName: String? = null,
+    val item: String? = null,
+    val itemInstanceId: Long? = null,
+    val kind: String? = null,
+    val fromEpochMs: Long? = null,
+    val toEpochMs: Long? = null,
+    val before: Row? = null,
+  ) : ZoneQuery {
+    data class Row(val epochMs: Long, val id: Long)
+  }
 }

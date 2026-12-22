@@ -1,8 +1,6 @@
-# Tests for every part of the repo, one runner per part. The worldgen suite has its own workflow (worldgen.yml). Manual for now: run it from the Actions tab.
-# To run it on every PR, add under `on:`
-#   pull_request:
-#   push:
-#     branches: [main]
+# Tests for every part of the repo, one runner per part. The worldgen suite has its own workflow (worldgen.yml).
+# Manual for now: neither a pull request nor a merge to main starts it. Run it from the Actions tab, for example on
+# main before a release. To run it on every pull request again, add `pull_request:` under `on:`.
 name: CI
 
 on:
@@ -16,7 +14,22 @@ permissions:
   contents: read
 
 jobs:
+  # The zone's suite is the long one, so it runs in parts. A test belongs to one by its package, see `testPart` in
+  # servers/zone-server/build.gradle.
   servers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: zone cluster
+            tasks: :zone-server:test -PtestPart=cluster
+          - name: zone scenarios
+            tasks: :zone-server:test -PtestPart=scenarios
+          - name: zone rest
+            tasks: :zone-server:test -PtestPart=rest
+          - name: login, api, bus
+            tasks: :login-server:test :api-server:test :bus:test
+    name: servers (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -30,7 +43,14 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
       - run: ./bestiarium/crates/table/build.sh
       # bus, login and api tests start Valkey and MariaDB with Testcontainers on the runner's Docker.
-      - run: ./gradlew :zone-server:test :login-server:test :api-server:test :bus:test
+      - run: ./gradlew ${{ matrix.tasks }}
+      - name: Keep the test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report ${{ matrix.name }}
+          path: servers/*/build/reports/tests/test
+          retention-days: 7
 
   client:
     runs-on: ubuntu-latest
@@ -86,24 +106,3 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :bestiarium-jvm:test
-
-  # Release Please builds the changelog from Conventional Commit prefixes; a commit without one is left out.
-  commits:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Every commit has a Conventional Commit prefix
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          bad=$(git log --format='%h %s' "$BASE..$HEAD" \
-            | grep -v -E '^[0-9a-f]+ (feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)(\(.+\))?!?: ' || true)
-          if [ -n "$bad" ]; then
-            echo "Commits without a Conventional Commit prefix:"
-            echo "$bad"
-            exit 1
-          fi

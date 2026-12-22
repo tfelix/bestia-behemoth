@@ -65,7 +65,7 @@ func _pump() -> void:
 		var emblem_hash: String = _queued.pop_front()
 		var request: HTTPRequest = _idle.pop_back()
 		request.set_meta("hash", emblem_hash)
-		var url := "%s/v1/web-client/emblems/%s.png" % [SettingsManager.get_instance().api_server_url, emblem_hash]
+		var url := "%s/v1/web-client/emblems/%s.png" % [ConnectionManager.session.api_url(), emblem_hash]
 		var headers := PackedStringArray(["Authorization: Ticket " + ConnectionManager.http_ticket()])
 		if request.request(url, headers) != OK:
 			_idle.append(request)

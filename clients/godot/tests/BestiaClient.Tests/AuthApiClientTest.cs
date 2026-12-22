@@ -43,6 +43,31 @@ namespace BestiaBehemothClient.Tests
       Assert.Null(await api.RefreshAsync("token", CancellationToken.None));
     }
 
+    [Fact]
+    public async Task ALoginNamesTheServersToUse()
+    {
+      using var server = new OneAnswerServer(200,
+        "{\"token\":\"t\",\"refresh_token\":\"r\",\"zone_endpoint\":\"play.example:8090\",\"api_url\":\"https://play.example\"}");
+      using var api = new AuthApiClient(server.Url);
+
+      var tokens = await api.RefreshAsync("token", CancellationToken.None);
+
+      Assert.Equal("play.example:8090", tokens.ZoneEndpoint);
+      Assert.Equal("https://play.example", tokens.ApiUrl);
+    }
+
+    [Fact]
+    public async Task ALoginThatNamesNoServersLeavesThemEmpty()
+    {
+      using var server = new OneAnswerServer(200, "{\"token\":\"t\",\"refresh_token\":\"r\"}");
+      using var api = new AuthApiClient(server.Url);
+
+      var tokens = await api.RefreshAsync("token", CancellationToken.None);
+
+      Assert.Equal("", tokens.ZoneEndpoint);
+      Assert.Equal("", tokens.ApiUrl);
+    }
+
     /// <summary>Answers every request on a free loopback port the same way.</summary>
     private sealed class OneAnswerServer : IDisposable
     {

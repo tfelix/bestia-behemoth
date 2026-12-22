@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A player that drives a bestia on the east node logs out, and later leaves: its master stands on the west node. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderLeaveFromAfarTest {
@@ -35,7 +36,7 @@ class BorderLeaveFromAfarTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     master = player.masterEntityId()
     val west = sessionsOf(world.west)
@@ -49,7 +50,7 @@ class BorderLeaveFromAfarTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

@@ -74,7 +74,10 @@ class Relics(
   }
 
   override fun of(uniqueId: Long): String? {
-    val artifact = artifactByCopy[uniqueId] ?: return null
+    return artifactByCopy[uniqueId]?.let(::nameOf)
+  }
+
+  fun nameOf(artifact: Int): String? {
     val record = chronicle().artifacts.getOrNull(artifact) ?: return null
     return Names.artifact(record.nameSeed, cultureOf(record), record.kind, record.forgedAtNameSeed)
       .replaceFirstChar { it.uppercase() }

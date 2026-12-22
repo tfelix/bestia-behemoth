@@ -12,7 +12,6 @@ import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.HttpTicketService
 import org.awaitility.Awaitility.await
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
@@ -26,6 +25,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** A client connected to the node that owns no ground plays a master on the node that simulates the world. */
+@PlaysOnTwoNodes
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class RelayedPlayTest {
@@ -51,16 +51,11 @@ class RelayedPlayTest {
 
   @BeforeAll
   fun start() {
-    nodes = TwoNodes()
+    nodes = SharedNodes.twoNodes()
 
     val player = nodes.sim.bean<ScenarioDataSetup.TestFixture>().account1
     accountId = player.account.id
     masterId = player.masterIds.first()
-  }
-
-  @AfterAll
-  fun stop() {
-    nodes.close()
   }
 
   private fun connectAndSelect() {

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.TestMethodOrder
 import kotlin.test.Test
 
 /** A leader on the west node invites a player of the east node, who answers there. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderInvitationTest {
@@ -30,9 +31,9 @@ class BorderInvitationTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     leader = PlayerAtTheBorder(world)
-    invited = PlayerAtTheBorder(world, isSecond = true)
+    invited = PlayerAtTheBorder(world)
     leaderMaster = leader.masterEntityId()
     invitedMaster = invited.masterEntityId()
 
@@ -45,7 +46,7 @@ class BorderInvitationTest {
   @AfterAll
   fun stop() {
     runCatching { world.west.bean<PartyService>().leaveParty(leader.accountId) }
-    world.close()
+    world.giveBack()
   }
 
   @Test
@@ -53,7 +54,7 @@ class BorderInvitationTest {
   fun `the invitation is accepted on the other node and both masters are in the party`() {
     val west = world.west.bean<PartyService>()
     west.createParty(leader.accountId, "invited across")
-    val invitation = west.invitePlayerToParty(leader.accountId, "player2").invitation
+    val invitation = west.invitePlayerToParty(leader.accountId, invited.masterName).invitation
 
     partyId = world.east.bean<PartyService>().acceptInvitation(invited.accountId, invitation.invitationId)
 

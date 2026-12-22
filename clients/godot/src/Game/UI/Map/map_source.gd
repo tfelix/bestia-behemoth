@@ -138,7 +138,7 @@ const _CACHE_ROOT := "user://mapcache/"
 
 ## The last [code]/meta[/code] that answered, so a session that cannot reach the api-server can still find its
 ## world's directory and draw what is in it.
-const _META_FILE := _CACHE_ROOT + "meta.json"
+const _META_FILE := "meta.json"
 
 ## How many of the pool's connections [method prefetch] and the fill may hold at once. The rest stay free so a
 ## view that starts drawing is never queued behind tiles nobody has looked at yet.
@@ -599,7 +599,7 @@ func _accept_meta(result: int, code: int, body: PackedByteArray) -> bool:
 	_offline = false
 	_use_meta(json.data)
 
-	var file := FileAccess.open(_META_FILE, FileAccess.WRITE)
+	var file := FileAccess.open(_cache_root() + _META_FILE, FileAccess.WRITE)
 	if file != null:
 		file.store_buffer(body)
 		file.close()
@@ -612,10 +612,11 @@ func _accept_meta(result: int, code: int, body: PackedByteArray) -> bool:
 ## Draws from the [code]/meta[/code] kept by the last session that reached the api-server, if there is one and
 ## nothing better has arrived. Only the disk cache is read while it stands - see [member _offline].
 func _use_stored_meta() -> void:
-	if not meta.is_empty() or not FileAccess.file_exists(_META_FILE):
+	var path := _cache_root() + _META_FILE
+	if not meta.is_empty() or not FileAccess.file_exists(path):
 		return
 
-	var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string(_META_FILE))
+	var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(stored) != TYPE_DICTIONARY:
 		return
 
@@ -1084,6 +1085,11 @@ func _release(key: String, request: HTTPRequest) -> void:
 	_pump()
 
 
+## Per login server: two of them can run a world of the same version, and [constant _META_FILE] names only one world.
+func _cache_root() -> String:
+	return _CACHE_ROOT + LoginServer.cache_key() + "/"
+
+
 ## Points this at a world, and reads what a previous session left behind for it.
 ##
 ## Persisting is safe in a way the terrain cache is not, which is worth being precise about:
@@ -1094,7 +1100,7 @@ func _use_version(version: String) -> void:
 	if version.is_empty():
 		return
 
-	var dir := _CACHE_ROOT + version + "/"
+	var dir := _cache_root() + version + "/"
 	if dir == _cache_dir:
 		return
 
@@ -1226,7 +1232,7 @@ func _write_through(key: String, png: PackedByteArray, dir_path: String) -> Stri
 ## The selected master's map on the api-server. The master is in the path, as for the web client, and the
 ## api-server checks it is the ticket's account's.
 func _map_base() -> String:
-	return "%s/v1/web-client/masters/%d/map" % [SettingsManager.get_instance().api_server_url, _master_id()]
+	return "%s/v1/web-client/masters/%d/map" % [ConnectionManager.session.api_url(), _master_id()]
 
 
 ## The selected master's id, or -1 before one is selected.

@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The east node knows where a player of the west node stands near its ground, and acts on it. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderAnchorsTest {
@@ -26,13 +27,13 @@ class BorderAnchorsTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

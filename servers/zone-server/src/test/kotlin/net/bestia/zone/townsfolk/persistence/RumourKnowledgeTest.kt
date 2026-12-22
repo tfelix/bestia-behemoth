@@ -100,33 +100,10 @@ class RumourKnowledgeTest {
         fresh > spent,
         "news should thin out as it ages: $fresh households when fresh, $spent when spent"
       )
-      assertTrue(spent >= 1, "somebody saw it happen, so spent news must still have a holder")
+      assertEquals(1, spent, "spent news should be down to whoever saw it")
     }
 
     assertTrue(checked > 0, "no town on seed $SEED was big enough to check")
-  }
-
-  /**
-   * The tier a player is meant to notice: news nearly out of its life is down to one household.
-   *
-   * That is the same "somebody saw it happen" the bottom of the chronicle table produces, and getting it
-   * for free from the decay is the reason a rumour goes through the same assignment at all.
-   */
-  @Test
-  fun `news at the end of its life is down to a single household`() {
-    val world = GeneratedWorlds.of(SEED)
-
-    var checked = 0
-    forEachInhabitedTown(world) { settlement, summary ->
-      if (summary.householdCount < MEANINGFUL_TOWN || checked >= TOWNS) return@forEachInhabitedTown
-      checked++
-
-      val holders = holdersOf(world, settlement, summary, rumour(id = 3).toKnowledge(NEARLY_OVER, PRESENT_YEAR, 1))
-
-      assertEquals(1, holders, "spent news should be down to whoever saw it")
-    }
-
-    assertTrue(checked > 0)
   }
 
   @Test

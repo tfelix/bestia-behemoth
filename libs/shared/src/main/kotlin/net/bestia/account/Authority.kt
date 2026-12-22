@@ -70,6 +70,9 @@ enum class Authority {
   /** Reading the bug reports players sent, and shadow-banning a sender whose reports are abuse. */
   BUG_REPORTS,
 
+  /** Searching the game log and reading the numbers of the running world. */
+  GAME_LOG,
+
   /** Moving ground between the zone nodes of a cluster. */
   CLUSTER
 }

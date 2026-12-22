@@ -6,6 +6,8 @@ export const GM_REPORTS = '/v1/web-client/gm/bug-reports';
 
 export const gmAccess = () => getJson<GmAccess>('/v1/web-client/gm/access');
 
+export const isAnyGm = (access: GmAccess) => access.kick || access.ban || access.bugReports || access.gameLog;
+
 export const bugReports = (page: number) => getJson<BugReportPage>(`${GM_REPORTS}?page=${page}`);
 
 export const bugReport = (id: number) => getJson<BugReportDetail>(`${GM_REPORTS}/${id}`);

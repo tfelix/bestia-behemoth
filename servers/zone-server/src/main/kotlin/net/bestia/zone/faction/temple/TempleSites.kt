@@ -1,5 +1,8 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.cluster.CellLoader
 import net.bestia.zone.geometry.CellSet
@@ -70,6 +73,7 @@ class TempleSites(
   private val config: FactionConfig,
   private val ownedCells: OwnedCells,
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : CellLoader, CellStore {
 
   /** A Cornerstone just went down at [siteId]: the site is its builder's Order's from now on. */
@@ -127,6 +131,8 @@ class TempleSites(
     temples.put(standing)
     raise(world, standing)
     deeds.credit(FactionDeed.TEMPLE_BUILT, temple.provinceIndex, temple.faction)
+    val built = if (standing.citadel) GameEventKind.CITADEL_BUILT else GameEventKind.TEMPLE_BUILT
+    gameLog.record(GameEvent(built, null, subject = standing.faction.name, at = standing.at))
     tellTownsfolk(standing)
     if (standing.citadel) {
       skillListsOfOrder(world, standing)

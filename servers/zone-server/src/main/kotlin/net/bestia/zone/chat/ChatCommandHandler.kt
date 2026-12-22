@@ -2,6 +2,9 @@ package net.bestia.zone.chat
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -12,7 +15,8 @@ import net.bestia.zone.util.inClassNameOrder
 class ChatCommandHandler(
   foundCommands: List<ChatCommand>,
   private val connectionInfoService: ConnectionInfoService,
-  private val outMessageProcessor: OutMessageProcessor
+  private val outMessageProcessor: OutMessageProcessor,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   private val commands = foundCommands.inClassNameOrder()
@@ -31,6 +35,11 @@ class ChatCommandHandler(
         try {
           if (cmd.tryExecute(playerId, cmdText, playerAuthorities)) {
             LOG.trace { "Chat command executed: ${cmd.javaClass.simpleName} for player $playerId with '$cmdText'" }
+            if (cmd.requiredAuthority != null) {
+              gameLog.record(
+                GameEvent(GameEventKind.GM_COMMAND, connectionInfoService.activeMasterIdOf(playerId), detail = cmdText)
+              )
+            }
             return
           }
         } catch (e: Exception) {

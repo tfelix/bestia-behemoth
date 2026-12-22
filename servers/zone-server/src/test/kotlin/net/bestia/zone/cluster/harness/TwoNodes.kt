@@ -5,21 +5,28 @@ package net.bestia.zone.cluster.harness
  *
  * [sim] starts first, on an empty database: it creates the schema, the world and the scenario data, and it
  * simulates the whole world. [gateway] joins the database as it is and owns no ground.
+ *
+ * Test classes share a pair through [SharedNodes.twoNodes]; one that needs its own properties makes and closes one.
  */
-class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
+class TwoNodes(private val gatewayProperties: List<String> = emptyList()) : AutoCloseable {
 
   private val cluster = TestCluster("two-nodes")
 
   var sim: ZoneNode = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=create")
     private set
 
-  val gateway: ZoneNode = start(
-    GATEWAY_NODE_ID,
-    "spring.jpa.hibernate.ddl-auto=none",
-    "zone.cluster.simulates-world=false",
-    "test.scenario-data=false",
-    *gatewayProperties.toTypedArray(),
-  )
+  var gateway: ZoneNode = startGateway()
+    private set
+
+  private fun startGateway(): ZoneNode {
+    return start(
+      GATEWAY_NODE_ID,
+      "spring.jpa.hibernate.ddl-auto=none",
+      "zone.cluster.simulates-world=false",
+      "test.scenario-data=false",
+      *gatewayProperties.toTypedArray(),
+    )
+  }
 
   private fun start(nodeId: Int, vararg properties: String): ZoneNode {
     return cluster.start(nodeId, *properties)
@@ -29,6 +36,12 @@ class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
   fun restartSim() {
     sim.close()
     sim = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=none", "test.scenario-data=false")
+  }
+
+  /** Readies the nodes for the next test class: one the last class stopped runs again. */
+  fun ready() {
+    if (!sim.isRunning) restartSim()
+    if (!gateway.isRunning) gateway = startGateway()
   }
 
   /** The gateway first: the node that simulates saves the world on its way out. */

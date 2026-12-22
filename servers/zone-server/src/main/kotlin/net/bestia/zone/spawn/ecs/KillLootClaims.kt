@@ -35,6 +35,8 @@ class KillLootClaims(
   /** [leadAccount] dealt the most damage on the side that won the loot. */
   class KillLoot(
     val leadAccount: AccountId,
+    /** The master that account plays, while it plays one. */
+    val leadMasterId: Long? = null,
     private val claimsPerDrop: () -> List<LootClaim>,
   ) {
     fun claimsForNextDrop(): List<LootClaim> {
@@ -62,14 +64,14 @@ class KillLootClaims(
 
     val party = winner.party
     if (party?.lootShare != PartyLootShare.TAKE_TURNS) {
-      return KillLoot(lead) { listOf(sideClaim) }
+      return KillLoot(lead, sessions.activeMasterIdOf(lead)) { listOf(sideClaim) }
     }
 
     val takers = party.members
       .filter { nearby.masterNear(world, it, killedAt) != null }
       .mapTo(hashSetOf(lead)) { it.accountId }
 
-    return KillLoot(lead) {
+    return KillLoot(lead, sessions.activeMasterIdOf(lead)) {
       val turn = LootClaim(setOf(turns.next(party.partyId, takers)), partyRules.takeTurnsClaimSeconds)
       listOf(turn, sideClaim)
     }

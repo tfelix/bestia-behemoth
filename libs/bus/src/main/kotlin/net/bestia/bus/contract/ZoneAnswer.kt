@@ -658,6 +658,65 @@ sealed interface ZoneAnswer {
     val ascendant: List<String>,
   ) : ZoneAnswer
 
+  /** A day of the world's own calendar. All a recap says of when something happened. */
+  data class GameDay(val year: Int, val month: Int, val day: Int)
+
+  /**
+   * One thing told of a world. [kind] is a `RecapRecord`, a `Highlight` or one of the few kinds `WorldRecap` adds, and
+   * says what [amount] counts. A holder with an empty name is a master or guild that is gone.
+   *
+   * @property subject an item's or species' identifier, a skill id, or a name in capitals such as `BLACKSMITH`
+   * @property name what the thing itself is called, such as a town
+   * @property place counted from 1 where several compete, or where all of a kind are told of; 0 for a master's own number
+   */
+  data class Fact(
+    val kind: String,
+    val holders: List<String>,
+    val subject: String? = null,
+    val name: String? = null,
+    val amount: Long? = null,
+    val day: GameDay? = null,
+    val place: Int = 1,
+  )
+
+  /** [worldName] is null, and the rest empty, until a world has ended. [own] is what the asking master did in it. */
+  data class Recap(
+    val worldName: String?,
+    val lastDay: GameDay?,
+    val saved: Boolean,
+    val masterName: String,
+    val world: List<Fact>,
+    val own: List<Fact>,
+  ) : ZoneAnswer
+
+  data class WorldRecords(val worldName: String, val today: GameDay, val facts: List<Fact>) : ZoneAnswer
+
+  data class GameLogPage(val rows: List<Row>, val hasMore: Boolean) : ZoneAnswer {
+    /**
+     * @property kind a `GameEventKind`
+     * @property accountId of the master, for a GM who has to act on it
+     * @property subject a species' identifier where the kind has one, else as it was logged
+     * @property x in voxels, as the game's own GM commands take them
+     */
+    data class Row(
+      val id: Long,
+      val epochMs: Long,
+      val kind: String,
+      val masterName: String?,
+      val accountId: Long?,
+      val otherMasterName: String?,
+      val subject: String?,
+      val item: String?,
+      val itemInstanceId: Long?,
+      val amount: Long,
+      val cause: String?,
+      val detail: String?,
+      val x: Long?,
+      val y: Long?,
+      val z: Long?,
+    )
+  }
+
   /** [lastWeek] is null before the Order's first scored week. */
   data class CovenantBar(val order: String, val score: Long, val quota: Long, val lastWeek: String?, val advantagePoints: Int)
 }
