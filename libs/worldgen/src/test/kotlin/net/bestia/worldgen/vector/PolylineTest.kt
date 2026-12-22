@@ -1,6 +1,7 @@
 package net.bestia.worldgen.vector
 
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -46,6 +47,23 @@ class PolylineTest {
     assertEquals(7.0, proj.distance, 1e-9)
     assertEquals(Vec2d(30.0, 0.0), proj.point)
     assertTrue(!proj.beyondEnd)
+  }
+
+  @Test
+  fun `a long winding line projects as its segments one by one do`() {
+    val river = Polyline((0..400).map { i -> Vec2d(i * 25.0, 300.0 * sin(i / 9.0) + 40.0 * sin(i / 2.0)) })
+    val alone = (0 until river.segmentCount).map { Polyline(listOf(river.points[it], river.points[it + 1])) }
+
+    for (i in 0 until 2_000) {
+      // Near the line, far from it and past its ends.
+      val at = Vec2d(-1_500.0 + (i * 7_919 % 13_000), -2_500.0 + (i * 104_729 % 5_000))
+      val nearest = alone.indices.minBy { alone[it].project(at).distance }
+
+      val proj = river.project(at)
+      assertEquals(nearest, proj.segment, "at $at")
+      assertEquals(alone[nearest].project(at).distance, proj.distance)
+      assertEquals(alone[nearest].project(at).point, proj.point)
+    }
   }
 
   @Test

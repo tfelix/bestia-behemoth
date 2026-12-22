@@ -153,7 +153,9 @@ class WorldParamsTest {
     // Only the world tier moved when oxbows came to sit on level ground: `PondParams`.
     // Only the world tier moved when rivers got tributaries and winding valleys: `HydrologyParams` and
     // `ErosionParams`.
-    assertEquals(7_243_311_537_308_094_424L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when a bridge began to lie along its road: `SettlementParams.bridgeDiagonal`.
+    // Only the world tier moved when lighthouses came to the real shore: `HistoryParams.lighthouseRange`.
+    assertEquals(4_513_530_249_434_047_760L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and
@@ -186,7 +188,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 45, when a lot could take a house with an L or a T for a plan.
     // Moved with `ChunkMaterializer.VERSION` 46, when landmarks took plots that hold them and houses every size.
     // Moved with `ChunkMaterializer.VERSION` 47, when the chunks began filling oxbows.
-    assertEquals(5_220_127_399_798_915_128L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 48, when lakes reached their real shore and tombs moved out of town.
+    assertEquals(4_064_278_825_439_088_921L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)

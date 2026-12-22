@@ -1016,7 +1016,10 @@ class ChunkMaterializer(
     // 21: a Shrine of Atonement stands on its platform (`TownStructures.atonementShrineColumn`).
     // 22: woods are bounded at 700 m and thin out inside without clearings (`VegetationScatter.patchAt`), so
     // every forest chunk plants different trees.
-    const val VERSION = 47
+    // 48: a lake reaches its real shore (`SurfaceSampler.standingWaterAt`) and no longer ends in a sheer wall of
+    // water along the kilometre cells, so every column near a lake may fill differently.
+    // Tombs and the like also stand out of the water and outside the town, and no house stands on a monument.
+    const val VERSION = 48
 
     /**
      * Margin added to a chunk's bounds when querying features, in metres.

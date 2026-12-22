@@ -55,6 +55,9 @@ class Polyline(points: List<Vec2d>) {
   val length: Double
   val bbox: Aabb
 
+  /** A box round every [BOX_SEGMENTS] segments, for [project] to pass over the far ones. Null for a short line. */
+  private val boxes: Array<Aabb>?
+
   init {
     val cleaned = ArrayList<Vec2d>(points.size)
     for (p in points) {
@@ -71,6 +74,14 @@ class Polyline(points: List<Vec2d>) {
     }
     this.length = cumulative[cleaned.size - 1]
     this.bbox = Aabb.around(cleaned)
+    this.boxes = if (cleaned.size - 1 > MIN_BOXED_SEGMENTS) {
+      Array((cleaned.size - 2) / BOX_SEGMENTS + 1) { box ->
+        val from = box * BOX_SEGMENTS
+        Aabb.around(cleaned.subList(from, min(from + BOX_SEGMENTS, cleaned.size - 1) + 1))
+      }
+    } else {
+      null
+    }
   }
 
   val vertexCount get() = points.size
@@ -109,15 +120,23 @@ class Polyline(points: List<Vec2d>) {
    * Projects [p] onto the line and returns the closest point.
    *
    * Segments are scanned in index order and ties are broken towards the lower index (the
-   * comparison is strict), so the result never depends on iteration or thread order.
+   * comparison is strict), so the result never depends on iteration or thread order. Segments whose box lies
+   * farther away than a point already found are passed over, which changes the cost and never the answer.
    */
   fun project(p: Vec2d): Projection {
     var bestDistSq = Double.POSITIVE_INFINITY
     var bestSegment = 0
     var bestT = 0.0
     var bestPoint = points[0]
+    val bound = boundFor(p)
 
-    for (i in 0 until segmentCount) {
+    var i = 0
+    while (i < segmentCount) {
+      if (boxes != null && i % BOX_SEGMENTS == 0 && distanceSquared(boxes[i / BOX_SEGMENTS], p) > bound) {
+        i += BOX_SEGMENTS
+        continue
+      }
+
       val a = points[i]
       val b = points[i + 1]
       val abx = b.x - a.x
@@ -139,6 +158,7 @@ class Polyline(points: List<Vec2d>) {
         bestT = t
         bestPoint = Vec2d(qx, qy)
       }
+      i++
     }
 
     val a = points[bestSegment]
@@ -159,6 +179,37 @@ class Polyline(points: List<Vec2d>) {
       segment = bestSegment,
       beyondEnd = beyondEnd
     )
+  }
+
+  /**
+   * A squared distance the line is certainly within: that of the nearest vertex in the box nearest to [p], with
+   * room for rounding.
+   */
+  private fun boundFor(p: Vec2d): Double {
+    val boxes = boxes ?: return Double.POSITIVE_INFINITY
+
+    var nearest = 0
+    var nearestDistSq = Double.POSITIVE_INFINITY
+    for (box in boxes.indices) {
+      val distSq = distanceSquared(boxes[box], p)
+      if (distSq < nearestDistSq) {
+        nearestDistSq = distSq
+        nearest = box
+      }
+    }
+
+    var bound = Double.POSITIVE_INFINITY
+    val from = nearest * BOX_SEGMENTS
+    for (i in from..min(from + BOX_SEGMENTS, segmentCount)) {
+      bound = min(bound, points[i].distanceSquaredTo(p))
+    }
+    return bound * (1.0 + BOUND_SLACK) + BOUND_SLACK
+  }
+
+  private fun distanceSquared(box: Aabb, p: Vec2d): Double {
+    val dx = max(0.0, max(box.minX - p.x, p.x - box.maxX))
+    val dy = max(0.0, max(box.minY - p.y, p.y - box.maxY))
+    return dx * dx + dy * dy
   }
 
   /** The position at arc length [s], clamped to the ends of the line. */
@@ -320,6 +371,13 @@ class Polyline(points: List<Vec2d>) {
   override fun toString() = "Polyline[vertices=${points.size}, length=${"%.1f".format(Locale.ROOT, length)}m]"
 
   companion object {
+    private const val BOX_SEGMENTS = 8
+
+    /** Up to this many segments a plain scan is cheaper than asking the boxes first. */
+    private const val MIN_BOXED_SEGMENTS = 24
+
+    private const val BOUND_SLACK = 1e-9
+
     internal fun catmullRom(p0: Double, p1: Double, p2: Double, p3: Double, t: Double): Double {
       val t2 = t * t
       val t3 = t2 * t

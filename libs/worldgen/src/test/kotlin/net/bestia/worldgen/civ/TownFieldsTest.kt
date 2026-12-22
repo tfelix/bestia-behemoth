@@ -88,6 +88,7 @@ class TownFieldsTest {
       streets = emptyList(),
       lanes = emptyList(),
       roads = roads,
+      sites = emptyList(),
       dry = dry,
       canopy = canopy,
       settlement = 3,

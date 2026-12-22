@@ -1,13 +1,17 @@
 package net.bestia.worldgen.civ
 
+import kotlin.math.floor
+import kotlin.math.hypot
 import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.bio.BiomeStage
 import net.bestia.worldgen.climate.ClimateStage
 import net.bestia.worldgen.core.BaseHeightField
 import net.bestia.worldgen.core.CellRegion
 import net.bestia.worldgen.core.FeatureIds
+import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.GenContext
 import net.bestia.worldgen.core.GenRng
+import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.Params
 import net.bestia.worldgen.core.ParamsDigest
@@ -43,6 +47,7 @@ import net.bestia.worldgen.vector.RadialProfiles
 import net.bestia.worldgen.vector.StationTable
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
+import net.bestia.worldgen.voxel.SurfaceSampler
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -91,6 +96,9 @@ data class SettlementParams(
 
   /** Widest river a road will bridge. Anything wider needs a ferry, which is not a vector feature. */
   val maxBridgeSpan: Double = 260.0,
+
+  /** How near the diagonal a river runs before its road decides which way the deck lies: see `BridgeLine.acrossFor`. */
+  val bridgeDiagonal: Double = 0.5,
 
   /**
    * Grade a road holds to before the router starts paying to avoid it.
@@ -168,6 +176,7 @@ data class SettlementParams(
     require(maxFill >= 0.0) { "maxFill must not be negative, was $maxFill" }
     require(riverFreeboard >= 0.0) { "riverFreeboard must not be negative, was $riverFreeboard" }
     require(maxBridgeSpan >= 0.0) { "maxBridgeSpan must not be negative, was $maxBridgeSpan" }
+    require(bridgeDiagonal in 0.0..1.0) { "bridgeDiagonal must be a share, was $bridgeDiagonal" }
     require(roadRulingGrade > 0.0) { "roadRulingGrade must be positive, was $roadRulingGrade" }
     require(roadGradePenalty >= 0.0) { "roadGradePenalty must not be negative, was $roadGradePenalty" }
     require(roadMaxGradeFactor >= 1.0) { "roadMaxGradeFactor must be at least 1, was $roadMaxGradeFactor" }
@@ -198,6 +207,7 @@ data class SettlementParams(
     maxFill = source.double("maxFill", maxFill),
     riverFreeboard = source.double("riverFreeboard", riverFreeboard),
     maxBridgeSpan = source.double("maxBridgeSpan", maxBridgeSpan),
+    bridgeDiagonal = source.double("bridgeDiagonal", bridgeDiagonal),
     roadRulingGrade = source.double("roadRulingGrade", roadRulingGrade),
     roadGradePenalty = source.double("roadGradePenalty", roadGradePenalty),
     roadMaxGradeFactor = source.double("roadMaxGradeFactor", roadMaxGradeFactor),
@@ -218,6 +228,7 @@ data class SettlementParams(
     .put("maxFill", maxFill)
     .put("riverFreeboard", riverFreeboard)
     .put("maxBridgeSpan", maxBridgeSpan)
+    .put("bridgeDiagonal", bridgeDiagonal)
     .put("roadRulingGrade", roadRulingGrade)
     .put("roadGradePenalty", roadGradePenalty)
     .put("roadMaxGradeFactor", roadMaxGradeFactor)
@@ -299,6 +310,8 @@ class SettlementStage(
     val rivers = ctx.features.query(region.toWorld())
       .filterIsInstance<PolylineFeature>()
       .filter { it.kind == FeatureKind.RIVER_CHANNEL }
+    val lakeId = ctx.layers.int(LayerId.LAKE_ID)
+    val waterLevel = ctx.layers.float(LayerId.WATER_LEVEL)
 
     val foundingCause = IntArray(region.width * region.height)
     val siteScore = Timings.measure("settle.scoreSites") {
@@ -316,7 +329,7 @@ class SettlementStage(
 
     for (site in sites) {
       features.add(settlementMarker(nextId(), site))
-      features.add(gradingFor(nextId(), site, rivers))
+      features.add(gradingFor(nextId(), site, rivers, lakeId, waterLevel))
     }
 
     val ground = groundOf(ctx)
@@ -584,11 +597,15 @@ class SettlementStage(
    * materialised as a slab standing above the town. The cut floor is the highest water any river carries
    * inside the disc, plus [SettlementParams.riverFreeboard]: one number per disc rather than a local one, which
    * keeps the terrace continuous, and the price - a town below its river is levelled at bank height instead -
-   * is the honest one.
+   * is the honest one. A lake counts like a river, for a site on its shore can lie just below its surface.
    */
-  private fun gradingFor(id: FeatureId, site: Site, rivers: List<PolylineFeature>): PointFeature {
+  private fun gradingFor(
+    id: FeatureId, site: Site, rivers: List<PolylineFeature>, lakeId: IntLayer, waterLevel: FloatLayer
+  ): PointFeature {
     val radius = site.tier.footprintRadius
-    val water = highestRiverWater(site.position, radius, rivers)
+    val water = listOf(
+      highestRiverWater(site.position, radius, rivers), highestLakeWater(site.position, radius, lakeId, waterLevel)
+    ).filterNot { it.isNaN() }.maxOrNull()
     return PointFeature(
       id = id,
       kind = FeatureKind.SETTLEMENT_GRADING,
@@ -596,7 +613,7 @@ class SettlementStage(
       radius = radius,
       profile = RadialProfiles.terrace(
         site.elevation, params.maxCut, params.maxFill,
-        cutFloor = if (water.isNaN()) Double.NEGATIVE_INFINITY else water + params.riverFreeboard
+        cutFloor = if (water == null) Double.NEGATIVE_INFINITY else water + params.riverFreeboard
       ),
       edgeFraction = 0.6,
       blend = BlendMode.REPLACE
@@ -630,6 +647,26 @@ class SettlementStage(
         if (at.distanceTo(center) > radius + stations.valueAt(width, station)) continue
         val surface = stations.valueAt(water, station)
         if (highest.isNaN() || surface > highest) highest = surface
+      }
+    }
+    return highest
+  }
+
+  /** The highest lake whose water may reach inside a disc, or NaN where none does. See [SurfaceSampler.lakeLevelAt]. */
+  private fun highestLakeWater(center: Vec2d, radius: Double, lakeId: IntLayer, waterLevel: FloatLayer): Double {
+    val metres = lakeId.region.resolution.metresPerCell
+    val reach = radius + metres
+    var highest = Double.NaN
+
+    for (y in floor((center.y - reach) / metres).toInt()..floor((center.y + reach) / metres).toInt()) {
+      for (x in floor((center.x - reach) / metres).toInt()..floor((center.x + reach) / metres).toInt()) {
+        if (!lakeId.region.contains(x, y) || lakeId[x, y] == 0) continue
+
+        // The water reaches a cell's length from the middle of a lake cell, along either axis.
+        val offX = max(0.0, abs((x + 0.5) * metres - center.x) - metres)
+        val offY = max(0.0, abs((y + 0.5) * metres - center.y) - metres)
+        val level = waterLevel[x, y].toDouble()
+        if (hypot(offX, offY) <= radius && (highest.isNaN() || level > highest)) highest = level
       }
     }
     return highest
@@ -740,7 +777,7 @@ class SettlementStage(
     val onTheWay = HashSet<Int>()
     // The line each trunk finally took, so a spur can end *on* one: the cells above are only where to aim.
     val trunks = ArrayList<Polyline>()
-    val wet = wetness(region, submerged, ground, ctx.config.seaLevel)
+    val wet = wetness(ctx, region, submerged, ground)
 
     val overland = routes.filter { (pair, route) -> pair !in lanes && route.length >= 3 }.entries.toList()
 
@@ -896,19 +933,22 @@ class SettlementStage(
   /**
    * Whether a point is no place for a road: below the sea, or in a cell the routing already called submerged.
    *
-   * The cell test catches lakes, whose surface is above sea level; the height test catches the coast at a finer
-   * grain than a kilometre cell can.
+   * The cell test catches the middle of a lake; the height test catches the shore of a lake and of the sea at a
+   * finer grain than a kilometre cell can.
    */
   private fun wetness(
+    ctx: GenContext,
     region: CellRegion,
     submerged: BooleanArray,
-    ground: BaseHeightField,
-    seaLevel: Double
+    ground: BaseHeightField
   ): (Vec2d) -> Boolean {
     val metres = region.resolution.metresPerCell
+    val lakeId = ctx.layers.int(LayerId.LAKE_ID)
+    val waterLevel = ctx.layers.float(LayerId.WATER_LEVEL)
     return { p ->
       val cell = cellOf(region, p, metres)
-      (cell != null && submerged[cell]) || sampleElevation(ground, p) < seaLevel + DRY_MARGIN
+      val standing = SurfaceSampler.standingWaterAt(lakeId, waterLevel, ctx.config.seaLevel, p.x, p.y)
+      (cell != null && submerged[cell]) || sampleElevation(ground, p) < standing + DRY_MARGIN
     }
   }
 
@@ -1493,7 +1533,7 @@ class SettlementStage(
       if (!crossing.bridgeable) continue
 
       val at = crossing.roadArcLength
-      val bearing = BridgeLine.across(crossing.downstream, road.tangentAt(at))
+      val bearing = BridgeLine.acrossFor(crossing.downstream, road.tangentAt(at), params.bridgeDiagonal)
       val halfDeck = halfGapAlong(bearing, crossing.downstream, crossing.channelWidth) + BRIDGE_RAMP
       val others = crossings.filter { it !== crossing }
 
@@ -1684,7 +1724,7 @@ class SettlementStage(
   ): PointMarker {
     // Along the grid whatever the road does: the road was bent onto this line where there was room, and where
     // there was none the deck still has to be one a player could have built.
-    val bearing = BridgeLine.across(crossing.downstream, road.tangentAt(crossing.roadArcLength))
+    val bearing = BridgeLine.acrossFor(crossing.downstream, road.tangentAt(crossing.roadArcLength), params.bridgeDiagonal)
     val alongDeck = halfGapAlong(bearing, crossing.downstream, crossing.channelWidth)
     val halfSpan = max(alongDeck, crossing.halfGap) + BRIDGE_RAMP
     val deck = sampleElevation(ground, crossing.point) + BRIDGE_CLEARANCE

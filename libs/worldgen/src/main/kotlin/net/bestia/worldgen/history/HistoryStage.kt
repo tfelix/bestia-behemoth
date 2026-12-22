@@ -25,6 +25,7 @@ import net.bestia.worldgen.core.StageOutput
 import net.bestia.worldgen.core.StageResult
 import net.bestia.worldgen.core.StageScale
 import net.bestia.worldgen.core.WorldBoss
+import net.bestia.worldgen.fields.SeaDistance
 import net.bestia.worldgen.geo.ErosionStage
 import net.bestia.worldgen.geo.TectonicsStage
 import net.bestia.worldgen.geo.VolcanismStage
@@ -141,7 +142,7 @@ class HistoryStage(
     val sediment = ctx.layers.float(LayerId.SEDIMENT)
     val discharge = ctx.layers.float(LayerId.DISCHARGE)
     val elevation = ctx.layers.float(LayerId.ELEVATION)
-    val distanceToOcean = ctx.layers.float(LayerId.DISTANCE_TO_OCEAN)
+    val toSea = SeaDistance.of(ctx.layers.float(LayerId.WATER_LEVEL), ctx.layers.int(LayerId.LAKE_ID))
     val resourceValue = ctx.layers.float(LayerId.RESOURCE_VALUE)
 
     // A plain point sample of the layer, not `manaField`'s neighbourhood maximum. That machinery exists because
@@ -177,7 +178,7 @@ class HistoryStage(
                 (discharge.sampleBilinear(x, y) / FLOOD_DISCHARGE).coerceIn(0.0, 1.0) *
                 (1.0 - (above / FLOOD_RELIEF).coerceIn(0.0, 1.0))
             ),
-        coastal = distanceToOcean.sampleBilinear(x, y) < COASTAL_RANGE,
+        coastal = toSea.sampleBilinear(x, y) < COASTAL_RANGE,
         resourceValue = resourceValue.sampleBilinear(x, y).coerceIn(0.0, 1.0),
         mana = mana(marker.position)
       )

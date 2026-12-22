@@ -6,12 +6,14 @@ import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.GenContext
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.Faction
+import net.bestia.worldgen.fields.SeaDistance
 import net.bestia.worldgen.resource.DepositChannels
 import net.bestia.worldgen.karst.CaveChannels
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.MarkerFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Vec2d
+import net.bestia.worldgen.voxel.SurfaceSampler
 import kotlin.math.max
 import kotlin.math.min
 
@@ -106,7 +108,10 @@ class SpecialSiteCandidates(
   val remote: List<SiteCandidate> = emptyList(),
 
   /** Deep open sea, best farthest from every settlement site: where a sea-going world boss withdraws to. */
-  val deeps: List<SiteCandidate> = emptyList()
+  val deeps: List<SiteCandidate> = emptyList(),
+
+  /** Metres the ground stands above the sea or lake there, for a site put beside a town rather than on this list. */
+  val freeboardAt: (Vec2d) -> Double = { Double.POSITIVE_INFINITY }
 ) {
 
   companion object {
@@ -128,15 +133,15 @@ class SpecialSiteCandidates(
     ): SpecialSiteCandidates {
       val elevation = ctx.layers.float(LayerId.ELEVATION)
       val habitability = ctx.layers.float(LayerId.HABITABILITY)
-      val distanceToOcean = ctx.layers.float(LayerId.DISTANCE_TO_OCEAN)
       val waterLevel = ctx.layers.float(LayerId.WATER_LEVEL)
+      val lakeId = ctx.layers.int(LayerId.LAKE_ID)
       val seaLevel = ctx.config.seaLevel
 
       return SpecialSiteCandidates(
         mines = mines(ctx, region, facts, params, elevation, seaLevel),
         monasteries = monasteries(region, facts, params, elevation, habitability, waterLevel, seaLevel),
         forts = forts(region, facts, params, elevation, waterLevel, seaLevel),
-        lighthouses = lighthouses(region, facts, params, elevation, distanceToOcean, seaLevel),
+        lighthouses = lighthouses(region, facts, params, elevation, SeaDistance.of(waterLevel, lakeId), seaLevel),
         caves = caves(ctx, region),
         wounds = wounds(ctx, region, facts, params, elevation, waterLevel, seaLevel),
         // Skipped entirely when the Orders play no part, which is three sweeps of the elevation grid saved on
@@ -149,7 +154,11 @@ class SpecialSiteCandidates(
         },
         wastes = wastes(ctx, region, facts, params, elevation, waterLevel, seaLevel),
         remote = remote(region, facts, params, elevation, waterLevel, seaLevel),
-        deeps = deeps(region, facts, params, elevation, seaLevel)
+        deeps = deeps(region, facts, params, elevation, seaLevel),
+        freeboardAt = { at ->
+          elevation.sampleBilinear(at.x, at.y) -
+              SurfaceSampler.standingWaterAt(lakeId, waterLevel, seaLevel, at.x, at.y)
+        }
       )
     }
 
@@ -556,16 +565,15 @@ class SpecialSiteCandidates(
     /**
      * Coastal high ground clear of any settlement: a headland with a light on it.
      *
-     * Uses [SiteFacts.coastal]'s field - [LayerId.DISTANCE_TO_OCEAN] - which had no reader at all before this,
-     * so adding one changes nothing that already worked. The candidate must be *on land and near the sea*, which
-     * is a band rather than a threshold: a cell at zero distance to ocean is the sea.
+     * The candidate must be *on land and near the sea*, which is a band rather than a threshold: a cell at zero
+     * distance to the sea is the sea.
      */
     private fun lighthouses(
       region: CellRegion,
       facts: List<SiteFacts>,
       params: HistoryParams,
       elevation: FloatLayer,
-      distanceToOcean: FloatLayer,
+      distanceToSea: FloatLayer,
       seaLevel: Double
     ): List<SiteCandidate> = scan(region, params) { position ->
       val ground = elevation.sampleBilinear(position.x, position.y)
@@ -573,7 +581,7 @@ class SpecialSiteCandidates(
       // as a fort would move every one of them inland off the headland it exists to stand on.
       if (!isDryGround(elevation, position, seaLevel, params.lighthouseFreeboard)) return@scan null
 
-      val toSea = distanceToOcean.sampleBilinear(position.x, position.y)
+      val toSea = distanceToSea.sampleBilinear(position.x, position.y)
       if (toSea > params.lighthouseRange) return@scan null
 
       // A light inside a town is a lamp. The clearance is what makes it a landmark on the approach.

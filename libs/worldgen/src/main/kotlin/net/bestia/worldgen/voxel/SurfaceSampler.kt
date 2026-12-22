@@ -11,6 +11,7 @@ import net.bestia.worldgen.core.ScopedLayerStore
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.fields.Noise
 import kotlin.math.exp
+import kotlin.math.floor
 
 /**
  * The surface properties a column needs in order to be materialised: biome, soil depth, water level and
@@ -400,10 +401,10 @@ class SurfaceSampler(
   /**
    * Elevation of the standing water surface over this column.
    *
-   * Constant per water body rather than interpolated, and that is the point: a lake's surface is level by
-   * definition, so the shoreline comes out of the *terrain* crossing a flat plane. Interpolating the
-   * water level instead would make the shoreline follow the kilometre grid, and the lake would acquire a
-   * visible staircase edge that no amount of terrain detail could hide.
+   * Constant per water body rather than interpolated, because a lake's surface is level: the shoreline comes out
+   * of the *terrain* crossing a flat plane. The plane reaches one cell past the lake's own cells, whose edge is a
+   * kilometre staircase and would cut the water off as a sheer wall. No further: the priority-flood leaves every cell
+   * beside a lake at the lake's level or above, give or take the detail noise.
    *
    * Sea level is the default everywhere else, which costs nothing: a column whose surface is above it
    * simply never fills.
@@ -417,11 +418,31 @@ class SurfaceSampler(
      * which draws its water by the rule the chunks fill it with.
      */
     fun standingWaterAt(lakeId: IntLayer, waterLevel: FloatLayer, seaLevel: Double, worldX: Double, worldY: Double): Double {
-      val lake = lakeId.sampleNearest(worldX, worldY)
-      if (lake == 0) return seaLevel
+      val lake = lakeLevelAt(lakeId, waterLevel, worldX, worldY)
+      return if (lake.isNaN()) seaLevel else lake
+    }
 
-      val level = waterLevel.sampleBilinear(worldX, worldY)
-      return if (level.isNaN()) seaLevel else level
+    /**
+     * The level of the raster lake whose water may reach this point, or NaN where none can. The point is under
+     * water only if its ground is lower. Never in a cell of the sea, which a lake below sea level may touch by a corner.
+     */
+    fun lakeLevelAt(lakeId: IntLayer, waterLevel: FloatLayer, worldX: Double, worldY: Double): Double {
+      val metres = lakeId.region.resolution.metresPerCell
+      val ownX = floor(worldX / metres).toInt()
+      val ownY = floor(worldY / metres).toInt()
+      val isSea = lakeId[ownX, ownY] == 0 && !waterLevel[ownX, ownY].isNaN()
+      if (isSea) return Double.NaN
+
+      val x0 = floor(worldX / metres - 0.5).toInt()
+      val y0 = floor(worldY / metres - 0.5).toInt()
+
+      // Of the four cells whose centres surround the point. Two lakes never meet in them: basins are eight-connected.
+      for (y in y0..y0 + 1) {
+        for (x in x0..x0 + 1) {
+          if (lakeId[x, y] != 0) return waterLevel[x, y].toDouble()
+        }
+      }
+      return Double.NaN
     }
 
     /**

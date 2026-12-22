@@ -28,6 +28,7 @@ import net.bestia.worldgen.core.StageOutput
 import net.bestia.worldgen.core.StageResult
 import net.bestia.worldgen.core.StageScale
 import net.bestia.worldgen.fields.Grid
+import net.bestia.worldgen.fields.SeaDistance
 import net.bestia.worldgen.geo.ErosionStage
 import net.bestia.worldgen.history.HistoryChannels
 import net.bestia.worldgen.history.HistoryStage
@@ -707,7 +708,7 @@ internal object EconomyReader {
       .filter { it.kind == FeatureKind.ROAD }
       .filterIsInstance<PolylineFeature>()
 
-    val distanceToOcean = ctx.layers.float(LayerId.DISTANCE_TO_OCEAN)
+    val toSea = SeaDistance.of(ctx.layers.float(LayerId.WATER_LEVEL), ctx.layers.int(LayerId.LAKE_ID))
     val params = EconomyParams()
 
     return placed.keys.sorted().mapNotNull { index ->
@@ -729,7 +730,7 @@ internal object EconomyReader {
         wealth = past.attribute(HistoryChannels.WEALTH),
         technology = past.attribute(HistoryChannels.TECHNOLOGY),
         walled = past.attribute(HistoryChannels.WALL_YEAR).toInt() != 0,
-        coastal = distanceToOcean.sampleBilinear(site.position.x, site.position.y) < COASTAL_RANGE,
+        coastal = toSea.sampleBilinear(site.position.x, site.position.y) < COASTAL_RANGE,
         traffic = trafficAt(site.position, roads, params.roadReach)
       )
     }

@@ -2,6 +2,8 @@ package net.bestia.worldgen.civ
 
 import net.bestia.worldgen.vector.Vec2d
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * How a bridge lies, and how a way runs onto it.
@@ -11,11 +13,38 @@ import kotlin.math.abs
  */
 internal object BridgeLine {
 
-  /** The grid axis most square to a river flowing along [downstream], pointing the way [heading] does. */
+  /** The grid axis most square to a river flowing along [downstream], pointing to the bank [heading] crosses to. */
   fun across(downstream: Vec2d, heading: Vec2d): Vec2d {
-    val axis = if (abs(downstream.x) < abs(downstream.y)) Vec2d(1.0, 0.0) else Vec2d(0.0, 1.0)
-    return if ((axis dot heading) < 0.0) -axis else axis
+    val axis = if (abs(downstream.x) < abs(downstream.y)) EAST else NORTH
+    return toBankOf(axis, downstream, heading)
   }
+
+  /**
+   * [across] for a road that already has a line of its own.
+   *
+   * Either axis crosses a river that runs near the diagonal, and only one of them runs the road's way: a deck along
+   * the other would lie across its own road. [diagonal] is how near is near: the smaller share of the river's
+   * direction over the larger, zero along an axis and one on the diagonal.
+   */
+  fun acrossFor(downstream: Vec2d, heading: Vec2d, diagonal: Double): Vec2d {
+    val east = abs(downstream.x)
+    val north = abs(downstream.y)
+    if (min(east, north) < diagonal * max(east, north)) return across(downstream, heading)
+
+    return listOf(EAST, NORTH).map { toBankOf(it, downstream, heading) }.maxBy { it dot heading }
+  }
+
+  /**
+   * [axis] or its opposite, whichever crosses the river to the same bank as [heading]. Not whichever is nearer to
+   * [heading]: beside a road that crosses at a flat angle that one may lead back to the bank the road comes from.
+   */
+  private fun toBankOf(axis: Vec2d, downstream: Vec2d, heading: Vec2d): Vec2d {
+    val left = downstream.perpendicular()
+    return if ((axis dot left) * (heading dot left) < 0.0) -axis else axis
+  }
+
+  private val EAST = Vec2d(1.0, 0.0)
+  private val NORTH = Vec2d(0.0, 1.0)
 
   /**
    * The way from [from] onto a deck that starts at [head] and runs along [bearing]: a curve that arrives

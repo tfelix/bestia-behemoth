@@ -250,9 +250,9 @@ class ParamsVersionTest {
       // Moved when roads stopped being stamped against the kilometre raster: the stage now carries the
       // chunk tier's `detail` so it can decide a running surface against the ground a chunk builds, plus the
       // router's grade tunables and the road width variation. See `SettlementStage.sampleElevation`.
-      "SettlementParams" to -4_952_664_331_358_582_183L,
+      "SettlementParams" to 2_590_377_463_217_712_455L,
       "OrderInfluence" to 2_558_661_069_677_437_569L,
-      "HistoryParams" to 3_678_645_963_253_724_546L,
+      "HistoryParams" to 1_832_059_222_587_805_797L,
       "CorruptionParams" to -8_182_278_140_807_375_004L,
       "SpawnerParams" to 5_079_634_965_732_130_795L,
       "VegetationStandParams" to -259_420_489_769_960_249L,
@@ -260,7 +260,7 @@ class ParamsVersionTest {
       // streets it had needed were deleted: `StreetParams` lost `crossStreetsPerMainStreet`, `crossStreetNear`
       // and `crossStreetFar`, and `TownParams` holds `StreetParams`. Before that they moved together when a
       // street's carriageway became a tunable (`arterialWidth` and `laneWidth`).
-      "TownParams" to 7_827_515_135_201_136_336L,
+      "TownParams" to 1_998_783_807_457_371_894L,
       "StreetParams" to 4_882_094_518_502_737_137L,
       "EconomyParams" to 6_863_789_847_631_252_411L,
       "PoiParams" to -4_364_560_784_182_569_017L,

@@ -48,6 +48,7 @@ import net.bestia.worldgen.vector.PolylineFeature
 import net.bestia.worldgen.vector.StationTable
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
+import net.bestia.worldgen.voxel.SurfaceSampler
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -229,6 +230,7 @@ class DressingStage(
     val ctx: GenContext,
     val elevation: FloatLayer,
     val waterLevel: FloatLayer,
+    val lakeId: IntLayer,
     val biome: IntLayer,
     val metres: Double,
     val seaLevel: Double,
@@ -253,8 +255,10 @@ class DressingStage(
       return Biome.entries[biome[cellX, cellY]]
     }
 
-    fun isDry(at: Vec2d): Boolean =
-      elevation.sampleBilinear(at.x, at.y) > seaLevel + DRY_FREEBOARD && waterLevel.sampleBilinear(at.x, at.y).isNaN()
+    fun isDry(at: Vec2d): Boolean {
+      val standing = SurfaceSampler.standingWaterAt(lakeId, waterLevel, seaLevel, at.x, at.y)
+      return elevation.sampleBilinear(at.x, at.y) > standing + DRY_FREEBOARD
+    }
 
     /** The settlement whose built ground contains [at], or the nearest within [slack] of it. */
     fun settlementNear(at: Vec2d, slack: Double): Settlement? =
@@ -332,6 +336,7 @@ class DressingStage(
           ctx = ctx,
           elevation = ctx.layers.float(LayerId.ELEVATION),
           waterLevel = ctx.layers.float(LayerId.WATER_LEVEL),
+          lakeId = ctx.layers.int(LayerId.LAKE_ID),
           biome = ctx.layers.int(LayerId.BIOME),
           metres = region.resolution.metresPerCell,
           seaLevel = ctx.config.seaLevel,
