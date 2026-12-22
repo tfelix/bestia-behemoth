@@ -696,7 +696,7 @@
   effects: the cold flame flickering around its body and its pale glow
   setting: drifting above a lonely grave
 
-- id: 131
+- id: 132
   slug: lurelight
   name: Lurelight
   size: small
@@ -706,7 +706,7 @@
   effects: the warm light of the bulb
   setting: hiding in the reeds of a misty bog, its light swaying
 
-- id: 132
+- id: 133
   slug: sand_spiderling
   name: Sand Spiderling
   size: small
@@ -715,7 +715,7 @@
     legs are long, thin and bright red.
   setting: waiting at the bottom of a pit in loose sand
 
-- id: 133
+- id: 134
   slug: bog_cobra
   name: Bog Cobra
   size: medium
@@ -724,7 +724,7 @@
     like an angry face in yellow and black. It has no legs.
   setting: rearing out of the reeds in a swamp
 
-- id: 134
+- id: 135
   slug: biteleaf
   name: Biteleaf
   size: small
@@ -810,7 +810,7 @@
   effects: the glow of its eyes
   setting: holding its line on an old battlefield
 
-- id: 135
+- id: 136
   slug: triblob
   name: Triblob
   size: medium
