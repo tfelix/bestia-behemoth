@@ -319,7 +319,7 @@ func flinch(blow_from: Vector3) -> void:
 
 func flash(color: Color, strength_share: float) -> void:
 	var lit := create_tween()
-	lit.tween_method(func(a: float) -> void: slab.set_instance_shader_parameter(&"flash", Color(color, a)), strength_share, 0.0, 0.35)
+	lit.tween_method(func(a: float) -> void: slab.set_instance_shader_parameter(&"flash_colour", Color(color, a)), strength_share, 0.0, 0.35)
 
 
 ## Burns to nothing where it is, then frees itself.

@@ -22,6 +22,7 @@ func full(rules_id: int) -> ShaderMaterial:
 		var face := CardFace.new()
 		face.rules_id = rules_id
 		face.width = _FULL_WIDTH
+		face.is_plain = true
 		face.size = Vector2(_FULL_WIDTH, roundf(_FULL_WIDTH * CardFace.ASPECT))
 		return face)
 
@@ -61,13 +62,18 @@ func _printed(key: String, rules_id: int, make_face: Callable) -> ShaderMaterial
 		var element: String = CardCatalog.card(rules_id).get("element", "normal")
 		_materials[key] = _material(CardFace.ELEMENT_COLORS.get(element, CardFace.ELEMENT_COLORS["normal"]).darkened(0.6))
 		_print(make_face.call(), _materials[key])
+		var foil := CardFace.foil_of(rules_id)
+		if rules_id != 0 and foil != null:
+			CardArt.copy_foil(foil, _materials[key])
+			_materials[key].set_shader_parameter("is_foil", true)
+			_materials[key].set_shader_parameter("cut", float(rules_id))
 	return _materials[key]
 
 
-func _material(ink: Color) -> ShaderMaterial:
+func _material(tint: Color) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = _CARD_SHADER
-	paint.set_shader_parameter("ink", ink)
+	paint.set_shader_parameter("paper_tint", tint)
 	return paint
 
 
@@ -84,10 +90,17 @@ func _print(face: Control, onto: ShaderMaterial) -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var picture := press.get_texture().get_image()
+	if "picture_frame" in face:
+		var frame: Control = face.picture_frame
+		var corner := frame.global_position / face.size
+		var end := corner + frame.size / face.size
+		onto.set_shader_parameter("foil_from", corner)
+		onto.set_shader_parameter("foil_to", end)
+		onto.set_shader_parameter("aspect", face.size.y / face.size.x)
 	press.queue_free()
 	# Without a renderer, as in a headless run, there is no picture.
 	if picture == null or picture.is_empty():
 		return
 	picture.generate_mipmaps()
 	onto.set_shader_parameter("face", ImageTexture.create_from_image(picture))
-	onto.set_shader_parameter("ink", Color.WHITE)
+	onto.set_shader_parameter("paper_tint", Color.WHITE)

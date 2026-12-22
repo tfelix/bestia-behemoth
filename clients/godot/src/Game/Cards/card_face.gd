@@ -64,6 +64,10 @@ const _FRAME_SHINE := 0.55
 		if is_node_ready():
 			_build()
 
+## Leaves the foil out, for a card in the arena: there the light plays on the card itself.
+var is_plain := false
+var picture_frame: Control
+
 ## How far the card leans toward the light, in radians. Only a foil shows it.
 var lean := Vector2.ZERO:
 	set(value):
@@ -109,15 +113,19 @@ func _build() -> void:
 	var column := UiStyle.vbox(_px(5))
 	add_child(column)
 	column.add_child(_title_bar(card, tint))
-	var art := _art_box(tint)
-	column.add_child(art)
+	var paper: ShaderMaterial = null
+	if not is_plain:
+		paper = foil if foil != null else foil_of(rules_id)
+	picture_frame = _art_box(tint)
+	var picture := CardArt.hang(picture_frame, Vector2(width - _px(12), picture_frame.custom_minimum_size.y), rules_id, tint, paper)
+	column.add_child(picture_frame)
 	column.add_child(_kind_line(card, element))
 	column.add_child(_rules_box(card))
 	if card.get("kind", "") == "bestia":
 		column.add_child(_strength(card, tint))
 
-	_print_on_foil(foil if foil != null else foil_of(rules_id), art)
-	column.sort_children.connect(_place_foil.bind(column, art))
+	_print_on_foil(paper, picture)
+	column.sort_children.connect(_place_foil.bind(column, picture))
 
 
 ## Null for a card that is printed on plain paper.
@@ -127,12 +135,11 @@ static func foil_of(card_rules_id: int) -> ShaderMaterial:
 	return _RARITY_FOILS.get(CardCatalog.rarity(card_rules_id))
 
 
-func _print_on_foil(foil_material: ShaderMaterial, art: Control) -> void:
+func _print_on_foil(foil_material: ShaderMaterial, picture: Control) -> void:
 	material = foil_material
-	art.material = foil_material
 	_foiled.clear()
 	if foil_material != null:
-		_foiled = [self, art]
+		_foiled = [self, picture]
 		set_instance_shader_parameter("shine", _FRAME_SHINE)
 	for part in _foiled:
 		part.set_instance_shader_parameter("cut", float(rules_id))
@@ -142,10 +149,10 @@ func _print_on_foil(foil_material: ShaderMaterial, art: Control) -> void:
 
 
 ## Tells every part where it lies on the card, so the pattern runs across all of them.
-func _place_foil(column: Control, art: Control) -> void:
+func _place_foil(column: Control, picture: Control) -> void:
 	for part in _foiled:
 		part.set_instance_shader_parameter("card_size", size)
-	art.set_instance_shader_parameter("part_offset", column.position + art.position)
+	picture.set_instance_shader_parameter("part_offset", column.position + picture_frame.position)
 
 
 func _title_bar(card: Dictionary, tint: Color) -> Control:
@@ -202,14 +209,12 @@ func _pip(color: Color, glyph: String) -> Control:
 	return pip
 
 
-## Where the art goes once there is some.
 func _art_box(tint: Color) -> Control:
 	var art := Panel.new()
 	art.custom_minimum_size = Vector2(0, round(width * 0.62))
 	art.mouse_filter = Control.MOUSE_FILTER_PASS
 	art.add_theme_stylebox_override("panel", UiStyle.flat(tint.darkened(0.45), _px(4), 0, tint.darkened(0.2), max(1, _px(1))))
 	art.clip_contents = true
-	CardArt.hang(art, Vector2(width - _px(12), art.custom_minimum_size.y), rules_id, tint)
 	return art
 
 

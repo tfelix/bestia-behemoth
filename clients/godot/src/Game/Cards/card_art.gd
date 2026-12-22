@@ -4,6 +4,7 @@ class_name CardArt
 ## and gets a mood in its element's colours instead.
 
 const _ELEMENT_SHADER := preload("res://Game/Cards/element_art.gdshader")
+const _ELEMENT_ON_FOIL_SHADER := preload("res://Game/Cards/element_art_on_foil.gdshader")
 ## The paintings fade out into white paper, so a card shows only their middle.
 const _PAINTED_WIDTH := 0.74
 const _PAINTED_CENTRE := Vector2(0.5, 0.49)
@@ -19,8 +20,9 @@ static func painting(rules_id: int) -> Texture2D:
 	return species.portrait if species != null else null
 
 
-## Fills [param frame], whose size does not change afterwards, with the card's picture.
-static func hang(frame: Control, frame_size: Vector2, rules_id: int, tint: Color) -> void:
+## Fills [param frame], whose size does not change afterwards, with the card's picture, which is printed on
+## [param foil] unless that is null.
+static func hang(frame: Control, frame_size: Vector2, rules_id: int, tint: Color, foil: ShaderMaterial = null) -> Control:
 	var painted := painting(rules_id)
 	var picture: Control
 	if painted != null:
@@ -34,11 +36,14 @@ static func hang(frame: Control, frame_size: Vector2, rules_id: int, tint: Color
 		shown.texture = part
 		shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		shown.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		shown.material = foil
 		picture = shown
 	else:
 		var mood := ColorRect.new()
 		var paint := ShaderMaterial.new()
-		paint.shader = _ELEMENT_SHADER
+		paint.shader = _ELEMENT_SHADER if foil == null else _ELEMENT_ON_FOIL_SHADER
+		if foil != null:
+			copy_foil(foil, paint)
 		paint.set_shader_parameter("tint", tint)
 		paint.set_shader_parameter("variant", float(rules_id))
 		paint.set_shader_parameter("aspect", frame_size.x / frame_size.y)
@@ -47,6 +52,15 @@ static func hang(frame: Control, frame_size: Vector2, rules_id: int, tint: Color
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.add_child(picture)
+	return picture
+
+
+## A second shader on the same foil, as a node has only one material.
+static func copy_foil(foil: ShaderMaterial, onto: ShaderMaterial) -> void:
+	for uniform in foil.shader.get_shader_uniform_list():
+		var value: Variant = foil.get_shader_parameter(uniform.name)
+		if value != null:
+			onto.set_shader_parameter(uniform.name, value)
 
 
 static func _learn_species() -> void:
