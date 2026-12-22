@@ -377,12 +377,14 @@ func _update_movement(delta: float) -> void:
 		step = maxf(step, 0.0)
 	_travelled = clampf(_travelled + step, 0.0, total)
 
+	# Before the body's own point, which has to be the last one looked up: a new click joins the walk at _seg.
+	var ahead := _point_at(minf(_travelled + _speed * _LOOK_AHEAD_SECONDS, total))
 	_logical_position = _point_at(_travelled)
 	_apply_position()
 
 	_emit_footfalls(_nodes.size() - 1 if _travelled >= total else _segment_at(_travelled))
 
-	_face_direction(_point_at(minf(_travelled + _speed * _LOOK_AHEAD_SECONDS, total)) - _logical_position)
+	_face_direction(ahead - _logical_position)
 
 	# The leftover correction is deliberately dropped rather than waited for: it is under
 	# _CORRECTION_IGNORE by now, there is no path left to bleed it along, and holding _is_moving true kept
