@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Master/master_body.gd" id="1_body"]
+[ext_resource type="PackedScene" path="res://Game/Master/FemaleBody/female_body.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://bqp2bcsbqc5y" path="res://Game/Entity/Visual/HeldGear/held_gear.gd" id="3_held"]
+
+[node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "portrait_view", "skin_meshes", "blink_timer")]
+script = ExtResource("1_body")
+anim_player = NodePath("Model/AnimationPlayer")
+held_gear = NodePath("HeldGear")
+left_hand = NodePath("Model/Rig/Skeleton3D/LeftHand")
+portrait_view = NodePath("PortraitView")
+skin_meshes = [NodePath("Model/Rig/Skeleton3D/base_female"), NodePath("Model/Rig/Skeleton3D/scalp_bald")]
+blink_timer = NodePath("BlinkTimer")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="LeftHand" type="BoneAttachment3D" parent="Model/Rig/Skeleton3D"]
+bone_name = "handslot.l"
+
+[node name="LeftHandGrip" type="Node3D" parent="Model/Rig/Skeleton3D/LeftHand"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="RightHand" type="BoneAttachment3D" parent="Model/Rig/Skeleton3D"]
+bone_name = "handslot.r"
+
+[node name="RightHandGrip" type="Node3D" parent="Model/Rig/Skeleton3D/RightHand"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+autoplay = &"Idle"
+playback_default_blend_time = 0.15
+
+[node name="PortraitView" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.57)
+
+[node name="HeldGear" type="Node" parent="." node_paths=PackedStringArray("right_grip", "left_grip")]
+script = ExtResource("3_held")
+right_grip = NodePath("../Model/Rig/Skeleton3D/RightHand/RightHandGrip")
+left_grip = NodePath("../Model/Rig/Skeleton3D/LeftHand/LeftHandGrip")
+
+[node name="BlinkTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="BlinkTimer" to="." method="_on_blink_timer_timeout"]
+
+[editable path="Model"]

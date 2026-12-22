@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://plbvjsxoyvko"
-path="res://.godot/imported/master_parts.glb-e90fc9b6629adb7f7b036b96dde25f3e.scn"
+uid="uid://bjolqrhi1gyic"
+path="res://.godot/imported/female_body.glb-67c629ec5304fc5878e5fb2e4002ddb9.scn"
 
 [deps]
 
-source_file="res://Game/Master/Parts/master_parts.glb"
-dest_files=["res://.godot/imported/master_parts.glb-e90fc9b6629adb7f7b036b96dde25f3e.scn"]
+source_file="res://Game/Master/FemaleBody/female_body.glb"
+dest_files=["res://.godot/imported/female_body.glb-67c629ec5304fc5878e5fb2e4002ddb9.scn"]
 
 [params]
 
@@ -41,25 +41,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"master_fixed": {
+"female_body": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Game/Master/Parts/master_fixed.tres",
-"use_external/path": "res://Game/Master/Parts/master_fixed.tres"
-},
-"master_hair": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://Game/Master/Parts/master_hair.tres",
-"use_external/path": "res://Game/Master/Parts/master_hair.tres"
-},
-"master_skin": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://Game/Master/Parts/master_skin.tres",
-"use_external/path": "res://Game/Master/Parts/master_skin.tres"
-}
-},
-"nodes": {
-"PATH:Rig_Medium/Skeleton3D/Gear_IronSword": {
-"import/skip_import": true
+"use_external/fallback_path": "res://Game/Master/FemaleBody/female_body.tres",
+"use_external/path": "res://Game/Master/FemaleBody/female_body.tres"
 }
 }
 }

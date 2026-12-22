@@ -10,7 +10,7 @@ enum class BodyType(
     hairstyles = setOf(Hairstyle.HAIR_1)
   ),
   BODY_F_1(
-    faces = Face.entries.toSet(),
-    hairstyles = Hairstyle.entries.toSet()
+    faces = setOf(Face.FACE_1),
+    hairstyles = setOf(Hairstyle.HAIR_1)
   )
 }

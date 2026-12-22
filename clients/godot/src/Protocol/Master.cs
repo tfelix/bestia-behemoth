@@ -81,9 +81,6 @@ namespace Protocol {
     [pbr::OriginalName("FACE_3")] _3 = 2,
     [pbr::OriginalName("FACE_4")] _4 = 3,
     [pbr::OriginalName("FACE_5")] _5 = 4,
-    /// <summary>
-    /// FACE_6 to FACE_10 are feminine.
-    /// </summary>
     [pbr::OriginalName("FACE_6")] _6 = 5,
     [pbr::OriginalName("FACE_7")] _7 = 6,
     [pbr::OriginalName("FACE_8")] _8 = 7,
