@@ -1,0 +1,95 @@
+# The shared scripts
+
+They live in `creatures/scripts/` of `bestia-assets`. Add what a second bestia needs there, not in its own script.
+
+## A build script
+
+Copy the frame below. `blob/build_blob.py` is the full example for route A, `drowned_one/build_drowned_one.py` for route B.
+It runs in the open Blender and with `blender -b --factory-startup --python build_<identifier>.py`.
+
+```python
+"""Builds the wisp, in an open Blender or in the background. Overwrites changes made by hand."""
+import bpy, importlib, math, os, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
+import creaturekit as kit
+importlib.reload(kit)                                   # an open Blender keeps the old one
+
+NAME, SIDES = "wisp", 12
+RINGS = [(.02, .10), (.12, .24), (.28, .30), (.44, .22), (.54, .08)]        # height, radius, measured on the sheet
+FACE_RINGS, FACE_SIDES = (1, 3), (4, 8)                                     # the skin that carries the face
+
+kit.clear_scene({NAME})
+front = (0, -1, 0)                                      # local z of a bone: turning about x then leans forward
+rig = kit.make_rig({"root": ((0, 0, 0), (0, 0, .1), None, front), "body": ((0, 0, 0), (0, 0, .3), "root", front)})
+
+m = kit.MeshBuilder(); rows = []
+for height, radius in RINGS:
+    turns = [2 * math.pi * k / SIDES + math.pi / 2 for k in range(SIDES)]    # side 0 is the back
+    rows.append([m.point((radius * math.cos(a), radius * math.sin(a), height), (.5, height / .6), {"body": 1}) for a in turns])
+def in_cell(ring, side): return (side - FACE_SIDES[0]) / (FACE_SIDES[1] - FACE_SIDES[0]), (ring - FACE_RINGS[0]) / (FACE_RINGS[1] - FACE_RINGS[0])
+for i, (low, high) in enumerate(zip(rows, rows[1:])):
+    for k in range(SIDES):
+        n = (k + 1) % SIDES; carries = FACE_RINGS[0] <= i < FACE_RINGS[1] and FACE_SIDES[0] <= k < FACE_SIDES[1]
+        m.face(low[k], low[n], high[n], high[k], face_uvs=[in_cell(i, k), in_cell(i, k + 1), in_cell(i + 1, k + 1), in_cell(i + 1, k)] if carries else None)
+m.face(*reversed(rows[0])); m.face(*rows[-1])
+
+albedo = np.broadcast_to(kit.srgb("F2D27A"), (64, 16, 3))                   # linear, the first row at the top
+colour, alpha = np.zeros((64, 256, 3)), np.zeros((64, 256))                 # four cells side by side
+for cell in range(4): alpha[24:34, cell * 64 + 18:cell * 64 + 24] = alpha[24:34, cell * 64 + 40:cell * 64 + 46] = 1
+path = lambda end: os.path.join(HERE, NAME + end)
+material = kit.painted_material(NAME, kit.save_image(NAME + "_albedo", albedo, path("_albedo.png")), kit.save_image(NAME + "_faces", colour, path("_faces.png"), alpha), 4, .6)
+kit.show_face_of(rig, material)
+body = m.build(NAME, material, rig)
+
+sizes = lambda *keys: [(t, kit.squash(h)) for t, h in keys]
+kit.make_clip(rig, "Idle", 2, {("body", "scale"): sizes((0, 1), (1, 1.06), (2, 1))}, loop=True)
+kit.make_clip(rig, "Death", 1, {("body", "scale"): sizes((0, 1), (1, .2))}, loop=False, faces=((0, 2), (.4, 1)))
+
+rig.animation_data.action = bpy.data.actions["Idle_Loop"]; bpy.context.scene.frame_set(0)
+kit.save_blend(path(".blend")); kit.export_glb(path(".glb"), [rig, body])
+print("TRIANGLES", kit.triangles(body), "SIZE", [round(x, 2) for x in body.dimensions])
+```
+
+The check pictures are not part of the build. Draw them afterwards from the MCP, into the scratchpad:
+
+```python
+kit.views(out, "views", height=.6, width=.6)
+kit.clip_strip(out, "idle", rig, bpy.data.actions["Idle_Loop"], range(0, 60, 10), .6, .6)
+```
+
+## `creaturekit.py`
+
+| Function | What it is for |
+| --- | --- |
+| `srgb(hex)` | A colour picked from the sheet, in linear values. All colours in the scripts are linear |
+| `smoothstep`, `spline(points, t)` | Soft steps between bones and colours, a smooth middle line for rings |
+| `read_pixels(path)` | A picture as numbers, to measure the sheet |
+| `clear_scene(own_objects)` | Makes room. Stops if it finds objects that no build made |
+| `make_rig(bones)` | name -> (head, tail, parent, direction of the local z axis) |
+| `MeshBuilder` | `point(co, uv, weights, tilt)`, `face(*corners, uvs, face_uvs)`, `build(name, material, rig)` |
+| `paint_mesh(ob, size, colour_at, kinds)` | Paints the albedo by the place on the body. Returns the picture and how much of it is used |
+| `noise(p, size, seed)`, `outline_distance(x, y, polygon)` | Spots, and shapes with a soft edge, for `colour_at` |
+| `save_image(name, rgb, path, alpha)` | Writes a PNG and loads it again |
+| `painted_material`, `jelly_material` | What the client's shader does, for the look in Blender. The jelly has a core in a shell |
+| `show_face_of(rig, material)` | Lets the clips switch the face in Blender |
+| `make_clip(rig, name, seconds, tracks, loop, faces)` | (bone, `loc`, `rot` or `scale`) -> keys of (second, value). Stops if a loop does not close |
+| `squash(height)` | Scale of an upright bone that keeps its volume |
+| `save_blend`, `export_glb(path, objects)`, `triangles(ob)` | The end of a build |
+| `views`, `clip_strip`, `shot`, `contact_sheet` | Check pictures |
+
+## `bipedkit.py`
+
+For a body on two legs. [tripo.md](tripo.md) says how to use it.
+
+| Name | What it is for |
+| --- | --- |
+| `Source(clips)` | The master's bones at rest and in every frame of these clips |
+| `Pose` | `mixed` blends two poses, `plus` adds a flinch on top of another stance |
+| `Biped(bones, source, extra)` | The rig: bone -> (head, tail, parent). `.l` is mirrored, names are the master's. `place` poses it, `bake` writes a clip |
+| `Skin` | The mesh as numbers. `stand` puts the lowest point on the ground |
+| `heat_weights`, `from_surface`, `tidy`, `bind` | Weights from Blender's heat method, from another surface, at most four per point, onto the mesh |
+| `Clothes` | `pin` and `fit` keep a part on the clothes in all clips |
+| `Strand`, `hang_strands` | Parts that hang and lag behind |
+| `hidden`, `stretched` | The two checks for clipping and wrong weights |

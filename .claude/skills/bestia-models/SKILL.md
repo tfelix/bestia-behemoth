@@ -1,14 +1,56 @@
 ---
 name: bestia-models
-description: How a bestia gets its 3D body - from the four-view sheet to a textured, rigged and animated GLB in the Godot client. Two routes - simple bodies (blob, wisp, slug) are built by a script in Blender, complex ones start as a Tripo mesh and are refined in Blender. Holds the folder layout, the polygon budget rule, the texture and rig rules, the clip names the client plays, and the checks before a model is done. Read this BEFORE modelling, generating, texturing, rigging, animating or exporting a bestia. Triggers on: bestia model, bestia mesh, creature model, blob, Blender, Tripo, sheet, turnaround, four views, rig, bones, clip, animation, GLB export, albedo, face atlas, polygon budget, triangles.
+description: How a bestia gets its 3D body - from the four-view sheet to a textured, rigged and animated GLB in the Godot client. Two routes - simple bodies (blob, wisp, slug) are built by a script in Blender, complex ones start as a Tripo mesh and are refined in Blender. Holds the order of work, the folder layout, the polygon budget, the texture and rig rules, the clip names the client plays, the wiring in the client, a check script, and the gore setting. Read this BEFORE modelling, generating, texturing, rigging, animating or exporting a bestia. Triggers on: bestia model, bestia mesh, creature model, blob, Blender, Tripo, sheet, turnaround, four views, rig, bones, clip, animation, GLB export, albedo, face atlas, polygon budget, triangles, creaturekit, bipedkit, walk_clip_speed, gore.
 ---
 
 # Bestia Models
 
 | Route | For | State |
 | --- | --- | --- |
-| **A. Blender script** | One or two swept shapes without jointed limbs: `blob`, `lanternwisp`, `magmaslug` | Worked out with `blob`, from the sheet to the client |
-| **B. Tripo, then Blender** | Limbs, snouts, fur, wings, clothes: `fieldrat`, `harpy` | Worked out with `drowned_one`, from the sheet to the client. Four legs or wings are still open |
+| **A. Blender script** | One or two swept shapes without jointed limbs: `blob`, `lanternwisp`, `magmaslug` | Worked out with `blob` |
+| **B. Tripo, then Blender** | Limbs, snouts, fur, clothes: `fieldrat`, `harpy` | Worked out with `drowned_one`, a body on two legs |
+
+**Four legs and wings have no rig and no clips yet.** Say so before you start one, and write down here what worked.
+
+Two files beside this one:
+
+- [scripts.md](scripts.md): the functions of the shared scripts and the skeleton of a build script. Read it before you
+  write one.
+- [tripo.md](tripo.md): route B, and the rig of a body on two legs.
+
+## Order of work
+
+| Step | Ends with | The user |
+| --- | --- | --- |
+| 0. Look up | The facts of the table below | |
+| 1. Read the sheet | Route, height, list of parts, what the views disagree on | decides open points |
+| 2. Shape | The mesh within the budget | **sees it beside the sheet** |
+| 3. Texture | Albedo and face atlas | **sees it** |
+| 4. Rig, 5. Clips | Seven clips | **sees the strips** |
+| 6. Export | GLB, README, preview | |
+| 7. Client | The checks in step 7 pass | sees the picture of the client |
+
+Shape, colour and motion are the user's call. Show each as soon as it stands, not all at the end.
+
+### 0. Look up
+
+| Fact | Where |
+| --- | --- |
+| Sheets | `<id>_<identifier>/` in the folder the user names, last `Downloads/bestia-sheets-2026-12-22` |
+| Description, `kind`, `size`, `moveSpeed`, `gore` | `data/bestias.yaml` in `bestia-docs`. The description says how it behaves, so read it before the clips |
+| Triangles and bones | Table below, from `content/docs/client/world/render-budget.md` in `bestia-docs` |
+
+| `size` | Triangles | Bones |
+| --- | --- | --- |
+| `SMALL` | 500-1,200 | 20-40 |
+| `MEDIUM` | 1,500-3,000 | 30-50 |
+| `BIG` | 3,000-6,000 | 40-80 |
+| Boss | 8,000-20,000 | up to 80 |
+
+Simple bodies stay at the low end or below: the blob has 538 triangles and 7 bones.
+
+**Height is measured against a master, who is 1.80 m tall.** The blob is 0.80 m, the drowned one 1.65 m as it stands bent.
+The sheet gives no scale, so name the height you picked.
 
 ## Folder
 
@@ -17,13 +59,12 @@ Raw art lives in the `bestia-assets` repo beside the main checkout. Its README h
 
 - `ref/`: `front`, `back`, `left`, `right`, `sheet` as PNG, copied from the user's sheets
 - `generated/`: route B only, the model as downloaded, never edited
-- `build_<identifier>.py`: builds the `.blend`. `creatures/scripts/creaturekit.py` holds what these scripts share,
-  `bipedkit.py` the rig, weights and clips for a body on two legs
+- `build_<identifier>.py`: builds everything below from the sheet or from `generated/`
 - `<identifier>.blend`, `.glb`, `_albedo.png`, `_faces.png`, `_preview.png`, and a short `README.md`
 
 ## Work in the user's open Blender
 
-Build through the Blender MCP (`execute_blender_code`), so the user can watch and correct. For a script:
+Build through the Blender MCP (`execute_blender_code`), so the user can watch and correct:
 `runpy.run_path("<...>/build_<identifier>.py")`.
 
 - Look at what is open first. If it was not built by you, ask before you clear it.
@@ -34,33 +75,34 @@ Build through the Blender MCP (`execute_blender_code`), so the user can watch an
 
 - Compare the four views with each other, they can contradict. The blob's curl points right in the front view and
   back in both side views, so the model leans it diagonally.
+- **Where views disagree, the back and the top win.** The game camera looks down on the creature from behind as often as
+  from the front. The drowned one has the long hair of the back view, not the short hair of the side views.
 - What looks the same in **every** view depends on the camera, not on the skin. The blob's core has a rim in all four
   views, so it is a ball inside a shell and belongs in the shader.
-- Measure outline and colours from the pixels with Blender's own Python, it has numpy. The system Python does not.
+- Measure outline and colours from the pixels (`kit.read_pixels`), do not guess them.
 - Leave out the black outline. No model in the game has one.
 - The user's wishes win over the sheet. Write such a change into the README of the bestia.
 
 ## 2. Shape
 
-Budget: page `content/docs/client/world/render-budget.md` in `bestia-docs`, by the `size` in the mob YAML. Simple
-bodies stay at the low end: the blob has 538 triangles where `SMALL` allows 500 to 1,200.
-
-- Metres, feet at z = 0, facing **-Y** in Blender, which is +Z in Godot.
-- One connected mesh with **one material**. Every material is one more draw in each pass.
+- Metres, feet at z = 0, facing **-Y** in Blender, which is +Z in Godot. The left side of the creature is +X.
+- One mesh with **one material**. Every material is one more draw in each pass.
+- Close the mesh where you can. A closed body comes apart in solid chunks at a violent death, an open sheet stays open.
 - Rings around a middle line give clean quads. Halve the sides of a ring where a thin part begins.
 - On a tight bend, a ring's radius must stay smaller than the bend's, or the rings cut into each other.
+- Holes, hems, necklines and stains are paint, not geometry.
 
 ## 3. Texture
 
 - Flat, slightly painted colours. No painted shadows, the game's lights add them.
-- **Eyes and mouth are painted flat, never geometry.** They go into a face atlas: one row, one cell per state (`open`,
-  `closed`, `hurt`, `attack`), see-through where the skin shows, so no seam can appear.
-- The faces of the mesh that carry the face have their place in the cell in a second UV set (`EyeUV`). It is (0, 0)
-  everywhere else. The client picks the cell with the instance uniform `eye_cell`.
+- **Eyes and mouth are painted flat, never geometry.** They go into a face atlas: one row, one cell per state in the order
+  `open`, `closed`, `hurt`, `attack`, see-through where the skin shows, so no seam can appear.
+- The faces of the mesh that carry the face have their place in the cell in a second UV set (`EyeUV`). Everywhere else it
+  points at a corner of the cell, so the edge of every cell must stay empty. The client picks the cell with the instance uniform `eye_cell`.
 - Paint the atlas as seen from the front, not along the skin, or round eyes come out skewed.
-- A body with many parts is painted by script: `kit.paint_mesh` gives every pixel its place on the body, so a hole or a hem is
-  a shape in metres read off the sheet, and seams do not show. `kit.noise` makes the spots. Marks where the face turns away,
-  like a cheek line, go there too: in the atlas they smear.
+- A body with many parts is painted by script: `kit.paint_mesh` gives every pixel its place on the body, so a hole or a hem
+  is a shape in metres read off the sheet, and seams do not show. `kit.noise` makes the spots. Marks where the face turns
+  away, like a cheek line, go there too: in the atlas they smear.
 - Every body is drawn by `Game/Entity/Fx/Shader/entity_uber.gdshader`, or weather, hits and fading do not work on it.
   See-through slimes use its `jelly` group. A new need becomes a uniform there that is off by default.
 - After a change to that shader, draw a master body with the old and the new one. The pictures must not differ.
@@ -70,6 +112,7 @@ bodies stay at the low end: the blob has 538 triangles where `SMALL` allows 500 
 - As few bones as the motion needs. The blob has 7: `root`, `body`, `mid`, `top` and three for the curl.
 - `root` stays still. `body` stands on the ground and carries the whole creature, so scaling it squashes from the feet.
 - Squash and stretch keeps the volume: height `h`, sides `1 / sqrt(h)` (`kit.squash`).
+- A body on two legs takes rig and clips from the master, see [tripo.md](tripo.md).
 
 ## 5. Clips
 
@@ -87,80 +130,72 @@ bodies stay at the low end: the blob has 538 triangles where `SMALL` allows 500 
 
 `Idle` and `Death` are required. Without `Attack` or `Cast` the body lunges, without the others it stays in `Idle`.
 
-- **`Walk` is made for one speed**, 4 m/s for the blob, the default of `Speed.kt`. The client plays it at
-  `current speed / that speed`, so buffs, slows and a new base speed need no new clip. Pick the length of the cycle by
-  the step: the blob hops 2 m in 0.5 seconds. Write the speed into the README of the bestia
-  and into `walk_clip_speed` of its scene.
+- **`Walk` is made for the `moveSpeed` of the species.** Pick the length of the cycle by the step: speed × seconds is the way
+  of one cycle, and a foot on the ground moves back at exactly that speed. The client plays the clip at
+  `current speed / walk_clip_speed`, so buffs and slows need no new clip, and neither does a later change of the base speed:
+  the blob hops 2 m in 0.5 seconds for 4 m/s and simply plays slower at its 2.8.
 - An attack hits within 0.2 seconds, because the damage number appears at once.
 - Thin parts follow late: give each bone further out its keys 0.02 to 0.1 seconds later.
 - The face of a clip is not in the GLB. In the `.blend` the rig's property `face` shows it.
+- Check loose parts, hair and weights in **every** clip. Most mistakes of the drowned one did not show at rest.
 
-## 6. Export and check
+## 6. Export
 
 1. `kit.views` draws the four views of the sheet and four from the height of the game camera. Compare with the sheet.
 2. `kit.clip_strip` draws the frames of a clip side by side. Look at each clip, also from above.
 3. `kit.export_glb` writes the GLB without textures.
-4. Load it in a small throwaway Godot project with the real shader, its includes and the `[shader_globals]` of the
-   client. Check triangles, one surface, UV2, clip names and loops, then look at it 10, 20 and 45 m away.
-
-Send the user a picture after steps 2, 3 and 5. Shape and colour are their call.
+4. README of the bestia: files, height, triangles, the speed `Walk` is made for, where it differs from the sheet and why,
+   where clips and other foreign parts come from.
 
 ## 7. Client
 
 `BestiaModelVisual` (`Game/Entity/Visual/BestiaModelVisual/`) plays the clips, picks the face, blinks and paces the walk.
-A species only brings data, in `Game/Bestia/<Name>/`. Copy `Game/Bestia/Blob/` and change:
+A species only brings data, in `Game/Bestia/<Name>/`. Copy `Game/Bestia/Blob/` without the `uid` lines and change:
 
 1. The GLB, the albedo and the face atlas from the art repo.
 2. `<identifier>.tres`: the material with `entity_uber.gdshader`. `has_look`, `eye_texture` and `eye_grid` for the face.
+   `has_shell` and `shell_colour` only for a jelly.
 3. `<identifier>.glb.import`: `_subresources` hands the GLB's material over to that `.tres`. Its key is the name of the
    material in Blender.
 4. `<Name>Visual.tscn`: inherits `BestiaModelVisual.tscn` and hangs the GLB under `Body`. Set `clip_player`, `face_mesh`,
    `walk_clip_speed`, the shape under `PickArea`, and the height of `NameTag` and `DamageTagAnchor`.
 5. `bestia_visual` in `Game/Bestia/DB/<id>_<identifier>.tres`.
+6. Every foreign clip, mesh or texture in `clients/godot/src/CREDITS.txt`, CC0 too.
 
-Then run `dotnet build`, one `--headless --import` and the `--editor` pass, look at every clip in a throwaway scene in the
-real project, and run `./gradlew :zone-server:checkBestiaDb`. The import touches the line endings of about 30 other
-`.import` files. Reset those whose `git diff` is empty.
+### Check it
 
-The compendium and the profile portrait take the same scene, so look at the model there too.
+Godot is the `Godot_v4.7.2-stable_mono_win64_console.exe` in the `godot` folder beside the main checkout. Give it a folder of
+its own as `APPDATA`, or it writes into the settings and logs of the user's game.
 
-## Route B: Tripo
+1. `<godot> --headless --path clients/godot/src --import`, **twice**. The first run logs "Failed loading resource" for the
+   textures of a new model, the second must be clean.
+2. `<godot> --headless --path clients/godot/src --editor --quit-after 200`: no `ERROR`, no `Parse Error`.
+3. `dotnet build` in `clients/godot/src`.
+4. The model check. Copy [probe/](probe/) to `clients/godot/src/_probe/`, run it, look at both pictures, delete the folder:
 
-Read the skill `tripo-studio-mcp` first. Generating, texturing, rigging and retargeting cost credits, uploading and
-exporting do not. Name the paid steps with their credits and get the user's OK before the first one.
+   ```
+   <godot> --path clients/godot/src res://_probe/check_model.tscn -- --id=<id> --out=<folder>
+   ```
 
-1. Check by eye which side each view shows. On the blob's sheets a face that looks to the left of the picture is the
-   creature's left side.
-2. Clean the views in `ref/tripo/` with a script beside them: the same ground line and height in all four, and nothing that
-   hangs loose. Tripo would melt seaweed or rags into the body, so build those in Blender. Clean the edges well: a rest of
-   seaweed at the hair came back as a ball beside the cheek. `drowned_one` has an example.
-   Lay such parts on from outside (a ray towards the body) and count the places that end up under the clothes: it must be 0.
-3. `tripo_multiview_to_model`, Smart Mesh P2, quads, symmetry, **no texture**: 100 credits, half a minute. The face
-   limit counts quads, and 2.2 to 2.3 triangles come out per face: 1,000 gave 2,190. Leave room for what you add.
-4. Export as FBX for Blender into `generated/`, with a text file that names the settings, the model id and the result.
-   The masters came 1 m tall and facing +X.
-5. In Blender, by a `build_<identifier>.py` that starts from the file in `generated/`: scale, ground, facing, the flaws, the
-   loose parts. Lay the outline over the cleaned views first, 90 % overlap is good. Tripo keeps hair, arms and feet as
-   parts of their own, which makes colours and weights easy. Show the user the shape beside the sheet before you go on.
-6. Texture: UVs, flat colours and a face atlas (step 3 above). Tripo's texture would bring the sheet's black lines.
-7. Rig and clips of a body on two legs come from the master, by `creatures/scripts/bipedkit.py`, for free.
-   `drowned_one/drowned_motion.py` is the example. Tripo's rig (20 credits) and its clips (10 each) are for what that does
-   not fit.
-8. Go on with step 6 above.
+   It checks triangles, material, UV2, clip names, loops and the length of `Death`. It draws every clip as a row of
+   moments beside a post of a master's height, and the body 10, 20 and 45 m away in the pixels of a full screen. Not with
+   `--headless`: that draws nothing.
+5. `./gradlew :zone-server:checkBestiaDb`.
+6. The compendium and the profile portrait show the same scene. Look at the model there too.
 
-### A body on two legs
+The import touches the line endings of about 30 other `.import` files. Reset those whose `git diff` is empty. Commit the new
+`.import` and `.uid` files.
 
-- `Biped` takes the head and tail of each bone in the bestia and gives it the axes of the master's bone. A pose is then
-  the master's rotation of that bone. Leave out what the budget does not need, like single fingers.
-- Every clip used needs its source in `clients/godot/src/CREDITS.txt`, also CC0.
-- The walk has to fit `move-speed` in the mob YAML. `walk()` mixes jogging into the legs until a foot on the ground moves
-  back at that speed.
-- Heat weights are only a start. They gave the collar to the head and the sides of the shirt to the arms. Set loose parts
-  by hand, and read `stretched` in the summary: an edge that grows by more than about 0.25 m has a wrong weight.
-- **What lies on clothes is pinned to them.** The same weights are not enough, because the large triangles of the clothes
-  bend in another way. `Clothes.pin` ties each point to the triangle under it, `Clothes.fit` finds the weights that follow
-  it in all clips, and `hang_strands` moves the free ends. They may only swing away from the clothes.
-- `hidden` in the summary counts the faces of the strands with their middle under the clothes, per clip. Up to 2 % is
-  what an arm pressed against the body gives. More than that shows.
-- A body on the ground: no lean, no swing (`free`), and the lowest point sinks in a little, or it seems to float.
-- Mark parts with an attribute on the points, not with a range of indices. Deleted points shift the indices.
+## Gore
+
+A violent blow tears the body apart. `Game/Entity/Gore/` cuts any mesh in its current pose, so the model needs nothing for
+it. The species only names its style:
+
+- `gore`: `FLESH`, `SLIME`, `MACHINE`, `BRITTLE` or `NONE`, and an optional `goreColour`, what comes out of the body. Take the
+  colour from the finished model.
+- Its source is `data/bestias.yaml` in `bestia-docs`. `tools/bestia_export.py gore <this repo>` writes it into
+  `mob/<identifier>.yml` as `gore` and `gore-colour`, `./gradlew :zone-server:syncBestiaDb` into the client.
+- Look at it once, a click blows the next one up:
+  `<godot> --path clients/godot/src res://Dev/GoreHarness/GoreHarness.tscn -- --ids=<id>`.
+
+The page `content/docs/client/world/entity-effects.md` in `bestia-docs` describes the styles.
