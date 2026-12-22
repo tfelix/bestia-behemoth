@@ -107,6 +107,7 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_card.tres" id="tut_first_card_hint"]
 [ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Booster/BoosterOpening.tscn" id="booster_opening"]
 [ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
 
 [node name="UI" type="Control" unique_id=549600065]
@@ -411,6 +412,9 @@ script = ExtResource("93_decide")
 visible = false
 layout_mode = 0
 script = ExtResource("94_readable")
+
+[node name="BoosterOpening" parent="." instance=ExtResource("booster_opening")]
+layout_mode = 1
 
 [node name="Options" parent="." unique_id=1824369574 instance=ExtResource("10_opts")]
 layout_mode = 1
