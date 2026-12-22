@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="BestiaResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BestiaResource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/Bestia/bestia_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Bestia/DB/96_baphor.jpg" id="2_portrait"]
 
 [resource]
 script = ExtResource("1_script")
@@ -37,3 +38,4 @@ weather_likes = ""
 weather_dislikes = ""
 gore = "FLESH"
 gore_colour = "#3a1430"
+portrait = ExtResource("2_portrait")
