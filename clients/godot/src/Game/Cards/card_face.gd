@@ -208,6 +208,8 @@ func _art_box(tint: Color) -> Control:
 	art.custom_minimum_size = Vector2(0, round(width * 0.62))
 	art.mouse_filter = Control.MOUSE_FILTER_PASS
 	art.add_theme_stylebox_override("panel", UiStyle.flat(tint.darkened(0.45), _px(4), 0, tint.darkened(0.2), max(1, _px(1))))
+	art.clip_contents = true
+	CardArt.hang(art, Vector2(width - _px(12), art.custom_minimum_size.y), rules_id, tint)
 	return art
 
 

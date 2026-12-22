@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_pile.gd" id="1_pile"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Shader/card_edges.gdshader" id="2_edges"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="3_font"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edges"]
+shader = ExtResource("2_edges")
+
+[sub_resource type="BoxMesh" id="BoxMesh_editor"]
+size = Vector3(1, 1.4, 0.024)
+
+[node name="ArenaPile" type="Node3D" node_paths=PackedStringArray("stack", "top", "count_label")]
+script = ExtResource("1_pile")
+stack = NodePath("Stack")
+top = NodePath("Top")
+count_label = NodePath("Count")
+
+[node name="Stack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+mesh = SubResource("BoxMesh_editor")
+material_override = SubResource("ShaderMaterial_edges")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_editor")
+
+[node name="Count" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+pixel_size = 0.0045
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+text = "40"
+font = ExtResource("3_font")
+font_size = 96
+outline_size = 26

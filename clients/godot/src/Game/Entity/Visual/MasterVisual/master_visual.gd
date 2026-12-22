@@ -184,6 +184,25 @@ func get_master_name() -> String:
 	return _master_name
 
 
+## Null until the server has sent it.
+func look() -> MasterVisualComponentSMSG:
+	return _look
+
+
+## What the right and the left hand hold, null for an empty one.
+func held_items() -> Array[ItemResource]:
+	var held: Array[ItemResource] = [null, null]
+	if _worn_gear == null:
+		return held
+	for i in _worn_gear.ItemIds.size():
+		match _worn_gear.Slots[i]:
+			EquipmentSlot.Slot.RIGHT_HAND:
+				held[0] = ItemDB.get_instance().get_item(_worn_gear.ItemIds[i])
+			EquipmentSlot.Slot.LEFT_HAND:
+				held[1] = ItemDB.get_instance().get_item(_worn_gear.ItemIds[i])
+	return held
+
+
 func set_selected(selected: bool) -> void:
 	_selected = selected
 	_name_tag.visible = _shows_name_tag()

@@ -568,8 +568,12 @@ CARD_CHALLENGE_MAKE_DEFAULT,Always play this deck when challenged,Bei Herausford
 CARD_CHALLENGE_MAKE_DEFAULT_TOOLTIP,A challenge is then accepted with this deck at once. Kept on this computer only.,Eine Herausforderung wird dann sofort mit diesem Deck angenommen. Nur auf diesem Computer gespeichert.
 CARD_BOARD_PASS,Pass,Passen
 CARD_BOARD_TURN,"Turn {turn}, {name}","Zug {turn}, {name}"
-CARD_BOARD_HEALTH,Health,Leben
-CARD_BOARD_PILES,Deck {deck} · Hand {hand} · Grave {grave} · Banished {banished},Deck {deck} · Hand {hand} · Grab {grave} · Verbannt {banished}
+CARD_BOARD_YOUR_TURN,Your turn,Dein Zug
+CARD_BOARD_TURN_OF,Turn of {name},Zug von {name}
+CARD_BOARD_GRAVE_OF,Grave of {name},Grab von {name}
+CARD_BOARD_BANISHED_OF,Banished cards of {name},Verbannte Karten von {name}
+CARD_BOARD_NO_CARDS,There is no card here.,Hier liegt keine Karte.
+CARD_BOARD_LOG,What happened so far,Was bisher geschah
 CARD_BOARD_EXHAUSTED,Exhausted until its master's next Dawn,Erschöpft bis zum nächsten Morgengrauen seines Meisters
 CARD_BOARD_DROWSY,Came this turn and cannot attack yet,Kam in diesem Zug und kann noch nicht angreifen
 CARD_BOARD_VENOMED,Hit by Venom: it dies,Von Gift getroffen: Es stirbt

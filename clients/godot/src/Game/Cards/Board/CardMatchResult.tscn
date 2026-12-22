@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Board/card_match_result.gd" id="1_result"]
+
+[node name="CardMatchResult" type="PanelContainer" node_paths=PackedStringArray("result", "reason", "rating", "record", "close_button")]
+visible = false
+custom_minimum_size = Vector2(420, 260)
+theme_type_variation = &"HudPanel"
+script = ExtResource("1_result")
+result = NodePath("Pad/Rows/Result")
+reason = NodePath("Pad/Rows/Reason")
+rating = NodePath("Pad/Rows/Rating")
+record = NodePath("Pad/Rows/Record")
+close_button = NodePath("Pad/Rows/Close")
+
+[node name="Pad" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Rows" type="VBoxContainer" parent="Pad"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Result" type="Label" parent="Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+theme_override_font_sizes/font_size = 34
+text = "Victory"
+horizontal_alignment = 1
+
+[node name="Reason" type="Label" parent="Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Why"
+horizontal_alignment = 1
+
+[node name="Rating" type="Label" parent="Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "1000 to 1016"
+horizontal_alignment = 1
+
+[node name="Record" type="Label" parent="Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "4 won"
+horizontal_alignment = 1
+
+[node name="Close" type="Button" parent="Pad/Rows"]
+custom_minimum_size = Vector2(160, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "CARD_RESULT_CLOSE"

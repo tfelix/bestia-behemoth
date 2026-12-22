@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Arena/Fx/arena_bolt.gd" id="1_bolt"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Fx/glow_dot.gdshader" id="2_dot"]
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, -1.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.06
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.5
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ball"]
+shader = ExtResource("2_dot")
+shader_parameter/core = 0.6
+shader_parameter/rays = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trail"]
+shader = ExtResource("2_dot")
+shader_parameter/core = 0.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_ball"]
+size = Vector2(0.95, 0.95)
+
+[sub_resource type="QuadMesh" id="QuadMesh_trail"]
+size = Vector2(0.42, 0.42)
+
+[node name="Bolt" type="Node3D" node_paths=PackedStringArray("ball", "trail", "light")]
+script = ExtResource("1_bolt")
+ball = NodePath("Ball")
+trail = NodePath("Trail")
+light = NodePath("Light")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_ball")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ball")
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_trail")
+cast_shadow = 0
+amount = 60
+lifetime = 0.45
+local_coords = false
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_trail")
+draw_pass_1 = SubResource("QuadMesh_trail")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_energy = 3.0
+omni_range = 2.6

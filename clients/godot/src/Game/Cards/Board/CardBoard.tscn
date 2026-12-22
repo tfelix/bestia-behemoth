@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Board/card_board.gd" id="1_board"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/CardArena.tscn" id="2_arena"]
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_director.gd" id="3_director"]
+[ext_resource type="Script" path="res://Game/Cards/Board/target_arrow.gd" id="4_arrow"]
+[ext_resource type="Script" path="res://Game/Cards/card_face.gd" id="5_face"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Board/CardPileBrowser.tscn" id="6_browser"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Board/CardMatchResult.tscn" id="7_result"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/flag.svg" id="8_flag"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/checklist.svg" id="9_log"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="10_font"]
+
+[node name="CardBoard" type="Control" node_paths=PackedStringArray("picture", "viewport", "arena", "director", "arrow", "chain_arrow", "preview", "opponent_name", "opponent_clock", "own_name", "own_clock", "turn_label", "phase_dots", "prompt", "refusal", "prompt_extra", "main_button", "log_panel", "log_text", "log_button", "concede_button", "turn_banner", "pile_browser", "concede", "ability_menu", "result")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_board")
+picture = NodePath("Picture")
+viewport = NodePath("View")
+arena = NodePath("View/CardArena")
+director = NodePath("Director")
+arrow = NodePath("Arrow")
+chain_arrow = NodePath("ChainArrow")
+preview = NodePath("Preview")
+opponent_name = NodePath("Opponent/Pad/Row/Name")
+opponent_clock = NodePath("Opponent/Pad/Row/Clock")
+own_name = NodePath("Action/Pad/Rows/Own/Name")
+own_clock = NodePath("Action/Pad/Rows/Own/Clock")
+turn_label = NodePath("Turn/Pad/Rows/Head/Turn")
+phase_dots = NodePath("Turn/Pad/Rows/Head/Phases")
+prompt = NodePath("Action/Pad/Rows/Prompt")
+refusal = NodePath("Action/Pad/Rows/Refusal")
+prompt_extra = NodePath("Action/Pad/Rows/Extra")
+main_button = NodePath("Action/Pad/Rows/Main")
+log_panel = NodePath("Turn/Pad/Rows/LogPanel")
+log_text = NodePath("Turn/Pad/Rows/LogPanel/Log")
+log_button = NodePath("Turn/Pad/Rows/Head/LogButton")
+concede_button = NodePath("Turn/Pad/Rows/Head/Concede")
+turn_banner = NodePath("TurnBanner")
+pile_browser = NodePath("PileBrowser")
+concede = NodePath("ConcedeDialog")
+ability_menu = NodePath("AbilityMenu")
+result = NodePath("Result")
+
+[node name="View" type="SubViewport" parent="."]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+gui_disable_input = true
+size = Vector2i(1600, 900)
+render_target_update_mode = 0
+
+[node name="CardArena" parent="View" instance=ExtResource("2_arena")]
+
+[node name="Director" type="Node" parent="." node_paths=PackedStringArray("arena")]
+script = ExtResource("3_director")
+arena = NodePath("../View/CardArena")
+
+[node name="Picture" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="ChainArrow" type="Control" parent="."]
+anchors_preset = 0
+script = ExtResource("4_arrow")
+
+[node name="Arrow" type="Control" parent="."]
+anchors_preset = 0
+script = ExtResource("4_arrow")
+
+[node name="Opponent" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 80.0
+offset_top = 8.0
+offset_right = 80.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Pad" type="MarginContainer" parent="Opponent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="Row" type="HBoxContainer" parent="Opponent/Pad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Opponent/Pad/Row"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Anna"
+
+[node name="Clock" type="Label" parent="Opponent/Pad/Row"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "5:12"
+
+[node name="Turn" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 40.0
+grow_horizontal = 0
+theme_type_variation = &"HudPanel"
+
+[node name="Pad" type="MarginContainer" parent="Turn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 5
+
+[node name="Rows" type="VBoxContainer" parent="Turn/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Turn/Pad/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Turn" type="Label" parent="Turn/Pad/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
+text = "Turn 6"
+
+[node name="Phases" type="HBoxContainer" parent="Turn/Pad/Rows/Head"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="LogButton" type="Button" parent="Turn/Pad/Rows/Head"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+tooltip_text = "CARD_BOARD_LOG"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+toggle_mode = true
+icon = ExtResource("9_log")
+expand_icon = true
+
+[node name="Concede" type="Button" parent="Turn/Pad/Rows/Head"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+tooltip_text = "CARD_BOARD_CONCEDE"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("8_flag")
+expand_icon = true
+
+[node name="LogPanel" type="MarginContainer" parent="Turn/Pad/Rows"]
+visible = false
+custom_minimum_size = Vector2(290, 260)
+layout_mode = 2
+
+[node name="Log" type="RichTextLabel" parent="Turn/Pad/Rows/LogPanel"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Action" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -322.0
+offset_top = -144.0
+offset_right = -12.0
+offset_bottom = -44.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"HudPanel"
+
+[node name="Pad" type="MarginContainer" parent="Action"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="Rows" type="VBoxContainer" parent="Action/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Prompt" type="Label" parent="Action/Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"AccentBodyLabel"
+text = "Choose"
+autowrap_mode = 3
+
+[node name="Refusal" type="Label" parent="Action/Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="Extra" type="HBoxContainer" parent="Action/Pad/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Main" type="Button" parent="Action/Pad/Rows"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Pass"
+
+[node name="Own" type="HBoxContainer" parent="Action/Pad/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Action/Pad/Rows/Own"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
+text = "Bert"
+clip_text = true
+
+[node name="Clock" type="Label" parent="Action/Pad/Rows/Own"]
+layout_mode = 2
+theme_type_variation = &"AccentBodyLabel"
+text = "0:47"
+
+[node name="TurnBanner" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -90.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.05, 0.9)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("10_font")
+theme_override_font_sizes/font_size = 54
+text = "Your turn"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Preview" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("5_face")
+width = 270
+
+[node name="PileBrowser" parent="." instance=ExtResource("6_browser")]
+visible = false
+layout_mode = 1
+
+[node name="Result" parent="." instance=ExtResource("7_result")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -130.0
+offset_right = 210.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConcedeDialog" type="ConfirmationDialog" parent="."]
+ok_button_text = "CARD_BOARD_CONCEDE"
+dialog_text = "CARD_BOARD_CONCEDE_SURE"
+
+[node name="AbilityMenu" type="PopupMenu" parent="."]

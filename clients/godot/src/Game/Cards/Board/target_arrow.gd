@@ -29,9 +29,7 @@ var _time := 0.0
 
 
 func _init() -> void:
-	top_level = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	z_index = 100
 	visible = false
 	var glow := CanvasItemMaterial.new()
 	glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -51,8 +49,9 @@ func _process(delta: float) -> void:
 ## [param from] and [param to] in global coordinates. A beam on a valid target burns brighter; one that points at
 ## nothing fades toward grey.
 func aim(from: Vector2, to: Vector2, on_target: bool, color: Color = SPELL) -> void:
-	_from = from
-	_to = to
+	var to_local := get_global_transform().affine_inverse()
+	_from = to_local * from
+	_to = to_local * to
 	_on_target = on_target
 	_color = color
 	visible = true
@@ -108,14 +107,21 @@ func _normals(points: PackedVector2Array) -> PackedVector2Array:
 ## width near the target, which is what makes it read as thrown at the target.
 func _draw_band(points: PackedVector2Array, normals: PackedVector2Array, half_width: float, tint: Color) -> void:
 	var edge := Color(tint, 0.0)
-	for i in points.size() - 1:
-		var w0 := half_width * _taper(float(i) / (points.size() - 1))
-		var w1 := half_width * _taper(float(i + 1) / (points.size() - 1))
-		var a0 := tint * Color(1, 1, 1, _fade_in(float(i) / (points.size() - 1)))
-		var a1 := tint * Color(1, 1, 1, _fade_in(float(i + 1) / (points.size() - 1)))
-		for side in [1.0, -1.0]:
-			var quad := PackedVector2Array([points[i], points[i + 1], points[i + 1] + normals[i + 1] * w1 * side, points[i] + normals[i] * w0 * side])
-			draw_polygon(quad, PackedColorArray([a0, a1, edge, edge]))
+	var corners := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for i in points.size():
+		var t := float(i) / (points.size() - 1)
+		var width := half_width * _taper(t)
+		corners.append_array([points[i] + normals[i] * width, points[i], points[i] - normals[i] * width])
+		colors.append_array([edge, tint * Color(1, 1, 1, _fade_in(t)), edge])
+		if i == 0:
+			continue
+		var at := i * 3
+		for side: int in [0, 1]:
+			indices.append_array([at - 3 + side, at - 2 + side, at + 1 + side, at - 3 + side, at + 1 + side, at + side])
+	# As one shape: a polygon per segment costs more than the whole board.
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, corners, colors)
 
 
 func _taper(t: float) -> float:

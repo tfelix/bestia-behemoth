@@ -910,11 +910,19 @@ func _wire_card_decks_button(inventory: Inventory) -> void:
 	refresh.call()
 
 
+## Both stand next to each other when the match starts, and may walk apart later.
+func _seat_card_masters(view: CardMatchViewSMSG) -> void:
+	var entities := EntityManager.get_instance()
+	_card_board.seat_masters(entities.find_master(view.Masters[view.Seat].Name), entities.find_master(view.Masters[1 - view.Seat].Name))
+
+
 func _wire_card_board() -> void:
 	_card_challenges.invitations = _invitations
 	_card_challenges.deck_builder_requested.connect(func() -> void: _deck_builder_win.visible = true)
 	ConnectionManager.on(CardMatchViewSMSG).connect(func(view: CardMatchViewSMSG) -> void:
 		_card_board.visible = true
+		if _card_board.match_id() != view.MatchId:
+			_seat_card_masters(view)
 		_card_board.show_view(view))
 	ConnectionManager.on(CardMatchEndSMSG).connect(func(end: CardMatchEndSMSG) -> void:
 		_card_board.visible = true

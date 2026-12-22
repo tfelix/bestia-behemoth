@@ -106,7 +106,7 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_bestia.tres" id="tut_first_bestia_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_card.tres" id="tut_first_card_hint"]
-[ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Board/CardBoard.tscn" id="card_board"]
 [ext_resource type="PackedScene" path="res://Game/Cards/Booster/BoosterOpening.tscn" id="booster_opening"]
 [ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
 [ext_resource type="Theme" path="res://Theme/Frames/slate_theme.tres" id="112_slate"]
@@ -175,15 +175,9 @@ size_flags_horizontal = 0
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="CardBoard" type="Control" parent="."]
+[node name="CardBoard" parent="." instance=ExtResource("card_board")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("card_board")
+layout_mode = 1
 
 [node name="Chat" parent="." unique_id=2020462949 instance=ExtResource("3_owqpw")]
 layout_mode = 1
