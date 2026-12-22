@@ -81,9 +81,9 @@ class GeneratedWaterSourceTest {
   }
 
   private companion object {
-    val STOOD = Vec3L(58350, 47600, 0)
-    val IN_THE_LAKE = Vec3L(58350, 47000, 0)
-    val CLICKED = Vec3L(58350, 46400, 0)
+    val STOOD = Vec3L(58600, 47600, 0)
+    val IN_THE_LAKE = Vec3L(58600, 46850, 0)
+    val CLICKED = Vec3L(58600, 46200, 0)
 
     val UP_THE_VALLEY = Vec3L(45071, 34065, 0)
     val DOWN_THE_VALLEY = Vec3L(46220, 25810, 0)

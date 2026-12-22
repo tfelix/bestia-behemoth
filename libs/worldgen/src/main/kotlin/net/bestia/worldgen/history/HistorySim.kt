@@ -333,8 +333,8 @@ data class HistoryParams(
   /** Metres of relief a saddle needs, both up to its shoulders and down through its gap. */
   val saddleRelief: Double = 110.0,
 
-  /** Metres from open water within which a headland can carry a light that is any use. */
-  val lighthouseRange: Double = 3_500.0,
+  /** Metres from the middle of a light's cell to that of a sea cell: they have to touch, if only by a corner. */
+  val lighthouseRange: Double = 1_500.0,
 
   /** A light inside a town is a lamp; this is what makes it a landmark on the approach. */
   val lighthouseClearance: Double = 5_000.0,
@@ -3734,7 +3734,7 @@ internal class HistorySim(
       SiteKind.TOMB,
       // Beside the home settlement rather than in it: a barrow is outside the walls, and putting it under
       // the market square would have the town materialise a tomb through its own buildings.
-      offset(towns[person.home].facts.position, person.index.toLong(), TOMB_OFFSET),
+      offset(towns[person.home].facts.position, person.index.toLong(), tombDistance(towns[person.home])),
       year, person.home, person.civ,
       radius = TOMB_RADIUS, artifact = relic?.index ?: -1, figure = person.index
     )
@@ -3981,7 +3981,7 @@ internal class HistorySim(
 
     // Nothing suitable exists yet, so the loss makes its own site: a barrow beside the holder's home.
     return addSite(
-      SiteKind.TOMB, offset(towns[holder.home].facts.position, holder.index.toLong(), TOMB_OFFSET),
+      SiteKind.TOMB, offset(towns[holder.home].facts.position, holder.index.toLong(), tombDistance(towns[holder.home])),
       holder.death, holder.home, holder.civ, TOMB_RADIUS, artifact = -1, figure = holder.index
     )
   }
@@ -4420,16 +4420,26 @@ internal class HistorySim(
     return index
   }
 
+  /** Metres from the middle of [town] to its tombs, which lie outside the ground its houses may take. */
+  private fun tombDistance(town: Town): Double {
+    return max(TOMB_OFFSET, town.facts.tier.footprintRadius + TOMB_CLEARANCE)
+  }
+
   /**
-   * A point [metres] from [from], in a direction fixed by [key].
+   * A point [metres] from [from], in a direction fixed by [key] and turned until it is out of the water.
    *
    * Deterministic and not a random walk: two runs must put the same barrow in the same field, and a tomb
    * whose position depended on how many tombs had been placed already would move whenever anything
    * upstream changed.
    */
   private fun offset(from: Vec2d, key: Long, metres: Double): Vec2d {
-    val angle = roll(key, OFFSET_SALT) * 2.0 * Math.PI
-    return Vec2d(from.x + Math.cos(angle) * metres, from.y + Math.sin(angle) * metres)
+    val rolled = roll(key, OFFSET_SALT) * 2.0 * Math.PI
+    val spots = (0 until OFFSET_BEARINGS).map { turn ->
+      val angle = rolled + turn * 2.0 * Math.PI / OFFSET_BEARINGS
+      Vec2d(from.x + Math.cos(angle) * metres, from.y + Math.sin(angle) * metres)
+    }
+    return spots.firstOrNull { candidates.freeboardAt(it) >= params.siteFreeboard }
+      ?: spots.maxBy { candidates.freeboardAt(it) }
   }
 
   private fun roll(vararg key: Long): Double = GenRng.hashUnit(streamBase, *key)
@@ -4818,6 +4828,9 @@ internal class HistorySim(
 
     const val TOMB_RADIUS = 11.0
     const val TOMB_OFFSET = 320.0
+
+    /** Metres between the edge of a town's footprint and the middle of a tomb beside it. */
+    const val TOMB_CLEARANCE = 40.0
     const val BATTLEFIELD_RADIUS = 180.0
 
     // --- The mana ---
@@ -4955,6 +4968,9 @@ internal class HistorySim(
     const val INHERIT_SALT = 0x22L
     const val MONUMENT_SALT = 0x23L
     const val OFFSET_SALT = 0x24L
+
+    /** Directions tried around a town for a site that must stand on dry ground. */
+    const val OFFSET_BEARINGS = 8
 
     // The four built sites. 0x25 onward was free; each kind needs its own so a civ's roll for a mine in one
     // year is independent of its roll for a fort in the same year.

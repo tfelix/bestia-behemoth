@@ -258,6 +258,22 @@ walks on downhill (`reachingTheSea`, 60 m steps, at most 1 km) until it is wet. 
 is two lobes either side of the channel, never at a confluence and never over the run-out of any river's mouth.
 `RiverMouthTest` holds every sea mouth of the default world within 25 m of open water.
 
+**Where a raster lake ends (`SurfaceSampler.standingWaterAt`).** `WATER_LEVEL` and `LAKE_ID` are kilometre cells, so a
+lake's level is asked for at every point whose four surrounding cells hold a lake cell, and the ground decides where
+the water stops. Reading the point's own cell instead ends the lake in a wall of water along the cell edge, and a lake
+one cell wide holds none. The water therefore reaches up to a cell past its raster cells: anything built near a lake
+compares its **ground** with `standingWaterAt` (`Shoreline`, `DressingStage.isDry`, `SettlementStage.wetness`,
+`SpecialSiteCandidates.freeboardAt`) and never asks whether its cell is a lake. `LakeShoreTest` holds it.
+
+**How far the sea is (`fields/SeaDistance`).** `DISTANCE_TO_OCEAN` belongs to the climate: it is measured on the
+tectonic surface, before erosion and ice move the coast by up to twenty kilometres. Anything decided later, such as
+what counts as a coastal town or where a lighthouse stands, asks `SeaDistance.of(WATER_LEVEL, LAKE_ID)`.
+
+**Which axis a bridge deck takes (`BridgeLine.acrossFor`).** Decks run along the grid. A river within
+`SettlementParams.bridgeDiagonal` of the diagonal can be crossed along either axis, so the deck takes the one nearest
+the road, and always leads to the bank the road crosses to. Decks that still lie well off their road mostly stand at
+a road's end inside a town.
+
 **A town's grading cut the banks out from under the water.** `SETTLEMENT_GRADING` is a `REPLACE` terrace
 stamped after the river (priority 600 against 200), aimed at `Site.elevation` - the *kilometre* raster at the
 centre cell, which routinely sits below the detailed ground a river crossing the disc was cut into. Its KDoc only
@@ -549,7 +565,7 @@ Trees, crystals, and aetherite are **not written into the voxel grid** — `Vege
 there's no per-tree storage anywhere; `trunkSite` still vetoes placement against streets/bridges/
 buildings/caves so nothing spawns inside a wall.
 
-`ChunkMaterializer.VERSION` (currently **21**) is a hand-incremented tier version — separate from any
+`ChunkMaterializer.VERSION` is a hand-incremented tier version — separate from any
 `Stage.version` — folded into `WorldParams.chunkTierVersion`. It climbed to 10 across the branch that
 built subtraction, vegetation, blighted cover, wounds, bare rock, lava, props and points of interest, and
 was reset to 1 in this cleanup pass alongside every `Stage.version` (see Cross-cutting mechanisms above)

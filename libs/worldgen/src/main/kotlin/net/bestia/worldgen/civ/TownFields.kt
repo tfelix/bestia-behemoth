@@ -1,9 +1,11 @@
 package net.bestia.worldgen.civ
 
+import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.ConvexPolygons
 import net.bestia.worldgen.vector.FeatureId
 import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.Ring
 import net.bestia.worldgen.vector.StationTable
@@ -64,6 +66,8 @@ internal object TownFields {
     lanes: List<Polyline>,
     /** Country roads and trails, which run between fields rather than across them. */
     roads: List<Polyline>,
+    /** Tombs and what else history raised by hand, which nobody ploughs. */
+    sites: List<PointMarker>,
     /** Whether a point is out of the sea and every lake; see [Shoreline]. */
     dry: (Vec2d) -> Boolean,
     /** How much of the ground at a point is under trees, from 0 to 1. */
@@ -79,7 +83,7 @@ internal object TownFields {
     val sides = FieldSides.of(frame, reach, worth, key, roll)
     if (sides.none) return Laid(emptyList(), emptyList())
 
-    val keepOut = Obstacles(buildings, built.vertices, streets + lanes + roads, channels)
+    val keepOut = Obstacles(buildings, built.vertices, streets + lanes + roads, channels, sites)
     val quilt = FieldQuilt.around(frame.centre, reach, roll)
 
     val plots = quilt.plots
@@ -110,7 +114,7 @@ internal object TownFields {
     val links = linksTo(streets + lanes, between, lanes, buildings, dry)
 
     // The links are laid after the fields were chosen, so the fields give way to them now.
-    val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList(), LINK_KEEP)
+    val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList(), emptyList(), LINK_KEEP)
     val aroundTheLinks = kept.mapNotNull { (plot, sownOutline) ->
       val outline = ConvexPolygons.clean(aroundLinks.clip(sownOutline, middleOf(sownOutline)))
       if (worthSowing(outline)) plot to outline else null
@@ -322,7 +326,7 @@ internal object TownFields {
   }
 
   /**
-   * What a field must leave clear: the yards, the village edge and the ways.
+   * What a field must leave clear: the yards, the village edge, the ways and the tombs.
    *
    * A plot knows nothing of them, so without this a field ran over the last houses and a trail ploughed
    * straight through it. Each obstacle cuts the field by a straight line on the field's own side, which keeps
@@ -334,6 +338,7 @@ internal object TownFields {
     built: List<Vec2d>,
     ways: List<Polyline>,
     channels: List<Polyline>,
+    sites: List<PointMarker>,
     wayKeep: Double = WAY_KEEP
   ) {
 
@@ -349,7 +354,8 @@ internal object TownFields {
       ).map { Obstacle(it, null, YARD) }
     } + samples(built + built.take(1)).map { Obstacle(it.first, null, EDGE_KEEP) } +
       ways.flatMap { way -> samples(way.points).map { Obstacle(it.first, it.second, wayKeep) } } +
-      channels.flatMap { channel -> samples(channel.points).map { Obstacle(it.first, it.second, BANK_KEEP) } }
+      channels.flatMap { channel -> samples(channel.points).map { Obstacle(it.first, it.second, BANK_KEEP) } } +
+      sites.map { Obstacle(it.position, null, it.attribute(SiteChannels.RADIUS) + SITE_KEEP) }
 
     /** [polygon] cut back from everything near it, or empty when [site] itself is on one of them. */
     fun clip(polygon: List<Vec2d>, site: Vec2d): List<Vec2d> {
@@ -532,6 +538,9 @@ internal object TownFields {
   private const val EDGE_KEEP = 9.0
   private const val WAY_KEEP = 11.0
   private const val BANK_KEEP = 14.0
+
+  /** Metres of grass between a tomb's foot and the plough. */
+  private const val SITE_KEEP = 3.0
 
   /** Metres between the points a way and the village edge are tested at. */
   private const val STEP = 8.0

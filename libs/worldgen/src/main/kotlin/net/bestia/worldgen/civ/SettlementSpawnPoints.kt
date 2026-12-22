@@ -1,6 +1,9 @@
 package net.bestia.worldgen.civ
 
+import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.GenRng
+import net.bestia.worldgen.core.IntLayer
+import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.WorldWrap
 import net.bestia.worldgen.history.Names
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -9,6 +12,7 @@ import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Vec2d
 import kotlin.math.cos
 import kotlin.math.sin
+import net.bestia.worldgen.voxel.SurfaceSampler
 
 /**
  * Picks a small set of "home settlements" a new master can choose to start life near: the
@@ -113,6 +117,9 @@ object SettlementSpawnPoints {
   ): Vec2d? {
     val rng = GenRng(GenRng.hash(seed, settlementIndex.toLong()))
     val wrap = WorldWrap(generated.config)
+    val layers = generated.world.layers
+    val lakeId = layers.require<IntLayer>(LayerId.LAKE_ID)
+    val waterLevel = layers.require<FloatLayer>(LayerId.WATER_LEVEL)
 
     var distance = startDistance
     repeat(MAX_DISTANCE_ATTEMPTS) {
@@ -122,7 +129,8 @@ object SettlementSpawnPoints {
         val rawY = center.y + sin(angle) * distance
         val normalised = wrap.normalise(rawX, rawY)
 
-        if (generated.base.heightAt(normalised.x, normalised.y) > generated.config.seaLevel) {
+        val water = SurfaceSampler.standingWaterAt(lakeId, waterLevel, generated.config.seaLevel, normalised.x, normalised.y)
+        if (generated.base.heightAt(normalised.x, normalised.y) > water) {
           return Vec2d(normalised.x, normalised.y)
         }
       }

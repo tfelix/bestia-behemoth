@@ -2,6 +2,7 @@ package net.bestia.worldgen.history
 
 import net.bestia.worldgen.core.EventKind
 import net.bestia.worldgen.core.FloatLayer
+import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.SiteKind
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -168,13 +169,19 @@ class SpecialSitesTest {
 
   @Test
   fun `a lighthouse is coastal and clear of any town`() {
-    val distanceToOcean: FloatLayer = world.world.layers.require(LayerId.DISTANCE_TO_OCEAN)
+    val elevation: FloatLayer = world.world.layers.require(LayerId.ELEVATION)
+    val lakeId: IntLayer = world.world.layers.require(LayerId.LAKE_ID)
     val lighthouses = chronicle.sites.filter { it.kind == SiteKind.LIGHTHOUSE }
     assertTrue(lighthouses.isNotEmpty(), "no lighthouses to check")
 
     for (light in lighthouses) {
-      val toSea = distanceToOcean.sampleBilinear(light.position.x, light.position.y)
-      assertTrue(toSea <= 5_000.0, "lighthouse ${light.index} is ${toSea.toInt()} m from the sea")
+      // Read off the finished ground, which the sea is defined by, and not off any layer of distances.
+      val x = (light.position.x / elevation.region.resolution.metresPerCell).toInt()
+      val y = (light.position.y / elevation.region.resolution.metresPerCell).toInt()
+      val besideTheSea = (y - 1..y + 1).any { cellY ->
+        (x - 1..x + 1).any { cellX -> elevation[cellX, cellY] < world.config.seaLevel && lakeId[cellX, cellY] == 0 }
+      }
+      assertTrue(besideTheSea, "lighthouse ${light.index} at ${light.position} has no sea beside it")
 
       val nearestTown = settlements.minOfOrNull { it.position.distanceTo(light.position) } ?: Double.MAX_VALUE
       assertTrue(

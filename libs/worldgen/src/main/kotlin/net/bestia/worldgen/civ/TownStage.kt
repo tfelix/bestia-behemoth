@@ -22,12 +22,14 @@ import net.bestia.worldgen.core.Timings
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.fields.D8
 import net.bestia.worldgen.core.BaseHeightField
+import net.bestia.worldgen.fields.SeaDistance
 import net.bestia.worldgen.geo.DetailParams
 import net.bestia.worldgen.geo.ErosionStage
 import net.bestia.worldgen.geo.GlacialStage
 import net.bestia.worldgen.geo.WorldHeightField
 import net.bestia.worldgen.history.HistoryChannels
 import net.bestia.worldgen.history.HistoryStage
+import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.hydro.AlluviumStage
 import net.bestia.worldgen.hydro.HydrologyStage
 import net.bestia.worldgen.hydro.PondStage
@@ -764,6 +766,7 @@ class TownStage(
         streets = graph.chains().map { it.first },
         lanes = lanes,
         roads = world.roadsNear(town.position, fieldReach),
+        sites = world.sitesNear(town.position, fieldReach),
         dry = { world.dry(it) },
         canopy = { world.canopyAt(it) },
         settlement = town.index,
@@ -1900,7 +1903,7 @@ internal object TownReader {
       .filterIsInstance<PointMarker>()
       .associateBy { it.attribute(HistoryChannels.INDEX).toInt() }
 
-    val distanceToOcean = ctx.layers.float(LayerId.DISTANCE_TO_OCEAN)
+    val toSea = SeaDistance.of(ctx.layers.float(LayerId.WATER_LEVEL), ctx.layers.int(LayerId.LAKE_ID))
 
     return placed.keys.sorted().mapNotNull { index ->
       val site = placed.getValue(index)
@@ -1926,7 +1929,7 @@ internal object TownReader {
         wealth = past.attribute(HistoryChannels.WEALTH),
         wallYear = past.attribute(HistoryChannels.WALL_YEAR).toInt(),
         wallPopulation = past.attribute(HistoryChannels.WALL_POPULATION).toInt(),
-        coastal = distanceToOcean.sampleBilinear(site.position.x, site.position.y) < COASTAL_RANGE,
+        coastal = toSea.sampleBilinear(site.position.x, site.position.y) < COASTAL_RANGE,
         nameSeed = past.attribute(HistoryChannels.NAME_SEED).toLong()
       )
     }
@@ -1994,7 +1997,9 @@ internal class WorldGround(
     params = params.detail
   )
 
-  private val shoreline = Shoreline(elevation, waterLevel, ctx.config.seaLevel, ctx.features.query(region.toWorld()))
+  private val shoreline = Shoreline(
+    elevation, waterLevel, ctx.layers.int(LayerId.LAKE_ID), base, ctx.config.seaLevel, ctx.features.query(region.toWorld())
+  )
 
   /** River channels, so a street is never routed into one. Cached per world, queried per settlement. */
   private val rivers: List<PolylineFeature> = ctx.features.query(region.toWorld())
@@ -2004,6 +2009,11 @@ internal class WorldGround(
   private val roads: List<PolylineFeature> = ctx.features.query(region.toWorld())
     .filter { it.kind == FeatureKind.ROAD }
     .filterIsInstance<PolylineFeature>()
+
+  /** What history raised by hand near a settlement: its houses and fields stand beside these. */
+  private val sites: List<PointMarker> = ctx.features.query(region.toWorld())
+    .filter { it.kind == FeatureKind.MONUMENT || it.kind == FeatureKind.SANCTUARY || it.kind == FeatureKind.TOMB }
+    .filterIsInstance<PointMarker>()
 
   private val metres = region.resolution.metresPerCell
 
@@ -2161,14 +2171,20 @@ internal class WorldGround(
     .sortedWith(compareByDescending<PolylineFeature> { RoadClass.of(it)?.ordinal ?: -1 }.thenBy { it.id.value })
     .map { it.centerline }
 
-  /** The roads within [reach] of a settlement, as a test for where a building may not stand. See [Roadside]. */
+  /** The monuments, sanctuaries and tombs whose middle lies within [reach] of a point. */
+  fun sitesNear(at: Vec2d, reach: Double): List<PointMarker> {
+    return sites.filter { it.position.distanceTo(at) <= reach }
+  }
+
+  /** The roads and sites within [reach] of a settlement, for where a building may not stand. See [Roadside]. */
   fun roadsideOf(at: Vec2d, reach: Double): Roadside = Roadside(
     roads.filter { it.bbox.expanded(reach).contains(at.x, at.y) && it.centerline.project(at).distance <= reach },
-    params.streets.halfWidthOfRank(0)
+    params.streets.halfWidthOfRank(0),
+    sitesNear(at, reach)
   )
 
   /**
-   * Whether a building would stand on a road.
+   * Whether a building would stand on a road or on something history raised by hand.
    *
    * The street graph keeps plots off every street, and since roads are laid as high streets that covers most of
    * every road through a town. Not all of it: a road street is dropped where it crosses unbuildable ground, a
@@ -2181,10 +2197,12 @@ internal class WorldGround(
    * flattened bed, because a plot fronting the street is set back from *that*, and the bed is a right of way that
    * a frontage may well stand on the edge of.
    */
-  internal class Roadside(private val near: List<PolylineFeature>, private val keep: Double) {
+  internal class Roadside(
+    private val near: List<PolylineFeature>, private val keep: Double, private val sites: List<PointMarker>
+  ) {
 
     fun blocks(building: Building): Boolean {
-      if (near.isEmpty()) return false
+      if (near.isEmpty() && sites.isEmpty()) return false
 
       val along = building.bearing * building.halfLength
       val across = building.bearing.perpendicular() * building.halfWidth
@@ -2195,6 +2213,7 @@ internal class WorldGround(
             if (!road.bbox.contains(at.x, at.y)) continue
             if (road.centerline.project(at).distance < keep) return true
           }
+          if (sites.any { it.position.distanceTo(at) < it.attribute(SiteChannels.RADIUS) }) return true
         }
       }
       return false

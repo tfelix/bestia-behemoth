@@ -39,6 +39,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import net.bestia.worldgen.voxel.SurfaceSampler
 
 /** Tuning for [CaveStage]. */
 data class CaveParams(
@@ -330,6 +331,7 @@ class CaveStage(
       elevation = ctx.layers.float(LayerId.ELEVATION),
       precipitation = ctx.layers.float(LayerId.PRECIPITATION),
       waterLevel = ctx.layers.float(LayerId.WATER_LEVEL),
+      lakeId = ctx.layers.int(LayerId.LAKE_ID),
       biome = ctx.layers.int(LayerId.BIOME),
       strata = Stratigraphy.of(ctx.layers, ctx.config, strata),
       seaLevel = ctx.config.seaLevel,
@@ -542,6 +544,7 @@ class CaveStage(
     private val elevation: FloatLayer,
     private val precipitation: FloatLayer,
     private val waterLevel: FloatLayer,
+    private val lakeId: IntLayer,
     private val biome: IntLayer,
     private val strata: Stratigraphy,
     private val seaLevel: Double,
@@ -563,9 +566,7 @@ class CaveStage(
     fun groundAt(at: Vec2d): Double = elevation.sampleBilinear(at.x, at.y)
 
     fun isSubmerged(at: Vec2d, ground: Double): Boolean {
-      if (ground <= seaLevel) return true
-      val water = waterLevel.sampleBilinear(at.x, at.y)
-      return !water.isNaN() && water > ground
+      return ground <= SurfaceSampler.standingWaterAt(lakeId, waterLevel, seaLevel, at.x, at.y)
     }
 
     /**

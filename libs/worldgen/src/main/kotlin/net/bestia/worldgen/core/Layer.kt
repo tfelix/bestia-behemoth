@@ -73,7 +73,7 @@ data class LayerId(val name: String) {
     /** See [PRECIPITATION_SPRING]. Northern winter; the southern hemisphere's summer. */
     val PRECIPITATION_WINTER = LayerId("precipitation_winter")
 
-    /** Metres to the nearest ocean cell. Computed once by climate; wanted by half the pipeline. */
+    /** Metres to the nearest ocean cell before erosion moved the coast. `fields/SeaDistance` measures the final one. */
     val DISTANCE_TO_OCEAN = LayerId("distance_to_ocean")
 
     // --- Erosion ---------------------------------------------------------------------------------

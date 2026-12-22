@@ -27,6 +27,7 @@ import net.bestia.worldgen.core.WorldWrap
 import net.bestia.worldgen.core.StageListener
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.fields.D8
+import net.bestia.worldgen.fields.SeaDistance
 import net.bestia.worldgen.geo.ClosedBasins
 import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.hydro.LakeChannels
@@ -72,6 +73,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.sqrt
 import kotlin.math.min
+import net.bestia.worldgen.voxel.SurfaceSampler
 
 /**
  * The regression harness: properties every generated world must have, checked over as many seeds as you
@@ -878,7 +880,7 @@ object Invariants {
    *   and checkable. A mine with no deposit under it is a hole in the ground, and it is exactly what would
    *   happen if the candidate position drifted from the marker it came from.
    * - **A lighthouse is coastal.** Its whole purpose is guarding an approach, and the check is against
-   *   `DISTANCE_TO_OCEAN` - the field that had no reader at all before this phase.
+   *   the finished sea.
    * - **A lighthouse and a monastery are clear of any settlement.** Both are defined by *not* being in a town:
    *   a light inside a town is a lamp, and a monastery on the best farmland is a manor.
    *
@@ -888,7 +890,9 @@ object Invariants {
    */
   private fun checkBuiltSitesAreWhereTheyClaim(generated: GeneratedWorld, fail: (String, String) -> Unit) {
     val elevation = generated.world.layers[LayerId.ELEVATION] as? FloatLayer ?: return
-    val distanceToOcean = generated.world.layers[LayerId.DISTANCE_TO_OCEAN] as? FloatLayer ?: return
+    val waterLevel = generated.world.layers[LayerId.WATER_LEVEL] as? FloatLayer ?: return
+    val lakeId = generated.world.layers[LayerId.LAKE_ID] as? IntLayer ?: return
+    val toSea = SeaDistance.of(waterLevel, lakeId)
     val seaLevel = generated.config.seaLevel
 
     val built = setOf(
@@ -922,7 +926,7 @@ object Invariants {
         }
 
         FeatureKind.LIGHTHOUSE -> {
-          if (distanceToOcean.sampleBilinear(at.x, at.y) > LIGHTHOUSE_COAST_TOLERANCE) {
+          if (toSea.sampleBilinear(at.x, at.y) > LIGHTHOUSE_COAST_TOLERANCE) {
             fail("built sites are where they claim", "lighthouse ${feature.id} is not on the coast")
             return
           }
@@ -1499,7 +1503,8 @@ object Invariants {
     if (systems.isEmpty()) return
 
     val elevation = generated.world.layers[LayerId.ELEVATION] as? FloatLayer ?: return
-    val waterLevel = generated.world.layers[LayerId.WATER_LEVEL] as? FloatLayer
+    val waterLevel = generated.world.layers[LayerId.WATER_LEVEL] as? FloatLayer ?: return
+    val lakeId = generated.world.layers[LayerId.LAKE_ID] as? IntLayer ?: return
     val seaLevel = generated.config.seaLevel
     val strata = generated.materializer.strata
 
@@ -1514,8 +1519,8 @@ object Invariants {
         fail("cave entrances are on dry land", "system $system opens at ${ground.toInt()} m, under the sea")
         return
       }
-      val water = waterLevel?.sampleBilinear(entrance.position.x, entrance.position.y) ?: Double.NaN
-      if (!water.isNaN() && water > ground) {
+      val water = SurfaceSampler.standingWaterAt(lakeId, waterLevel, seaLevel, entrance.position.x, entrance.position.y)
+      if (water > ground) {
         fail("cave entrances are on dry land", "system $system opens under a lake standing at ${water.toInt()} m")
         return
       }
@@ -1919,6 +1924,8 @@ object Invariants {
     val shoreline = Shoreline(
       generated.world.layers.require(LayerId.ELEVATION),
       water,
+      generated.world.layers.require(LayerId.LAKE_ID),
+      generated.base,
       generated.config.seaLevel,
       generated.world.features.all(),
     )
@@ -3384,7 +3391,7 @@ object Invariants {
   private const val MINE_DEPOSIT_TOLERANCE = 1_200.0
 
   /** Metres from open water a lighthouse may stand. Its own placement gate is tighter; this is the tripwire. */
-  private const val LIGHTHOUSE_COAST_TOLERANCE = 5_000.0
+  private const val LIGHTHOUSE_COAST_TOLERANCE = 2_000.0
 
   /** Metres a lighthouse or a monastery must keep from any settlement, which is what makes it not part of one. */
   private const val BUILT_SITE_CLEARANCE = 3_000.0

@@ -441,6 +441,21 @@ class HistorySimTest {
     )
   }
 
+  @Test
+  fun `a tomb beside a lakeside town stands on the dry side`() {
+    val eastIsLake = SpecialSiteCandidates(
+      emptyList(), emptyList(), emptyList(), emptyList(),
+      freeboardAt = { at -> if ((at.x % 25_000.0 + 25_000.0) % 25_000.0 in 1.0..5_000.0) -3.0 else 50.0 }
+    )
+    val besideTowns = setOf(SiteKind.TOMB, SiteKind.MONUMENT, SiteKind.SANCTUARY, SiteKind.SEAL)
+
+    val anywhere = simulate(longFront()).sites.filter { it.kind in besideTowns }
+    val placed = simulate(longFront(), candidates = eastIsLake).sites.filter { it.kind in besideTowns }
+
+    assertTrue(anywhere.any { eastIsLake.freeboardAt(it.position) < 0.0 }, "nothing here would have been wet")
+    assertEquals(emptyList(), placed.filter { eastIsLake.freeboardAt(it.position) < 0.0 })
+  }
+
   private fun simulate(
     sites: List<SiteFacts>,
     params: HistoryParams = HistoryParams(),
