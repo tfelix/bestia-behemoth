@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="1_font"]
+
+[node name="FloatingNumber" type="Label3D"]
+pixel_size = 0.0055
+billboard = 1
+no_depth_test = true
+render_priority = 6
+outline_render_priority = 5
+text = "-3"
+font = ExtResource("1_font")
+font_size = 96
+outline_size = 14

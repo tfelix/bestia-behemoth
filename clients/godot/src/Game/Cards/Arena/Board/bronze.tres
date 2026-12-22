@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Shader/board.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Arena/Board/grain.tres" id="2_grain"]
+
+[resource]
+resource_name = "bronze"
+shader = ExtResource("1_shader")
+shader_parameter/grain = ExtResource("2_grain")
+shader_parameter/grain_scale = Vector3(0.6, 0.6, 0.6)
+shader_parameter/grain_depth = 0.3
+shader_parameter/metallic = 0.55
+shader_parameter/roughness = 0.42
+shader_parameter/tint = Color(1, 1, 1, 1)

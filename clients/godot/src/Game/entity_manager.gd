@@ -116,6 +116,15 @@ func get_master_entity() -> Entity:
 	return _entities.get(_owned_master_entity_id)
 
 
+## The master of that name, or null while none is in sight.
+func find_master(master_name: String) -> MasterVisual:
+	for entity: Entity in _entities.values():
+		var visual := entity.get_visual() as MasterVisual
+		if visual != null and visual.get_master_name() == master_name:
+			return visual
+	return null
+
+
 func get_owned_bestias() -> Array[BestiaInfo]:
 	return _owned_bestias
 

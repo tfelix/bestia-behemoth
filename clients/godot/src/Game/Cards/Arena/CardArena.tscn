@@ -1,0 +1,269 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Arena/card_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://Game/Cards/Arena/card_printer.gd" id="2_printer"]
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_fx.gd" id="3_fx"]
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_rift.gd" id="4_rift"]
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_blob.gd" id="5_blob"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/ArenaMaster.tscn" id="6_master"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/ArenaPile.tscn" id="7_pile"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/Board/board.glb" id="8_board"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/Board/gem.glb" id="9_gem"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Board/stone.tres" id="10_stone"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Board/wood.tres" id="11_wood"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Board/bronze.tres" id="12_bronze"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Shader/emblem_stone.gdshader" id="13_emblem"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Shader/rift_crack.gdshader" id="14_crack"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Meadow/ground.gdshader" id="15_meadow"]
+[ext_resource type="Texture2D" path="res://Game/World/Shader/Slots/1_grass_albedo.png" id="16_grass"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Arena/Board/grain.tres" id="17_grain"]
+[ext_resource type="PackedScene" path="res://Game/Bestia/Blob/blob.glb" id="18_blob"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Arena/Meadow/meadow.glb" id="19_plants"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/flowers.tres" id="20_flowers"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/grass.tres" id="21_grass"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/leaves.tres" id="22_leaves"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/leaves_normaltree_c.tres" id="23_bush"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/mushrooms.tres" id="24_mushrooms"]
+[ext_resource type="Material" path="res://Game/Cards/Arena/Meadow/pathrocks_diffuse.tres" id="25_rocks"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.035, 0.045, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.7, 0.78, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.02
+glow_blend_mode = 0
+glow_hdr_threshold = 1.05
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_meadow"]
+shader = ExtResource("15_meadow")
+shader_parameter/grass = ExtResource("16_grass")
+shader_parameter/grain = ExtResource("17_grain")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_meadow"]
+size = Vector2(60, 50)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_emblem"]
+shader = ExtResource("13_emblem")
+
+[sub_resource type="QuadMesh" id="QuadMesh_emblem"]
+size = Vector2(2.1, 2.1)
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crack"]
+shader = ExtResource("14_crack")
+
+[sub_resource type="QuadMesh" id="QuadMesh_rift"]
+size = Vector2(1.3, 0.85)
+orientation = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fire"]
+albedo_color = Color(0.76, 0.24, 0.10, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.95, 0.3, 0.12, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wind"]
+albedo_color = Color(0.40, 0.72, 0.40, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.5, 0.9, 0.5, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_water"]
+albedo_color = Color(0.16, 0.40, 0.80, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.2, 0.5, 1.0, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_earth"]
+albedo_color = Color(0.68, 0.46, 0.16, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.85, 0.58, 0.2, 1)
+emission_energy_multiplier = 0.9
+
+[node name="CardArena" type="Node3D" node_paths=PackedStringArray("camera", "printer", "fx", "emblem", "cards", "blob", "masters", "decks", "graves", "rifts")]
+script = ExtResource("1_arena")
+camera = NodePath("Camera")
+printer = NodePath("Printer")
+fx = NodePath("Fx")
+emblem = NodePath("Emblem")
+cards = NodePath("Cards")
+blob = NodePath("Blob")
+masters = [NodePath("OwnMaster"), NodePath("OpponentMaster")]
+decks = [NodePath("OwnDeck"), NodePath("OpponentDeck")]
+graves = [NodePath("OwnGrave"), NodePath("OpponentGrave")]
+rifts = [NodePath("OwnRift"), NodePath("OpponentRift")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.84805, 0.44940, -0.28081, 0.00000, 0.52992, 0.84805, 0.52992, -0.71919, 0.44940, 0, 8, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.95
+shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.50000, 0.86603, 0, -0.86603, 0.50000, 0, 11.432, 7.150)
+current = true
+fov = 38.0
+near = 0.5
+far = 60.0
+
+[node name="Meadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("PlaneMesh_meadow")
+surface_material_override/0 = SubResource("ShaderMaterial_meadow")
+
+[node name="Plants" parent="." instance=ExtResource("19_plants")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+
+[node name="Flowers" parent="Plants" index="0"]
+surface_material_override/0 = ExtResource("20_flowers")
+
+[node name="Grass" parent="Plants" index="1"]
+surface_material_override/0 = ExtResource("21_grass")
+
+[node name="Leaves" parent="Plants" index="2"]
+surface_material_override/0 = ExtResource("22_leaves")
+
+[node name="Leaves_normaltree_c" parent="Plants" index="3"]
+surface_material_override/0 = ExtResource("23_bush")
+
+[node name="Mushrooms" parent="Plants" index="4"]
+surface_material_override/0 = ExtResource("24_mushrooms")
+
+[node name="Pathrocks_diffuse" parent="Plants" index="5"]
+surface_material_override/0 = ExtResource("25_rocks")
+
+[node name="Board" parent="." instance=ExtResource("8_board")]
+
+[node name="Fittings" parent="Board" index="0"]
+surface_material_override/0 = ExtResource("12_bronze")
+
+[node name="Frame" parent="Board" index="1"]
+surface_material_override/0 = ExtResource("11_wood")
+
+[node name="Slab" parent="Board" index="2"]
+surface_material_override/0 = ExtResource("10_stone")
+
+[node name="Emblem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.027, 0)
+material_override = SubResource("ShaderMaterial_emblem")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_emblem")
+
+[node name="Gems" type="Node3D" parent="."]
+
+[node name="Fire" parent="Gems" instance=ExtResource("9_gem")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, -7.75, 0.22, -4.7)
+
+[node name="Gem" parent="Gems/Fire" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_fire")
+
+[node name="Wind" parent="Gems" instance=ExtResource("9_gem")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 7.75, 0.22, -4.7)
+
+[node name="Gem" parent="Gems/Wind" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_wind")
+
+[node name="Water" parent="Gems" instance=ExtResource("9_gem")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, -7.75, 0.22, 4.7)
+
+[node name="Gem" parent="Gems/Water" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_water")
+
+[node name="Earth" parent="Gems" instance=ExtResource("9_gem")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 7.75, 0.22, 4.7)
+
+[node name="Gem" parent="Gems/Earth" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_earth")
+
+[node name="OwnMaster" parent="." instance=ExtResource("6_master")]
+transform = Transform3D(0.92000, 0, 0.00000, 0, 0.920, 0, -0.00000, 0, 0.92000, 0, 0, 2.95)
+is_seen_from_behind = true
+
+[node name="OpponentMaster" parent="." instance=ExtResource("6_master")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 0, 0, -3.2)
+
+[node name="OwnDeck" parent="." instance=ExtResource("7_pile")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 6.55, 0, 2.5)
+
+[node name="OwnGrave" parent="." instance=ExtResource("7_pile")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 6.55, 0, 0.85)
+kind = 1
+
+[node name="OpponentDeck" parent="." instance=ExtResource("7_pile")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, -6.55, 0, -2.5)
+
+[node name="OpponentGrave" parent="." instance=ExtResource("7_pile")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, -6.55, 0, -0.85)
+kind = 1
+
+[node name="OwnRift" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, 6.55, 0.03, -0.45)
+visible = false
+material_override = SubResource("ShaderMaterial_crack")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_rift")
+script = ExtResource("4_rift")
+
+[node name="OpponentRift" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.000, 0, -0.00000, 0, 1.00000, -6.55, 0.03, 0.45)
+visible = false
+material_override = SubResource("ShaderMaterial_crack")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_rift")
+script = ExtResource("4_rift")
+
+[node name="BlobSpots" type="Node3D" parent="."]
+
+[node name="Middle" type="Marker3D" parent="BlobSpots"]
+transform = Transform3D(0.57358, 0, 0.81915, 0, 1.000, 0, -0.81915, 0, 0.57358, -6.7, 0, 1.55)
+
+[node name="Edge" type="Marker3D" parent="BlobSpots"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1.000, 0, -0.57358, 0, 0.81915, -6.15, 0, 2.2)
+
+[node name="Corner" type="Marker3D" parent="BlobSpots"]
+transform = Transform3D(0.42262, 0, 0.90631, 0, 1.000, 0, -0.90631, 0, 0.42262, -6.45, 0, 2.75)
+
+[node name="Blob" type="Node3D" parent="." node_paths=PackedStringArray("clips", "face_mesh", "spots")]
+transform = Transform3D(0.48754, 0, 0.69628, 0, 0.850, 0, -0.69628, 0, 0.48754, -6.7, 0, 1.55)
+script = ExtResource("5_blob")
+clips = NodePath("Model/AnimationPlayer")
+face_mesh = NodePath("Model/Rig/Skeleton3D/blob")
+spots = [NodePath("../BlobSpots/Middle"), NodePath("../BlobSpots/Edge"), NodePath("../BlobSpots/Corner")]
+
+[node name="Model" parent="Blob" instance=ExtResource("18_blob")]
+transform = Transform3D(1, 0, 0, 0, 0.927, 0.375, 0, -0.375, 0.927, 0, 0.08, 0)
+
+[node name="AnimationPlayer" parent="Blob/Model" index="1"]
+playback_default_blend_time = 0.15
+
+[node name="Cards" type="Node3D" parent="."]
+
+[node name="Fx" type="Node3D" parent="."]
+script = ExtResource("3_fx")
+
+[node name="Printer" type="Node" parent="."]
+script = ExtResource("2_printer")
+
+[editable path="Board"]
+[editable path="Plants"]
+
+[editable path="Gems/Fire"]
+[editable path="Gems/Wind"]
+[editable path="Gems/Water"]
+[editable path="Gems/Earth"]
+[editable path="Blob/Model"]

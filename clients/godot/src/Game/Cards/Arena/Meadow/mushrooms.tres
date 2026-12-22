@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Meadow/plants.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Arena/Meadow/mushrooms.png" id="2_picture"]
+
+[resource]
+resource_name = "mushrooms"
+shader = ExtResource("1_shader")
+shader_parameter/picture = ExtResource("2_picture")
+shader_parameter/tint = Color(0.8, 0.78, 0.75, 1)
+shader_parameter/cut = 0.0
+shader_parameter/sway = 0.0

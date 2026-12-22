@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Arena/mana_orb.gd" id="1_orb"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="2_font"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_orb"]
+roughness = 0.2
+rim_enabled = true
+emission_enabled = true
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_orb"]
+material = SubResource("StandardMaterial3D_orb")
+radius = 0.15
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[node name="ManaOrb" type="Node3D" node_paths=PackedStringArray("ball", "amount_label")]
+script = ExtResource("1_orb")
+ball = NodePath("Ball")
+amount_label = NodePath("Amount")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_orb")
+
+[node name="Amount" type="Label3D" parent="."]
+pixel_size = 0.003
+billboard = 1
+no_depth_test = true
+text = "2"
+font = ExtResource("2_font")
+font_size = 64
+outline_size = 10

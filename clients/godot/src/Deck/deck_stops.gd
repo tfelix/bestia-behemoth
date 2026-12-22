@@ -44,7 +44,11 @@ static func _collect(node: Node, stops: Array[Stop]) -> void:
 
 	var control := node as Control
 	if control != null and is_clickable(control):
-		if control is TabBar:
+		# A picture of things to click, such as the card board, names them itself.
+		if control.has_method("clickable_rects"):
+			for rect: Rect2 in control.clickable_rects():
+				stops.append(Stop.new(control, rect, rect.get_center()))
+		elif control is TabBar:
 			for tab: int in control.tab_count:
 				var tab_rect: Rect2 = control.get_tab_rect(tab)
 				if not control.is_tab_disabled(tab) and not control.is_tab_hidden(tab):

@@ -1,11 +1,11 @@
 class_name CardBoard
 extends Control
 
-## A card match over the whole screen. The opponent sits at the top, the master at the bottom, the chain between
-## them. The side panel holds both masters' health, mana and clocks, the phase tracker and the log.
+## A card match over the whole screen: the [CardArena] with the cards on it, and the few controls round it. This is
+## where the player's picks become moves; the arena only shows cards.
 ##
-## An overlay like the [MapOverlay], drawn under the chat so the masters can still talk. The bottom rows start right
-## of the chat for that reason. The world goes on behind the board: being attacked ends the match.
+## An overlay like the [MapOverlay], drawn under the chat so the masters can still talk. The hand keeps clear of the
+## chat's corner for that reason. The world goes on behind the board: being attacked ends the match.
 ##
 ## The board only offers moves the view's options allow; the server decides. A move that needs a target is aimed:
 ## press a card, drag the arrow onto a ringed target and let go - or click the card, then click the target.
@@ -16,21 +16,53 @@ signal move_chosen(kind: String, fields: Dictionary)
 ## The master closed the result screen.
 signal closed
 
-const SIDE_WIDTH := 290
-## The chat's corner, which the master's own bottom rows keep clear of.
-const CHAT_CLEARANCE := 600
-const HAND_WIDTH := 112
-const BESTIA_WIDTH := 100
-const SUPPORT_WIDTH := 76
-const CHAIN_WIDTH := 84
-const CARD_GAP := 8
+## The chat's corner at the lower left and the prompt at the lower right, which the hand stays between.
+const _CHAT_CLEARANCE := 600.0
+const _PROMPT_CLEARANCE := 335.0
 const _GUARD_BEAM := Color(1.0, 0.55, 0.2)
 const _PACK_BEAM := Color(0.45, 0.95, 0.5)
+const _OPPONENT_BEAM := Color(1.0, 0.45, 0.35)
 
 const _PHASES := ["dawn", "first_main", "attack", "guard", "second_main", "dusk"]
 const _LOG_LINES := 60
 ## A press that moves less than this before the release is a click, which keeps the arrow out until the next click.
 const _CLICK_SLOP := 12.0
+const _PREVIEW_AFTER_SEC := 0.25
+const _PREVIEW_GAP := 14.0
+const _LOW_CLOCK_SEC := 60
+## The result waits until the loser has fallen.
+const _RESULT_AFTER_SEC := 1.3
+
+@export var picture: TextureRect
+@export var viewport: SubViewport
+@export var arena: CardArena
+@export var director: ArenaDirector
+
+@export_group("Controls")
+@export var arrow: TargetArrow
+@export var chain_arrow: TargetArrow
+@export var preview: CardFace
+@export var opponent_name: Label
+@export var opponent_clock: Label
+@export var own_name: Label
+@export var own_clock: Label
+@export var turn_label: Label
+@export var phase_dots: HBoxContainer
+@export var prompt: Label
+@export var refusal: Label
+@export var prompt_extra: HBoxContainer
+@export var main_button: Button
+@export var log_panel: Control
+@export var log_text: RichTextLabel
+@export var log_button: Button
+@export var concede_button: Button
+@export var turn_banner: Label
+@export var pile_browser: CardPileBrowser
+
+@export_group("Dialogs")
+@export var concede: ConfirmationDialog
+@export var ability_menu: PopupMenu
+@export var result: CardMatchResult
 
 var _view: CardMatchViewSMSG
 ## Time left per seat when the last view came, and when that was.
@@ -46,7 +78,7 @@ var _arrange_order: Array[int] = []
 var _arrange_bottom: Array[int] = []
 
 ## The card that aims, the targets as {node, value}, what a pick does, and what a plain click on the source does.
-var _aim_source: Control
+var _aim_source: ArenaCard
 var _aim_targets: Array = []
 var _aim_pick := Callable()
 var _aim_click := Callable()
@@ -54,62 +86,101 @@ var _aim_color := TargetArrow.SPELL
 var _aim_pressed_at := Vector2.ZERO
 var _aim_held := false
 
-var _field_cards := {}
-var _chain_cards := {}
-var _hand_cards := {}
-
-var _opponent_hand: HBoxContainer
-var _opponent_support: HBoxContainer
-var _opponent_bestias: HBoxContainer
-var _chain: HBoxContainer
-var _prompt: Label
-var _refusal: Label
-var _prompt_extra: HBoxContainer
-var _own_bestias: HBoxContainer
-var _own_support: HBoxContainer
-var _own_hand: HBoxContainer
-var _opponent_panel: MasterPanel
-var _own_panel: MasterPanel
-var _turn: Label
-var _phase_rows := {}
-var _log: RichTextLabel
-var _main_button: Button
-var _concede: ConfirmationDialog
-var _ability_menu: PopupMenu
-var _arrow: TargetArrow
-var _result: PanelContainer
+var _mouse := Vector2.ZERO
+var _hovered_for := 0.0
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_build()
+	picture.texture = viewport.get_texture()
+	for phase in _PHASES:
+		var dot := UiStyle.dot(UiStyle.BORDER)
+		dot.tooltip_text = tr("CARD_PHASE_" + phase.to_upper())
+		phase_dots.add_child(dot)
+	resized.connect(_fit_picture)
+	visibility_changed.connect(_on_visibility_changed)
+	mouse_exited.connect(_look_at.bind(null))
+	director.settled.connect(_on_settled)
+	main_button.pressed.connect(_on_main_button)
+	concede_button.pressed.connect(func() -> void: concede.popup_centered())
+	concede.confirmed.connect(func() -> void: move_chosen.emit("concede", {}))
+	log_button.toggled.connect(func(shown: bool) -> void: log_panel.visible = shown)
+	result.closed.connect(func() -> void: closed.emit())
+	_on_visibility_changed()
 
 
-func _process(_delta: float) -> void:
-	if _view == null or _view.ClockRunning < 0:
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
+
+
+func _process(delta: float) -> void:
+	_show_clocks()
+	_show_preview(delta)
+	_show_chain_target()
+	if _aim_source != null:
+		_update_arrow(_mouse)
+
+
+## The world behind the board is not seen, so it is not drawn either.
+func _on_visibility_changed() -> void:
+	var is_shown := is_visible_in_tree()
+	get_viewport().disable_3d = is_shown
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_shown else SubViewport.UPDATE_DISABLED
+	arena.process_mode = Node.PROCESS_MODE_INHERIT if is_shown else Node.PROCESS_MODE_DISABLED
+	_fit_picture()
+
+
+## Drawn in screen pixels even when the interface is scaled up.
+func _fit_picture() -> void:
+	if not is_visible_in_tree():
+		# A full-size view would keep well over 100 MB of video memory between matches.
+		viewport.size = Vector2i.ONE * 2
 		return
-	var running := _view.ClockRunning
-	var left: int = maxi(0, _clock_ms[running] - (Time.get_ticks_msec() - _clock_since))
-	_panel_of(running).set_clock(left, true)
+	viewport.size = Vector2i(size * _sharpness()).max(Vector2i.ONE)
+	arena.set_hand_room(_CHAT_CLEARANCE / maxf(size.x, 1.0), 1.0 - _PROMPT_CLEARANCE / maxf(size.x, 1.0))
 
 
-## Draws the match as [param view] shows it. Picks not sent yet survive a view that still waits for the same thing,
-## such as a refused move.
+## Pixels of the arena's view per unit of the interface.
+func _sharpness() -> float:
+	return get_window().content_scale_factor
+
+
+# --- The view -------------------------------------------------------------------------------------------------------
+
+
+## Puts both masters on their plinths, as they stand in the world. Null stands for one who is not in sight.
+func seat_masters(own: MasterVisual, opponent: MasterVisual) -> void:
+	for half in [CardArena.Half.OWN, CardArena.Half.OPPONENT]:
+		var visual := own if half == CardArena.Half.OWN else opponent
+		if visual != null:
+			arena.masters[half].show_look(visual.look(), visual.held_items())
+		else:
+			arena.masters[half].show_look(null, [])
+
+
+## Plays the match on to [param view]. Picks not sent yet survive a view that still waits for the same thing, such as
+## a refused move.
 func show_view(view: CardMatchViewSMSG) -> void:
-	var new_match := _view == null or _view.MatchId != view.MatchId
-	var same_wait := not new_match and _view.AwaitingKind == view.AwaitingKind and _view.AwaitingSeat == view.AwaitingSeat
+	var is_new_match := _view == null or _view.MatchId != view.MatchId
+	var is_same_wait := not is_new_match and _view.AwaitingKind == view.AwaitingKind and _view.AwaitingSeat == view.AwaitingSeat
+	var is_new_turn := is_new_match or _view.Turn != view.Turn or _view.ActiveSeat != view.ActiveSeat
 	_cancel_aim()
 	_view = view
-	if new_match:
-		_log.clear()
-	if not same_wait:
+	if is_new_match:
+		log_text.clear()
+		pile_browser.hide()
+		result.hide()
+	if not is_same_wait:
 		_reset_plans()
-	_result.visible = false
 	_clock_ms = [view.ClockMs[0], view.ClockMs[1]]
 	_clock_since = Time.get_ticks_msec()
-	_redraw()
+	own_name.text = view.Masters[view.Seat].Name
+	opponent_name.text = view.Masters[1 - view.Seat].Name
+	_show_phase()
+	_show_prompt()
 	_log_moves(view.Moves)
+	if is_new_turn and view.AwaitingKind != "mulligan":
+		_announce_turn()
+	director.show_view(view)
 
 
 ## The match the board shows; 0 before the first view.
@@ -117,399 +188,140 @@ func match_id() -> int:
 	return _view.MatchId if _view != null else 0
 
 
-## The result screen. The board stays behind it until the master closes it.
+## The result screen, once the last blow has landed. The board stays behind it until the master closes it.
 func show_end(end: CardMatchEndSMSG) -> void:
 	_cancel_aim()
-	_concede.hide()
-	_main_button.disabled = true
-	_prompt.text = ""
-	_refusal.text = ""
-	_clear(_prompt_extra)
-	for child in _result.get_children():
-		child.queue_free()
-	var rows := UiStyle.vbox(10)
-	rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	_result.add_child(rows)
-
-	var result_color: Color = {"won": UiStyle.ONLINE, "lost": UiStyle.DANGER}.get(end.Result, UiStyle.ACCENT)
-	rows.add_child(_centred(tr("CARD_RESULT_" + end.Result.to_upper()), 34, result_color))
-	rows.add_child(_centred(tr("CARD_REASON_" + end.Reason.to_upper()), 15, UiStyle.MUTED))
-	var change := "%+d" % (end.RatingAfter - end.RatingBefore)
-	rows.add_child(_centred(tr("CARD_RESULT_RATING").format({"before": end.RatingBefore, "after": end.RatingAfter, "change": change}), 18, UiStyle.TEXT))
-	rows.add_child(_centred(tr("CARD_RESULT_RECORD").format({"wins": end.Wins, "losses": end.Losses, "draws": end.Draws}), 14, UiStyle.MUTED))
-
-	var close := _button("CARD_RESULT_CLOSE", func() -> void: closed.emit())
-	close.custom_minimum_size = Vector2(160, 36)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rows.add_child(close)
-	_result.visible = true
+	concede.hide()
+	pile_browser.hide()
+	main_button.disabled = true
+	prompt.text = ""
+	refusal.text = ""
+	_clear(prompt_extra)
+	if not director.is_settled():
+		await director.settled
+	var own := arena.masters[CardArena.Half.OWN]
+	var opponent := arena.masters[CardArena.Half.OPPONENT]
+	match end.Result:
+		"won":
+			opponent.fall()
+			own.cheer()
+			arena.blob.cheer()
+		"lost":
+			own.fall()
+			opponent.cheer()
+	var pause := create_tween()
+	pause.tween_interval(_RESULT_AFTER_SEC)
+	pause.tween_callback(result.show_end.bind(end))
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed("ui_cancel"):
-		return
-	get_viewport().set_input_as_handled()
-	if _aim_source != null:
-		_cancel_aim()
-	elif _result.visible:
-		closed.emit()
-	else:
-		_concede.popup_centered()
+func _on_settled() -> void:
+	_replan()
+	_look_at(arena.pick(_mouse * _sharpness()))
 
 
-## Runs before the cards' own input, so a click on a target picks it instead of pressing that card.
-func _input(event: InputEvent) -> void:
-	if _aim_source == null:
-		return
-	var motion := event as InputEventMouseMotion
-	if motion != null:
-		_update_arrow(motion.global_position)
-		return
-	var click := event as InputEventMouseButton
-	if click == null:
-		return
-	if click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
-		get_viewport().set_input_as_handled()
-		_cancel_aim()
-	elif click.button_index == MOUSE_BUTTON_LEFT:
-		_aim_mouse(click)
-
-
-func _aim_mouse(click: InputEventMouseButton) -> void:
-	var target = _target_at(click.global_position)
-	if not click.pressed:
-		if not _aim_held:
-			return
-		_aim_held = false
-		if target != null:
-			get_viewport().set_input_as_handled()
-			_pick(target)
-		elif click.global_position.distance_to(_aim_pressed_at) < _CLICK_SLOP:
-			# A click on the source: its own click move goes now; without one the arrow waits for the next click.
-			if _aim_click.is_valid():
-				var on_click := _aim_click
-				_cancel_aim()
-				on_click.call()
-		else:
-			_cancel_aim()
-		return
-	get_viewport().set_input_as_handled()
-	if target != null:
-		_pick(target)
-	else:
-		_cancel_aim()
-
-
-# --- Layout ---------------------------------------------------------------------------------------------------------
-
-
-func _build() -> void:
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.03, 0.04, 0.92)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-
-	var columns := UiStyle.hbox(12)
-	var margin := UiStyle.margin(columns, 16, 12, 16, 12)
-	add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	columns.add_child(_table())
-	columns.add_child(_side())
-
-	_concede = ConfirmationDialog.new()
-	_concede.dialog_text = tr("CARD_BOARD_CONCEDE_SURE")
-	_concede.ok_button_text = tr("CARD_BOARD_CONCEDE")
-	_concede.confirmed.connect(func() -> void: move_chosen.emit("concede", {}))
-	add_child(_concede)
-
-	_ability_menu = PopupMenu.new()
-	add_child(_ability_menu)
-
-	_arrow = TargetArrow.new()
-	add_child(_arrow)
-
-	_result = PanelContainer.new()
-	_result.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 10, 24, UiStyle.ACCENT, 2))
-	_result.custom_minimum_size = Vector2(420, 260)
-	_result.visible = false
-	add_child(_result)
-	_result.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_result.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_result.grow_vertical = Control.GROW_DIRECTION_BOTH
-
-
-func _table() -> Control:
-	var rows := UiStyle.vbox(8)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	_opponent_hand = _row(rows, 0)
-	_opponent_support = _row(rows, 0)
-	_opponent_bestias = _row(rows, 0)
-	rows.add_child(_middle())
-	_own_bestias = _row(rows, 0)
-	_own_support = _row(rows, CHAT_CLEARANCE)
-	_own_hand = _row(rows, CHAT_CLEARANCE)
-	_own_hand.add_theme_constant_override("separation", -18)
-	return rows
-
-
-## One row of cards, centred in the room right of [param left_clearance].
-func _row(parent: Control, left_clearance: int) -> HBoxContainer:
-	var row := UiStyle.hbox(CARD_GAP)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(UiStyle.margin(row, left_clearance, 0, 0, 0))
-	return row
-
-
-## The chain, and the prompt that says what the match waits for.
-func _middle() -> Control:
-	var strip := UiStyle.hbox(16)
-	strip.custom_minimum_size.y = round(CHAIN_WIDTH * CardFace.ASPECT)
-	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
-
-	var prompt_box := UiStyle.vbox(6)
-	prompt_box.custom_minimum_size.x = 320
-	prompt_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_prompt = UiStyle.label("", 16, UiStyle.ACCENT)
-	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	prompt_box.add_child(_prompt)
-	_refusal = UiStyle.label("", 13, UiStyle.DANGER)
-	_refusal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	prompt_box.add_child(_refusal)
-	_prompt_extra = UiStyle.hbox(6)
-	prompt_box.add_child(_prompt_extra)
-	strip.add_child(prompt_box)
-
-	_chain = UiStyle.hbox(6)
-	_chain.alignment = BoxContainer.ALIGNMENT_CENTER
-	_chain.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	strip.add_child(_chain)
-	return strip
-
-
-func _side() -> Control:
-	var side := UiStyle.vbox(10)
-	side.custom_minimum_size.x = SIDE_WIDTH
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 8, 10))
-	panel.add_child(side)
-
-	_opponent_panel = MasterPanel.new()
-	side.add_child(_opponent_panel)
-	side.add_child(_tracker())
-
-	_log = RichTextLabel.new()
-	_log.bbcode_enabled = true
-	_log.scroll_following = true
-	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log.add_theme_font_size_override("normal_font_size", 12)
-	side.add_child(_log)
-
-	_own_panel = MasterPanel.new()
-	side.add_child(_own_panel)
-	_main_button = Button.new()
-	_main_button.custom_minimum_size.y = 36
-	_main_button.pressed.connect(_on_main_button)
-	side.add_child(_main_button)
-	var concede := _button("CARD_BOARD_CONCEDE", func() -> void: _concede.popup_centered())
-	concede.flat = true
-	concede.add_theme_color_override("font_color", UiStyle.MUTED)
-	side.add_child(concede)
-	return panel
-
-
-func _tracker() -> Control:
-	var tracker := UiStyle.vbox(2)
-	_turn = UiStyle.label("", 13, UiStyle.MUTED)
-	tracker.add_child(_turn)
-	for phase in _PHASES:
-		var row := UiStyle.label(tr("CARD_PHASE_" + phase.to_upper()), 13, UiStyle.MUTED)
-		row.add_theme_stylebox_override("normal", UiStyle.flat(Color.TRANSPARENT, 4, 4))
-		tracker.add_child(row)
-		_phase_rows[phase] = row
-	return tracker
-
-
-# --- Drawing the view -----------------------------------------------------------------------------------------------
-
-
-func _redraw() -> void:
-	var me := _view.Seat
-	var opponent := 1 - me
-	_opponent_panel.show_master(_view.Masters[opponent], _clock_ms[opponent], _view.ClockRunning == opponent)
-	_own_panel.show_master(_view.Masters[me], _clock_ms[me], _view.ClockRunning == me)
-	_fill_backs(_opponent_hand, _view.Masters[opponent].HandSize)
-	_field_cards.clear()
-	_fill_support(opponent)
-	_fill_support(me)
-	_fill_bestias()
-	_fill_chain()
-	_fill_hand()
-	_show_phase()
-	_show_prompt()
+## Moves the cards to what is picked now, and rings what can be used.
+func _replan() -> void:
+	arena.place(_view, _planned_guards(), _attackers())
 	_ring_playable()
 
 
-func _fill_backs(row: HBoxContainer, count: int) -> void:
-	_clear(row)
-	for i in count:
-		var back := Panel.new()
-		back.custom_minimum_size = Vector2(34, 48)
-		back.add_theme_stylebox_override("panel", UiStyle.flat(Color(0.20, 0.15, 0.30), 5, 0, Color(0.55, 0.45, 0.25), 2))
-		row.add_child(back)
-
-
-## Wellsprings, Relics and Sigils, behind the Bestias.
-func _fill_support(seat: int) -> void:
-	var row := _own_support if seat == _view.Seat else _opponent_support
-	_clear(row)
-	for field_card in _view.Field:
-		if field_card.Seat == seat and not _is_bestia(field_card):
-			row.add_child(_field_card(field_card, SUPPORT_WIDTH))
-
-
-## Both Bestia rows. In a battle each attacker and its guards stand face to face, in the attack's order, ahead of the
-## Bestias that sit it out. Both rows are padded to one width so their centred lanes line up.
-func _fill_bestias() -> void:
-	_clear(_own_bestias)
-	_clear(_opponent_bestias)
-	var guards_of := _guards_by_attacker()
-	var in_battle := {}
-	for attacker in _view.Attackers:
-		var attacker_card := _field_by_id(attacker)
-		if attacker_card == null:
-			continue
-		var guards: Array = guards_of.get(attacker, [])
-		var lane_width := maxi(1, guards.size()) * (BESTIA_WIDTH + CARD_GAP) - CARD_GAP
-		_lane(_bestia_row(attacker_card.Seat), lane_width).add_child(_field_card(attacker_card, BESTIA_WIDTH))
-		var guard_lane := _lane(_bestia_row(1 - attacker_card.Seat), lane_width)
-		for guard in guards:
-			var guard_card := _field_by_id(guard)
-			if guard_card != null:
-				guard_lane.add_child(_field_card(guard_card, BESTIA_WIDTH))
-				in_battle[guard] = true
-		in_battle[attacker] = true
-
-	var sitting_out := {_own_bestias: 0, _opponent_bestias: 0}
-	for field_card in _view.Field:
-		if _is_bestia(field_card) and not in_battle.has(field_card.Id):
-			var row := _bestia_row(field_card.Seat)
-			row.add_child(_field_card(field_card, BESTIA_WIDTH))
-			sitting_out[row] += 1
-	var spare: int = (sitting_out[_own_bestias] - sitting_out[_opponent_bestias]) * (BESTIA_WIDTH + CARD_GAP)
-	if spare != 0:
-		var padding := Control.new()
-		padding.custom_minimum_size.x = absi(spare) - CARD_GAP
-		padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		(_opponent_bestias if spare > 0 else _own_bestias).add_child(padding)
-
-
-func _lane(row: HBoxContainer, width: int) -> HBoxContainer:
-	var lane := UiStyle.hbox(CARD_GAP)
-	lane.alignment = BoxContainer.ALIGNMENT_CENTER
-	lane.custom_minimum_size.x = width
-	row.add_child(lane)
-	return lane
+func _attackers() -> Array:
+	return _attack_plan if _waits_for_me("attackers") else Array(_view.Attackers)
 
 
 ## The guards this master is placing, or the ones the view shows once they are sent.
-func _guards_by_attacker() -> Dictionary:
-	var guards_of := {}
-	if _waits_for_me("guards"):
-		for guard in _guard_plan:
-			guards_of.get_or_add(_guard_plan[guard], []).append(guard)
-	else:
-		for pair in _view.Guards:
-			guards_of.get_or_add(pair.Second, []).append(pair.First)
-	return guards_of
+func _planned_guards() -> Dictionary:
+	if not _waits_for_me("guards"):
+		return CardArena.guards_of(_view)
+	var guards := {}
+	for guard in _guard_plan:
+		guards.get_or_add(_guard_plan[guard], []).append(guard)
+	return guards
 
 
-func _field_card(field_card: CardFieldCard, width: int) -> BoardCard:
-	var board_card := BoardCard.new(field_card.CardRulesId, width)
-	board_card.id = field_card.Id
-	board_card.pressed.connect(_on_field_pressed)
-	_field_cards[field_card.Id] = board_card
-	board_card.show_state(field_card.Exhausted, field_card.Drowsy, field_card.Venomed)
-	if _is_bestia(field_card):
-		var printed_health := int(CardCatalog.card(field_card.CardRulesId).get("health", 0))
-		board_card.ready.connect(board_card.show_numbers.bind(field_card.Attack, field_card.Health, printed_health))
-	return board_card
-
-
-func _fill_chain() -> void:
-	_clear(_chain)
-	_chain_cards.clear()
-	for spell in _view.Chain:
-		var board_card := BoardCard.new(spell.CardRulesId, CHAIN_WIDTH)
-		board_card.id = spell.Id
-		_chain.add_child(board_card)
-		_chain_cards[spell.Id] = board_card
-
-
-func _fill_hand() -> void:
-	_clear(_own_hand)
-	_hand_cards.clear()
-	for hand_card in _view.Hand:
-		var board_card := BoardCard.new(hand_card.CardRulesId, HAND_WIDTH)
-		board_card.id = hand_card.Position
-		board_card.pressed.connect(_on_hand_pressed)
-		_own_hand.add_child(board_card)
-		_hand_cards[hand_card.Position] = board_card
+func _show_clocks() -> void:
+	if _view == null:
+		return
+	for seat in 2:
+		var is_running: bool = _view.ClockRunning == seat
+		var left: int = _clock_ms[seat]
+		if is_running:
+			left = maxi(0, left - (Time.get_ticks_msec() - _clock_since))
+		var seconds := int(ceil(left / 1000.0))
+		var clock := own_clock if seat == _view.Seat else opponent_clock
+		@warning_ignore("integer_division")
+		clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
+		clock.theme_type_variation = &"MutedLabel"
+		if is_running:
+			clock.theme_type_variation = &"DangerLabel" if seconds < _LOW_CLOCK_SEC else &"AccentBodyLabel"
 
 
 func _show_phase() -> void:
-	_turn.text = tr("CARD_BOARD_TURN").format({"turn": _view.Turn, "name": _view.Masters[_view.ActiveSeat].Name})
-	for phase in _phase_rows:
-		var row: Label = _phase_rows[phase]
-		var current: bool = phase == _view.Phase
-		row.add_theme_color_override("font_color", UiStyle.ACCENT if current else UiStyle.MUTED)
-		row.add_theme_stylebox_override("normal", UiStyle.flat(UiStyle.ROW_HOVER_BG if current else Color.TRANSPARENT, 4, 4))
+	var phase_name := tr("CARD_PHASE_" + _view.Phase.to_upper())
+	turn_label.text = "%s · %s" % [tr("CARD_BOARD_TURN").format({"turn": _view.Turn, "name": _view.Masters[_view.ActiveSeat].Name}), phase_name]
+	for i in _PHASES.size():
+		UiStyle.set_dot(phase_dots.get_child(i), UiStyle.ACCENT if _PHASES[i] == _view.Phase else UiStyle.BORDER)
+
+
+func _announce_turn() -> void:
+	var is_own := _view.ActiveSeat == _view.Seat
+	turn_banner.text = tr("CARD_BOARD_YOUR_TURN") if is_own else tr("CARD_BOARD_TURN_OF").format({"name": _view.Masters[_view.ActiveSeat].Name})
+	turn_banner.modulate.a = 0.0
+	turn_banner.show()
+	var fading := turn_banner.create_tween()
+	fading.tween_property(turn_banner, "modulate:a", 1.0, 0.2)
+	fading.tween_interval(0.9)
+	fading.tween_property(turn_banner, "modulate:a", 0.0, 0.4)
+	fading.tween_callback(turn_banner.hide)
+
+
+# --- What to do now -------------------------------------------------------------------------------------------------
 
 
 ## The prompt line, its extra controls, and the label of the main button.
 func _show_prompt() -> void:
-	_clear(_prompt_extra)
-	_refusal.text = tr("CARD_BOARD_REFUSED") if not _view.Refusal.is_empty() else ""
-	_refusal.tooltip_text = _view.Refusal
-	_main_button.text = tr("CARD_BOARD_PASS")
-	_main_button.disabled = true
+	_clear(prompt_extra)
+	refusal.text = tr("CARD_BOARD_REFUSED") if not _view.Refusal.is_empty() else ""
+	refusal.tooltip_text = _view.Refusal
+	refusal.visible = not refusal.text.is_empty()
+	main_button.text = tr("CARD_BOARD_PASS")
+	main_button.disabled = true
 	var kind := _view.AwaitingKind
 	if kind.is_empty() or kind == "unspecified":
-		_prompt.text = ""
+		prompt.text = ""
 		return
 	if _view.AwaitingSeat != _view.Seat:
-		_prompt.text = tr("CARD_BOARD_OPPONENT_THINKS").format({"name": _view.Masters[_view.AwaitingSeat].Name})
+		prompt.text = tr("CARD_BOARD_OPPONENT_THINKS").format({"name": _view.Masters[_view.AwaitingSeat].Name})
 		return
 
-	_prompt.text = tr("CARD_AWAIT_" + kind.to_upper())
-	_main_button.disabled = false
+	prompt.text = tr("CARD_AWAIT_" + kind.to_upper())
+	main_button.disabled = false
 	match kind:
 		"attackers":
-			_main_button.text = tr("CARD_BOARD_ATTACK_WITH").format({"count": _attack_plan.size()}) if not _attack_plan.is_empty() else tr("CARD_BOARD_NO_ATTACK")
+			main_button.text = tr("CARD_BOARD_ATTACK_WITH").format({"count": _attack_plan.size()}) if not _attack_plan.is_empty() else tr("CARD_BOARD_NO_ATTACK")
 		"guards":
-			_main_button.text = tr("CARD_BOARD_GUARD_WITH").format({"count": _guard_plan.size()}) if not _guard_plan.is_empty() else tr("CARD_BOARD_NO_GUARDS")
+			main_button.text = tr("CARD_BOARD_GUARD_WITH").format({"count": _guard_plan.size()}) if not _guard_plan.is_empty() else tr("CARD_BOARD_NO_GUARDS")
 		"mulligan":
-			_main_button.text = tr("CARD_BOARD_KEEP")
-			_prompt_extra.add_child(_button("CARD_BOARD_MULLIGAN", func() -> void: move_chosen.emit("mulligan", {})))
+			main_button.text = tr("CARD_BOARD_KEEP")
+			prompt_extra.add_child(_button("CARD_BOARD_MULLIGAN", func() -> void: move_chosen.emit("mulligan", {})))
 		"upkeep":
 			_show_upkeep()
 		"arrange":
-			_main_button.text = tr("CARD_BOARD_ARRANGE_DONE")
+			main_button.text = tr("CARD_BOARD_ARRANGE_DONE")
 			_show_arrange()
 		"discard", "mill":
-			_main_button.disabled = true
+			main_button.disabled = true
 
 
 func _show_upkeep() -> void:
 	var upkeep: CardUpkeepOption = _view.Options.Upkeep
-	_main_button.text = tr("CARD_BOARD_UPKEEP_PAY")
+	main_button.text = tr("CARD_BOARD_UPKEEP_PAY")
 	if upkeep == null:
-		_main_button.disabled = true
+		main_button.disabled = true
 		return
-	_prompt.text = tr("CARD_AWAIT_UPKEEP_OF").format({"card": CardCatalog.card(upkeep.CardRulesId).get("name", ""), "cost": upkeep.Cost})
-	_main_button.disabled = not upkeep.CanPay
-	_prompt_extra.add_child(_button("CARD_BOARD_UPKEEP_SKIP", func() -> void: move_chosen.emit("skip_upkeep", {})))
+	prompt.text = tr("CARD_AWAIT_UPKEEP_OF").format({"card": CardCatalog.card(upkeep.CardRulesId).get("name", ""), "cost": upkeep.Cost})
+	main_button.disabled = not upkeep.CanPay
+	prompt_extra.add_child(_button("CARD_BOARD_UPKEEP_SKIP", func() -> void: move_chosen.emit("skip_upkeep", {})))
 
 
 ## The cards to order, top first, then the ones sent to the bottom.
@@ -518,15 +330,19 @@ func _show_arrange() -> void:
 		for i in _view.Arrange.size():
 			_arrange_order.append(i)
 	for index in _arrange_order + _arrange_bottom:
-		var board_card := BoardCard.new(_view.Arrange[index], 60)
+		var board_card := BoardCard.new(_view.Arrange[index], 72)
 		board_card.id = index
 		board_card.pressed.connect(_on_arrange_pressed)
 		board_card.show_sent_down(_arrange_bottom.has(index))
-		_prompt_extra.add_child(board_card)
+		prompt_extra.add_child(board_card)
 
 
 ## Rings what this master can use now, so the moves can be found without reading every card.
 func _ring_playable() -> void:
+	for card: ArenaCard in arena.field.values() + arena.hand.values() + arena.chain.values():
+		card.set_ring(BoardCard.Ring.NONE)
+	if not director.is_settled():
+		return
 	for attacker in _view.Attackers:
 		_ring_field(attacker, BoardCard.Ring.ATTACKING)
 	if _view.AwaitingSeat != _view.Seat:
@@ -549,7 +365,7 @@ func _ring_playable() -> void:
 			for pair in options.Guards:
 				_ring_field(pair.First, BoardCard.Ring.SELECTED if _guard_plan.has(pair.First) else BoardCard.Ring.PLAYABLE)
 		"discard":
-			for hand_position in _hand_cards:
+			for hand_position in arena.hand:
 				_ring_hand(hand_position, BoardCard.Ring.PLAYABLE)
 
 
@@ -559,9 +375,130 @@ func _log_moves(moves: Array) -> void:
 		var card: String = CardCatalog.card(move.CardRulesId).get("name", "") if move.CardRulesId != 0 else ""
 		var line := tr("CARD_MOVE_" + move.Kind.to_upper()).format({"name": master_name, "card": card})
 		var color := UiStyle.SELF_BORDER if move.Seat == _view.Seat else UiStyle.MUTED
-		_log.append_text("[color=#%s]%s[/color]\n" % [color.to_html(false), line])
-	while _log.get_paragraph_count() > _LOG_LINES:
-		_log.remove_paragraph(0)
+		log_text.append_text("[color=#%s]%s[/color]\n" % [color.to_html(false), line])
+	while log_text.get_paragraph_count() > _LOG_LINES:
+		log_text.remove_paragraph(0)
+
+
+# --- The mouse ------------------------------------------------------------------------------------------------------
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_mouse = event.position
+	if _aim_source != null or _view == null:
+		return
+	var click := event as InputEventMouseButton
+	if click == null:
+		_look_at(arena.pick(_mouse * _sharpness()))
+	elif click.pressed and (click.button_index == MOUSE_BUTTON_LEFT or click.button_index == MOUSE_BUTTON_RIGHT):
+		var node := arena.pick(_mouse * _sharpness())
+		_look_at(node)
+		_press(node, click.button_index)
+		accept_event()
+
+
+func _press(node: Node3D, button: MouseButton) -> void:
+	if node is ArenaPile or node is ArenaRift:
+		_open_pile(node)
+	elif node is ArenaBlob:
+		(node as ArenaBlob).cheer()
+	elif node is ArenaCard and director.is_settled():
+		var card := node as ArenaCard
+		if arena.hand.get(card.id) == card:
+			_on_hand_pressed(card, button)
+		elif arena.field.get(card.id) == card:
+			_on_field_pressed(card, button)
+
+
+func _look_at(node: Node3D) -> void:
+	if node != arena.hovered():
+		_hovered_for = 0.0
+		preview.hide()
+	arena.hover(node)
+	var is_usable := node is ArenaBlob or (node is ArenaPile and (node as ArenaPile).kind == ArenaPile.Kind.GRAVE) \
+			or (node is ArenaRift and (node as ArenaRift).count > 0) or (node is ArenaCard and (node as ArenaCard).is_ringed())
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if is_usable else Control.CURSOR_ARROW
+
+
+func _open_pile(node: Node3D) -> void:
+	for half in [CardArena.Half.OWN, CardArena.Half.OPPONENT]:
+		var master: CardMatchMaster = _view.Masters[_view.Seat if half == CardArena.Half.OWN else 1 - _view.Seat]
+		if node == arena.graves[half]:
+			pile_browser.open(tr("CARD_BOARD_GRAVE_OF").format({"name": master.Name}), master.Grave)
+		elif node == arena.rifts[half] and not master.Banished.is_empty():
+			pile_browser.open(tr("CARD_BOARD_BANISHED_OF").format({"name": master.Name}), master.Banished)
+
+
+## A card on the board shows only its name and picture, so the whole card appears beside it.
+func _show_preview(delta: float) -> void:
+	var card := arena.hovered() as ArenaCard
+	if card == null or card.rules_id == 0 or arena.hand.get(card.id) == card or _aim_source != null or card.is_leaving:
+		preview.hide()
+		return
+	_hovered_for += delta
+	if _hovered_for < _PREVIEW_AFTER_SEC or preview.visible:
+		return
+	if preview.rules_id != card.rules_id:
+		preview.rules_id = card.rules_id
+	var beside := _rect_of(card)
+	var room := preview.custom_minimum_size
+	var x := beside.end.x + _PREVIEW_GAP
+	if x + room.x > size.x:
+		x = beside.position.x - _PREVIEW_GAP - room.x
+	preview.position = Vector2(x, clampf(beside.get_center().y - room.y / 2.0, 8.0, maxf(8.0, size.y - room.y - 8.0)))
+	preview.show()
+
+
+func _rect_of(node: Node3D) -> Rect2:
+	var rect := arena.rect_of(node)
+	return Rect2(rect.position / _sharpness(), rect.size / _sharpness())
+
+
+## What a click does something to, for the pad to jump between.
+func clickable_rects() -> Array[Rect2]:
+	var nodes: Array[Node3D] = []
+	if _aim_source != null:
+		for target in _aim_targets:
+			nodes.append(target["node"])
+	else:
+		nodes.append_array(arena.field.values())
+		nodes.append_array(arena.hand.values())
+		nodes.append_array(arena.chain.values())
+		nodes.append_array(arena.graves)
+	var rects: Array[Rect2] = []
+	for node in nodes:
+		rects.append(_rect_of(node))
+	return rects
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not visible or not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _aim_source != null:
+		_cancel_aim()
+	elif pile_browser.visible:
+		pile_browser.hide()
+	elif result.visible:
+		closed.emit()
+	else:
+		concede.popup_centered()
+
+
+## Runs before the board's own input, so a click on a target picks it instead of pressing that card.
+func _input(event: InputEvent) -> void:
+	if _aim_source == null or event is not InputEventMouse:
+		return
+	_mouse = make_input_local(event).position
+	var click := event as InputEventMouseButton
+	if click == null:
+		return
+	if click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
+		get_viewport().set_input_as_handled()
+		_cancel_aim()
+	elif click.button_index == MOUSE_BUTTON_LEFT:
+		_aim_mouse(click.pressed)
 
 
 # --- Choosing moves -------------------------------------------------------------------------------------------------
@@ -589,7 +526,7 @@ func _on_main_button() -> void:
 			move_chosen.emit("arrange", {"Ids": _arrange_order.duplicate(), "Bottom": _arrange_bottom.duplicate()})
 
 
-func _on_hand_pressed(card: BoardCard, button: MouseButton) -> void:
+func _on_hand_pressed(card: ArenaCard, button: MouseButton) -> void:
 	if button != MOUSE_BUTTON_LEFT or _aim_source != null:
 		return
 	var hand_position := card.id
@@ -618,24 +555,25 @@ func _invoke_untargeted(invoke: CardInvokeOption) -> void:
 	if invoke.MaxX <= 0:
 		move_chosen.emit("invoke", {"Position": invoke.Position})
 		return
-	_clear(_prompt_extra)
-	_prompt.text = tr("CARD_BOARD_CHOOSE_X").format({"card": CardCatalog.card(invoke.CardRulesId).get("name", "")})
+	_clear(prompt_extra)
+	prompt.text = tr("CARD_BOARD_CHOOSE_X").format({"card": CardCatalog.card(invoke.CardRulesId).get("name", "")})
 	var amount := SpinBox.new()
 	amount.min_value = 0
 	amount.max_value = invoke.MaxX
 	amount.value = invoke.MaxX
-	_prompt_extra.add_child(amount)
-	_prompt_extra.add_child(_button("CARD_BOARD_INVOKE", func() -> void:
+	prompt_extra.add_child(amount)
+	prompt_extra.add_child(_button("CARD_BOARD_INVOKE", func() -> void:
 		move_chosen.emit("invoke", {"Position": invoke.Position, "X": int(amount.value)})))
 
 
-func _on_field_pressed(card: BoardCard, button: MouseButton) -> void:
+func _on_field_pressed(card: ArenaCard, button: MouseButton) -> void:
 	if _aim_source != null:
 		return
 	var id := card.id
 	if button == MOUSE_BUTTON_RIGHT:
 		if _waits_for_me("guards") and _guard_plan.erase(id):
-			_redraw()
+			_show_prompt()
+			_replan()
 		return
 	if _waits_for_me("attackers") and _view.Options.Attackers.has(id):
 		_press_attacker(card)
@@ -647,17 +585,18 @@ func _on_field_pressed(card: BoardCard, button: MouseButton) -> void:
 
 ## A click marks or unmarks the attacker. Dragging it onto another of the master's Bestias forms a pack, where the
 ## rules allow one.
-func _press_attacker(card: BoardCard) -> void:
+func _press_attacker(card: ArenaCard) -> void:
 	var toggle := func() -> void:
 		if _attack_plan.has(card.id):
 			_attack_plan.erase(card.id)
 		else:
 			_attack_plan.append(card.id)
-		_redraw()
+		_show_prompt()
+		_replan()
 	var partners := []
 	for pack in _view.Options.Packs:
-		if pack.First == card.id and _field_cards.has(pack.Second):
-			partners.append({"node": _field_cards[pack.Second], "value": pack.Second})
+		if pack.First == card.id and arena.field.has(pack.Second):
+			partners.append({"node": arena.field[pack.Second], "value": pack.Second})
 	if partners.is_empty():
 		toggle.call()
 		return
@@ -666,22 +605,24 @@ func _press_attacker(card: BoardCard) -> void:
 
 
 ## Hold a Bestia and let go over an attacker it may guard. A click, or a right click, on a placed guard takes it back.
-func _press_guard(card: BoardCard) -> void:
+func _press_guard(card: ArenaCard) -> void:
 	var attackers := []
 	for pair in _view.Options.Guards:
-		if pair.First == card.id and _field_cards.has(pair.Second):
-			attackers.append({"node": _field_cards[pair.Second], "value": pair.Second})
+		if pair.First == card.id and arena.field.has(pair.Second):
+			attackers.append({"node": arena.field[pair.Second], "value": pair.Second})
 	if attackers.is_empty():
 		return
 	var take_back := func() -> void:
 		if _guard_plan.erase(card.id):
-			_redraw()
+			_show_prompt()
+			_replan()
 	_begin_aim(card, attackers, func(attacker: int) -> void:
 		_guard_plan[card.id] = attacker
-		_redraw(), take_back, _GUARD_BEAM)
+		_show_prompt()
+		_replan(), take_back, _GUARD_BEAM)
 
 
-func _press_field_initiative(card: BoardCard) -> void:
+func _press_field_initiative(card: ArenaCard) -> void:
 	if _view.Options.Channels.has(card.id):
 		move_chosen.emit("channel", {"Source": card.id})
 		return
@@ -692,16 +633,16 @@ func _press_field_initiative(card: BoardCard) -> void:
 	if abilities.size() == 1:
 		_activate(card, abilities[0])
 	elif abilities.size() > 1:
-		_ability_menu.clear()
+		ability_menu.clear()
 		for i in abilities.size():
-			_ability_menu.add_item(abilities[i].Text, i)
-		for connection in _ability_menu.id_pressed.get_connections():
-			_ability_menu.id_pressed.disconnect(connection["callable"])
-		_ability_menu.id_pressed.connect(func(i: int) -> void: _activate(card, abilities[i]), CONNECT_ONE_SHOT)
-		_ability_menu.popup(Rect2i(Vector2i(get_global_mouse_position()), Vector2i.ZERO))
+			ability_menu.add_item(abilities[i].Text, i)
+		for connection in ability_menu.id_pressed.get_connections():
+			ability_menu.id_pressed.disconnect(connection["callable"])
+		ability_menu.id_pressed.connect(func(i: int) -> void: _activate(card, abilities[i]), CONNECT_ONE_SHOT)
+		ability_menu.popup(Rect2i(Vector2i(get_screen_transform() * _mouse), Vector2i.ZERO))
 
 
-func _activate(card: BoardCard, activate: CardActivateOption) -> void:
+func _activate(card: ArenaCard, activate: CardActivateOption) -> void:
 	var targets := _aimable(activate.Targets)
 	if targets.is_empty():
 		move_chosen.emit("activate", {"Source": activate.Source, "Ability": activate.Ability})
@@ -729,38 +670,53 @@ func _on_arrange_pressed(card: BoardCard, button: MouseButton) -> void:
 # --- Aiming ---------------------------------------------------------------------------------------------------------
 
 
-## Targets as {node, value} for the ones the board shows. A target of kind "none" is not aimed at.
+func _aim_mouse(is_pressed: bool) -> void:
+	var target = _target_at(_mouse)
+	if not is_pressed:
+		if not _aim_held:
+			return
+		_aim_held = false
+		if target != null:
+			get_viewport().set_input_as_handled()
+			_pick(target)
+		elif _mouse.distance_to(_aim_pressed_at) < _CLICK_SLOP:
+			# A click on the source: its own click move goes now; without one the arrow waits for the next click.
+			if _aim_click.is_valid():
+				var on_click := _aim_click
+				_cancel_aim()
+				on_click.call()
+		else:
+			_cancel_aim()
+		return
+	get_viewport().set_input_as_handled()
+	if target != null:
+		_pick(target)
+	else:
+		_cancel_aim()
+
+
+## Targets as {node, value} for the ones the table shows. A target of kind "none" is not aimed at.
 func _aimable(targets: Array) -> Array:
 	var aimable := []
 	for target in targets:
-		var node: Control = _node_of(target)
+		var node := arena.node_of(target)
 		if node != null:
 			aimable.append({"node": node, "value": target})
 	return aimable
 
 
-func _node_of(target: CardTargetRef) -> Control:
-	match target.Kind:
-		"master":
-			return _panel_of(target.Seat)
-		"bestia", "fixture":
-			return _field_cards.get(target.Id)
-		"spell":
-			return _chain_cards.get(target.Id)
-	return null
-
-
-func _begin_aim(source: Control, targets: Array, on_pick: Callable, on_click := Callable(), color := TargetArrow.SPELL) -> void:
+func _begin_aim(source: ArenaCard, targets: Array, on_pick: Callable, on_click := Callable(), color := TargetArrow.SPELL) -> void:
 	_aim_source = source
 	_aim_color = color
 	_aim_targets = targets
 	_aim_pick = on_pick
 	_aim_click = on_click
-	_aim_pressed_at = get_global_mouse_position()
+	_aim_pressed_at = _mouse
 	_aim_held = true
+	_look_at(null)
 	for target in targets:
 		_mark_target(target["node"], true)
-	_update_arrow(_aim_pressed_at)
+	_update_arrow(_mouse)
 
 
 func _cancel_aim() -> void:
@@ -773,7 +729,7 @@ func _cancel_aim() -> void:
 	_aim_pick = Callable()
 	_aim_click = Callable()
 	_aim_held = false
-	_arrow.hide_arrow()
+	arrow.hide_arrow()
 	if was_aiming and _view != null:
 		_ring_playable()
 
@@ -789,23 +745,47 @@ func _update_arrow(mouse: Vector2) -> void:
 		_cancel_aim()
 		return
 	var target = _target_at(mouse)
-	var end: Vector2 = mouse if target == null else (target["node"] as Control).get_global_rect().get_center()
-	_arrow.aim(_aim_source.get_global_rect().get_center(), end, target != null, _aim_color)
+	var end := mouse if target == null else _point_of(target["node"])
+	arrow.aim(_on_screen(_point_of(_aim_source)), _on_screen(end), target != null, _aim_color)
+
+
+## The spell that resolves next points at what it will hit.
+func _show_chain_target() -> void:
+	var target: Node3D = null
+	var card: ArenaCard = null
+	var spell: CardChainSpell = _view.Chain.back() if _view != null and not _view.Chain.is_empty() else null
+	if spell != null and director.is_settled() and _aim_source == null:
+		card = arena.chain.get(spell.Id)
+		target = arena.node_of(spell.Target)
+	if card == null or target == null:
+		chain_arrow.hide_arrow()
+		return
+	chain_arrow.aim(_on_screen(_point_of(card)), _on_screen(_point_of(target)), true, TargetArrow.SPELL if spell.Seat == _view.Seat else _OPPONENT_BEAM)
+
+
+## In this control's coordinates.
+func _point_of(node: Node3D) -> Vector2:
+	return arena.point_of(node) / _sharpness()
+
+
+func _on_screen(point: Vector2) -> Vector2:
+	return get_global_transform() * point
 
 
 func _target_at(point: Vector2):
+	var nodes := _aim_targets.map(func(target: Dictionary) -> Node3D: return target["node"]).filter(is_instance_valid)
+	var node := arena.pick_among(point * _sharpness(), nodes)
 	for target in _aim_targets:
-		var node: Control = target["node"]
-		if is_instance_valid(node) and node.get_global_rect().has_point(point):
+		if node != null and target["node"] == node:
 			return target
 	return null
 
 
-func _mark_target(node: Control, on: bool) -> void:
-	if node is BoardCard:
-		(node as BoardCard).set_ring(BoardCard.Ring.TARGET if on else BoardCard.Ring.NONE)
-	elif node is MasterPanel:
-		(node as MasterPanel).set_targeted(on)
+func _mark_target(node: Node3D, is_marked: bool) -> void:
+	if node is ArenaCard:
+		(node as ArenaCard).set_ring(BoardCard.Ring.TARGET if is_marked else BoardCard.Ring.NONE)
+	elif node is ArenaMaster:
+		(node as ArenaMaster).set_targeted(is_marked)
 
 
 # --- Helpers --------------------------------------------------------------------------------------------------------
@@ -822,39 +802,14 @@ func _waits_for_me(kind: String) -> bool:
 	return _view != null and _view.AwaitingSeat == _view.Seat and _view.AwaitingKind == kind
 
 
-func _is_bestia(field_card: CardFieldCard) -> bool:
-	return CardCatalog.card(field_card.CardRulesId).get("kind", "") == "bestia"
-
-
-func _field_by_id(id: int) -> CardFieldCard:
-	for field_card in _view.Field:
-		if field_card.Id == id:
-			return field_card
-	return null
-
-
-func _bestia_row(seat: int) -> HBoxContainer:
-	return _own_bestias if seat == _view.Seat else _opponent_bestias
-
-
 func _ring_hand(hand_position: int, ring: BoardCard.Ring) -> void:
-	if _hand_cards.has(hand_position):
-		_hand_cards[hand_position].set_ring(ring)
+	if arena.hand.has(hand_position):
+		arena.hand[hand_position].set_ring(ring)
 
 
 func _ring_field(id: int, ring: BoardCard.Ring) -> void:
-	if _field_cards.has(id):
-		_field_cards[id].set_ring(ring)
-
-
-func _panel_of(seat: int) -> MasterPanel:
-	return _own_panel if seat == _view.Seat else _opponent_panel
-
-
-func _centred(text: String, font_size: int, color: Color) -> Label:
-	var label := UiStyle.label(text, font_size, color)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return label
+	if arena.field.has(id):
+		arena.field[id].set_ring(ring)
 
 
 func _button(key: String, on_press: Callable) -> Button:

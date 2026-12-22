@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Arena/arena_card.gd" id="1_card"]
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Shader/card_glow.gdshader" id="2_glow"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Arena/exhausted.svg" id="3_exhausted"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Keywords/venom.svg" id="4_venom"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="5_font"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_glow"]
+resource_local_to_scene = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+render_priority = -1
+shader = ExtResource("2_glow")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
+albedo_color = Color(0.06, 0.055, 0.065, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.06, 0.055, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
+material = SubResource("StandardMaterial3D_plate")
+size = Vector3(0.46, 0.27, 0.03)
+
+[sub_resource type="Gradient" id="Gradient_wind"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.85, 0.95, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_wind"]
+gradient = SubResource("Gradient_wind")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_wind"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.02
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.5
+orbit_velocity_min = 0.18
+orbit_velocity_max = 0.3
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+color_ramp = SubResource("GradientTexture1D_wind")
+
+[sub_resource type="Gradient" id="Gradient_puff"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_puff"]
+gradient = SubResource("Gradient_puff")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puff"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_puff")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_puff"]
+material = SubResource("StandardMaterial3D_puff")
+size = Vector2(0.12, 0.12)
+
+[node name="ArenaCard" type="Node3D" node_paths=PackedStringArray("body", "slab", "glow", "strength", "strength_plate", "numbers", "exhausted_mark", "drowsy_mark", "venom_mark", "count_mark", "wind")]
+script = ExtResource("1_card")
+body = NodePath("Body")
+slab = NodePath("Body/Slab")
+glow = NodePath("Body/Glow")
+strength = NodePath("Body/Strength")
+strength_plate = NodePath("Body/Strength/Plate")
+numbers = NodePath("Body/Strength/Numbers")
+exhausted_mark = NodePath("Body/ExhaustedMark")
+drowsy_mark = NodePath("Body/DrowsyMark")
+venom_mark = NodePath("Body/VenomMark")
+count_mark = NodePath("Body/CountMark")
+wind = NodePath("Wind")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Slab" type="MeshInstance3D" parent="Body"]
+
+[node name="Glow" type="MeshInstance3D" parent="Body"]
+visible = false
+material_override = SubResource("ShaderMaterial_glow")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_glow")
+
+[node name="Strength" type="Node3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, -0.46, 0.02)
+visible = false
+
+[node name="Plate" type="MeshInstance3D" parent="Body/Strength"]
+mesh = SubResource("BoxMesh_plate")
+
+[node name="Numbers" type="Label3D" parent="Body/Strength"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.018)
+pixel_size = 0.0034
+texture_filter = 5
+text = "3/4"
+font = ExtResource("5_font")
+font_size = 72
+outline_size = 6
+
+[node name="ExhaustedMark" type="Sprite3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.016)
+visible = false
+pixel_size = 0.0026
+texture = ExtResource("3_exhausted")
+
+[node name="DrowsyMark" type="Label3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 0.36, 0.12)
+visible = false
+pixel_size = 0.004
+modulate = Color(0.8, 0.9, 1, 1)
+text = "z z"
+font = ExtResource("5_font")
+font_size = 72
+outline_size = 16
+
+[node name="VenomMark" type="Sprite3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.2, 0.03)
+visible = false
+modulate = Color(0.55, 1, 0.35, 1)
+pixel_size = 0.0065
+texture = ExtResource("4_venom")
+
+[node name="CountMark" type="Label3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.5, 0.03)
+visible = false
+pixel_size = 0.0034
+text = "×4"
+font = ExtResource("5_font")
+font_size = 72
+outline_size = 20
+
+[node name="Wind" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.16)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.6
+preprocess = 1.0
+process_material = SubResource("ParticleProcessMaterial_wind")
+draw_pass_1 = SubResource("QuadMesh_puff")

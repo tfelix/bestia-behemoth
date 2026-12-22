@@ -15,6 +15,9 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
     /// <summary>-1 for a spell from the hand.</summary>
     [Export] public int Ability { get; set; } = -1;
 
+    /// <summary>The field id of the card an ability belongs to; 0 for a spell from the hand.</summary>
+    [Export] public int Source { get; set; }
+
     [Export] public int X { get; set; }
 
     public static CardChainSpell FromProto(View.Spell proto)
@@ -26,6 +29,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
         CardRulesId = (int)proto.CardRulesId,
         Target = CardTargetRef.FromProto(proto.Target),
         Ability = proto.HasAbility ? (int)proto.Ability : -1,
+        Source = (int)proto.Source,
         X = (int)proto.X,
       };
     }

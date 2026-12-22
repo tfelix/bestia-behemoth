@@ -43,7 +43,7 @@ Author: Julio Sillet (juliovii)
 Source: https://juliovii.itch.io/ftpgrass-dirt
 License: CC-BY
 
-Title: Stylized Nature MegaKit [Standard] (CommonTree_1-5, Pine_1-5, Rock_Medium_1-3, Pebble_Round_3, and the Stump_* models cut from the trees)
+Title: Stylized Nature MegaKit [Standard] (CommonTree_1-5, Pine_1-5, Rock_Medium_1-3, Pebble_Round_3, and the Stump_* models cut from the trees; in Game/Cards/Arena/Meadow/meadow.glb: Fern_1, Plant_7, Bush_Common_Flowers, Flower_3_Group, Flower_4_Group, Clover_1, Grass_Common_Short, Grass_Wispy_Short, Mushroom_Common, Pebble_Round_1, Pebble_Round_3)
 Author: Quaternius
 Source: https://quaternius.com
 License: CC0 1.0

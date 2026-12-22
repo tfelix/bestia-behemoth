@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Game/Cards/Arena/Fx/wave.gdshader" id="1_wave"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wave"]
+shader = ExtResource("1_wave")
+
+[sub_resource type="QuadMesh" id="QuadMesh_wave"]
+orientation = 1
+
+[node name="Wave" type="MeshInstance3D"]
+material_override = SubResource("ShaderMaterial_wave")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_wave")
