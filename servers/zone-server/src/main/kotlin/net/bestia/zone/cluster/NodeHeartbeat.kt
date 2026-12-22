@@ -57,7 +57,7 @@ class NodeHeartbeat(
     try {
       cells.refresh()
       // Cells a node gave to this one while the call about it was lost.
-      adoption.ifAvailable?.adoptGained()
+      adoption.ifAvailable?.lookForGained()
     } catch (e: Exception) {
       LOG.warn(e) { "Could not read which node owns which cell" }
     }
