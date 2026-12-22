@@ -47,6 +47,7 @@
 // encoding - but slope has to know what rock is, weather has to know what snow is, and the far-field
 // correction at the bottom of terrain_surface has to know what grass is.
 const int TERRAIN_SLOT_GRASS = 1;
+const int TERRAIN_SLOT_SOIL = 4;
 const int TERRAIN_SLOT_ROCK = 5;
 const int TERRAIN_SLOT_SNOW = 6;
 const int TERRAIN_SLOT_SCORCHED = 8;
@@ -251,9 +252,17 @@ uniform float ground_marks_disturb_snow : hint_range(0.0, 1.0) = 0.85;
 // texture already is, so the number here is the colour that lands rather than a tint over whatever art
 // arrives. Slots 8 to 10 have none yet and load as generated grey, so without this a worn path is a grey
 // path - visible, and wrong in a way that reads as a bug rather than as unfinished art.
-uniform vec3 mark_scorched_colour : source_color = vec3(0.07, 0.06, 0.06);
+uniform vec3 mark_scorched_colour : source_color = vec3(0.10, 0.085, 0.08);
 uniform vec3 mark_trodden_colour : source_color = vec3(0.34, 0.26, 0.18);
 uniform vec3 mark_corrupted_colour : source_color = vec3(0.27, 0.25, 0.29);
+
+// What breaks the black of a scar up: earth where the fire left little soot, and pale ash in the hollows.
+uniform vec3 scorched_earth_colour : source_color = vec3(0.27, 0.195, 0.135);
+uniform vec3 scorched_ash_colour : source_color = vec3(0.30, 0.285, 0.27);
+
+// The share of the noise under which soot covers the earth. Lower shows more brown.
+uniform float scorched_earth_from : hint_range(0.0, 1.0) = 0.5;
+uniform float scorched_ash_strength : hint_range(0.0, 1.0) = 0.35;
 
 // The second mark texture, laid out like `ground_marks`. Red is the Withering's rot; the rest is free.
 uniform sampler2D ground_marks_2 : filter_linear, repeat_enable, hint_default_transparent;
@@ -729,6 +738,28 @@ SlotSample terrain_sample_creep(vec3 geometric, vec3 ddx, vec3 ddy, vec3 blend) 
 	return mixed;
 }
 
+// Burnt ground: the soil itself, under soot that is thin in some places and thick in others. A healing scar loses
+// its soot first, so it turns brown before it turns green, and its rim is brown for the same reason.
+SlotSample terrain_sample_burnt(float level, vec3 geometric, vec3 ddx, vec3 ddy, vec3 blend) {
+	SlotSample burnt = terrain_sample_slot(TERRAIN_SLOT_SOIL, geometric, ddx, ddy, blend);
+	vec3 grain = burnt.albedo / max(slot_reference_tint[TERRAIN_SLOT_SOIL], vec3(0.0001));
+	float relief = burnt.height - 0.5;
+
+	// Three sizes, so no patch has the size of its neighbour: stretches of ground, patches on them, frayed edges.
+	float stretches = texture(grass_canopy_noise, v_world_pos.xz / 47.0 + 0.71).r;
+	float patches = texture(grass_canopy_noise, v_world_pos.xz / 13.0).r;
+	float flecks = texture(grass_canopy_noise, v_world_pos.xz / 6.7 + 0.37).r;
+
+	float washed = (1.0 - level) * 0.4;
+	float bare = smoothstep(scorched_earth_from, scorched_earth_from + 0.26,
+		stretches * 0.4 + patches * 0.4 + flecks * 0.2 + relief * 0.35 + washed);
+	float ash = smoothstep(0.48, 0.78, (1.0 - stretches) * 0.5 + flecks * 0.5 - relief * 0.4) * scorched_ash_strength;
+
+	vec3 soot = mix(mark_scorched_colour, scorched_ash_colour, ash);
+	burnt.albedo = mix(soot, scorched_earth_colour, bare) * grain;
+	return burnt;
+}
+
 // How strongly the Withering covers this metre, 0 to 1. The server's levels come one per metre; fine noise breaks
 // that grid, and the steep ramp gives the creep a hard edge rather than a fog.
 float terrain_corruption(vec2 world_xz) {
@@ -1011,14 +1042,21 @@ TerrainSurface terrain_surface(vec4 vertex_colour, vec3 eye) {
 			remaining -= share;
 			mark_levels[strongest] = 0.0;
 
-			SlotSample mark = mark_slots[strongest] == TERRAIN_SLOT_CORRUPTED
-				? terrain_sample_creep(normal, ddx, ddy, blend)
-				: terrain_sample_slot(mark_slots[strongest], normal, ddx, ddy, blend);
+			SlotSample mark;
+			vec3 mark_albedo;
+			if (mark_slots[strongest] == TERRAIN_SLOT_SCORCHED) {
+				mark = terrain_sample_burnt(strength, normal, ddx, ddy, blend);
+				mark_albedo = mark.albedo;
+			} else {
+				mark = mark_slots[strongest] == TERRAIN_SLOT_CORRUPTED
+					? terrain_sample_creep(normal, ddx, ddy, blend)
+					: terrain_sample_slot(mark_slots[strongest], normal, ddx, ddy, blend);
 
-			// Corrected the way weather snow is: the texture's own colour divided out, so what lands is the
-			// colour named above and not that colour multiplied by whatever grey the slot happens to be.
-			vec3 mark_albedo = mark.albedo
-				* (mark_colours[strongest] / max(slot_reference_tint[mark_slots[strongest]], vec3(0.0001)));
+				// Corrected the way weather snow is: the texture's own colour divided out, so what lands is the
+				// colour named above and not that colour multiplied by whatever grey the slot happens to be.
+				mark_albedo = mark.albedo
+					* (mark_colours[strongest] / max(slot_reference_tint[mark_slots[strongest]], vec3(0.0001)));
+			}
 
 			if (mark_slots[strongest] == TERRAIN_SLOT_CORRUPTED) {
 				terrain_creep_alive(v_world_pos.xz, mark_albedo, mark.roughness);
