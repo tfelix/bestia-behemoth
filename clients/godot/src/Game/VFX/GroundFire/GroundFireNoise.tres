@@ -1,0 +1,13 @@
+[gd_resource type="NoiseTexture3D" format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tongues"]
+noise_type = 3
+frequency = 0.06
+fractal_octaves = 3
+
+[resource]
+width = 64
+height = 64
+depth = 64
+seamless = true
+noise = SubResource("FastNoiseLite_tongues")
