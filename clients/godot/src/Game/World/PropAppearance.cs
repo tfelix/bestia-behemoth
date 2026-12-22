@@ -508,12 +508,8 @@ namespace BestiaBehemothClient.Game.World
         Action = PropAction.Collect
       }, // BLIGHTED_REED
 
-      // The ward stone at each home village. Drawn as an entity like a construction site, so it needs a
-      // StructureHeight; no Action, because nothing is done to it with a click.
-      new Kind
-      {
-        PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.62f, 0.70f, 0.82f), StructureHeight = 4f
-      },  // WARD_STONE
+      // The ward stone at each home village. No Action, because nothing is done to it with a click.
+      new Kind { VisualScene = "res://Game/World/Props/WardStone/WardStone.tscn" }, // WARD_STONE
 
       // A guild's War Banner, an entity like the ward stone: a tall, thin pole in banner red until it has a model.
       new Kind

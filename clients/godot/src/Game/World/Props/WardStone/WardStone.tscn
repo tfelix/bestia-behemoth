@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://codcc6v3ghm3f" path="res://Game/Entity/Visual/StructureVisual/StructureVisual.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/WardStone/ward_stone.glb" id="2_stone"]
+
+[node name="WardStone" instance=ExtResource("1_base")]
+pick_size = Vector3(1.7, 3.5, 1.1)
+
+[node name="Art" type="Node3D" parent="."]
+
+[node name="Stone" parent="Art" instance=ExtResource("2_stone")]
+
+[node name="GlowFront" type="OmniLight3D" parent="Art"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 1.2)
+light_color = Color(0.72, 0.4, 1, 1)
+light_energy = 0.45
+light_specular = 0.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+omni_range = 4.0
+omni_attenuation = 1.2
+
+[node name="GlowBack" type="OmniLight3D" parent="Art"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.2)
+light_color = Color(0.72, 0.4, 1, 1)
+light_energy = 0.35
+light_specular = 0.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+omni_range = 4.0
+omni_attenuation = 1.2

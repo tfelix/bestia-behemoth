@@ -157,8 +157,8 @@ namespace BestiaBehemothClient.Game.World
         return ordinal;
       }
 
-      // Every buildable kind carries a StructureHeight and only the ward stone besides, which makes this a real check
-      // on the number above rather than a restatement of it.
+      // Every buildable kind carries a StructureHeight and few others do, which makes this a real check on the number
+      // above rather than a restatement of it.
       if (!Mesh.StructurePieces.IsPiece(ordinal) && PropAppearance.Of(ordinal).StructureHeight <= 0f)
       {
         GD.PushError($"PropVisualBuilder: ordinal {ordinal} is not a buildable kind; StaticEntityKind has drifted");
