@@ -57,6 +57,21 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void Pushing_against_a_closed_gate_says_why_it_is_closed_without_walking()
+    {
+      LeaveTheHouse();
+      var gate = IntroStory.HomeExit.Tiles;
+      _driver.Replies.Clear();
+
+      _driver.Zone.WalkInto(gate.Left, gate.Top);
+      Assert.Equal(new[] { "INTRO_THOUGHT_DOERTHE_FIRST" }, _driver.SpokenKeys);
+
+      _driver.Zone.WalkInto(gate.Left, gate.Top);
+      _driver.Zone.WalkInto(_at.X, _at.Y);
+      Assert.Single(_driver.SpokenKeys);
+    }
+
+    [Fact]
     public void Firewood_comes_before_the_way_north()
     {
       LeaveTheHouse();

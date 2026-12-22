@@ -291,14 +291,20 @@ func right_clicked(screen_position: Vector2) -> void:
 ## Opens the context menu on [param target]. Nothing is shown when that target offers no actions, so the
 ## caller does not have to know what is actionable.
 func open_context_menu_for(target: Node3D, screen_position: Vector2) -> void:
-	if target == null:
-		return
+	if target != null:
+		_get_context_menu().open_for(target, screen_position)
 
+
+## Whether [method open_context_menu_for] has anything to show for [param target].
+func has_context_menu_for(target: Node3D) -> bool:
+	return _get_context_menu().offers_anything(target)
+
+
+func _get_context_menu() -> ContextMenu:
 	if _context_menu == null:
 		_context_menu = _ContextMenuScene.instantiate()
 		add_child(_context_menu)
-
-	_context_menu.open_for(target, screen_position)
+	return _context_menu
 
 
 func select_entity(entity: Node3D) -> void:
@@ -447,7 +453,7 @@ func find_loot_behind_creatures() -> ItemVisual:
 		if collider == null:
 			return null
 
-		var visual := _visual_of(collider)
+		var visual := visual_of(collider)
 		if visual is ItemVisual:
 			return visual
 
@@ -475,7 +481,7 @@ func _mouse_ray_query() -> PhysicsRayQueryParameters3D:
 
 
 ## The visual a collider belongs to - its Area3D sits somewhere below it, not always as a direct child.
-static func _visual_of(node: Node) -> Visual:
+static func visual_of(node: Node) -> Visual:
 	while node != null:
 		if node is Visual:
 			return node

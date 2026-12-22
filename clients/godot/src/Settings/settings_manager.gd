@@ -71,7 +71,10 @@ static func _load_defaults() -> ClientSettings:
 
 	# The loaded resource is shared with anything else that loads the same path, and settings are
 	# writable, so edits here must not reach back into the cached resource.
-	return defaults.duplicate() as ClientSettings
+	var settings := defaults.duplicate() as ClientSettings
+	if SteamDeck.is_active():
+		SteamDeck.apply_defaults(settings)
+	return settings
 
 
 static func _apply_user_overrides(settings: ClientSettings) -> void:

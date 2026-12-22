@@ -2785,3 +2785,16 @@ CARD_SET_FIRST_HUNT,First Hunt,Erste Jagd
 CARD_BOOSTER_HINT,Click a card to turn it over,"Klicke auf eine Karte, um sie umzudrehen"
 CARD_BOOSTER_TURN_ALL,Turn all over,Alle umdrehen
 CARD_BOOSTER_DONE,Done,Fertig
+DECK_ACTION_SELECT,Look at,Ansehen
+DECK_ACTION_ATTACK,Attack,Angreifen
+DECK_ACTION_TALK,Talk,Ansprechen
+DECK_ACTION_LOOT,Pick up,Aufheben
+DECK_ACTION_COLLECT,Gather,Sammeln
+DECK_ACTION_MINE,Mine,Abbauen
+DECK_ACTION_CHOP,Chop,Fällen
+DECK_ACTION_BUILD,Build,Bauen
+DECK_ACTION_USE_STATION,Use,Benutzen
+DECK_ACTION_BREAK,Break,Zerschlagen
+DECK_ACTION_STRIKE,Strike,Anhieb setzen
+DECK_ACTION_CAST_LINE,Cast line,Angel auswerfen
+DECK_ACTION_MORE,More,Mehr

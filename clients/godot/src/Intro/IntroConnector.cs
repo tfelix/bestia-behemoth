@@ -17,8 +17,16 @@ namespace BestiaBehemothClient.Intro
 
     private readonly IntroMap _map = IntroMap.Build();
 
-    public Error Connect(BnetSocket socket) =>
-      socket.ConnectToLocalZone(new LocalZone(_map, cue => EmitSignal(SignalName.Cue, cue.Name, PointOf(cue))));
+    private LocalZone _zone;
+
+    public Error Connect(BnetSocket socket)
+    {
+      _zone = new LocalZone(_map, cue => EmitSignal(SignalName.Cue, cue.Name, PointOf(cue)));
+      return socket.ConnectToLocalZone(_zone);
+    }
+
+    /// <inheritdoc cref="LocalZone.WalkInto"/>
+    public void WalkInto(Vector2I tile) => _zone?.WalkInto(tile.X, tile.Y);
 
     /// <summary>The middle of a cue's tile, on the ground, as Godot places it: x east, y up, z south.</summary>
     private static Vector3 PointOf(IntroCue cue) => cue.Tile is { } tile
