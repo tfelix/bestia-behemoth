@@ -5,6 +5,7 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
@@ -28,18 +29,24 @@ class BestiaBuffSkill : SkillStrategy {
     return null
   }
 
-  private fun recipientsOf(ctx: SkillContext): List<Long> {
-    val radius = ctx.skill.mechanics.reach.toLong()
-    if (!ctx.skill.mechanics.selfCentred || radius <= 0L) {
-      // The AI casts every skill at its enemy, so a buff aimed at a foe lands on the caster instead.
-      val target = ctx.targetEntityId?.takeUnless { ctx.world.isFoe(it) }
+  override fun landsOn(ctx: SkillContext): EntityId {
+    if (reachesAllAround(ctx)) return ctx.casterId
 
-      return listOf(target ?: ctx.casterId)
-    }
+    // The AI casts every skill at its enemy, so a buff aimed at a foe lands on the caster instead.
+    return ctx.targetEntityId?.takeUnless { ctx.world.isFoe(it) } ?: ctx.casterId
+  }
+
+  private fun recipientsOf(ctx: SkillContext): List<EntityId> {
+    if (!reachesAllAround(ctx)) return listOf(landsOn(ctx))
 
     val centre = ctx.world.positionOf(ctx.casterId) ?: return listOf(ctx.casterId)
+    val edge = ctx.skill.mechanics.reach * 2L
 
-    return ctx.world.entitiesInCube(centre, radius * 2).filter { it == ctx.casterId || !ctx.world.isFoe(it) }
+    return ctx.world.entitiesInCube(centre, edge).filter { it == ctx.casterId || !ctx.world.isFoe(it) }
+  }
+
+  private fun reachesAllAround(ctx: SkillContext): Boolean {
+    return ctx.skill.mechanics.selfCentred && ctx.skill.mechanics.reach > 0
   }
 
   private fun statusOf(ctx: SkillContext): StatusEffectId {

@@ -19,12 +19,13 @@ class BestiaAreaHealSkill(
 
   override fun execute(ctx: SkillContext): Damage? {
     val centre = BestiaSkillMechanics.centreOf(ctx)
-    val seconds = ctx.skill.mechanics.areaSeconds.takeIf { it > 0f } ?: BURST_SECONDS
+    val lingers = ctx.skill.mechanics.areaSeconds > 0f
+    val seconds = if (lingers) ctx.skill.mechanics.areaSeconds else BURST_SECONDS
     val ticks = (seconds / TICK_SECONDS).toInt().coerceAtLeast(1)
 
     ctx.world.spawnAreaEffect(
       centre = centre,
-      visualId = BestiaPatchVisual.idOf(ctx.battle.usedAttack.attackElement),
+      visualId = if (lingers) BestiaAreaVisual.SANCTUARY else null,
       effect = AreaEffect.lasting(
         casterId = ctx.casterId,
         skillId = ctx.skillId,

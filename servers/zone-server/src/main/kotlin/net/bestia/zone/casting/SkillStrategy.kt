@@ -4,6 +4,7 @@ import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.SkillTargetType
 import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.util.EntityId
 
@@ -101,6 +102,17 @@ interface SkillStrategy {
    * the cast bar, and the script itself spends what it spends when it resolves.
    */
   fun isCastPossible(ctx: SkillContext): Boolean
+
+  /**
+   * Who the client draws the cast on. A friendly skill without a range is cast on the caster only, whoever is
+   * picked; a script that redirects its target or spreads out from the caster answers for itself.
+   */
+  fun landsOn(ctx: SkillContext): EntityId? {
+    if (ctx.skill.targetType != SkillTargetType.FRIENDLY) return ctx.targetEntityId
+    if ((ctx.skill.range ?: 0) <= 0) return ctx.casterId
+
+    return ctx.targetEntityId ?: ctx.casterId
+  }
 
   /**
    * Resolves the skill, returning the one number to show on the target - or null when there is nothing

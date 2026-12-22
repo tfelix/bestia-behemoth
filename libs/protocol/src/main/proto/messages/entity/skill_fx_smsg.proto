@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/vec3.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SkillFxSMSGProto";
+
+enum SkillFxMoment {
+  // The cast takes effect. Sent once per cast, ahead of its damage.
+  SKILL_RESOLVED = 0;
+  // One strike of a skill that keeps acting: a channel's beat, or a meteor of a storm.
+  SKILL_STRUCK = 1;
+}
+
+/**
+ * Tells the client to draw a skill. What it does to anyone travels in other messages.
+ */
+message SkillFxSMSG {
+  uint64 source_entity_id = 1;
+  uint32 skill_id = 2;
+  uint32 skill_level = 3;
+  // Who the skill lands on, which may be the source itself; 0 = no entity
+  uint64 target_entity_id = 4;
+  // The tile it lands on: the source's own for a skill cast on or around itself
+  Vec3 at = 5;
+  SkillFxMoment moment = 6;
+}

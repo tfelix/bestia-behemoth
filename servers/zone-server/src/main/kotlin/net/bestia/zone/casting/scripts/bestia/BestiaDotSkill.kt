@@ -30,7 +30,7 @@ class BestiaDotSkill(
     val centre = BestiaSkillMechanics.centreOf(ctx)
     ctx.world.spawnAreaEffect(
       centre = centre,
-      visualId = BestiaPatchVisual.idOf(element),
+      visualId = BestiaAreaVisual.patchOf(element),
       effect = AreaEffect.lasting(
         casterId = ctx.casterId,
         skillId = ctx.skillId,

@@ -66,7 +66,7 @@ class WingScriptTest {
 
     val teleporting = world.get(id, Teleporting::class)
     assertEquals(Teleporting.Destination.Nearby(150), teleporting?.destination)
-    assertEquals(0.25f, teleporting?.secondsUntilMove)
+    assertEquals(0.35f, teleporting?.secondsUntilMove)
     assertEquals(EntityFx.Kind.WING_VANISH, world.get(id, EntityFx::class)?.kind)
     assertFalse(world.has(id, Path::class), "the body stands still while it vanishes")
     verify { statusEffects.applyEffect(world, id, StatusEffectId.TELEPORT_LOCK.id, 1, id) }

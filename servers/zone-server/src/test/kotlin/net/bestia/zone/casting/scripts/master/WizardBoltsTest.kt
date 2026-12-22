@@ -3,10 +3,12 @@ package net.bestia.zone.casting.scripts.master
 import net.bestia.zone.battle.BattleContextFixture
 import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.LineOfSightService
+import net.bestia.zone.battle.damage.Heal
 import net.bestia.zone.battle.damage.HitDamage
 import net.bestia.zone.casting.RecordingSkillWorld
 import net.bestia.zone.casting.SkillContextFixture
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class WizardBoltsTest {
@@ -17,15 +19,26 @@ class WizardBoltsTest {
   fun `a bolt is MATK raised by a fifth per level, less MDEF`() {
     // The fixture's caster has 15 MATK, the target 5 MDEF: 15 x 120% - 5, and 15 x 200% - 5.
     assertEquals(HitDamage(13), Firebolt(los).execute(ctx(Element.FIRE, level = 1)))
-    assertEquals(HitDamage(25), Firebolt(los).execute(ctx(Element.FIRE, level = 5)))
+    assertEquals(HitDamage(25, hits = 5), Firebolt(los).execute(ctx(Element.FIRE, level = 5)))
   }
 
   @Test
   fun `each bolt is weighed by its element against the target's and by the target's resistance`() {
-    assertEquals(HitDamage(40), IceBolt(los).execute(ctx(Element.WATER, level = 5, target = Element.FIRE)))
-    assertEquals(HitDamage(40), EarthSpike(los).execute(ctx(Element.EARTH, level = 5, target = Element.WIND)))
-    assertEquals(HitDamage(10), Firebolt(los).execute(ctx(Element.FIRE, level = 5, target = Element.WATER)))
-    assertEquals(HitDamage(10), ThunderBolt(los).execute(ctx(Element.WIND, level = 5, resistance = mapOf(Element.WIND to 50))))
+    assertEquals(HitDamage(40, hits = 5), IceBolt(los).execute(ctx(Element.WATER, level = 5, target = Element.FIRE)))
+    assertEquals(HitDamage(40, hits = 5), EarthSpike(los).execute(ctx(Element.EARTH, level = 5, target = Element.WIND)))
+    assertEquals(HitDamage(10, hits = 5), Firebolt(los).execute(ctx(Element.FIRE, level = 5, target = Element.WATER)))
+    assertEquals(HitDamage(10, hits = 5), ThunderBolt(los).execute(ctx(Element.WIND, level = 5, resistance = mapOf(Element.WIND to 50))))
+  }
+
+  @Test
+  fun `each level is one more hit of the same bolt, and a bolt that heals stays one`() {
+    val levels = 1..5
+
+    assertEquals(levels.toList(), levels.map { Firebolt(los).execute(ctx(Element.FIRE, level = it))!!.hits })
+    val healed = Firebolt(los).execute(ctx(Element.FIRE, level = 5, target = Element.FIRE_4))
+
+    assertTrue(healed is Heal)
+    assertEquals(1, healed!!.hits)
   }
 
   @Test

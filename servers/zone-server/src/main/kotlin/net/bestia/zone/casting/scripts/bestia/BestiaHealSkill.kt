@@ -18,6 +18,10 @@ class BestiaHealSkill : SkillStrategy {
     return true
   }
 
+  override fun landsOn(ctx: SkillContext): EntityId {
+    return patientOf(ctx)
+  }
+
   override fun execute(ctx: SkillContext): Damage? {
     ctx.world.apply(patientOf(ctx), Heal(amountOf(ctx)))
 

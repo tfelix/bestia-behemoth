@@ -859,10 +859,10 @@ teleport-items:
   fly-wing-radius-metres: 150
   fly-wing-min-metres: 20
   # How long each half of the vanish/appear effect plays, in ms. The client stretches its effect to these.
-  fly-wing-vanish-ms: 250
+  fly-wing-vanish-ms: 350
   fly-wing-appear-ms: 250
   butterfly-wing-vanish-ms: 900
-  butterfly-wing-appear-ms: 600
+  butterfly-wing-appear-ms: 300
 
 economy:
   # The supply is not set here: the NPC side starts with as much coin as the generated world has gold in the

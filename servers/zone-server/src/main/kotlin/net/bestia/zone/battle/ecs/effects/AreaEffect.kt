@@ -41,6 +41,10 @@ data class AreaEffect(
   var radiusTiles: Long,
 
   val damagePerTick: Int,
+
+  /** How many blows a tick's damage is the sum of, see [net.bestia.zone.battle.damage.Damage.hits]. */
+  val hitsPerTick: Int = 1,
+
   val tickIntervalSeconds: Float,
   var remainingTicks: Int,
   var sinceLastTick: Float = 0f,
@@ -95,13 +99,15 @@ data class AreaEffect(
       tickIntervalSeconds: Float,
       durationSeconds: Float,
       element: Element = Element.NORMAL,
-      mechanics: AreaMechanics = AreaMechanics.NONE
+      mechanics: AreaMechanics = AreaMechanics.NONE,
+      hitsPerTick: Int = 1
     ): AreaEffect = AreaEffect(
       casterId = casterId,
       skillId = skillId,
       skillLevel = skillLevel,
       radiusTiles = radiusTiles,
       damagePerTick = damagePerTick,
+      hitsPerTick = hitsPerTick,
       tickIntervalSeconds = tickIntervalSeconds,
       remainingTicks = (durationSeconds / tickIntervalSeconds).roundToInt(),
       element = element,

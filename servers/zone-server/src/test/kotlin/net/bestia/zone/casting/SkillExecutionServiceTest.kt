@@ -3,17 +3,24 @@ package net.bestia.zone.casting
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import net.bestia.zone.battle.ActionReactions
 import net.bestia.zone.battle.status.EntityAction
 import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.battle.BattleContextFactory
 import net.bestia.zone.battle.damage.Damage
+import net.bestia.zone.battle.LineOfSightService
+import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.damage.HitDamage
+import net.bestia.zone.battle.damage.SkillFxSMSG
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.skill.Channel
+import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.BattleContextFixture
 import net.bestia.zone.ecs.core.World
@@ -21,6 +28,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.skill.persistence.SkillMechanics
 import net.bestia.zone.skill.persistence.SkillRepository
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.mana.ManaEmission
@@ -37,6 +45,8 @@ import net.bestia.zone.skill.skillIdsOf
 import net.bestia.zone.battle.FixedRandom
 import net.bestia.zone.casting.plagiarism.PlagiarizedSkill
 import net.bestia.zone.casting.plagiarism.Plagiarism
+import net.bestia.zone.casting.scripts.bestia.BestiaAreaSkill
+import net.bestia.zone.casting.scripts.bestia.BestiaHealSkill
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.skill.tree.MasterSkillTreeNode
 import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
@@ -152,6 +162,118 @@ class SkillExecutionServiceTest {
 
     service.executeNow(world, caster, SKILL_ID, 1, null, Vec3L(5, 0, 0))
     assertEquals(1, script.casts)
+  }
+
+  @Test
+  fun `a cast that takes effect is shown once, before its script runs`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val target = world.spawnFighter(at = Vec3L(4, 0, 0))
+    val shown = resolved(caster, target, at = Vec3L(4, 0, 0))
+    val script = TestScript(result = HitDamage(42)) {
+      verify(exactly = 1) { messages.sendToObserversOf(world, caster, shown) }
+    }
+
+    service(skill(), SkillStrategyFactory(listOf(script)), messages = messages)
+      .executeNow(world, caster, SKILL_ID, 1, target, null)
+
+    assertEquals(42, world.stagedDamageOn(target), "the check inside the script failed the cast")
+    verify(exactly = 1) { messages.sendToObserversOf(any(), any(), ofType<SkillFxSMSG>()) }
+    verifyOrder {
+      messages.sendToObserversOf(world, caster, shown)
+      messages.sendToObserversOf(world, target, ofType<DamageEntitySMSG>())
+    }
+  }
+
+  @Test
+  fun `a beat of a channel is shown as a strike and not as another cast`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val service = service(
+      skill(script = "BestiaAreaSkill", targetType = SkillTargetType.AOE_GROUND),
+      SkillStrategyFactory(listOf(BestiaAreaSkill(LineOfSightService()))),
+      messages = messages
+    )
+
+    service.channelTick(world, caster, Channel(SKILL_ID, 1, null, Vec3L(5, 0, 0), intervalSeconds = 1f, totalSeconds = 3f))
+
+    val strike = resolved(caster, null, at = Vec3L(5, 0, 0)).copy(moment = SkillFxSMSG.Moment.STRUCK)
+    verify(exactly = 1) { messages.sendToObserversOf(world, caster, strike) }
+    verify(exactly = 1) { messages.sendToObserversOf(any(), any(), any()) }
+  }
+
+  @Test
+  fun `a free cast is shown too, at the ground it was aimed at`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val service = service(
+      skill(targetType = SkillTargetType.AOE_GROUND), SkillStrategyFactory(listOf(TestScript())), messages = messages
+    )
+
+    service.executeFree(world, caster, SKILL_ID, 1, null, Vec3L(5, 2, 0))
+    world.tick(0f)
+
+    verify(exactly = 1) { messages.sendToObserversOf(world, caster, resolved(caster, null, at = Vec3L(5, 2, 0))) }
+  }
+
+  @Test
+  fun `a refused cast shows nothing`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter(mana = 5)
+    val target = world.spawnFighter()
+    val impossible = SkillStrategyFactory(listOf(TestScript(possible = false)))
+    val possible = SkillStrategyFactory(listOf(TestScript()))
+
+    service(skill(), impossible, messages = messages).executeNow(world, caster, SKILL_ID, 1, target, null)
+    service(skill(manaCost = 30), possible, messages = messages).executeNow(world, caster, SKILL_ID, 1, target, null)
+
+    verify(exactly = 0) { messages.sendToObserversOf(any(), any(), any()) }
+  }
+
+  @Test
+  fun `a heal aimed at a foe is shown on its caster`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val foe = world.spawnFighter(at = Vec3L(4, 0, 0)).also {
+      world.add(it, Health(current = 100, max = 100))
+      world.add(it, Master(masterId = 1L))
+    }
+    val heal = skill(script = "BestiaHealSkill", targetType = SkillTargetType.FRIENDLY)
+
+    service(heal, SkillStrategyFactory(listOf(BestiaHealSkill())), messages = messages)
+      .executeNow(world, caster, SKILL_ID, 1, foe, null)
+
+    verify(exactly = 1) { messages.sendToObserversOf(world, caster, resolved(caster, caster, at = Vec3L(1, 0, 0))) }
+  }
+
+  @Test
+  fun `a friendly skill is shown on whom it was cast at, one without a range on its caster`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val friend = world.spawnFighter(at = Vec3L(4, 0, 0))
+    val strategies = SkillStrategyFactory(listOf(TestScript()))
+
+    service(skill(targetType = SkillTargetType.FRIENDLY), strategies, messages = messages)
+      .executeNow(world, caster, SKILL_ID, 1, friend, null)
+    service(skill(range = 0, targetType = SkillTargetType.FRIENDLY), strategies, messages = messages)
+      .executeNow(world, caster, SKILL_ID, 1, friend, null)
+
+    verifyOrder {
+      messages.sendToObserversOf(world, caster, resolved(caster, friend, at = Vec3L(4, 0, 0)))
+      messages.sendToObserversOf(world, caster, resolved(caster, caster, at = Vec3L(1, 0, 0)))
+    }
+  }
+
+  @Test
+  fun `a burst around its caster is shown where the caster stands`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    val burst = skill(targetType = SkillTargetType.AOE_GROUND).apply { mechanics = SkillMechanics(selfCentred = true) }
+
+    service(burst, SkillStrategyFactory(listOf(TestScript())), messages = messages)
+      .executeNow(world, caster, SKILL_ID, 1, null, Vec3L(5, 0, 0))
+
+    verify(exactly = 1) { messages.sendToObserversOf(world, caster, resolved(caster, null, at = Vec3L(1, 0, 0))) }
   }
 
   @Test
@@ -485,7 +607,7 @@ class SkillExecutionServiceTest {
     every { repository.findAll() } returns listOf(skill)
 
     return SkillExecutionService(
-      repository, strategies, contextFactory(plagiarism), SkillCooldownService(clock), plagiarism = plagiarism,
+      repository, strategies, contextFactory(plagiarism, messages), SkillCooldownService(clock), plagiarism = plagiarism,
       manaEmission = manaEmission, messages = messages,
     ).also { it.warmUp() }
   }
@@ -503,7 +625,7 @@ class SkillExecutionServiceTest {
     world.tick(0f)
   }
 
-  private fun contextFactory(plagiarism: Plagiarism? = null) = SkillContextFactory(
+  private fun contextFactory(plagiarism: Plagiarism? = null, messages: OutMessageProcessor? = null) = SkillContextFactory(
     BattleContextFactory(propPromotion),
     SkillWorldServices(
       aoi = mockk(relaxed = true),
@@ -511,7 +633,7 @@ class SkillExecutionServiceTest {
       areaEffectSpawner = mockk(relaxed = true),
       groundFire = mockk(relaxed = true),
       statusEffects = mockk(relaxed = true),
-      messages = mockk(relaxed = true),
+      messages = messages ?: mockk(relaxed = true),
       crafting = mockk(relaxed = true),
       towns = mockk(relaxed = true),
       spoor = mockk(relaxed = true),
@@ -559,6 +681,10 @@ class SkillExecutionServiceTest {
   private fun World.manaOf(id: EntityId): Int = get(id, Mana::class)?.current ?: 0
 
   private fun World.stagedDamageOn(id: EntityId): Int = get(id, IncomingDamage::class)?.total() ?: 0
+
+  private fun resolved(caster: EntityId, target: EntityId?, at: Vec3L): SkillFxSMSG {
+    return SkillFxSMSG(caster, SKILL_ID, skillLevel = 1, target, at, SkillFxSMSG.Moment.RESOLVED)
+  }
 
   private class SteppedClock(private var now: Instant = Instant.EPOCH) : Clock() {
     fun advanceSeconds(seconds: Long) {

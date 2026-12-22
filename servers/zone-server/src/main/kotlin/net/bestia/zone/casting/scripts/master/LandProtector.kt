@@ -1,13 +1,11 @@
 package net.bestia.zone.casting.scripts.master
 
-import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.battle.ecs.effects.AreaMechanics
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.casting.SkillStrategy
-import net.bestia.zone.casting.scripts.bestia.BestiaPatchVisual
 import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
@@ -31,7 +29,7 @@ class LandProtector : SkillStrategy {
 
     ctx.world.spawnAreaEffect(
       centre = at,
-      visualId = BestiaPatchVisual.idOf(Element.HOLY),
+      visualId = FIRST_VISUAL_ID + level - 1,
       effect = AreaEffect.lasting(
         casterId = ctx.casterId,
         skillId = ctx.skillId,
@@ -53,6 +51,9 @@ class LandProtector : SkillStrategy {
     const val BASE_SECONDS = 15f
     const val SECONDS_PER_LEVEL = 10f
     const val TICK_SECONDS = 1f
+
+    /** Lv.1's in the client's `EffectVisual/DB`, sized to its radius; Lv.2 and Lv.3 follow it. */
+    const val FIRST_VISUAL_ID = 33L
 
     fun radiusOf(level: Int): Long {
       return BASE_RADIUS + level.coerceIn(1, MAX_LEVEL) - 1

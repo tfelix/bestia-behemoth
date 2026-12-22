@@ -82,8 +82,13 @@ interface SkillWorld {
    * Implemented over `WorldView.read`, which reads oddly for something that creates an entity: the spawner
    * takes a `World`, and `read` is the only scope that hands one over without already naming an entity. The
    * lock is the same either way, so this is a naming mismatch and not a correctness one.
+   *
+   * @param visualId the effect the client draws while the patch lasts, or null for one that is not drawn
    */
-  fun spawnAreaEffect(centre: Vec3L, visualId: Long, effect: AreaEffect): EntityId
+  fun spawnAreaEffect(centre: Vec3L, visualId: Long?, effect: AreaEffect): EntityId
+
+  /** Shows the skill striking at [at] once more, for one that keeps acting after its cast. */
+  fun showStrike(at: Vec3L)
 
   /** The caster says [text] out loud, see [Speech]. */
   fun say(text: String)

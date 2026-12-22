@@ -20,10 +20,11 @@ class BestiaZoneSkill(
   override fun execute(ctx: SkillContext): Damage? {
     val centre = BestiaSkillMechanics.centreOf(ctx)
     val seconds = ctx.skill.mechanics.areaSeconds.takeIf { it > 0f } ?: DEFAULT_SECONDS
+    val mechanics = BestiaSkillMechanics.areaMechanics(ctx, centre)
 
     ctx.world.spawnAreaEffect(
       centre = centre,
-      visualId = BestiaPatchVisual.idOf(ctx.battle.usedAttack.attackElement),
+      visualId = BestiaAreaVisual.zoneOf(mechanics.zoneStatus, ctx.battle.usedAttack.attackElement),
       effect = AreaEffect.lasting(
         casterId = ctx.casterId,
         skillId = ctx.skillId,
@@ -33,7 +34,7 @@ class BestiaZoneSkill(
         tickIntervalSeconds = TICK_SECONDS,
         durationSeconds = seconds,
         element = ctx.battle.usedAttack.attackElement,
-        mechanics = BestiaSkillMechanics.areaMechanics(ctx, centre)
+        mechanics = mechanics
       )
     )
 

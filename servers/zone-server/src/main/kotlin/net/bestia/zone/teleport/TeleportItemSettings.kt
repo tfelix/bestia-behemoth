@@ -14,8 +14,8 @@ data class TeleportItemSettings(
   /** The shortest hop, so a fly wing never looks like it did nothing. */
   val flyWingMinMetres: Long = 20,
 
-  val flyWingVanishMs: Int = 250,
+  val flyWingVanishMs: Int = 350,
   val flyWingAppearMs: Int = 250,
   val butterflyWingVanishMs: Int = 900,
-  val butterflyWingAppearMs: Int = 600,
+  val butterflyWingAppearMs: Int = 300,
 )

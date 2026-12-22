@@ -87,6 +87,7 @@ import "messages/entity/attack_entity_cmsg.proto";
 import "messages/entity/emote_cmsg.proto";
 import "messages/entity/state_batch_smsg.proto";
 import "messages/entity/damage_entity_smsg.proto";
+import "messages/entity/skill_fx_smsg.proto";
 import "messages/inventory/get_inventory_cmsg.proto";
 import "messages/inventory/use_item_cmsg.proto";
 import "messages/inventory/drop_item_cmsg.proto";
@@ -289,6 +290,7 @@ message Envelope {
     // The most frequent messages, in the field numbers that take one byte.
     StateBatchSMSG state_batch = 3;
     DamageEntitySMSG damage_entity = 4;
+    SkillFxSMSG skill_fx = 5;
 
     Authentication authentication = 100;
     Disconnected disconnected = 101;
