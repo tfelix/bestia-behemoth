@@ -1449,12 +1449,20 @@ func get_visual() -> Visual:
 	return get_node_or_null(_VISUAL_NODE_NAME) as Visual
 
 
+## Whether the server soaks the ground at this death too. It does not for a townsperson.
+func _leaves_blood() -> bool:
+	if _bestia_id == 0:
+		return _is_creature and not _is_townsfolk
+	var species := BestiaDB.get_instance().get_bestia(_bestia_id)
+	return species != null and species.leaves_blood()
+
+
 ## Soaks the blood of this entity's death into the ground under it, once per death.
 ##
 ## Only a creature bleeds - props and structures also vanish on death - and only where it was really seen: an
 ## entity made for an id the server never announced sits at the origin.
 func _bleed() -> void:
-	if _bled or not _is_creature or not _has_position or ConnectionManager.chunk_stream == null:
+	if _bled or not _leaves_blood() or not _has_position or ConnectionManager.chunk_stream == null:
 		return
 
 	_bled = true

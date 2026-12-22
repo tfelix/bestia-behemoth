@@ -7,6 +7,8 @@ name: "Mummy"
 description: >-
   A wrapped corpse that guards tombs long after its masters turned to dust. Its loose bandages burn well.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#c8b48a"
 element: UNDEAD_2
 size: MEDIUM
 essence: { group: ARMOR, effect: ELEMENT_BODY, target: UNDEAD }

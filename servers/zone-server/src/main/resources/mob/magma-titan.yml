@@ -7,6 +7,8 @@ name: "Magma Titan"
 description: >-
   A walking volcano that sleeps under the lava fields. When it wakes, the ground cracks and new vents open.
 kind: ELEMENTAL
+gore: BRITTLE
+gore-colour: "#ff5a14"
 element: FIRE_4
 size: BIG
 essence: { group: SHIELD, effect: BOSS, target: FRESH_VENT }

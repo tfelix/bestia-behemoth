@@ -8,6 +8,7 @@ description: >-
   A cheeky monkey that snatches shiny things and flees into the canopy. Keep a hand on your purse under the
   trees.
 kind: BEAST
+gore: FLESH
 element: NORMAL
 size: SMALL
 essence: { group: ACCESSORY, effect: QUICK_HANDS }

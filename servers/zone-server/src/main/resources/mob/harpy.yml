@@ -7,6 +7,7 @@ name: "Harpy"
 description: >-
   Half woman, half vulture, all temper. Harpies nest on cliff tops and shriek to call the flock.
 kind: BIRD
+gore: FLESH
 element: WIND_2
 size: MEDIUM
 essence: { group: FOOTGEAR, effect: SWIFT }

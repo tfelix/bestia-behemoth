@@ -7,6 +7,7 @@ name: "Brineserpent"
 description: >-
   A sea serpent that rises from the surf during storms. Fishers wait for calm weather for a reason.
 kind: AQUATIC
+gore: FLESH
 element: WATER_3
 size: BIG
 essence: { group: WEAPON, effect: ELEMENT_HUNTER, target: FIRE }

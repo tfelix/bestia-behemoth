@@ -7,6 +7,7 @@ name: "Rimehulk Yeti"
 description: >-
   A shaggy giant whose roar starts avalanches. It hurls blocks of ice, so never let it take the high ground.
 kind: BEAST
+gore: FLESH
 element: WATER_3
 size: BIG
 essence: { group: WEAPON, effect: RIDER, target: FROZEN }

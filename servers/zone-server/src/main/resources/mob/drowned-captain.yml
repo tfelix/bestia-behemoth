@@ -8,6 +8,7 @@ description: >-
   The ghost captain of a wrecked ship, still giving orders to a dead crew. He comes with the fog, and his crew
   comes with him.
 kind: UNDEAD
+gore: NONE
 element: UNDEAD_4
 size: MEDIUM
 essence: { group: HEADGEAR, effect: BOSS, target: CAPTAINS_ORDERS }

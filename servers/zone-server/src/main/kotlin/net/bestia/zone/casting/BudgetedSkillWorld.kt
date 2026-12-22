@@ -17,6 +17,7 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.skill.PartyMates
 import net.bestia.zone.battle.damage.Blocked
+import net.bestia.zone.battle.damage.CriticalHit
 import net.bestia.zone.battle.damage.weighedTo
 import net.bestia.zone.battle.damage.DamageLanding
 import net.bestia.zone.battle.damage.HitKind
@@ -229,7 +230,7 @@ class BudgetedSkillWorld(
           }
 
           val staged = get(target, IncomingDamage::class) ?: add(target, IncomingDamage())
-          staged.add(landing.amount, dealer, hitKind)
+          staged.add(landing.amount, dealer, hitKind, critical = landing is CriticalHit)
         }
       }
 

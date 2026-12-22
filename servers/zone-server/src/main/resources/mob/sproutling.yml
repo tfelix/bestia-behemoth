@@ -7,6 +7,8 @@ name: "Sproutling"
 description: >-
   Buries itself so only its leaves show, then screams when stepped on. Watch for grass that grows in odd tufts.
 kind: PLANT
+gore: FLESH
+gore-colour: "#7fb03c"
 element: EARTH
 size: SMALL
 essence: { group: HEADGEAR, effect: CLEAR_MIND, target: STUN }

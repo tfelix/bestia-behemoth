@@ -33,9 +33,7 @@ namespace BestiaBehemothClient.Game.World.Blood
     public BloodSplatTextures(BloodLook look)
     {
       var recipe = look.ToRecipe();
-      var masks = GD.Load<Texture2D>(AtlasPath).GetImage();
-      masks.Convert(Image.Format.L8);
-      var atlas = masks.GetData();
+      var atlas = LoadMasks();
 
       for (var shape = 0; shape < Shapes; shape++)
       {
@@ -44,6 +42,15 @@ namespace BestiaBehemothClient.Game.World.Blood
       }
 
       ExtentMetres = (float)BloodSplat.ExtentOf(recipe);
+    }
+
+    /// <summary>The splat masks as <see cref="BloodSplat"/> reads them.</summary>
+    public static byte[] LoadMasks()
+    {
+      var masks = GD.Load<Texture2D>(AtlasPath).GetImage();
+      masks.Convert(Image.Format.L8);
+
+      return masks.GetData();
     }
 
     /// <summary>The side of the square of ground every stain is painted for.</summary>

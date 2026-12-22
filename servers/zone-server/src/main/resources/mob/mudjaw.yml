@@ -7,6 +7,7 @@ name: "Mudjaw"
 description: >-
   Lies as still as a log in shallow water. River folk say: if a log has eyes, walk the other way.
 kind: REPTILE
+gore: FLESH
 element: WATER_2
 size: BIG
 essence: { group: TOOL, effect: TOUGH_GRIP }

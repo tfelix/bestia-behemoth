@@ -7,6 +7,7 @@ name: "Ninefold Vixen"
 description: >-
   A fox with nine flaming tails who jumps between old shrines. Each tail is a spell; count them as they go out.
 kind: BEAST
+gore: FLESH
 element: FIRE_4
 size: MEDIUM
 essence: { group: HEADGEAR, effect: BOSS, target: NINE_TAILS }

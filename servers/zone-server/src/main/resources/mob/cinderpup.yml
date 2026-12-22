@@ -7,6 +7,7 @@ name: "Cinderpup"
 description: >-
   A pup with an ember for a nose. Wild ones guard hot vents in packs; tamed ones make the best watchdogs alive.
 kind: BEAST
+gore: FLESH
 element: FIRE_2
 size: MEDIUM
 essence: { group: WEAPON, effect: RIDER, target: BURNING }

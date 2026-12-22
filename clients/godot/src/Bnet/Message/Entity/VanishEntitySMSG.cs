@@ -16,9 +16,17 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   {
     private VanishKind Kind { get; set; } = VanishKind.Gone;
 
+    private bool Violent { get; set; }
+
     public bool IsDead()
     {
       return Kind == VanishKind.Death;
+    }
+
+    /// <summary>Killed by a critical hit or by far more than it had left, so the body may come apart.</summary>
+    public bool IsViolent()
+    {
+      return IsDead() && Violent;
     }
 
     public bool IsGone()
@@ -37,7 +45,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
       return new VanishEntitySMSG
       {
         EntityId = entityId,
-        Kind = protoVanish.Kind
+        Kind = protoVanish.Kind,
+        Violent = protoVanish.Violent
       };
     }
   }

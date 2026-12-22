@@ -8,6 +8,7 @@ description: >-
   A huge bear that raids bee nests and sleeps it off in the sun. Wake it at your own risk; it is far quicker
   than it looks.
 kind: BEAST
+gore: FLESH
 element: EARTH_2
 size: BIG
 essence: { group: WEAPON, effect: GIANT_SLAYER }

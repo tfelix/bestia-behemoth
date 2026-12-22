@@ -8,6 +8,8 @@ description: >-
   An old willow that drags its branches through the water and drowns what it catches. Fire is the only thing it
   fears.
 kind: PLANT
+gore: BRITTLE
+gore-colour: "#8a5f3a"
 element: EARTH_3
 size: BIG
 essence: { group: HEADGEAR, effect: FOCUS }

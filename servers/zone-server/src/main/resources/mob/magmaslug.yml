@@ -8,6 +8,8 @@ description: >-
   A blob of living lava that oozes over cooling rock. It leaves a burning trail, so never follow it in light
   boots.
 kind: FORMLESS
+gore: SLIME
+gore-colour: "#ff6a1a"
 element: FIRE_2
 size: SMALL
 essence: { group: ARMOR, effect: ELEMENT_SKIN, target: FIRE }

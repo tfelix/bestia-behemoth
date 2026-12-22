@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://w8e2nen6v84" path="res://Game/Music/master_surroundings.gd" id="18_surround"]
 [ext_resource type="Script" uid="uid://3pa1aavudgu" path="res://Game/Music/music_director.gd" id="19_music"]
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="20_skillfx"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Gore/GoreLayer.tscn" id="20_gore"]
 
 [node name="Game" type="Node3D" unique_id=681863742]
 script = ExtResource("1_oscxy")
@@ -38,6 +39,8 @@ script = ExtResource("20_skillfx")
 
 [node name="ScryView" type="Node3D" parent="."]
 script = ExtResource("16_scry")
+
+[node name="GoreLayer" parent="." instance=ExtResource("20_gore")]
 
 [node name="MoveMarker" parent="." instance=ExtResource("11_msmrk")]
 

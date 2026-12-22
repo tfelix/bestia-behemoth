@@ -15,6 +15,8 @@ data class WorldRulesConfig(
   val deathWearPercent: Int = 10,
   /** Overkill, as a share of its maximum HP, that loses an owned bestia for good. Still to be balanced. */
   val bestiaLossOverkillShare: Float = 1f,
+  /** Overkill, as a share of its maximum HP, that tears a wild bestia apart. A critical killing blow does so anyway. */
+  val violentDeathOverkillShare: Float = 0.5f,
   /** Longest path one move message may carry. The client sends legs of at most 24 tiles. */
   val maxMovePathSteps: Int = 64,
   /** How long a dropped plain item lies on the ground before it is gone. Real time, not Bestia time. */

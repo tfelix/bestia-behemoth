@@ -30,4 +30,7 @@ data class Nature(
 
   /** Body weight in kilograms; a body slam lands harder from a heavier body. */
   val weight: Int = 0,
+
+  /** Whether its death soaks the ground with blood. */
+  val leavesBlood: Boolean = true,
 ) : Component

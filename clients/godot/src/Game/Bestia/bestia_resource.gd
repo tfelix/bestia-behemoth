@@ -4,7 +4,7 @@ class_name BestiaResource
 ## Static, per-species bestia data the client keeps locally instead of receiving it from the server.
 ##
 ## Generated/kept in sync from zone-server's mob YMLs by './gradlew syncBestiaDb', which owns [member
-## bestia_id], the two text keys, [member kind], [member equip_slots], [member armor_types], [member
+## bestia_id], the two text keys, [member kind], [member gore], [member gore_colour], [member equip_slots], [member armor_types], [member
 ## non_combatant], [member habitat], [member jobs], [member in_compendium], [member temperament], [member activity_cycle], [member level_min], [member
 ## level_max], [member size], [member weight_kg], [member loot_item_ids], [member loot_chances] and the four
 ## [code]essence_*[/code] fields, and the comfort window and weather fields. The English text behind the keys is synced
@@ -37,6 +37,13 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 
 ## What the species is, such as "BEAST". Its display name is the translation key "BESTIA_KIND_<kind>".
 @export var kind: String
+
+## How the body comes apart when a violent blow kills it: the name of a [GoreStyle] of the [GoreLayer], or
+## [code]"NONE"[/code] for a species that never does.
+@export var gore: String = "NONE"
+
+## What comes out of the body, as [code]#rrggbb[/code]. Empty for the colour of the style.
+@export var gore_colour: String = ""
 
 ## Bitmask of the [enum EquipmentSlot.Slot]s this species physically has. Test it with
 ## [method EquipmentSlot.has_slot]. The server enforces the same mask independently - this copy only
@@ -131,6 +138,12 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 ## reason [constant MISSING_VISUAL] gives.
 func get_bestia_visual() -> PackedScene:
 	return bestia_visual if bestia_visual != null else MISSING_VISUAL
+
+
+## The blood that stays on the ground is red, so only a body full of red blood leaves it. The server decides the same,
+## see its MobYmlDto.leavesBlood.
+func leaves_blood() -> bool:
+	return gore == "FLESH" and gore_colour.is_empty()
 
 
 func get_portrait() -> Texture2D:

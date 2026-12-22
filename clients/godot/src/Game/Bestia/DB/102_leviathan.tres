@@ -35,3 +35,5 @@ comfort_min = 0
 comfort_max = 0
 weather_likes = "HEAVY_RAIN,THUNDERSTORM"
 weather_dislikes = ""
+gore = "FLESH"
+gore_colour = ""

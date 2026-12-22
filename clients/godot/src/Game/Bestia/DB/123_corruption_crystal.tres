@@ -35,3 +35,5 @@ comfort_min = 0
 comfort_max = 0
 weather_likes = ""
 weather_dislikes = ""
+gore = "BRITTLE"
+gore_colour = "#6f6a78"

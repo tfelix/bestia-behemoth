@@ -8,6 +8,7 @@ description: >-
   A crowned shadow taller than a house that rises from the Void Tear when the world's end draws near. While it
   stands, the Tear cannot be sealed.
 kind: DEMON
+gore: NONE
 element: GHOST_4
 size: BIG
 default-attack: MELEE

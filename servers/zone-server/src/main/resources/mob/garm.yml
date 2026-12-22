@@ -7,6 +7,7 @@ name: "Garm"
 description: >-
   A giant wolf of ice whose howl brings blizzards. The wolf packs of the north follow it.
 kind: BEAST
+gore: FLESH
 element: WATER_4
 size: BIG
 essence: { group: WEAPON, effect: BOSS, target: HOWL_OF_GARM }

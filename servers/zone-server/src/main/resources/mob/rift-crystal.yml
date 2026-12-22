@@ -8,6 +8,8 @@ description: >-
   A violet crystal that grows out of the ground around an open rift and drinks from it. Broken, it keeps the mana it
   held, and the rift is poorer for it.
 kind: FORMLESS
+gore: BRITTLE
+gore-colour: "#a05ae8"
 element: GHOST
 size: MEDIUM
 default-attack: MELEE

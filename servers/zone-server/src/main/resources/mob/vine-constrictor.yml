@@ -8,6 +8,7 @@ description: >-
   A giant snake the colour of jungle vines. It drops from the canopy and squeezes; a friend nearby is the best
   cure.
 kind: REPTILE
+gore: FLESH
 element: EARTH_3
 size: BIG
 essence: { group: WEAPON, effect: RIDER, target: SLOWED }

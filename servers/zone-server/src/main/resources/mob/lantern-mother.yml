@@ -7,6 +7,7 @@ name: "Lantern Mother"
 description: >-
   The great flame every lantern wisp comes from. Put out her wisps and she grows weak.
 kind: FORMLESS
+gore: NONE
 element: GHOST_4
 size: MEDIUM
 essence: { group: ARMOR, effect: BOSS, target: WISP_FLAME }

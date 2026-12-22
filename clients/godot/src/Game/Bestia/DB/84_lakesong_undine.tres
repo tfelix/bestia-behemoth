@@ -35,3 +35,5 @@ comfort_min = 0
 comfort_max = 0
 weather_likes = "RAIN,FOG"
 weather_dislikes = ""
+gore = "SLIME"
+gore_colour = "#4fa8d8"

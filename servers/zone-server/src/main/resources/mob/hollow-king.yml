@@ -8,6 +8,8 @@ description: >-
   The king who ruled before the Rift and refused to die with his kingdom. He holds the corrupted land with an
   army of the dead.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#d8d0b8"
 element: UNDEAD_4
 size: BIG
 essence: { group: HEADGEAR, effect: BOSS, target: DREAD_COURT }

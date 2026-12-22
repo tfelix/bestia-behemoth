@@ -7,6 +7,7 @@ name: "Dune Devourer"
 description: >-
   A sand serpent that hunts by feeling footsteps through the dunes. Stand still and it may pass you by.
 kind: REPTILE
+gore: FLESH
 element: EARTH_4
 size: BIG
 essence: { group: WEAPON, effect: ELEMENT_HUNTER, target: EARTH }

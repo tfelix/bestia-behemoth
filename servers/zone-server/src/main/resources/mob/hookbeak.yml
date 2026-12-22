@@ -8,6 +8,7 @@ description: >-
   A ragged hawk that dives on anything smaller than itself, and some things that are not. It strikes out of the
   sun, so look up on open ground.
 kind: BIRD
+gore: FLESH
 element: WIND
 size: MEDIUM
 essence: { group: FOOTGEAR, effect: SWIFT }

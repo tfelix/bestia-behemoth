@@ -7,6 +7,7 @@ name: "Antlered Ancient"
 description: >-
   A white stag with antlers of light, the old guardian of the forest. Shadow creatures cannot stand near it.
 kind: BEAST
+gore: FLESH
 element: HOLY_4
 size: BIG
 essence: { group: ACCESSORY, effect: BOSS, target: CROWN_OF_LIGHT }

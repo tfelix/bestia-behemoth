@@ -35,3 +35,5 @@ comfort_min = -20
 comfort_max = 29
 weather_likes = ""
 weather_dislikes = ""
+gore = "FLESH"
+gore_colour = "#2a2230"

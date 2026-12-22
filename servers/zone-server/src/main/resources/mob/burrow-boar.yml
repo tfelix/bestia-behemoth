@@ -8,6 +8,7 @@ description: >-
   Roots up fields with its broad snout and charges whoever bothers it. Its thick hide shrugs off stones, but a
   sharp gust makes it stumble.
 kind: BEAST
+gore: FLESH
 element: EARTH
 size: MEDIUM
 essence: { group: WEAPON, effect: BANE, target: BEAST }

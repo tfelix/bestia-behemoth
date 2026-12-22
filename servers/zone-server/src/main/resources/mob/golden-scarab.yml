@@ -8,6 +8,8 @@ description: >-
   A beetle with a shell of beaten gold that nests in buried treasure vaults. Magic slides off its shell; steel
   does not.
 kind: INSECT
+gore: FLESH
+gore-colour: "#d6b63a"
 element: FIRE_3
 size: MEDIUM
 essence: { group: SHIELD, effect: BOSS, target: GILDED_SHELL }

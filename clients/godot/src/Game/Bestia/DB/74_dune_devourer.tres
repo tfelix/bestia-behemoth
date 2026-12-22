@@ -35,3 +35,5 @@ comfort_min = 13
 comfort_max = 48
 weather_likes = "CLEAR,SANDSTORM"
 weather_dislikes = "RAIN,HEAVY_RAIN"
+gore = "FLESH"
+gore_colour = ""

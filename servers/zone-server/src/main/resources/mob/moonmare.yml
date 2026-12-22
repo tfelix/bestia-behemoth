@@ -8,6 +8,7 @@ description: >-
   A pale unicorn seen only on moonlit nights. It flees at the sight of drawn weapons; only a gentle master can
   tame it.
 kind: BEAST
+gore: FLESH
 element: HOLY_3
 size: BIG
 essence: { group: ACCESSORY, effect: LEARNED_TRICK, target: benediction }

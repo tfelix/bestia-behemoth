@@ -127,9 +127,10 @@ class ReceivedDamageSystem(
       }
 
       if (health.current == 0) {
-        val lostForGood = world.has(id, OwnedBestia::class) &&
-          bestiaOverkill?.losesForGood(healthBefore, total, health.max) == true
-        if (Dead.markOnce(world, id, lostForGood)) {
+        val owned = world.has(id, OwnedBestia::class)
+        val lostForGood = owned && bestiaOverkill?.losesForGood(healthBefore, total, health.max) == true
+        val violent = lostForGood || (!owned && bestiaOverkill?.isViolent(healthBefore, hits, health.max) == true)
+        if (Dead.markOnce(world, id, lostForGood, violent)) {
           LOG.trace { "$id died due to damage." }
         }
       }

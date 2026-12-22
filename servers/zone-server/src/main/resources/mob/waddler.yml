@@ -8,6 +8,7 @@ description: >-
   A proud penguin that slides on its belly faster than most can run. It guards the colony's ice holes and pecks
   anyone who comes close.
 kind: BIRD
+gore: FLESH
 element: WATER
 size: MEDIUM
 essence: { group: SHIELD, effect: WARD, target: BIRD }

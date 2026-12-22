@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Gore/GoreLayer.cs" id="1_layer"]
+[ext_resource type="Resource" path="res://Game/Entity/Gore/DB/flesh.tres" id="2_flesh"]
+[ext_resource type="Resource" path="res://Game/Entity/Gore/DB/slime.tres" id="3_slime"]
+[ext_resource type="Resource" path="res://Game/Entity/Gore/DB/machine.tres" id="4_machine"]
+[ext_resource type="Resource" path="res://Game/Entity/Gore/DB/brittle.tres" id="5_brittle"]
+
+[node name="GoreLayer" type="Node3D"]
+script = ExtResource("1_layer")
+Styles = {
+"BRITTLE": ExtResource("5_brittle"),
+"FLESH": ExtResource("2_flesh"),
+"MACHINE": ExtResource("4_machine"),
+"SLIME": ExtResource("3_slime")
+}

@@ -35,3 +35,5 @@ comfort_min = -10
 comfort_max = 30
 weather_likes = "MANA_STORM"
 weather_dislikes = ""
+gore = "FLESH"
+gore_colour = "#7a35c8"

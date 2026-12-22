@@ -7,6 +7,7 @@ description: >-
   An outlaw in patched leather who lives by robbing the road. Brigands camp in the hills above a rich town and
   come down in a band when they think nobody will stop them.
 kind: HUMANOID
+gore: FLESH
 element: NORMAL
 size: MEDIUM
 default-attack: MELEE

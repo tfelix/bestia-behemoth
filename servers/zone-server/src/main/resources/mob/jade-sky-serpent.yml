@@ -7,6 +7,7 @@ name: "Jade Sky Serpent"
 description: >-
   A green dragon that circles above the rain clouds and rarely lands. It only comes down when the jungle burns.
 kind: DRAGON
+gore: FLESH
 element: WIND_4
 size: BIG
 essence: { group: GARMENT, effect: BOSS, target: CLOUD_VEIL }

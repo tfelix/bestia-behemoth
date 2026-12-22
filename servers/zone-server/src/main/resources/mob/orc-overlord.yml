@@ -7,6 +7,7 @@ name: "Orc Overlord"
 description: >-
   Warlord of the forest clans, in armour made of trophies. His war horn calls every orc nearby.
 kind: HUMANOID
+gore: FLESH
 element: EARTH_4
 size: BIG
 essence: { group: ARMOR, effect: BOSS, target: TROPHY_PLATE }

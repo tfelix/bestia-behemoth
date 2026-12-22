@@ -25,6 +25,6 @@ class GhostHitsReceiver(
     if (!world.isAlive(landed.targetId) || world.isGhost(landed.targetId)) return
 
     val staged = world.get(landed.targetId, IncomingDamage::class) ?: world.add(landed.targetId, IncomingDamage())
-    landed.hits.forEach { staged.add(it.amount, it.sourceEntityId, it.kind) }
+    landed.hits.forEach { staged.add(it.amount, it.sourceEntityId, it.kind, it.critical) }
   }
 }

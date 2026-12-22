@@ -20,6 +20,7 @@ class MobWeatherTasteImportTest {
       identifier: salamander
       name: Salamander
       kind: ELEMENTAL
+      gore: FLESH
       level-min: 1
       level-max: 3
       move-speed: 4.0

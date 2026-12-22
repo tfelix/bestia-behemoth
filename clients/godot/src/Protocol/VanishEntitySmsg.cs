@@ -25,14 +25,15 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CihtZXNzYWdlcy9lbnRpdHkvdmFuaXNoX2VudGl0eV9zbXNnLnByb3RvEghw",
-            "cm90b2NvbCI8ChBWYW5pc2hFbnRpdHlTTVNHEiIKBGtpbmQYAiABKA4yFC5w",
-            "cm90b2NvbC5WYW5pc2hLaW5kSgQIARACKjMKClZhbmlzaEtpbmQSCAoER09O",
-            "RRAAEgkKBURFQVRIEAESEAoMT1VUX09GX1NJR0hUEAJCLAoTbmV0LmJlc3Rp",
-            "YS5wcm90b2NvbEIVVmFuaXNoRW50aXR5U21zZ1Byb3RvYgZwcm90bzM="));
+            "cm90b2NvbCJNChBWYW5pc2hFbnRpdHlTTVNHEiIKBGtpbmQYAiABKA4yFC5w",
+            "cm90b2NvbC5WYW5pc2hLaW5kEg8KB3Zpb2xlbnQYAyABKAhKBAgBEAIqMwoK",
+            "VmFuaXNoS2luZBIICgRHT05FEAASCQoFREVBVEgQARIQCgxPVVRfT0ZfU0lH",
+            "SFQQAkIsChNuZXQuYmVzdGlhLnByb3RvY29sQhVWYW5pc2hFbnRpdHlTbXNn",
+            "UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.VanishKind), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.VanishEntitySMSG), global::Protocol.VanishEntitySMSG.Parser, new[]{ "Kind" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.VanishEntitySMSG), global::Protocol.VanishEntitySMSG.Parser, new[]{ "Kind", "Violent" }, null, null, null, null)
           }));
     }
     #endregion
@@ -99,6 +100,7 @@ namespace Protocol {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public VanishEntitySMSG(VanishEntitySMSG other) : this() {
       kind_ = other.kind_;
+      violent_ = other.violent_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -120,6 +122,21 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "violent" field.</summary>
+    public const int ViolentFieldNumber = 3;
+    private bool violent_;
+    /// <summary>
+    ///* Killed by a critical hit or by far more than it had left, so the body comes apart. Only with DEATH. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Violent {
+      get { return violent_; }
+      set {
+        violent_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -136,6 +153,7 @@ namespace Protocol {
         return true;
       }
       if (Kind != other.Kind) return false;
+      if (Violent != other.Violent) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -144,6 +162,7 @@ namespace Protocol {
     public override int GetHashCode() {
       int hash = 1;
       if (Kind != global::Protocol.VanishKind.Gone) hash ^= Kind.GetHashCode();
+      if (Violent != false) hash ^= Violent.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -166,6 +185,10 @@ namespace Protocol {
         output.WriteRawTag(16);
         output.WriteEnum((int) Kind);
       }
+      if (Violent != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(Violent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -180,6 +203,10 @@ namespace Protocol {
         output.WriteRawTag(16);
         output.WriteEnum((int) Kind);
       }
+      if (Violent != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(Violent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -192,6 +219,9 @@ namespace Protocol {
       int size = 0;
       if (Kind != global::Protocol.VanishKind.Gone) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Kind);
+      }
+      if (Violent != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -207,6 +237,9 @@ namespace Protocol {
       }
       if (other.Kind != global::Protocol.VanishKind.Gone) {
         Kind = other.Kind;
+      }
+      if (other.Violent != false) {
+        Violent = other.Violent;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -231,6 +264,10 @@ namespace Protocol {
             Kind = (global::Protocol.VanishKind) input.ReadEnum();
             break;
           }
+          case 24: {
+            Violent = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -252,6 +289,10 @@ namespace Protocol {
             break;
           case 16: {
             Kind = (global::Protocol.VanishKind) input.ReadEnum();
+            break;
+          }
+          case 24: {
+            Violent = input.ReadBool();
             break;
           }
         }

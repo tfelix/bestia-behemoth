@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.85), -0.8, -0.8, 0, 0, Vector2(1, 0), -2.8, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_drops"]
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.3, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 75.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.5
+gravity = Vector3(0, -15, 0)
+scale_min = 0.4
+scale_max = 1.5
+scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop"]
+vertex_color_use_as_albedo = true
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_drop"]
+material = SubResource("StandardMaterial3D_drop")
+radius = 0.025
+height = 0.11
+radial_segments = 6
+rings = 3
+
+[node name="GoreDrops" type="GPUParticles3D"]
+emitting = false
+cast_shadow = 0
+amount = 48
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+process_material = SubResource("ParticleProcessMaterial_drops")
+draw_pass_1 = SubResource("SphereMesh_drop")

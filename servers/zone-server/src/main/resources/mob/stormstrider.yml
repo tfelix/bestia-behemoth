@@ -8,6 +8,7 @@ description: >-
   A huge flightless bird that runs fastest in a thunderstorm. Riders dream of taming one; most only ever see its
   tail.
 kind: BIRD
+gore: FLESH
 element: WIND_3
 size: BIG
 essence: { group: FOOTGEAR, effect: SWIFT, drawback: DEF }

@@ -8,6 +8,7 @@ description: >-
   Keeps an Order's stores at its temple, and sells its members what the Order's rites use up. Rivals may kill the
   quartermaster, but while the temple stands, another comes within the hour.
 kind: HUMANOID
+gore: NONE
 move-speed: 4.0
 health: 12000
 mana: 0

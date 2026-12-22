@@ -8,6 +8,7 @@ description: >-
   A horned giant that walks the plains once in an age and leaves valleys in its tracks. The game is named after
   it; nobody has brought one down yet.
 kind: BEAST
+gore: FLESH
 element: EARTH_4
 size: BIG
 essence: { group: ARMOR, effect: BOSS, target: TITANS_STRIDE }

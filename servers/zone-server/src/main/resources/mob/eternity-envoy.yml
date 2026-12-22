@@ -6,6 +6,7 @@ name: Envoy of Eternity
 description: >-
   Speaks for the Order of Eternity at the temple door. Masters who would hold the world together ask here to join.
 kind: HUMANOID
+gore: NONE
 move-speed: 4.0
 health: 100
 mana: 0

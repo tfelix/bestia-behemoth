@@ -8,6 +8,8 @@ description: >-
   A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with
   red glowing eyes and a mouth full of fangs. It is the master of doom, and also of more doom.
 kind: DEMON
+gore: FLESH
+gore-colour: "#6a2fa0"
 element: SHADOW_4
 size: BIG
 essence: { group: WEAPON, effect: BOSS, target: DOOM }

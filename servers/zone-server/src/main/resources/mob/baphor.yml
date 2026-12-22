@@ -7,6 +7,8 @@ name: "Baphor, the Horned Abbot"
 description: >-
   A goat-headed demon with a huge scythe who preaches to the corrupted. Its sermons summon lesser demons.
 kind: DEMON
+gore: FLESH
+gore-colour: "#3a1430"
 element: SHADOW_4
 size: BIG
 essence: { group: WEAPON, effect: BOSS, target: REAPING_SCYTHE }

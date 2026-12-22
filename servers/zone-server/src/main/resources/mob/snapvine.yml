@@ -7,6 +7,8 @@ name: "Snapvine"
 description: >-
   A rooted flytrap that bites anything in reach. It cannot move, so fight it from afar.
 kind: PLANT
+gore: FLESH
+gore-colour: "#7fb03c"
 element: EARTH_2
 size: MEDIUM
 essence: { group: WEAPON, effect: BANE, target: INSECT }

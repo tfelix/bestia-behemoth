@@ -210,6 +210,11 @@ class Bestia(
   @Column(name = "non_combatant", nullable = false)
   var nonCombatant: Boolean = false,
 
+  /** Whether its death soaks the ground with blood, see `MobYmlDto.leavesBlood`. */
+  @Column(name = "leaves_blood", nullable = false)
+  @ColumnDefault("true")
+  var leavesBlood: Boolean = true,
+
   /** False for townsfolk and test creatures: the Bestia Compendium neither lists nor records them. */
   @Column(name = "in_compendium", nullable = false)
   @ColumnDefault("true")

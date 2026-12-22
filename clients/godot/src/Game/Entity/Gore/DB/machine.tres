@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="GoreStyle" format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Gore/GoreStyle.cs" id="1_style"]
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="2_uber"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Gore/GoreDrops.tscn" id="3_spray"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lump"]
+shader = ExtResource("2_uber")
+shader_parameter/roughness = 0.4
+shader_parameter/metallic = 0.35
+
+[resource]
+script = ExtResource("1_style")
+LumpMaterial = SubResource("ShaderMaterial_lump")
+Spray = ExtResource("3_spray")
+Colour = Color(0.035, 0.03, 0.035, 1)
+Pieces = 9
+CutRoughness = 0.0
+InsideColour = Color(0.27, 0.27, 0.3, 1)
+Lumps = 12
+LumpShape = 2
+LumpSize = 0.16
+LumpColour = Color(0.55, 0.55, 0.58, 1)
+Burst = 3.4
+Lift = 3.8
+Push = 2.4
+Spin = 14.0
+Bounce = 0.35
+Friction = 0.6
+Squash = 0.0
+Masks = 1
+PoolSize = 1.7
+DripSize = 0.35

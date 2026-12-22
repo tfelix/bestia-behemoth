@@ -7,6 +7,8 @@ name: "Conehurler"
 description: >-
   Looks like a pine cone on a branch until it drops on your head. It throws cones that burst into splinters.
 kind: PLANT
+gore: BRITTLE
+gore-colour: "#8a5f3a"
 element: EARTH
 size: SMALL
 essence: { group: SHIELD, effect: ARROW_WARD }

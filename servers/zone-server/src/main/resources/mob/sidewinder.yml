@@ -8,6 +8,7 @@ description: >-
   A sand viper that moves sideways and leaves strange tracks on the dunes. Its venom slows the heart, so a cure
   is worth its weight in water.
 kind: REPTILE
+gore: FLESH
 element: POISON_2
 size: MEDIUM
 essence: { group: WEAPON, effect: RIDER, target: POISON }

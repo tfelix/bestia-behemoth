@@ -7,6 +7,7 @@ name: Archer Guardian
 description: >-
   A watcher of brass and clockwork that guards a guild's Stronghold from range. Its arrows never run out.
 kind: HUMANOID
+gore: FLESH
 element: NORMAL
 size: MEDIUM
 default-attack: RANGED

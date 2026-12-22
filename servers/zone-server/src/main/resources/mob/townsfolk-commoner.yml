@@ -6,6 +6,7 @@ name: Townsperson
 description: >-
   An ordinary resident of a settlement, going about their day.
 kind: HUMANOID
+gore: NONE
 move-speed: 4.0
 ai: townsfolk_commoner
 health: 20

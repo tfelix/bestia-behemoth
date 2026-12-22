@@ -8,6 +8,8 @@ description: >-
   A mantis with sickle arms that waits motionless in tall grass. It is fast but light; heavy blows knock it
   flat.
 kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
 element: WIND_2
 size: MEDIUM
 essence: { group: GARMENT, effect: WHISPER }

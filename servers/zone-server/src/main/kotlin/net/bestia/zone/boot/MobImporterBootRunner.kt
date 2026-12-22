@@ -14,6 +14,7 @@ import net.bestia.zone.bestia.persistence.BestiaRepository
 import net.bestia.zone.bestia.persistence.BestiaSkill
 import net.bestia.zone.bestia.persistence.BestiaSkillRepository
 import net.bestia.zone.bestia.DefaultAttack
+import net.bestia.zone.bestia.GoreStyle
 import net.bestia.zone.item.essence.EssenceDefinition
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.battle.gear.ArmorType
@@ -59,6 +60,11 @@ class MobImporterBootRunner(
     val experience: Int,
     val loot: List<Loot>,
     val kind: BestiaKind,
+    val gore: GoreStyle,
+
+    /** What comes out of the body, as `#rrggbb`. Without one the client takes the colour of the [gore] style. */
+    @JsonProperty("gore-colour")
+    val goreColour: String? = null,
 
     /**
      * English source text for the client's `bestias.csv`, where it is translated. The server never reads it;
@@ -152,6 +158,7 @@ class MobImporterBootRunner(
       require(moveSpeed > 0f) { "$identifier: move-speed must be > 0" }
       require(attackPower > 0f) { "$identifier: attack-power must be > 0" }
       require(weight >= 0) { "$identifier: weight $weight must not be negative" }
+      require(goreColour == null || COLOUR.matches(goreColour)) { "$identifier: gore-colour $goreColour is not #rrggbb" }
       requireWindow("temperature", temperatureMin, temperatureMax)
       requireWindow("comfort", comfortMin, comfortMax)
     }
@@ -182,6 +189,13 @@ class MobImporterBootRunner(
         return if (weight > 0) weight else size.defaultBodyWeightKg(boss)
       }
 
+    /** The blood that stays on the ground has one colour, red, so only a body full of red blood leaves it. */
+    @get:JsonIgnore
+    val leavesBlood: Boolean
+      get() {
+        return gore == GoreStyle.FLESH && goreColour == null
+      }
+
     data class LearnedAttack(
       val skill: String,
       val level: Int,
@@ -203,6 +217,10 @@ class MobImporterBootRunner(
       val willpower: Int = 10,
       val agility: Int = 10
     )
+
+    private companion object {
+      val COLOUR = Regex("#[0-9a-f]{6}")
+    }
   }
 
   override fun newEntity(dto: MobYmlDto): Bestia {
@@ -243,6 +261,7 @@ class MobImporterBootRunner(
       worldBoss = dto.worldBoss,
       battlefield = dto.battlefield,
       nonCombatant = dto.nonCombatant,
+      leavesBlood = dto.leavesBlood,
       inCompendium = dto.compendium,
       temperatureMinCelsius = dto.temperatureMin,
       temperatureMaxCelsius = dto.temperatureMax,
@@ -319,6 +338,7 @@ class MobImporterBootRunner(
         entity.worldBoss != dto.worldBoss ||
         entity.battlefield != dto.battlefield ||
         entity.nonCombatant != dto.nonCombatant ||
+        entity.leavesBlood != dto.leavesBlood ||
         entity.inCompendium != dto.compendium ||
         entity.temperatureMinCelsius != dto.temperatureMin ||
         entity.temperatureMaxCelsius != dto.temperatureMax ||
@@ -364,6 +384,7 @@ class MobImporterBootRunner(
     entity.worldBoss = dto.worldBoss
     entity.battlefield = dto.battlefield
     entity.nonCombatant = dto.nonCombatant
+    entity.leavesBlood = dto.leavesBlood
     entity.inCompendium = dto.compendium
     entity.temperatureMinCelsius = dto.temperatureMin
     entity.temperatureMaxCelsius = dto.temperatureMax

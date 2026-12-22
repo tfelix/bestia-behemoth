@@ -46,6 +46,12 @@ class Dead : DirtyableComponent(), Removable {
   /** An owned bestia overkilled by its killing blow, which [net.bestia.zone.master.bestia.PermanentBestiaDeathSystem] loses. */
   var lostForGood: Boolean = false
 
+  /**
+   * Killed by a critical hit or by far more than it had left, so the client tears the body apart. Only set for a body
+   * that leaves the world with this death: one that stays lying has to be whole to respawn.
+   */
+  var violent: Boolean = false
+
   /** Whether [net.bestia.zone.master.ecs.DeathWearSystem] has already worn down the body's gear. */
   var gearWorn: Boolean = false
 
@@ -68,12 +74,15 @@ class Dead : DirtyableComponent(), Removable {
      *
      * @return true if [id] died just now
      */
-    fun markOnce(world: World, id: EntityId, lostForGood: Boolean = false): Boolean {
+    fun markOnce(world: World, id: EntityId, lostForGood: Boolean = false, violent: Boolean = false): Boolean {
       if (world.has(id, Dead::class)) {
         return false
       }
 
-      world.add(id, Dead().also { it.lostForGood = lostForGood })
+      val dead = Dead()
+      dead.lostForGood = lostForGood
+      dead.violent = violent
+      world.add(id, dead)
       return true
     }
   }

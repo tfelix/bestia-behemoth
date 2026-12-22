@@ -7,6 +7,7 @@ name: "Canyon Wyvern"
 description: >-
   A wyvern that rides the hot winds out of the canyons. Its screech knocks climbers off the walls.
 kind: DRAGON
+gore: FLESH
 element: WIND_4
 size: BIG
 essence: { group: FOOTGEAR, effect: DEEP_POOLS }

@@ -7,6 +7,7 @@ description: >-
   A grey heron as tall as a man, its feathers crackling with blue sparks. It comes down to the marshes only when a
   storm breaks at dusk, and is gone with the light.
 kind: BIRD
+gore: FLESH
 element: WIND_3
 size: BIG
 default-attack: RANGED

@@ -20,7 +20,10 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import net.bestia.zone.battle.Element
+import net.bestia.zone.battle.Size
 import net.bestia.zone.battle.ecs.damage.TakenDamage
+import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.Living
@@ -124,6 +127,20 @@ class DeathSystemTest {
     sut.update(world, 0f)
 
     verify { lootSpawner.spawnLoot(any(), 7L, Vec3L(1, 2, 3), match { it?.leadAccount == 42L }) }
+  }
+
+  @Test
+  fun `a body without red blood leaves none on the ground`() {
+    // Inside a tick, so the first body is destroyed only after the second was seen.
+    val world = testWorld(systems = listOf(sut))
+    val blob = world.deadBestia(owner = null)
+    world.add(blob, Nature(Element.NORMAL, Size.SMALL, leavesBlood = false))
+    val rat = world.deadBestia(owner = null)
+    world.add(rat, Nature(Element.NORMAL, Size.SMALL))
+
+    world.tick(0f)
+
+    assertEquals(listOf(1L to 2L), spilledAt)
   }
 
   @Test

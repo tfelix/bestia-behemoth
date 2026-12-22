@@ -1,6 +1,7 @@
 package net.bestia.zone.boot
 
 import net.bestia.zone.battle.BestiaKind
+import net.bestia.zone.bestia.GoreStyle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -10,7 +11,7 @@ class MobLevelRangeImportTest {
   private fun dto(min: Int, max: Int): MobImporterBootRunner.MobYmlDto {
     return MobImporterBootRunner.MobYmlDto(
       id = 1, identifier = "rat", levelMin = min, levelMax = max, health = 10, mana = 5, experience = 4,
-      loot = emptyList(), kind = BestiaKind.BEAST, name = "Rat", moveSpeed = 4f
+      loot = emptyList(), kind = BestiaKind.BEAST, gore = GoreStyle.FLESH, name = "Rat", moveSpeed = 4f
     )
   }
 

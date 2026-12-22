@@ -8,6 +8,7 @@ description: >-
   Leaps from ledge to ledge where no path exists. It charges from above and tries to knock climbers off the
   cliff.
 kind: BEAST
+gore: FLESH
 element: EARTH_2
 size: MEDIUM
 essence: { group: WEAPON, effect: RIDER, target: STUN }

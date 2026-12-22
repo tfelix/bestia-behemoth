@@ -7,7 +7,9 @@ import net.bestia.zone.util.EntityId
 
 data class VanishEntitySMSG(
   override val entityId: EntityId,
-  val kind: VanishKind
+  val kind: VanishKind,
+  /** Whether the body was torn apart, see [net.bestia.zone.entity.ecs.Dead.violent]. Only for a [VanishKind.DEATH]. */
+  val violent: Boolean = false,
 ) : EntitySMSG {
 
   enum class VanishKind {
@@ -33,6 +35,6 @@ data class VanishEntitySMSG(
       VanishKind.OUT_OF_SIGHT -> VanishEntitySmsgProto.VanishKind.OUT_OF_SIGHT
     }
 
-    update.setVanish(VanishEntitySmsgProto.VanishEntitySMSG.newBuilder().setKind(kind))
+    update.setVanish(VanishEntitySmsgProto.VanishEntitySMSG.newBuilder().setKind(kind).setViolent(violent))
   }
 }

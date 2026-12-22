@@ -37,3 +37,5 @@ comfort_max = 28
 weather_likes = "RAIN,FOG"
 weather_dislikes = ""
 portrait = ExtResource("2_portrait")
+gore = "SLIME"
+gore_colour = "#8aa63a"

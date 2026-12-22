@@ -8,6 +8,8 @@ description: >-
   A captain who swore to hold a field and died holding it. The oath outlived the flesh, and it still challenges
   anyone who crosses its line.
 kind: UNDEAD
+gore: BRITTLE
+gore-colour: "#8a8f98"
 element: UNDEAD_3
 size: MEDIUM
 essence: { group: SHIELD, effect: WARD, target: HUMANOID }

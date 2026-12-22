@@ -101,6 +101,9 @@ instance uniform float fx_dissolve = 0.0;
 instance uniform vec3 fx_dissolve_dir = vec3(0.0, 1.0, 0.0);
 instance uniform vec3 fx_origin = vec3(0.0);
 instance uniform float fx_extent = 2.0;
+// The colour of the cut faces of a body that came apart; alpha is how much of it shows. They are back faces, so a
+// piece needs no second material for them.
+instance uniform vec4 fx_inside = vec4(0.0);
 // Which cell of `eye_texture` the eyes show: the state and the face.
 instance uniform vec2 eye_cell = vec2(0.0);
 
@@ -205,6 +208,11 @@ void fragment() {
 		albedo = look_colour(albedo, UV, UV2);
 	}
 	float rough = roughness;
+	if (fx_inside.a > 0.0 && !FRONT_FACING) {
+		float grain = value_noise(v_local_pos * 16.0) * 0.65 + value_noise(v_local_pos * 45.0) * 0.35;
+		albedo = mix(albedo, fx_inside.rgb * mix(0.6, 1.35, grain), fx_inside.a);
+		rough = mix(rough, 0.5, fx_inside.a);
+	}
 	vec3 emission = emission_colour * emission_energy;
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 
@@ -263,7 +271,7 @@ void fragment() {
 	SPECULAR = 0.5 * (1.0 - fx_silhouette);
 	EMISSION = emission;
 
-	if (normal_strength > 0.0) {
+	if (normal_strength > 0.0 && (fx_inside.a == 0.0 || FRONT_FACING)) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_strength * (1.0 - stone);
 	}

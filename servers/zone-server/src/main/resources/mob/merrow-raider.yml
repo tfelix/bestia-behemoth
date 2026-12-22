@@ -8,6 +8,7 @@ description: >-
   Fish-folk with tridents who raid the coast at high tide. They flee to the sea when hurt, so finish the fight
   on the sand.
 kind: HUMANOID
+gore: FLESH
 element: WATER_3
 size: MEDIUM
 essence: { group: ACCESSORY, effect: ATTRIBUTE_PAIR, target: STR_VIT }

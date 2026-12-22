@@ -8,6 +8,7 @@ description: >-
   A black lynx that hunts only in darkness and vanishes into its own shadow. Carry a light; it will not attack
   inside one.
 kind: BEAST
+gore: FLESH
 element: SHADOW_3
 size: MEDIUM
 essence: { group: WEAPON, effect: PRECISION }

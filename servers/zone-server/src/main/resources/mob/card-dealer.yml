@@ -7,6 +7,7 @@ name: Card Dealer
 description: >-
   Sells sealed Bestiarium packs, starter decks and card albums beside the market hall of a great town.
 kind: HUMANOID
+gore: NONE
 move-speed: 4.0
 health: 8000
 mana: 0

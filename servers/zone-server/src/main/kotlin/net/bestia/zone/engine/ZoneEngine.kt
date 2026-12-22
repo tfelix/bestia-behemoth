@@ -540,8 +540,9 @@ class ZoneEngine(
     val accountIds = vanishAudienceOf(entityId, syncedComponents.map { it.syncTargets(world, entityId) })
     if (accountIds.isEmpty()) return
 
-    val kind = if (world.has(entityId, Dead::class)) VanishEntitySMSG.VanishKind.DEATH else VanishEntitySMSG.VanishKind.GONE
-    val update = EntityUpdate(entityId, listOf(VanishEntitySMSG(entityId, kind)))
+    val dead = world.get(entityId, Dead::class)
+    val kind = if (dead != null) VanishEntitySMSG.VanishKind.DEATH else VanishEntitySMSG.VanishKind.GONE
+    val update = EntityUpdate(entityId, listOf(VanishEntitySMSG(entityId, kind, violent = dead?.violent == true)))
 
     vanishOutbox.add(VanishRecord(update, accountIds))
   }

@@ -8,6 +8,7 @@ description: >-
   A silver-backed ape that beats its chest like thunder. It throws whole branches and fights harder when its
   troop is near.
 kind: BEAST
+gore: FLESH
 element: WIND_3
 size: BIG
 essence: { group: TOOL, effect: FELLING_SPEED }

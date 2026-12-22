@@ -37,3 +37,5 @@ comfort_max = 27
 weather_likes = ""
 weather_dislikes = ""
 portrait = ExtResource("2_portrait")
+gore = "BRITTLE"
+gore_colour = ""

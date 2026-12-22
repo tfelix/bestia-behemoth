@@ -7,6 +7,7 @@ description: >-
   A white stag whose coat shines like the moon it walks under. It is seen in the old forests on clear nights of the
   full moon, and never twice in the same glade.
 kind: BEAST
+gore: FLESH
 element: HOLY_2
 size: BIG
 default-attack: MELEE

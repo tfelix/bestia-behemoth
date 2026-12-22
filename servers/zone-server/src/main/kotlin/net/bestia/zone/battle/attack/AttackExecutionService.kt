@@ -4,6 +4,7 @@ import net.bestia.zone.skill.OwnerSkills
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.movement.ecs.Facing
 import net.bestia.zone.battle.damage.Blocked
+import net.bestia.zone.battle.damage.CriticalHit
 import net.bestia.zone.battle.damage.weighedTo
 import net.bestia.zone.battle.damage.DamageLanding
 import net.bestia.zone.battle.damage.HitReach
@@ -331,7 +332,7 @@ class AttackExecutionService(
           }
 
           val staged = world.get(targetId, IncomingDamage::class) ?: world.add(targetId, IncomingDamage())
-          staged.add(dealt.amount, attackerId, kind)
+          staged.add(dealt.amount, attackerId, kind, critical = dealt is CriticalHit)
           ammunition?.effect?.onHit(world, attackerId, targetId, dealt)
           swingProcs.forEach { it.onSwingLanded(world, attackerId, targetId, dealt) }
         }

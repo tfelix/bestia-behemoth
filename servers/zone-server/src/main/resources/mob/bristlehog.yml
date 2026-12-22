@@ -7,6 +7,7 @@ name: "Bristlehog"
 description: >-
   Curls into a spiky ball when threatened and rolls at its attacker. Hit it before it curls up.
 kind: BEAST
+gore: FLESH
 element: EARTH
 size: SMALL
 essence: { group: SHIELD, effect: STEADFAST }
