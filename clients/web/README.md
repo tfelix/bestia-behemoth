@@ -37,11 +37,31 @@ allows them; on iPhone and iPad only once the app is on the Home Screen.
 npm run gen:api
 ```
 
-## Names
+## Names and pictures
 
 Item and bestia names come from the game client's own tables (`clients/godot/src/Localization/items.csv` and
 `bestias.csv`), read at build time by the `bestia-names` plugin in `vite.config.ts`. The server only sends
 identifiers.
+
+Item icons, bestia portraits and skill icons come from the game client too. The plugin in `gameArt.ts` reads its
+resources (`Game/Item`, `Game/Bestia/DB`, `Game/Attack/DB`) and finds each picture by the identifier the server uses,
+so a new item needs nothing here. Use `ItemIcon.svelte`, `Portrait.svelte` or `lib/art.ts`. `npm test` fails when a
+server item has no icon or a picture is too large for a phone.
+
+There are over a thousand pictures, so they are files of their own rather than part of the script, and the service
+worker keeps each one once it has been shown instead of loading all of them at install.
+
+## Layout
+
+Every page is laid out for a phone first, and wider screens only add to it:
+
+| Width | Navigation | Pages |
+|---|---|---|
+| below 48rem | tab bar at the bottom | one column, details in a sheet (`Detail.svelte`) |
+| from 48rem | rail on the left with icons | one wider column |
+| from 64rem | rail with words and the sub-pages | several columns, details in a pane beside the list |
+
+`.page.wide`, `.columns` and `.split` in `app.css` do most of it; `lib/wide.ts` is the 64rem rule for code.
 
 ## Assets
 

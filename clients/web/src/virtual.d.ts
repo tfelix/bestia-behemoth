@@ -4,6 +4,13 @@ declare module 'virtual:bestia-names' {
 	export default names;
 }
 
+declare module 'virtual:bestia-art' {
+	/** Picture URLs by the server's identifiers, from the game client's resources; see gameArt.ts. */
+	export const items: Record<string, string>;
+	export const portraits: Record<string, string>;
+	export const skills: Record<number, import('../gameArt.ts').Skill>;
+}
+
 declare module 'virtual:bestia-word-lists' {
 	/** The server's word lists from libs/shared, each file's text as it is. */
 	const lists: import('#lib/wordFilter.ts').WordLists;

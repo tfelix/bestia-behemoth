@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemResource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Item/UseScripts/card_booster_use.gd" id="3_booster_use"]
 [ext_resource type="Texture2D" path="res://Game/Item/DB/950_first_hunt_booster.png" id="2_icon"]
 
 [resource]
@@ -10,4 +11,5 @@ icon = ExtResource("2_icon")
 name_key = "FIRST_HUNT_BOOSTER"
 description_key = "FIRST_HUNT_BOOSTER_DESC"
 weight = 5
+item_script = ExtResource("3_booster_use")
 type = 0

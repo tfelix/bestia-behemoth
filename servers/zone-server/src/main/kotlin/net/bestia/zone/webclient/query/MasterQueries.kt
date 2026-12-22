@@ -1,11 +1,15 @@
 package net.bestia.zone.webclient.query
 
 import net.bestia.bus.contract.ZoneAnswer
+import net.bestia.zone.account.persistence.LearnedSkillRepository
+import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.master.skill.MasterSkillListBuilder
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.skill.ecs.KnownSkills
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -16,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class MasterQueries(
   private val masters: MasterRepository,
+  private val learnedSkills: LearnedSkillRepository,
+  private val skillList: MasterSkillListBuilder,
   private val owned: OwnedMasters,
   private val connections: ConnectionInfoService,
   private val world: WorldView,
@@ -58,7 +64,16 @@ class MasterQueries(
       northMetres = plane.northMetres(position),
       inWorld = live != null,
       asOfEpochMs = if (live != null) System.currentTimeMillis() else master.persistedAtEpochMs,
+      skills = skillsOf(master, isLive = live != null),
     )
+  }
+
+  /** The learned skills of the tree, without what gear or an Order lends a master who is playing. */
+  private fun skillsOf(master: Master, isLive: Boolean): List<ZoneAnswer.Sheet.Skill> {
+    val played = if (isLive) world.read { get(master.entityId, KnownSkills::class)?.levels() } else null
+    val levels = played ?: learnedSkills.findAllByMasterId(master.id).associate { it.skill.id to it.level }
+
+    return skillList.entriesFor(levels).filter { it.level > 0 }.map { ZoneAnswer.Sheet.Skill(it.skillId, it.level) }
   }
 
   private fun livePosition(entityId: Long): Vec3L? {

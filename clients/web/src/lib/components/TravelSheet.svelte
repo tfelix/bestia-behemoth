@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Bestia, Position } from '#lib/api/model.ts';
+	import Portrait from '#lib/components/Portrait.svelte';
 	import { bestiaColor } from '#lib/map/slotColors.ts';
 	import { speciesName } from '#lib/names.ts';
 	import { distance, distanceText, routeLength, travelStatus, travelTimeText, type Route } from '#lib/travel.ts';
@@ -94,6 +95,7 @@
 					onclick={() => onselect(b)}
 				>
 					<span class="dot" style:background={bestiaColor(i)}></span>
+					<Portrait species={b.species} size="1.6rem" />
 					{b.name ?? speciesName(b.species)}
 				</button>
 			{/each}
@@ -324,5 +326,12 @@
 	.btn.small {
 		padding: 0.2rem 0.6rem;
 		font-size: 0.85rem;
+	}
+
+	@media (min-width: 64rem) {
+		.chips {
+			flex-wrap: wrap;
+			overflow-x: visible;
+		}
 	}
 </style>

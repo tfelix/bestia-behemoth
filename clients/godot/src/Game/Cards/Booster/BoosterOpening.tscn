@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Booster/booster_opening.gd" id="1_opening"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Booster/BoosterPack.tscn" id="2_pack"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/light_rays.gdshader" id="3_rays"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="4_title"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/backdrop.gdshader" id="5_backdrop"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Booster/spark.tres" id="6_spark"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+shader = ExtResource("3_rays")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+shader = ExtResource("5_backdrop")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_twinkle"]
+_data = [Vector2(0, 0), 0.0, 3.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.2, 0.0, 0, 0]
+point_count = 3
+
+[node name="BoosterOpening" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_opening")
+
+[node name="Dim" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_backdrop")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+
+[node name="Motes" type="CPUParticles2D" parent="Dim"]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 90
+texture = ExtResource("6_spark")
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.6
+emission_shape = 3
+direction = Vector2(0.3, -1)
+spread = 40.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 6.0
+initial_velocity_max = 30.0
+scale_amount_min = 0.05
+scale_amount_max = 0.26
+scale_amount_curve = SubResource("Curve_twinkle")
+color = Color(1, 0.82, 0.55, 0.55)
+
+[node name="BehindPack" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Pack" parent="." instance=ExtResource("2_pack")]
+layout_mode = 0
+
+[node name="Table" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.01, 0.008, 0.02, 0)
+
+[node name="Rays" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_rays")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+
+[node name="Spotlight" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Rarity" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("4_title")
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Footer" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -88.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Hint" type="Label" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "CARD_BOOSTER_HINT"
+horizontal_alignment = 1
+
+[node name="TurnAll" type="Button" parent="Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "CARD_BOOSTER_TURN_ALL"
+
+[node name="Done" type="Button" parent="Footer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(180, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "CARD_BOOSTER_DONE"

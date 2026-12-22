@@ -4,6 +4,7 @@
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { Bestia, DeviceProgress, QueueOrder, StationView, WorkerOrder, Workshop } from '#lib/api/model.ts';
 	import { touchesMaster } from '#lib/events.ts';
+	import ItemIcon from '#lib/components/ItemIcon.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { itemName, speciesName } from '#lib/names.ts';
@@ -104,7 +105,7 @@
 	}
 </script>
 
-<main class="page">
+<main class="page wide">
 	<h1 class="title">Workshop</h1>
 
 	{#if failure}
@@ -114,90 +115,97 @@
 	{:else if workshop.stations.length === 0 && workshop.devices.length === 0}
 		<section class="panel"><p class="muted">This Master has built no crafting station yet.</p></section>
 	{:else}
-		{#each workshop.devices as device (device.id)}
-			<section class="panel rise">
-				<h2>{stationName(device.kind)}</h2>
-				{#if device.pause}<p class="muted small">Stands still: {DEVICE_PAUSE_TEXT[device.pause] ?? device.pause.toLowerCase()}</p>{/if}
+		<div class="columns">
+			{#each workshop.devices as device (device.id)}
+				<section class="panel rise">
+					<h2>{stationName(device.kind)}</h2>
+					{#if device.pause}<p class="muted small">Stands still: {DEVICE_PAUSE_TEXT[device.pause] ?? device.pause.toLowerCase()}</p>{/if}
 
-				{#each device.inputs as input, i (i)}
-					<div class="line">
-						<span>{input.item ? itemName(input.item) : 'Empty'}</span>
-						<span class="muted small">{input.amount}/{input.capacity}</span>
-					</div>
-				{/each}
-
-				{#if device.jobReadyAtEpochMs != null}
-					<div class="line">
-						<span>Working</span>
-						<span class="muted small">{timeLeft(device)} left</span>
-					</div>
-					<progress max="100" value={progress(device)}></progress>
-				{/if}
-
-				{#if device.outputCapacity > 0}
-					<div class="label">Ready to take: {waiting(device)}/{device.outputCapacity}</div>
-					{#if device.output.length === 0}<p class="muted small">Nothing yet.</p>{/if}
-					{#each device.output as slot, i (i)}
-						<div class="line"><span>{slot.amount} × {slot.item ? itemName(slot.item) : '?'}</span></div>
+					{#each device.inputs as input, i (i)}
+						<div class="line">
+							{#if input.item}<ItemIcon item={input.item} size={28} />{/if}
+							<span class="what">{input.item ? itemName(input.item) : 'Empty'}</span>
+							<span class="muted small">{input.amount}/{input.capacity}</span>
+						</div>
 					{/each}
-				{/if}
-			</section>
-		{/each}
-		{#each workshop.stations as station (station.id)}
-			{@const pick = picks[station.id]}
-			<section class="panel rise">
-				<h2>{stationName(station.kind)}</h2>
-				{#if station.pause}<p class="muted small">Paused: {PAUSE_TEXT[station.pause] ?? station.pause.toLowerCase()}</p>{/if}
 
-				<label class="field">
-					<span class="label">Worked by</span>
-					<select value={workerValue(station)} disabled={busy === station.id} onchange={(e) => setWorker(station, e.currentTarget.value)}>
-						<option value="owner">You, when you are there</option>
-						<option value="any">Any free crafter</option>
-						{#each bestias as b (b.id)}<option value={String(b.id)}>{bestiaName(b)}</option>{/each}
-					</select>
-				</label>
+					{#if device.jobReadyAtEpochMs != null}
+						<div class="line">
+							<span class="what">Working</span>
+							<span class="muted small">{timeLeft(device)} left</span>
+						</div>
+						<progress max="100" value={progress(device)}></progress>
+					{/if}
 
-				<div class="label">Queue</div>
-				{#if station.queue.length === 0}
-					<p class="muted small">Nothing queued.</p>
-				{/if}
-				{#each station.queue as line, i (i)}
-					<div class="line">
-						<span>{line.item ? itemName(line.item) : `Recipe ${line.recipeId}`}</span>
-						<span class="muted small">{line.done}/{line.amount}</span>
-						<span class="moves">
-							<button class="btn small" aria-label="Move up" disabled={i === 0 || busy === station.id} onclick={() => write(station, 'PUT', `/queue/${i}/position`, { to: i - 1 })}>↑</button>
-							<button
-								class="btn small"
-								aria-label="Move down"
-								disabled={i === station.queue.length - 1 || busy === station.id}
-								onclick={() => write(station, 'PUT', `/queue/${i}/position`, { to: i + 1 })}>↓</button
-							>
-							<button class="btn small" aria-label="Cancel" disabled={busy === station.id} onclick={() => write(station, 'DELETE', `/queue/${i}`, undefined)}>×</button>
-						</span>
-					</div>
-				{/each}
+					{#if device.outputCapacity > 0}
+						<div class="label">Ready to take: {waiting(device)}/{device.outputCapacity}</div>
+						{#if device.output.length === 0}<p class="muted small">Nothing yet.</p>{/if}
+						{#each device.output as slot, i (i)}
+							<div class="line">
+								{#if slot.item}<ItemIcon item={slot.item} size={28} />{/if}
+								<span class="what">{slot.amount} × {slot.item ? itemName(slot.item) : '?'}</span>
+							</div>
+						{/each}
+					{/if}
+				</section>
+			{/each}
+			{#each workshop.stations as station (station.id)}
+				{@const pick = picks[station.id]}
+				<section class="panel rise">
+					<h2>{stationName(station.kind)}</h2>
+					{#if station.pause}<p class="muted small">Paused: {PAUSE_TEXT[station.pause] ?? station.pause.toLowerCase()}</p>{/if}
 
-				{#if !station.hasChest}
-					<p class="muted small">No chest beside it. From afar a station can only be paid from a chest next to it.</p>
-				{:else if station.affordable.length === 0}
-					<p class="muted small">The chest beside it holds nothing it can make.</p>
-				{:else if pick}
-					<div class="add">
-						<select bind:value={pick.recipeId}>
-							<option value={null}>Add to queue…</option>
-							{#each station.affordable as recipe (recipe.recipeId)}
-								<option value={recipe.recipeId}>{itemName(recipe.item)} (up to {recipe.most})</option>
-							{/each}
+					<label class="field">
+						<span class="label">Worked by</span>
+						<select value={workerValue(station)} disabled={busy === station.id} onchange={(e) => setWorker(station, e.currentTarget.value)}>
+							<option value="owner">You, when you are there</option>
+							<option value="any">Any free crafter</option>
+							{#each bestias as b (b.id)}<option value={String(b.id)}>{bestiaName(b)}</option>{/each}
 						</select>
-						<input class="amount" type="number" min="1" max="99" bind:value={pick.amount} aria-label="How many" />
-						<button class="btn primary" disabled={pick.recipeId == null || busy === station.id} onclick={() => queue(station)}>Queue</button>
-					</div>
-				{/if}
-				{#if note[station.id]}<p class="muted small">{note[station.id]}</p>{/if}
-			</section>
-		{/each}
+					</label>
+
+					<div class="label">Queue</div>
+					{#if station.queue.length === 0}
+						<p class="muted small">Nothing queued.</p>
+					{/if}
+					{#each station.queue as line, i (i)}
+						<div class="line">
+							{#if line.item}<ItemIcon item={line.item} size={28} />{/if}
+							<span class="what">{line.item ? itemName(line.item) : `Recipe ${line.recipeId}`}</span>
+							<span class="muted small">{line.done}/{line.amount}</span>
+							<span class="moves">
+								<button class="btn small" aria-label="Move up" disabled={i === 0 || busy === station.id} onclick={() => write(station, 'PUT', `/queue/${i}/position`, { to: i - 1 })}>↑</button>
+								<button
+									class="btn small"
+									aria-label="Move down"
+									disabled={i === station.queue.length - 1 || busy === station.id}
+									onclick={() => write(station, 'PUT', `/queue/${i}/position`, { to: i + 1 })}>↓</button
+								>
+								<button class="btn small" aria-label="Cancel" disabled={busy === station.id} onclick={() => write(station, 'DELETE', `/queue/${i}`, undefined)}>×</button>
+							</span>
+						</div>
+					{/each}
+
+					{#if !station.hasChest}
+						<p class="muted small">No chest beside it. From afar a station can only be paid from a chest next to it.</p>
+					{:else if station.affordable.length === 0}
+						<p class="muted small">The chest beside it holds nothing it can make.</p>
+					{:else if pick}
+						<div class="add">
+							<select bind:value={pick.recipeId}>
+								<option value={null}>Add to queue…</option>
+								{#each station.affordable as recipe (recipe.recipeId)}
+									<option value={recipe.recipeId}>{itemName(recipe.item)} (up to {recipe.most})</option>
+								{/each}
+							</select>
+							<input class="amount" type="number" min="1" max="99" bind:value={pick.amount} aria-label="How many" />
+							<button class="btn primary" disabled={pick.recipeId == null || busy === station.id} onclick={() => queue(station)}>Queue</button>
+						</div>
+					{/if}
+					{#if note[station.id]}<p class="muted small">{note[station.id]}</p>{/if}
+				</section>
+			{/each}
+		</div>
 	{/if}
 </main>
 
@@ -232,7 +240,7 @@
 		margin: 0.35rem 0;
 	}
 
-	.line > span:first-child {
+	.what {
 		flex: 1;
 	}
 

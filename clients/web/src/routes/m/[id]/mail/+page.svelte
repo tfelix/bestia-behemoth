@@ -4,10 +4,13 @@
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { CollectOrder, Letter, LetterOrder, Mailbox, SendOrder } from '#lib/api/model.ts';
 	import { shown } from '#lib/chatFilter.svelte.ts';
+	import Detail from '#lib/components/Detail.svelte';
+	import ItemIcon from '#lib/components/ItemIcon.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { keptFor, letterRefusal, MAX_BODY_LENGTH, MAX_SUBJECT_LENGTH, parcelRefusal, POSTAGE, replySubject } from '#lib/mail.ts';
 	import { itemName } from '#lib/names.ts';
+	import { wide } from '#lib/wide.ts';
 
 	const masterId = $derived(Number(page.params.id));
 
@@ -26,6 +29,7 @@
 	let failure = $state<string | null>(null);
 	let openId = $state<number | null>(null);
 	let now = $state(Date.now());
+	const opened = $derived(letters?.find((it) => it.letterId === openId) ?? null);
 
 	let writing = $state(false);
 	let recipient = $state('');
@@ -158,127 +162,143 @@
 	}
 </script>
 
-<main class="page">
-	<div class="head">
-		<h1 class="title">Letters</h1>
-		<a class="btn" href={`/m/${masterId}/board`}>Commissions</a>
-		<a class="btn" href={`/m/${masterId}/auction`}>Auction</a>
-		{#if !writing}<button class="btn" onclick={() => write()}>Write</button>{/if}
+{#snippet letterText(letter: Letter)}
+	<p class="body">{shown(letter.body)}</p>
+	<div class="actions">
+		<span class="muted small">Kept for {keptFor(letter.expiresAtEpochMs, now)}</span>
+		<button class="btn" onclick={() => throwAway(letter)}>Throw away</button>
+		<button class="btn" onclick={() => write(letter.senderName, replySubject(letter.subject))}>Reply</button>
 	</div>
+{/snippet}
 
-	{#if writing}
-		<form class="panel composer" onsubmit={send}>
-			<input bind:value={recipient} placeholder="To (a master's name)" aria-label="To" autocomplete="off" />
-			<input bind:value={subject} maxlength={MAX_SUBJECT_LENGTH} placeholder="Subject" aria-label="Subject" />
-			<textarea bind:value={body} maxlength={MAX_BODY_LENGTH} rows="6" aria-label="Letter"></textarea>
-			<div class="actions">
-				<button type="button" class="btn" onclick={() => (writing = false)}>Cancel</button>
-				<button class="btn primary" disabled={sending || !recipient.trim() || (!subject.trim() && !body.trim())}>
-					{sending ? 'Sending…' : `Send (${POSTAGE} gold)`}
-				</button>
+<main class="page wide">
+	<div class="split">
+		<div>
+			<div class="head">
+				<h1 class="title">Letters</h1>
+				<a class="btn in-rail" href={`/m/${masterId}/board`}>Commissions</a>
+				<a class="btn in-rail" href={`/m/${masterId}/auction`}>Auction</a>
+				{#if !writing}<button class="btn" onclick={() => write()}>Write</button>{/if}
 			</div>
-		</form>
-	{/if}
-	{#if note}<p class="muted small">{note}</p>{/if}
 
-	{#if (mailbox?.workers.length ?? 0) > 0}
-		<label class="actor">
-			Act as
-			<select bind:value={actor} onchange={() => void load(masterId)} aria-label="Act as">
-				<option value={null}>Nobody, just watch</option>
-				{#each mailbox?.workers ?? [] as worker (worker.playerBestiaId)}
-					<option value={worker.playerBestiaId}>{worker.name}, at the post office of {worker.officeName}</option>
-				{/each}
-			</select>
-		</label>
-		<p class="muted small">Your Bestia takes and sends from its own bag. Your own bag is not there.</p>
-	{/if}
-	{#if actor !== null}
-		{#if !posting}<button class="btn" onclick={() => (posting = true)}>Send a parcel</button>{/if}
-		{#if posting}
-			<form class="panel composer" onsubmit={sendParcel}>
-				<input bind:value={parcelTo} placeholder="To (a master's name)" aria-label="Parcel to" autocomplete="off" />
-				{#each mailbox?.bag ?? [] as line (line.playerItemId)}
-					<label class="small">
-						{itemName(line.item)} (has {line.amount})
-						<input type="number" min="0" max={line.amount} bind:value={packed[line.playerItemId]} aria-label={itemName(line.item)} />
-					</label>
-				{/each}
-				<label class="small">Gold, as a post note (1.5% fee) <input type="number" min="0" bind:value={gold} /></label>
-				<label class="small">Cash on delivery <input type="number" min="0" bind:value={cod} /></label>
-				<label class="small"><input type="checkbox" bind:checked={coachOnly} /> Coach only</label>
-				<div class="actions">
-					<button type="button" class="btn" onclick={() => (posting = false)}>Cancel</button>
-					<button class="btn primary" disabled={!parcelTo.trim()}>Send</button>
-				</div>
-			</form>
-		{/if}
-	{/if}
-	{#if parcelNote}<p class="muted small">{parcelNote}</p>{/if}
-
-	{#if (mailbox?.parcels.length ?? 0) > 0}
-		<section class="panel">
-			<h2 class="label">Parcels</h2>
-			{#each mailbox?.parcels ?? [] as parcel (parcel.parcelId)}
-				<article class="parcel">
-					<strong>{parcel.returning ? `Returned from ${parcel.senderName}` : `From ${parcel.senderName}`}</strong>
-					<span class="muted small">
-						{#each parcel.goods as g (g.slotId)}
-							{#if parcel.collectable}
-								<button class="btn small" onclick={() => take(parcel.parcelId, [g.slotId])}>{g.amount} × {itemName(g.item)}</button>
-							{:else}
-								<span>{g.amount} × {itemName(g.item)} </span>
-							{/if}
-						{/each}
-					</span>
-					{#if parcel.collectable}
-						<button class="btn" onclick={() => take(parcel.parcelId)}>
-							{parcel.codDue > 0 ? `Pay ${parcel.codDue} gold and take all` : 'Take all'}
+			{#if writing}
+				<form class="panel composer" onsubmit={send}>
+					<input bind:value={recipient} placeholder="To (a master's name)" aria-label="To" autocomplete="off" />
+					<input bind:value={subject} maxlength={MAX_SUBJECT_LENGTH} placeholder="Subject" aria-label="Subject" />
+					<textarea bind:value={body} maxlength={MAX_BODY_LENGTH} rows="6" aria-label="Letter"></textarea>
+					<div class="actions">
+						<button type="button" class="btn" onclick={() => (writing = false)}>Cancel</button>
+						<button class="btn primary" disabled={sending || !recipient.trim() || (!subject.trim() && !body.trim())}>
+							{sending ? 'Sending…' : `Send (${POSTAGE} gold)`}
 						</button>
-					{/if}
-					<span class="muted small">
-						{parcel.arrived
-							? `Waits at ${parcel.destinationName}`
-							: `On the road to ${parcel.destinationName}, arrives by ${new Date(parcel.latestArrivalEpochMs).toLocaleString()}`}
-					</span>
-				</article>
-			{/each}
-		</section>
-	{/if}
+					</div>
+				</form>
+			{/if}
+			{#if note}<p class="muted small">{note}</p>{/if}
 
-	{#if failure}
-		<p class="muted">{failure}</p>
-	{:else if letters === null}
-		<p class="muted">Looking in the mailbox…</p>
-	{:else if letters.length === 0}
-		<p class="muted">No letters. A pigeon brings them to you, wherever you are.</p>
-	{:else}
-		<section class="panel">
-			{#each letters as letter (letter.letterId)}
-				<article class="letter" class:unread={!letter.read}>
-					<button class="summary" onclick={() => open(letter)} aria-expanded={openId === letter.letterId}>
-						<strong>{shown(letter.subject) || '(no subject)'}</strong>
-						<span class="muted small">{letter.senderName} · {age(letter.sentAtEpochMs, now)}</span>
-					</button>
-					{#if openId === letter.letterId}
-						<p class="body">{shown(letter.body)}</p>
+			{#if (mailbox?.workers.length ?? 0) > 0}
+				<label class="actor">
+					Act as
+					<select bind:value={actor} onchange={() => void load(masterId)} aria-label="Act as">
+						<option value={null}>Nobody, just watch</option>
+						{#each mailbox?.workers ?? [] as worker (worker.playerBestiaId)}
+							<option value={worker.playerBestiaId}>{worker.name}, at the post office of {worker.officeName}</option>
+						{/each}
+					</select>
+				</label>
+				<p class="muted small">Your Bestia takes and sends from its own bag. Your own bag is not there.</p>
+			{/if}
+			{#if actor !== null}
+				{#if !posting}<button class="btn" onclick={() => (posting = true)}>Send a parcel</button>{/if}
+				{#if posting}
+					<form class="panel composer" onsubmit={sendParcel}>
+						<input bind:value={parcelTo} placeholder="To (a master's name)" aria-label="Parcel to" autocomplete="off" />
+						{#each mailbox?.bag ?? [] as line (line.playerItemId)}
+							<label class="small">
+								<span class="good"><ItemIcon item={line.item} size={24} /> {itemName(line.item)} (has {line.amount})</span>
+								<input type="number" min="0" max={line.amount} bind:value={packed[line.playerItemId]} aria-label={itemName(line.item)} />
+							</label>
+						{/each}
+						<label class="small">Gold, as a post note (1.5% fee) <input type="number" min="0" bind:value={gold} /></label>
+						<label class="small">Cash on delivery <input type="number" min="0" bind:value={cod} /></label>
+						<label class="small"><input type="checkbox" bind:checked={coachOnly} /> Coach only</label>
 						<div class="actions">
-							<span class="muted small">Kept for {keptFor(letter.expiresAtEpochMs, now)}</span>
-							<button class="btn" onclick={() => throwAway(letter)}>Throw away</button>
-							<button class="btn" onclick={() => write(letter.senderName, replySubject(letter.subject))}>Reply</button>
+							<button type="button" class="btn" onclick={() => (posting = false)}>Cancel</button>
+							<button class="btn primary" disabled={!parcelTo.trim()}>Send</button>
 						</div>
-					{/if}
-				</article>
-			{/each}
-		</section>
-	{/if}
+					</form>
+				{/if}
+			{/if}
+			{#if parcelNote}<p class="muted small">{parcelNote}</p>{/if}
+
+			{#if (mailbox?.parcels.length ?? 0) > 0}
+				<section class="panel">
+					<h2 class="label">Parcels</h2>
+					{#each mailbox?.parcels ?? [] as parcel (parcel.parcelId)}
+						<article class="parcel">
+							<strong>{parcel.returning ? `Returned from ${parcel.senderName}` : `From ${parcel.senderName}`}</strong>
+							<span class="goods muted small">
+								{#each parcel.goods as g (g.slotId)}
+									{#if parcel.collectable}
+										<button class="btn small" onclick={() => take(parcel.parcelId, [g.slotId])}><ItemIcon item={g.item} size={24} /> {g.amount} × {itemName(g.item)}</button>
+									{:else}
+										<span class="good"><ItemIcon item={g.item} size={24} /> {g.amount} × {itemName(g.item)}</span>
+									{/if}
+								{/each}
+							</span>
+							{#if parcel.collectable}
+								<button class="btn" onclick={() => take(parcel.parcelId)}>
+									{parcel.codDue > 0 ? `Pay ${parcel.codDue} gold and take all` : 'Take all'}
+								</button>
+							{/if}
+							<span class="muted small">
+								{parcel.arrived
+									? `Waits at ${parcel.destinationName}`
+									: `On the road to ${parcel.destinationName}, arrives by ${new Date(parcel.latestArrivalEpochMs).toLocaleString()}`}
+							</span>
+						</article>
+					{/each}
+				</section>
+			{/if}
+
+			{#if failure}
+				<p class="muted">{failure}</p>
+			{:else if letters === null}
+				<p class="muted">Looking in the mailbox…</p>
+			{:else if letters.length === 0}
+				<p class="muted">No letters. A pigeon brings them to you, wherever you are.</p>
+			{:else}
+				<section class="panel">
+					{#each letters as letter (letter.letterId)}
+						<article class="letter" class:unread={!letter.read} class:open={openId === letter.letterId}>
+							<button class="summary" onclick={() => open(letter)} aria-expanded={openId === letter.letterId}>
+								<strong>{shown(letter.subject) || '(no subject)'}</strong>
+								<span class="muted small">{letter.senderName} · {age(letter.sentAtEpochMs, now)}</span>
+							</button>
+							{#if openId === letter.letterId && !wide.current}{@render letterText(letter)}{/if}
+						</article>
+					{/each}
+				</section>
+			{/if}
+		</div>
+		{#if wide.current}
+			<Detail open={opened !== null} hint="Pick a letter to read it." label="Letter" onclose={() => (openId = null)}>
+				{#if opened}
+					<h2>{shown(opened.subject) || '(no subject)'}</h2>
+					<p class="muted small">{opened.senderName} · {age(opened.sentAtEpochMs, now)}</p>
+					{@render letterText(opened)}
+				{/if}
+			</Detail>
+		{/if}
+	</div>
 </main>
 
 <style>
 	.head {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
 		align-items: center;
-		justify-content: space-between;
 		margin-bottom: 0.8rem;
 	}
 
@@ -344,6 +364,24 @@
 		cursor: pointer;
 	}
 
+	/* On a row of its own on a phone, so the three buttons share the next one. */
+	.head .title {
+		flex: 1 0 100%;
+	}
+
+	.goods {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.8rem;
+		margin: 0.3rem 0;
+	}
+
+	.good {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
 	.unread strong {
 		color: var(--brass);
 	}
@@ -357,5 +395,25 @@
 
 	.small {
 		font-size: 0.85rem;
+	}
+
+	@media (min-width: 48rem) {
+		.head .title {
+			flex: 1;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.split {
+			grid-template-columns: minmax(0, 1fr) minmax(24rem, 1fr);
+		}
+
+		.letter.open {
+			box-shadow: inset 3px 0 0 var(--brass);
+		}
+
+		.letter.open .summary {
+			padding-left: 0.75rem;
+		}
 	}
 </style>

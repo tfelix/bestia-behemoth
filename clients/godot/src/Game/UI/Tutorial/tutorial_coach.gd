@@ -187,7 +187,8 @@ func _show_next() -> void:
 
 
 func _is_screen_free() -> bool:
-	return _knows_player() and not SceneManager.is_loading_screen_up() and not DialogManager.is_showing()
+	return (_knows_player() and not SceneManager.is_loading_screen_up() and not DialogManager.is_showing()
+			and not BoosterOpening.is_playing())
 
 
 func _next_calm_hint() -> TutorialHint:

@@ -2777,3 +2777,7 @@ DAMAGE_TAG_MISS,Miss,Verfehlt
 DAMAGE_TAG_DODGE,Dodge,Ausgewichen
 DAMAGE_TAG_BLOCK,Block,Geblockt
 CARD_ALBUM_TAKE_ALL_TOOLTIP,Put every card from your bag into the album,Lege alle Karten aus deiner Tasche ins Album
+CARD_SET_FIRST_HUNT,First Hunt,Erste Jagd
+CARD_BOOSTER_HINT,Click a card to turn it over,"Klicke auf eine Karte, um sie umzudrehen"
+CARD_BOOSTER_TURN_ALL,Turn all over,Alle umdrehen
+CARD_BOOSTER_DONE,Done,Fertig

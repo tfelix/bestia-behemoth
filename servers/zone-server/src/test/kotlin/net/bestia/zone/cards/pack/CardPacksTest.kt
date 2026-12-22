@@ -34,13 +34,13 @@ class CardPacksTest {
   }
 
   @Test
-  fun `a booster holds a Wellspring, ten Commons, three Uncommons and a Rare, and never a species card`() {
+  fun `a booster holds a Wellspring, five Commons, two Uncommons and a Rare, and never a species card`() {
     val cards = packs.drawBooster(FixedChance(0.5))
 
-    assertEquals(15, cards.size)
+    assertEquals(9, cards.size)
     assertTrue(cards[0] in 1..6)
-    assertTrue(cards.subList(1, 11).all { it in 7..8 })
-    assertEquals(listOf(9, 9, 9), cards.subList(11, 14))
+    assertTrue(cards.subList(1, 6).all { it in 7..8 })
+    assertEquals(listOf(9, 9), cards.subList(6, 8))
     assertEquals(10, cards.last())
   }
 

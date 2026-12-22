@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Booster/booster_pack.gd" id="1_pack"]
+[ext_resource type="Shader" path="res://Game/Cards/Booster/booster_pack.gdshader" id="2_foil"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Booster/spark.tres" id="3_spark"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="4_title"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Booster/glint.png" id="5_glint"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
+resource_local_to_scene = true
+shader = ExtResource("2_foil")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_strip"]
+resource_local_to_scene = true
+shader = ExtResource("2_foil")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_gather"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.9)
+
+[sub_resource type="Gradient" id="Gradient_foil"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35, 0.6, 0.8)
+colors = PackedColorArray(0.95, 0.16, 0.16, 1, 1, 0.78, 0.35, 1, 0.7, 0.06, 0.12, 1, 1, 0.95, 0.8, 1)
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="BoosterPack" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 480.0
+pivot_offset = Vector2(160, 240)
+mouse_filter = 2
+script = ExtResource("1_pack")
+
+[node name="Gather" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(160, 220)
+emitting = false
+amount = 170
+texture = ExtResource("3_spark")
+lifetime = 0.8
+randomness = 0.4
+emission_shape = 2
+emission_sphere_radius = 460.0
+gravity = Vector2(0, 0)
+radial_accel_min = -1500.0
+radial_accel_max = -1000.0
+tangential_accel_min = 200.0
+tangential_accel_max = 600.0
+scale_amount_min = 0.12
+scale_amount_max = 0.5
+color = Color(1, 0.8, 0.45, 1)
+color_ramp = SubResource("Gradient_gather")
+
+[node name="Body" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_body")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="SetName" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -142.0
+offset_bottom = -92.0
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.01, 0.03, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("4_title")
+theme_override_font_sizes/font_size = 34
+text = "CARD_SET_FIRST_HUNT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Strip" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_strip")
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 480.0
+pivot_offset = Vector2(160, 40)
+mouse_filter = 2
+
+[node name="Scraps" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(160, 84)
+emitting = false
+amount = 260
+texture = ExtResource("5_glint")
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.92
+randomness = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(150, 6)
+direction = Vector2(0, -1)
+spread = 65.0
+gravity = Vector2(0, 520)
+initial_velocity_min = 160.0
+initial_velocity_max = 900.0
+scale_amount_min = 0.1
+scale_amount_max = 0.9
+scale_amount_curve = SubResource("Curve_shrink")
+color = Color(1, 0.8, 0.4, 1)
+
+[node name="Confetti" type="CPUParticles2D" parent="."]
+position = Vector2(160, 84)
+emitting = false
+amount = 90
+lifetime = 2.2
+one_shot = true
+explosiveness = 0.94
+randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(150, 6)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, 560)
+initial_velocity_min = 260.0
+initial_velocity_max = 860.0
+angular_velocity_min = -720.0
+angular_velocity_max = 720.0
+damping_min = 60.0
+damping_max = 220.0
+angle_max = 360.0
+scale_amount_min = 3.0
+scale_amount_max = 9.0
+color_ramp = SubResource("Gradient_fade")
+color_initial_ramp = SubResource("Gradient_foil")
+
+[node name="TearSparks" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, 84)
+emitting = false
+amount = 90
+texture = ExtResource("5_glint")
+lifetime = 0.55
+randomness = 0.5
+direction = Vector2(-0.4, -1)
+spread = 60.0
+gravity = Vector2(0, 700)
+initial_velocity_min = 120.0
+initial_velocity_max = 460.0
+angle_max = 45.0
+scale_amount_min = 0.15
+scale_amount_max = 0.7
+scale_amount_curve = SubResource("Curve_shrink")
+color = Color(1, 0.87, 0.55, 1)

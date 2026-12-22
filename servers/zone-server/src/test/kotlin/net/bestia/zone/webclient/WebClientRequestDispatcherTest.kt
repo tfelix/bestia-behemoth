@@ -11,6 +11,8 @@ import net.bestia.bus.contract.BusRequest
 import net.bestia.bus.contract.MapPoint
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
+import net.bestia.zone.account.persistence.LearnedSkill
+import net.bestia.zone.account.persistence.LearnedSkillRepository
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.ai.profile.AiConfig
@@ -20,6 +22,7 @@ import net.bestia.zone.cartography.chart.ChartService
 import net.bestia.zone.webclient.query.MapPlane
 import net.bestia.zone.webclient.query.NotebookCommands
 import net.bestia.zone.compendium.CompendiumStore
+import net.bestia.zone.skill.persistence.SkillRepository
 import net.bestia.zone.text.persistence.WorldText
 import net.bestia.zone.text.persistence.WorldTextRepository
 import net.bestia.zone.travel.JourneyService
@@ -51,6 +54,12 @@ class WebClientRequestDispatcherTest {
 
   @Autowired
   private lateinit var playerBestias: PlayerBestiaRepository
+
+  @Autowired
+  private lateinit var learnedSkills: LearnedSkillRepository
+
+  @Autowired
+  private lateinit var skills: SkillRepository
 
   @Autowired
   private lateinit var compendium: CompendiumStore
@@ -111,6 +120,23 @@ class WebClientRequestDispatcherTest {
     assertTrue(roster.bestias.all { it.metresPerSecond > 0.0 })
     assertIs<ZoneAnswer.Bag>(bag)
     assertEquals(listOf("MASTER") + roster.bestias.map { "BESTIA" }, bag.holders.map { it.kind })
+  }
+
+  @Test
+  fun `a master's sheet lists the skills it has learned`() {
+    val master = masters.findAllByAccountIdOrderBySlot(1L).first()
+    learnedSkills.deleteAll(learnedSkills.findAllByMasterId(master.id))
+    val cooking = skills.findAll().single { it.identifier == "M_COOKING" }
+    val learned = learnedSkills.save(LearnedSkill(cooking, level = 2, master = master))
+
+    try {
+      val sheet = ask(1L, ZoneQuery.MasterSheet(master.id)).answer
+
+      assertIs<ZoneAnswer.Sheet>(sheet)
+      assertEquals(listOf(ZoneAnswer.Sheet.Skill(cooking.id, 2)), sheet.skills)
+    } finally {
+      learnedSkills.delete(learned)
+    }
   }
 
   @Test
