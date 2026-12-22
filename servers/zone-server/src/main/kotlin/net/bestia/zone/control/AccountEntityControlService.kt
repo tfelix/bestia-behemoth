@@ -73,11 +73,7 @@ class AccountEntityControlService(
 
     val masterEntity = masterResolver.getSelectedMasterEntityIdByAccountId(event.accountId)
     if (masterEntity != null) {
-      // Before the session goes, which is what makes the session's owned entities unreachable.
-      settleOwnedBestias(event.accountId)
-
-      // The destroy hook only clears this for an anchor, and a driven bestia is not destroyed.
-      playerAOIService.removeEntityPosition(event.accountId)
+      stopDriving(event.accountId)
 
       // A master that stands on another node while its player drove a bestia here leaves the world there.
       val isElsewhere = world.read { masterOrders.send(this, masterEntity, event.accountId, MasterOrders.Kind.PLAYER_LEFT) }
@@ -114,9 +110,16 @@ class AccountEntityControlService(
 
   /** The bestia the player drove here looks after itself again. The connection stays: the client picks a master next. */
   override fun playIsOver(accountId: Long) {
-    settleOwnedBestias(accountId)
-    playerAOIService.removeEntityPosition(accountId)
+    stopDriving(accountId)
     connectionInfoService.deactivateSession(accountId)
+  }
+
+  /** Before the session goes, which is what makes the session's owned entities unreachable. */
+  private fun stopDriving(accountId: Long) {
+    settleOwnedBestias(accountId)
+
+    // The destroy hook only clears this for an anchor, and a driven bestia is not destroyed.
+    world.read { playerAOIService.removeEntityPosition(accountId) }
   }
 
   /**
@@ -124,7 +127,7 @@ class AccountEntityControlService(
    * control and view anchor handed back, and any corpse put back on its feet. The master picks the anchor up
    * again when it next spawns.
    *
-   * A bestia is never despawned on disconnect - it simply stays in the live world - so anything left on it
+   * A bestia is never despawned when its player leaves - it simply stays in the live world - so anything left on it
    * outlives the session. A corpse would still be lying there with no way to revive it, and a standing attack
    * order would have it fighting on with nobody driving it. The master needs neither: it despawns, and its own
    * dead-and-logged-out case is handled in

@@ -15,6 +15,6 @@ interface LogoutElsewhere {
   /** On the tick. Stops the countdown of a master that another node simulates. */
   fun cancel(world: World, masterEntityId: EntityId, accountId: Long)
 
-  /** The master of [accountId] logged out here. The node the account plays on, if it is another, ends the session. */
+  /** On the tick. The master of [accountId] logged out here; the node that holds the session ends it. */
   fun ended(accountId: Long)
 }

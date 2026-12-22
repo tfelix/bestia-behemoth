@@ -9,6 +9,6 @@ interface MasterOrderTaker {
   /** On the tick. [masterEntityId] lives in this world, and its player drives a bestia on another node. */
   fun take(world: World, masterEntityId: EntityId, order: MasterOrders.Kind)
 
-  /** Off the tick. The master of [accountId] left the world on another node, so nothing is played here any more. */
+  /** Off the tick. The master of [accountId] left the world, here or on another node: nothing is played here any more. */
   fun playIsOver(accountId: Long)
 }

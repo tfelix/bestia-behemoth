@@ -12,6 +12,10 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.logout.ecs.DisconnectProtection
 import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.ai.ecs.PlayerControlled
+import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.identity.ecs.ActivePlayer
+import net.bestia.zone.respawn.ecs.Respawn
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -39,7 +43,7 @@ class AccountEntityControlServiceTest {
   )
 
   init {
-    connections.activateSession(ACCOUNT, masterId = 1L, masterEntityId = master)
+    connections.activateSession(ACCOUNT, masterId = MASTER_ID, masterEntityId = master)
   }
 
   @Test
@@ -60,7 +64,27 @@ class AccountEntityControlServiceTest {
     assertFalse(world.has(master, DisconnectProtection::class))
   }
 
+  @Test
+  fun `when the play is over the driven bestia is let go and a dead one gets up again`() {
+    val driven = world.createEntity { }
+    val dead = world.createEntity { }
+    world.add(driven, PlayerControlled)
+    world.add(driven, ActivePlayer)
+    world.add(dead, Dead())
+    connections.registerPlayerBestiaEntity(ACCOUNT, MASTER_ID, playerBestiaId = 1L, playerBestiaEntityId = driven)
+    connections.registerPlayerBestiaEntity(ACCOUNT, MASTER_ID, playerBestiaId = 2L, playerBestiaEntityId = dead)
+
+    service.playIsOver(ACCOUNT)
+
+    assertFalse(world.has(driven, PlayerControlled::class))
+    assertFalse(world.has(driven, ActivePlayer::class))
+    assertFalse(world.has(driven, Respawn::class))
+    assertTrue(world.has(dead, Respawn::class))
+    assertFalse(connections.hasActiveSession(ACCOUNT))
+  }
+
   private companion object {
+    const val MASTER_ID = 1L
     const val ACCOUNT = 1L
   }
 }

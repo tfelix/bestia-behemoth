@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component
 import java.nio.ByteBuffer
 
 /**
- * A master that logged out while its player drove a bestia on another node: that node holds the session, and
- * has to end it.
+ * Ends the session of a master that logged out, on the node that holds it. That is another node than the
+ * master's while the player drives a bestia there.
  */
 @Component
 class PlayIsOver(
@@ -26,17 +26,22 @@ class PlayIsOver(
 
   override val topic = LinkTopic.PLAY_IS_OVER
 
-  /** Tells the node [accountId] plays on, if that is not this one. */
-  fun tell(accountId: Long) {
-    if (sessions.hasActiveSession(accountId)) return
+  fun end(accountId: Long) {
+    if (sessions.hasActiveSession(accountId)) {
+      endHere(accountId)
+      return
+    }
 
     val playsOn = elsewhere.nodeOf(accountId) ?: return
     link.send(playsOn, LinkTopic.PLAY_IS_OVER, ByteBuffer.allocate(Long.SIZE_BYTES).putLong(accountId).array())
   }
 
   override fun receive(from: LinkPeer, payload: ByteArray) {
-    val accountId = ByteBuffer.wrap(payload).long
+    endHere(ByteBuffer.wrap(payload).long)
+  }
 
+  /** Through the inbox, so it is over before the client's next master select is handled. */
+  private fun endHere(accountId: Long) {
     inbox.onSessionChange(accountId) { taker.playIsOver(accountId) }
   }
 }
