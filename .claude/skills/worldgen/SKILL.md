@@ -182,6 +182,23 @@ climb term. Charging a hop `length + climb x 4` instead brought it to **1.46** (
 factors but not the river's, 1.56. Those were measured and not landed: they change what `baseCost` means to the
 zone's `MacroPathfinder`.
 
+### How a river finds its way
+
+Steepest descent on the kilometre raster gave straight, unbranched rivers: 90% of reaches were a shortest path over
+the grid. Three things bend and branch them now, and removing any one brings the ruler lines back:
+
+- **`ErosionStage.bend`** displaces the surface by noise (`valleyBend`, `valleyBendWavelength`) while
+  `valleyRegradeSteps` timesteps are left, so the water cuts the bent valleys back to an even fall. Bending after the
+  loop instead leaves hollows along every valley floor, and lakes break the rivers into pieces.
+- **`HydrologyStage` traces the network on a finer grid** (`routingRefinement`, 250 m) over the ground a chunk builds,
+  with a random weight per direction (`routingWander`, Rho8). The kilometre rasters (`DISCHARGE`, `FLOW_*`,
+  `WATER_LEVEL`, `LAKE_ID`) still come from the coarse solve, so a river line and the raster can lie a cell apart.
+- **`Meander`** on top, with a wavelength from the channel width and at least ten stations to a wave: its second
+  octave runs at 0.41 of that and zigzags on fewer.
+
+`channelCatchmentArea` and `minHeadwaterLength` set how many brooks there are, `minSeaMouthWidth` drops whole systems
+too small to reach the sea as a river, and `widthScaleExponent` widens channels on worlds under the reference size.
+
 ### How a river gets its bed, and the three things that made it look wrong
 
 A `RIVER_CHANNEL` is a `PolylineFeature` blended `MIN`, cut by `Profiles.riverChannel`. Two of its inputs
@@ -216,26 +233,21 @@ of reaches under 1.05. Note also that `Meander.offset` blends two octaves of *gr
 only about **0.17** of the stated amplitude — `meanderAmplitudeRatio` is a scale factor on a noise field, not
 a literal ratio, and the only honest way to set it is to move it and read the probe back.
 
-**A residual that is measured rather than fixed**: `--channels` also prints incision, the depth of the bed
-below the ground the river was routed over, and 13.8% of stations sit more than 25 m down with a worst of
-161 m. That is *not* the meander swinging onto a hillside - constraining the belt to the valley floor was
-tried, cost a fifth of the sinuosity and moved incision by 1.2 points, and was reverted. Nor is it the
-running minimum inheriting a dip it merely crossed: clamping the bed to within 45 m of the coarse surface
-did not touch the deep cases and put the bed *above* the ground in others. The cause is that flow is routed
-on the kilometre raster while vector moraines and trough rims add relief that raster never had, so a reach
-genuinely crosses ground standing a hundred metres over its own routed path. It is the glacial lesson's
-shape again - a stage deciding against a surface a later one changes - and it predates the corridor probe,
-because the old raster-derived bed had the same mismatch and simply expressed it as floating water instead.
-Do not re-try the two fixes above without reading this paragraph.
+**Deep cuts**: `--channels` also prints incision, the depth of the bed below the ground the river was routed over. On
+the default world 2.0% of stations sit more than 25 m down, the worst at 116 m. It was 14.3% while flow was routed on
+the kilometre raster, which has none of the vector moraines and trough rims, so a reach crossed ground standing a
+hundred metres over its own path. Two other fixes were tried then and reverted: holding the meander belt to the valley
+floor cost a fifth of the sinuosity for 1.2 points, and clamping the bed to within 45 m of the coarse surface missed the
+deep cases and put the bed *above* the ground in others.
 
 **A river's two ends (`hydro/RiverEnds.kt`).** A headwater - a reach nothing flows into - holds the gauge floor for
 its first `sourceTaperLength` (3 km): the pool-riffle widening fades in from nothing and the floodplain starts at
 `sourceShoulderShare` of its width, so a river reads as starting small. It cannot start *narrower* than the 3-voxel
 floor, for `ChannelGauge`'s flicker reason - do not try. Every sea-ending reach draws its own estuary from a
-hashed per-reach stream (flare 1.3-5x skewed low, length 15-45x the mouth width, curve exponent), leaned towards a
+hashed per-reach stream (flare 1.3-3x skewed low, length 15-45x the mouth width, curve exponent), leaned towards a
 wide funnel by a steep run to the sea and a large discharge and away from one where a delta forms; the bed and
-water surface are untouched, so `AlluviumStage`'s delta predicate is unaffected. Measured on the default world:
-width at head p50 4.2 m, at mouth p50 14.8 m (max 58 m), sea flares 1.6-6.5x; `ProbeMain --channels` prints the
+water surface are untouched, so `AlluviumStage`'s delta predicate is unaffected. Over six 128 km worlds a
+sea river is 18 m wide above its estuary at the median; `ProbeMain --channels` prints the
 spread and `checkRiversWidenToTheirMouths` holds it.
 
 **Where a sea mouth is cut (`HydrologyStage.shoreCrossing`).** The mouth is cut where the *chunk-tier* ground
@@ -243,8 +255,8 @@ spread and `checkRiversWidenToTheirMouths` holds it.
 bicubic kilometre surface does: the real coast lies a median 100 m (up to 410 m) further out, and a mouth cut at
 the kilometre shore stopped on dry land in 21 of 34 sea mouths of the default world. A reach still dry at its end
 walks on downhill (`reachingTheSea`, 60 m steps, at most 1 km) until it is wet. A delta (`AlluviumStage.deltaAt`)
-is two lobes either side of the channel: one wedge laid over the mouth raised the ground ahead and buried the
-river end again in 4 of 34. `RiverMouthTest` holds every sea mouth within 25 m of open water.
+is two lobes either side of the channel, never at a confluence and never over the run-out of any river's mouth.
+`RiverMouthTest` holds every sea mouth of the default world within 25 m of open water.
 
 **A town's grading cut the banks out from under the water.** `SETTLEMENT_GRADING` is a `REPLACE` terrace
 stamped after the river (priority 600 against 200), aimed at `Site.elevation` - the *kilometre* raster at the
@@ -393,7 +405,8 @@ so the suite is shaped around not doing that twice, and a new test should follow
 - **A test that reads a world asks `TestWorlds.get(config, params)`** (`src/testFixtures/.../pipeline/TestWorlds.kt`,
   which zone-server's tests use too), not `StandardWorld.build`. A world is a pure function of its config and params and is never mutated, so ten classes
   that all wanted seed 7 at 128 cells were generating it ten times. `getAll` builds a seed list side by side and
-  `sweep` reduces each world to a summary without keeping it. **The exception is a test whose claim is that two builds
+  `sweep` reduces each world to a summary without keeping it, and `sweepUpTo` does that for a test that reads nothing
+  after one stage. **The exception is a test whose claim is that two builds
   agree** (`the world is reproducible from its seed`, `ParallelDeterminismTest`): given a cached world it would
   compare a world with itself and pass whatever the generator did. Call `getAll` and `sweep` from a `by lazy` or a
   test method, never from an eager companion `val` - the pool's threads deadlock on the class being initialised.

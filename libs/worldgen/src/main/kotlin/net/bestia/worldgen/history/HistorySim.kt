@@ -3472,7 +3472,8 @@ internal class HistorySim(
     if (!civ.exists) return
     val seat = seatOf(civ) ?: return
 
-    if (roll(year.toLong(), civ.index.toLong(), HEIR_SALT) < params.heirChance) {
+    // A ruler who dies in the year they rose has had no time for a child.
+    if (dead.birth < year && roll(year.toLong(), civ.index.toLong(), HEIR_SALT) < params.heirChance) {
       val heir = newPerson(FigureRole.RULER, civ, seat, year)
       heir.parent = dead.index
       heir.dynasty = dead.dynasty

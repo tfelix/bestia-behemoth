@@ -225,10 +225,10 @@ class ParamsVersionTest {
     val pinned = listOf(
       "TectonicsParams" to -4_155_136_708_793_604_568L,
       "ClimateParams" to -7_657_650_461_186_078_680L,
-      "ErosionParams" to 454_983_928_578_723_392L,
+      "ErosionParams" to -3_018_305_712_120_658_242L,
       "ClosedBasinParams" to 5_389_246_153_518_852_453L,
       "GlacialParams" to -1_266_272_442_885_291_278L,
-      "HydrologyParams" to -4_321_128_520_861_355_962L,
+      "HydrologyParams" to 72_681_793_122_114_142L,
       "PondParams" to 5_125_146_778_704_143_010L,
       "AlluviumParams" to -2_759_034_807_589_268_237L,
       "CoastParams" to 991_316_927_533_791_172L,

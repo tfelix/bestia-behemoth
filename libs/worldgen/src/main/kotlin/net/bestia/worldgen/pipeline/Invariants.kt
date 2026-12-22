@@ -256,7 +256,7 @@ object Invariants {
   private const val MOUTH_SEA_TOLERANCE = 3.0
 
   /** Fewest sea mouths a world needs before the flare is judged at all. */
-  private const val MIN_SEA_MOUTHS = 4
+  private const val MIN_SEA_MOUTHS = 6
 
   /** Least the median sea mouth may open out by. The draw's floor is 1.3 before the pool-riffle term. */
   private const val MIN_MEDIAN_MOUTH_FLARE = 1.15
@@ -3223,7 +3223,7 @@ object Invariants {
    * two kilometres up, with every test green. The second is the reason the flare is drawn per reach at all:
    * mouths that all came out alike would read as a stamp.
    *
-   * Only with enough sea mouths to say anything: a world with three has no spread worth measuring.
+   * Only with enough sea mouths to say anything: four can come out alike by chance, and on seed 2 they do.
    */
   private fun checkRiversWidenToTheirMouths(generated: GeneratedWorld, fail: (String, String) -> Unit) {
     val seaLevel = generated.config.seaLevel

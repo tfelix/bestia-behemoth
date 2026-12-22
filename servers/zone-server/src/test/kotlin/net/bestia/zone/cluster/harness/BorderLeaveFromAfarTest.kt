@@ -42,6 +42,7 @@ class BorderLeaveFromAfarTest {
     val west = sessionsOf(world.west)
     masterId = west.getMasterId(player.accountId)
     bestia = west.getOwnedEntitiesByMaster(player.accountId, masterId).first().entityId
+    player.holdStill(bestia)
     player.putAcrossTheBorder(bestia)
     await().atMost(WAIT).until { world.onTick(world.east) { isAlive(bestia) && !isGhost(bestia) } }
 

@@ -1,7 +1,9 @@
 package net.bestia.worldgen.hydro
 
 import net.bestia.worldgen.fields.Noise
+import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.PolylineFeature
+import net.bestia.worldgen.vector.Vec2d
 import kotlin.math.min
 
 /**
@@ -74,6 +76,24 @@ object Meander {
       : Double {
     val confined = 1.0 / (1.0 + slope * confinement)
     return min(wavelength * ratio * confined, cap)
+  }
+
+  /** Whether [line] crosses itself, looking no further than [reach] segments ahead of each one. */
+  fun crossesItself(line: Polyline, reach: Int): Boolean {
+    val p = line.points
+    for (i in 0 until p.size - 3) {
+      for (j in i + 2 until min(p.size - 1, i + 2 + reach)) {
+        if (side(p[i], p[i + 1], p[j]) * side(p[i], p[i + 1], p[j + 1]) < 0.0 &&
+          side(p[j], p[j + 1], p[i]) * side(p[j], p[j + 1], p[i + 1]) < 0.0
+        ) return true
+      }
+    }
+    return false
+  }
+
+  /** Which side of the line through [a] and [b] the point [p] is on, by sign. */
+  private fun side(a: Vec2d, b: Vec2d, p: Vec2d): Double {
+    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
   }
 
   /** Arbitrary but fixed second coordinate, so the 2D field reads as one dimensional. */

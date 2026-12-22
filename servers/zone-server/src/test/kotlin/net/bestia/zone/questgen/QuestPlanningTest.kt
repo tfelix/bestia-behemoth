@@ -121,7 +121,8 @@ class QuestPlanningTest {
     val houses = plans.findAll().map { it.plan.seed }.filter { it.kind == QuestSeed.Kind.HOUSE_CLAIM }.map { it.subject.index }
     val chunkSize = worldService.config.chunkSize.toLong()
 
-    assertTrue(houses.isNotEmpty())
+    // The tombs, not the plans: whether a family tells of the world's one lost house is a coin toss.
+    assertTrue(tombs.all().isNotEmpty())
     assertTrue(tombs.all().map { it.last }.containsAll(houses))
     for (tomb in tombs.all()) {
       val chunk = ChunkPos(Math.floorDiv(tomb.chest.x, chunkSize).toInt(), Math.floorDiv(tomb.chest.y, chunkSize).toInt(), 0)

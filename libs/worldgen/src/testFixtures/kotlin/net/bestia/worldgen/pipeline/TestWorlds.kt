@@ -1,7 +1,11 @@
 package net.bestia.worldgen.pipeline
 
 import net.bestia.worldgen.core.Parallel
+import net.bestia.worldgen.core.Stage
+import net.bestia.worldgen.core.StageId
+import net.bestia.worldgen.core.World
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.worldgen.core.WorldGenPipeline
 import java.lang.ref.SoftReference
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
@@ -102,6 +106,22 @@ object TestWorlds {
     val config = configs[i]
     val cached = slots[Key(config, params)]?.peek()
     reduce(cached ?: StandardWorld.build(config, params = params))
+  }
+
+  /**
+   * [sweep] for a test that reads nothing after [last]: only that stage and the ones it depends on are run.
+   */
+  fun <T> sweepUpTo(last: StageId, configs: List<WorldConfig>, reduce: (World) -> T): List<T> {
+    return inParallel(configs.size) { i ->
+      val stages = StandardWorld.stages(configs[i]).associateBy { it.id }
+      val needed = LinkedHashMap<StageId, Stage>()
+      fun need(id: StageId) {
+        val stage = stages.getValue(id)
+        if (needed.put(id, stage) == null) stage.dependencies.forEach(::need)
+      }
+      need(last)
+      reduce(WorldGenPipeline(needed.values.toList()).generateWorld(configs[i]))
+    }
   }
 
   /** Runs `body(0 until count)` across the pool and returns the results in index order. */

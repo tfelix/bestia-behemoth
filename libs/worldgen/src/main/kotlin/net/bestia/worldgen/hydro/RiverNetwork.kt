@@ -65,6 +65,8 @@ object RiverNetwork {
   /**
    * @param minHeadwaterLength metres of channel that must lie upstream of a cell before it is drawn. Trims
    *   the fingertips of the network; see [trimHeadwaters]. Zero keeps every cell that met the threshold.
+   * @param minSeaDischarge a whole river system is left out when it reaches the sea with less than this, in
+   *   cubic metres per second. Its small streams stay only where there is a river for them to join.
    * @param dischargeThreshold minimum discharge in cubic metres per second for a cell to carry a
    *   channel. Scaled per cell by the caller so arid regions get sparse drainage, which is what makes a
    *   desert look like a desert on the map rather than like a wet region with less rain.
@@ -74,6 +76,7 @@ object RiverNetwork {
     discharge: Grid,
     lakeId: IntGrid,
     minHeadwaterLength: Double = 0.0,
+    minSeaDischarge: Double = 0.0,
     dischargeThreshold: (index: Int) -> Double
   ): RiverGraph {
     val size = network.size
@@ -93,6 +96,7 @@ object RiverNetwork {
       if (r != i && !network.ocean[r] && lakeId.data[r] == 0) channel[r] = true
     }
 
+    dropSmallSystems(network, channel, discharge, lakeId, minSeaDischarge)
     trimHeadwaters(network, channel, minHeadwaterLength)
 
     val strahler = strahlerOrders(network, channel)
@@ -165,6 +169,30 @@ object RiverNetwork {
     val confluences = (0 until size).filter { channel[it] && donors[it] >= 2 }.toIntArray()
 
     return RiverGraph(linked, confluences, strahler, channel)
+  }
+
+  /**
+   * Clears every channel whose system reaches the sea carrying less than [minSea].
+   *
+   * A low channel threshold is what gives a river its brooks, and on its own it also draws a brook down every
+   * gully of the coast. The two are told apart by what the water ends as, so the test is on the mouth and the
+   * answer is handed upstream. Water that passes a lake is kept: the lake is what it runs to.
+   */
+  private fun dropSmallSystems(
+    network: DrainageNetwork, channel: BooleanArray, discharge: Grid, lakeId: IntGrid, minSea: Double
+  ) {
+    if (minSea <= 0.0) return
+
+    val kept = BooleanArray(network.size)
+    for (i in network.stack) {
+      val r = network.receiver[i]
+      kept[i] = when {
+        lakeId.data[i] != 0 -> true
+        r == i || network.ocean[r] -> discharge.data[i] >= minSea
+        else -> kept[r]
+      }
+      if (!kept[i]) channel[i] = false
+    }
   }
 
   /**

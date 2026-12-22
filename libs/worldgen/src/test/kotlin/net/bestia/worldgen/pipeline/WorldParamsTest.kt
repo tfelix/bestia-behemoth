@@ -151,7 +151,9 @@ class WorldParamsTest {
     // Only the world tier moved when fallen soldiers were marked on battlefields and ruins: `DressingParams`.
     // Both halves moved when woods got a 700 m wood scale and a stand scale inside it: `VegetationParams`.
     // Only the world tier moved when oxbows came to sit on level ground: `PondParams`.
-    assertEquals(5_446_199_807_398_341_550L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when rivers got tributaries and winding valleys: `HydrologyParams` and
+    // `ErosionParams`.
+    assertEquals(7_243_311_537_308_094_424L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and

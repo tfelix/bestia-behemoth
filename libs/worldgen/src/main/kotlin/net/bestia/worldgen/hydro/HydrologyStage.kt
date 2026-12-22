@@ -8,6 +8,7 @@ import net.bestia.worldgen.core.GenContext
 import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.Params
+import net.bestia.worldgen.core.Parallel
 import net.bestia.worldgen.core.ParamsDigest
 import net.bestia.worldgen.core.Resolution
 import net.bestia.worldgen.core.Stage
@@ -15,6 +16,7 @@ import net.bestia.worldgen.core.StageId
 import net.bestia.worldgen.core.StageOutput
 import net.bestia.worldgen.core.StageResult
 import net.bestia.worldgen.core.StageScale
+import net.bestia.worldgen.core.Timings
 import net.bestia.worldgen.fields.Grid
 import net.bestia.worldgen.fields.IntGrid
 import net.bestia.worldgen.fields.Noise
@@ -62,25 +64,13 @@ data class HydrologyParams(
    * world came out with two rivers. Scaled by [WorldConfig.scaleByArea], so a small world's detail scale brings
    * it down further still.
    *
-   * Raised from 93 million when the world became land-dominated. This is the knob for **how many** rivers, and
-   * with half a world of land rather than a quarter the same threshold produced a great many of them - and,
-   * because a bigger threshold takes longer to reach, produced them short: the network only lit up in the last
-   * stretch before the sea, which reads on the map as a comb of little coastal streams rather than as rivers.
-   * Fewer, larger catchments is what leaves room for trunks.
+   * Set for a trunk to gather many brooks: six 128 km worlds average 236 confluences each at this value.
    *
    * It is *only* the count. Where a river starts is [channelSlopeExponent]'s question and how far it runs is
-   * [aridityExponent]'s, and confusing the three costs a tuning cycle each time: the network keeps its shape
-   * across the whole usable range of this number and only thins.
-   *
-   * **It is not absolute, and it has to be re-measured whenever the climate moves.** The threshold is a
-   * *discharge* derived from this area and the world's mean rainfall, so a uniform change in rainfall cancels -
-   * but a change in how rainfall is *distributed* does not. Flattening the model's absurd rain shadows took
-   * this world from mostly-bone-dry to broadly damp, which raised the [aridityExponent] multiplier on hardly
-   * any cells any more, and the same 110 million that had given 106 channels gave 531. Hence 420 million: the
-   * count is back to 140 and there are now 52 confluences rather than 14, which is the network being genuinely
-   * dendritic rather than a set of separate coastal streams.
+   * [aridityExponent]'s. The threshold is a *discharge* derived from this area and the world's mean rainfall, so
+   * it has to be re-measured when the climate model changes how rainfall is distributed.
    */
-  val channelCatchmentArea: Double = 420_000_000.0,
+  val channelCatchmentArea: Double = 30_000_000.0,
 
   /**
    * How strongly the channel threshold rises in dry regions.
@@ -128,7 +118,7 @@ data class HydrologyParams(
    * A clamp rather than a taper because the tails are where this misbehaves: a flat lake bed approaches zero
    * slope and would demand an infinite catchment, and a cliff face would carry a channel from its first cell.
    */
-  val channelSlopeRange: Double = 4.0,
+  val channelSlopeRange: Double = 2.0,
 
   /**
    * Metres of channel that must lie upstream of a cell before it is drawn at all, before world scaling.
@@ -143,7 +133,31 @@ data class HydrologyParams(
    * little and deletes the short ones entirely; it never thins a trunk, because a trunk has kilometres of
    * channel above it before the trim reaches anything that matters.
    */
-  val minHeadwaterLength: Double = 12_000.0,
+  val minHeadwaterLength: Double = 3_500.0,
+
+  /**
+   * Routing cells per world cell edge when the river network is traced.
+   *
+   * The world raster is a kilometre a cell, and steepest descent on it gives a river the shortest path over the
+   * grid. Traced on a finer grid over the ground a chunk builds, the bends come from the land.
+   */
+  val routingRefinement: Int = 4,
+
+  /** Randomness in which way a cell of the finer grid drains. See [FlowRouting.solve]. */
+  val routingWander: Double = 0.75,
+
+  /** Most cells that finer grid may have; a larger world is refined less. */
+  val maxRoutingCells: Int = 4_194_304,
+
+  /** Narrowest a river may be where it reaches the sea, before its estuary. Smaller systems are not drawn. */
+  val minSeaMouthWidth: Double = 8.0,
+
+  /**
+   * How far a small world's channels are widened: the hydraulic width times `detailScale` to this power.
+   *
+   * A 128 km world has a sixteenth of the reference catchment and so a quarter of the width. Zero leaves it so.
+   */
+  val widthScaleExponent: Double = 0.35,
 
   /** Metres of water evaporated from a lake surface per year. Decides which basins are salt lakes. */
   val evaporationDepth: Double = 1.1,
@@ -169,17 +183,10 @@ data class HydrologyParams(
   /**
    * Station and vertex spacing along a river centerline, in metres.
    *
-   * Also the finest meander the geometry can hold, which is what really sets it: at 1 km cells the
-   * *path* carries no information below about 500 m, but the meander is added after smoothing and wants
-   * a wavelength of a few hundred metres to look like a river rather than a bent pipe.
-   *
-   * Sixty, not the hundred and twenty it was. `Polyline.offsetLaterally` moves *vertices*, so a
-   * wavelength below about three vertex spacings is a zigzag rather than a curve - which is what
-   * [MIN_WAVELENGTH_STATIONS] guards, and halving this is what lets the geometry hold the meander
-   * [meanderBeltFactor] now asks for. It costs one more station per sixty metres of channel: about
-   * 400 kB of station table on a 128 km world, against a world tier measured in hundreds of megabytes.
+   * Sets the finest meander the geometry can hold: `Polyline.offsetLaterally` moves vertices, so a wave needs
+   * [MIN_WAVELENGTH_STATIONS] of them to come out as a curve.
    */
-  val stationSpacing: Double = 60.0,
+  val stationSpacing: Double = 30.0,
 
   /**
    * Meander amplitude as a fraction of the meander wavelength, before slope confinement.
@@ -232,7 +239,7 @@ data class HydrologyParams(
    * pure function of position, so the seam guarantee holds. It would show as a step in the bed and the
    * water surface where the station parameter jumps across the crossing.
    */
-  val meanderAmplitudeRatio: Double = 1.10,
+  val meanderAmplitudeRatio: Double = 1.80,
 
   /**
    * How strongly longitudinal slope suppresses wandering. At a slope of `1/this` the amplitude is halved.
@@ -240,15 +247,9 @@ data class HydrologyParams(
    * Promoted out of a private constant in [Meander], where it reached no `ParamsDigest` at all and could
    * therefore be retuned without moving a single version number.
    *
-   * Sixty, against the fifty it was, and **measured rather than guessed**. The first attempt put it at 110
-   * on the reasoning that the amplitude is now several times larger so the same confinement would leave too
-   * much swing. That overshot: `ProbeMain --channels` puts the median bed gradient at 8.5 m/km, so at 110
-   * the *median* river in the world sat at a confinement of 0.52 - every ordinary reach half-suppressed,
-   * when the term is meant to single out the steep ones. Sixty leaves the median at 0.66 and still takes a
-   * genuinely steep headwater at 0.05 down to 0.25, which is the shape that was wanted: straight in the
-   * valleys they have cut, wandering on the flats.
+   * At 30, a bed falling 8.5 m/km keeps four fifths of its swing and a headwater at 0.05 keeps two fifths.
    */
-  val meanderConfinement: Double = 60.0,
+  val meanderConfinement: Double = 30.0,
 
   /**
    * Bend tightness - `curvature * width` - at which half of [thalwegOffset] is reached.
@@ -270,22 +271,11 @@ data class HydrologyParams(
   val meanderAmplitudeCap: Double = 700.0,
 
   /**
-   * Meander wavelength as a multiple of the *floodplain half-width*, not of the channel width.
+   * Meander wavelength as a multiple of the channel width. Rivers measure 10 to 14.
    *
-   * The textbook law is `L = 11 w`, which is what this was and what its old name said. That law is right
-   * and unusable here: [ChannelGauge] produces 3-13 m channels, so it asks for a 33-143 m wavelength -
-   * below what a centreline derived from 1 km cells can carry, and below what reads as a meander at a
-   * metre per voxel. Worse, it never once beat the `stationSpacing * 3` floor beside it, so **every
-   * river in the world came out with an identical 360 m wavelength**.
-   *
-   * [ChannelGauge.shoulderOf] is the floodplain half-width, which is the belt a river actually wanders
-   * in, and it spans 3-41 m across the network where the width spans 3-13. Anchoring here gives a real
-   * per-reach spread: roughly 300 m on a headwater creek to 1,070 m on the largest trunk.
-   *
-   * The trade is [ChannelGauge]'s own, stated in its KDoc and applying unchanged: below the grid's
-   * resolution the choice is not between accurate and inaccurate, it is between visible and absent.
+   * The narrowest channels take the floor of [MIN_WAVELENGTH_STATIONS] stations instead.
    */
-  val meanderBeltFactor: Double = 26.0,
+  val meanderWidthFactor: Double = 14.0,
 
   /**
    * How far the deepest line of the channel sits off centre on a full bend, as a fraction of the half-width.
@@ -435,7 +425,7 @@ data class HydrologyParams(
    * so most mouths open modestly and a few open into a broad funnel. A maximum of one turns estuaries off.
    */
   val estuaryFlareMin: Double = 1.3,
-  val estuaryFlareMax: Double = 5.0,
+  val estuaryFlareMax: Double = 3.0,
 
   /** How strongly the flare draw favours the bottom of its range. One is uniform. */
   val estuarySkew: Double = 2.2,
@@ -485,6 +475,12 @@ data class HydrologyParams(
     require(minHeadwaterLength >= 0.0) {
       "minHeadwaterLength must not be negative, was $minHeadwaterLength"
     }
+    require(routingRefinement >= 1) { "routingRefinement must be at least 1, was $routingRefinement" }
+    require(maxRoutingCells >= 1) { "maxRoutingCells must be at least 1, was $maxRoutingCells" }
+    // At one a direction can weigh nothing at all, and a cell with a way down would read as a pit.
+    require(routingWander >= 0.0 && routingWander < 1.0) { "routingWander must be in [0,1), was $routingWander" }
+    require(minSeaMouthWidth >= 0.0) { "minSeaMouthWidth must not be negative, was $minSeaMouthWidth" }
+    require(widthScaleExponent >= 0.0) { "widthScaleExponent must not be negative, was $widthScaleExponent" }
     require(evaporationDepth >= 0.0) { "evaporationDepth must not be negative, was $evaporationDepth" }
     require(widthCoefficient > 0.0) { "widthCoefficient must be positive, was $widthCoefficient" }
     require(depthCoefficient > 0.0) { "depthCoefficient must be positive, was $depthCoefficient" }
@@ -497,10 +493,9 @@ data class HydrologyParams(
     }
     require(meanderBendScale > 0.0) { "meanderBendScale must be positive, was $meanderBendScale" }
     require(meanderAmplitudeCap >= 0.0) { "meanderAmplitudeCap must not be negative, was $meanderAmplitudeCap" }
-    // A multiplier on the floodplain half-width, and a zero wavelength is an infinite-frequency sine
-    // along every river in the world.
-    require(meanderBeltFactor > 0.0) {
-      "meanderBeltFactor must be positive, was $meanderBeltFactor"
+    // A zero wavelength is an infinite-frequency sine along every river in the world.
+    require(meanderWidthFactor > 0.0) {
+      "meanderWidthFactor must be positive, was $meanderWidthFactor"
     }
     // Above 0.9 the thalweg reaches the bank and the parabola on that side collapses to zero span; the
     // profile clamps anyway, but a value that can only mean "as far as allowed" is better refused here.
@@ -569,7 +564,12 @@ data class HydrologyParams(
     .put("meanderConfinement", meanderConfinement)
     .put("meanderBendScale", meanderBendScale)
     .put("meanderAmplitudeCap", meanderAmplitudeCap)
-    .put("meanderBeltFactor", meanderBeltFactor)
+    .put("meanderWidthFactor", meanderWidthFactor)
+    .put("routingRefinement", routingRefinement)
+    .put("maxRoutingCells", maxRoutingCells)
+    .put("routingWander", routingWander)
+    .put("minSeaMouthWidth", minSeaMouthWidth)
+    .put("widthScaleExponent", widthScaleExponent)
     .put("thalwegOffset", thalwegOffset)
     .put("bankRoughness", bankRoughness)
     .put("bankRoughnessWavelength", bankRoughnessWavelength)
@@ -693,24 +693,6 @@ class HydrologyStage(
     val meanSlope = meanOverLand(slope, elevation, seaLevel)
     val slopeFloor = 1.0 / params.channelSlopeRange
 
-    val graph = RiverNetwork.extract(
-      network = network,
-      discharge = discharge,
-      lakeId = lakes.lakeId,
-      minHeadwaterLength = ctx.config.scaleByLength(params.minHeadwaterLength)
-    ) { i ->
-      // Higher threshold where it is drier, so the network thins out towards the deserts.
-      val aridity =
-        (meanPrecipitation / precipitation.data[i].coerceAtLeast(1.0)).pow(params.aridityExponent)
-
-      // Lower threshold where it is steep, so channels rise in the mountains rather than on the plain.
-      val steepness = (meanSlope / max(slope.data[i], MIN_SLOPE))
-        .pow(params.channelSlopeExponent)
-        .coerceIn(slopeFloor, params.channelSlopeRange)
-
-      channelDischarge * aridity * steepness
-    }
-
     // The surface a chunk will actually build, which is the only surface a channel may be cut into.
     // Built exactly as `PondStage` and `civ/TownStage` build their own, and for the same reason:
     // `assemble` has not run, so `GeneratedWorld.base` does not exist yet. Both layers are in this
@@ -724,7 +706,49 @@ class HydrologyStage(
       params = params.detail
     )
 
-    val features = buildFeatures(ctx, region, ground, network, discharge, graph)
+    val gauge = ChannelGauge(params, ctx.config.voxelSize, ctx.config.detailScale.pow(params.widthScaleExponent))
+    val refinement = refinementFor(region)
+    val fine = region.at(Resolution(metres / refinement))
+    val fineMetres = metres / refinement
+    val fineGround = Timings.measure("hydro.fineGround") { groundOn(ctx, ground, fine) }
+    val fineNetwork = Timings.measure("hydro.fineRoute") {
+      FlowRouting.solve(
+        fineGround, seaLevel, fineMetres,
+        wander = params.routingWander, wanderSeed = GenRng.hash(ctx.seed, id.hash, WANDER_SALT)
+      )
+    }
+    val fineRain = Grid.resampled(ctx.layers.float(LayerId.PRECIPITATION), fine)
+    val fineFlow = fineNetwork.accumulate { runoffAt(fineRain.data[it], fineMetres * fineMetres) }
+
+    fun coarseOf(i: Int): Int {
+      return (i / fine.width / refinement) * region.width + (i % fine.width) / refinement
+    }
+    val fineLakes = IntGrid(fine.width, fine.height, IntArray(fineGround.size) { i ->
+      val c = coarseOf(i)
+      if (lakes.lakeId.data[c] != 0 && fineGround.data[i] <= lakes.surface.data[c]) lakes.lakeId.data[c] else 0
+    })
+
+    val graph = RiverNetwork.extract(
+      network = fineNetwork,
+      discharge = fineFlow,
+      lakeId = fineLakes,
+      minHeadwaterLength = ctx.config.scaleByLength(params.minHeadwaterLength),
+      minSeaDischarge = gauge.dischargeFor(params.minSeaMouthWidth)
+    ) { cell ->
+      val i = coarseOf(cell)
+      // Higher threshold where it is drier, so the network thins out towards the deserts.
+      val aridity =
+        (meanPrecipitation / precipitation.data[i].coerceAtLeast(1.0)).pow(params.aridityExponent)
+
+      // Lower threshold where it is steep, so channels rise in the mountains rather than on the plain.
+      val steepness = (meanSlope / max(slope.data[i], MIN_SLOPE))
+        .pow(params.channelSlopeExponent)
+        .coerceIn(slopeFloor, params.channelSlopeRange)
+
+      channelDischarge * aridity * steepness
+    }
+
+    val features = buildFeatures(ctx, fine, ground, gauge, fineNetwork, fineFlow, graph)
 
     val direction = IntGrid(region.width, region.height, network.direction.copyOf())
 
@@ -738,6 +762,38 @@ class HydrologyStage(
       ),
       features = features
     )
+  }
+
+  /** [HydrologyParams.routingRefinement], less where the world is too large for it. */
+  private fun refinementFor(region: CellRegion): Int {
+    val affordable = sqrt(params.maxRoutingCells.toDouble() / region.cellCount).toInt()
+    return min(params.routingRefinement, affordable).coerceAtLeast(1)
+  }
+
+  /** The ground a chunk builds, as far as this stage can see it, sampled at the cells of [region]. */
+  private fun groundOn(ctx: GenContext, ground: BaseHeightField, region: CellRegion): Grid {
+    val metres = region.resolution.metresPerCell
+    val out = Grid(region.width, region.height)
+    val tilesX = (region.width + GROUND_TILE - 1) / GROUND_TILE
+    val tilesY = (region.height + GROUND_TILE - 1) / GROUND_TILE
+
+    Parallel.map(tilesX * tilesY) { tile ->
+      val x0 = tile % tilesX * GROUND_TILE
+      val y0 = tile / tilesX * GROUND_TILE
+      val x1 = min(region.width, x0 + GROUND_TILE)
+      val y1 = min(region.height, y0 + GROUND_TILE)
+      val carved = FeatureEvaluator(
+        ctx.features.query(CellRegion(region.minX + x0, region.minY + y0, x1 - x0, y1 - y0, region.resolution).toWorld())
+      )
+      for (y in y0 until y1) {
+        for (x in x0 until x1) {
+          val wx = (region.minX + x + 0.5) * metres
+          val wy = (region.minY + y + 0.5) * metres
+          out.data[y * region.width + x] = carved.heightAt(wx, wy, ground.heightAt(wx, wy))
+        }
+      }
+    }
+    return out
   }
 
   /**
@@ -804,6 +860,7 @@ class HydrologyStage(
     ctx: GenContext,
     region: CellRegion,
     ground: BaseHeightField,
+    gauge: ChannelGauge,
     network: DrainageNetwork,
     discharge: Grid,
     graph: RiverGraph
@@ -812,10 +869,6 @@ class HydrologyStage(
     val seaLevel = ctx.config.seaLevel
     val nextId = FeatureIds.allocator(id)
     val features = ArrayList<VectorFeature>(graph.reachCount + graph.confluences.size)
-
-    // The one place the world's voxel size reaches into hydrology: a channel the grid cannot hold is a channel
-    // that renders as a dashed line rather than as a river. See ChannelGauge.
-    val gauge = ChannelGauge(params, ctx.config.voxelSize)
 
     fun centreOf(cell: Int) = Vec2d(
       (region.minX + cell % region.width + 0.5) * metres,
@@ -836,7 +889,9 @@ class HydrologyStage(
 
     for (reach in graph.reaches) {
       val raw = runCatching { Polyline(reach.cells.map(::centreOf)) }.getOrNull() ?: continue
-      if (raw.length < params.minReachLength) continue
+      // Only a reach with nothing above it may be dropped: any other is the way its tributaries reach the sea.
+      val isHeadwater = reach.id !in fedReaches
+      if (isHeadwater && raw.length < params.minReachLength) continue
 
       val cellCount = reach.cells.size
 
@@ -862,11 +917,9 @@ class HydrologyStage(
       val meanWidth = gauge.widthOf(meanFlow)
       val meanSlope = (coarseBed.first() - coarseBed.last()) / raw.length
 
-      // The belt a river wanders in is its floodplain, not its own wetted width - see `meanderBeltFactor`.
-      val belt = gauge.shoulderOf(meanFlow)
       val wavelength = max(
         params.stationSpacing * MIN_WAVELENGTH_STATIONS,
-        belt * params.meanderBeltFactor
+        meanWidth * params.meanderWidthFactor
       )
       val amplitude = Meander.amplitudeFor(
         wavelength,
@@ -888,9 +941,14 @@ class HydrologyStage(
         max(wavelength * TAPER_WAVELENGTHS, fine.length * END_TAPER_FRACTION)
       )
 
-      val meandered = fine.offsetLaterally { s ->
-        Meander.offset(meanderSeed, s, fine.length, amplitude, wavelength, taper)
-      }
+      // A bend pushed inward past the line's own centre of curvature loops over itself, so a reach that crosses
+      // itself is drawn again with less swing.
+      val meandered = MEANDER_EASING.firstNotNullOfOrNull { ease ->
+        fine.offsetLaterally { s -> Meander.offset(meanderSeed, s, fine.length, amplitude * ease, wavelength, taper) }
+          .chaikin(SMOOTHING_PASSES)
+          .resample(params.stationSpacing)
+          .takeUnless { Meander.crossesItself(it, (wavelength * 3.0 / params.stationSpacing).toInt()) }
+      } ?: fine
 
       // Only a reach that ends in the sea: cutting one that ends at a confluence would pull it off the
       // reach below, and the length floor is re-applied here rather than earlier because what is left after
@@ -901,7 +959,9 @@ class HydrologyStage(
 
         val toTheSea = reachingTheSea(meandered, ::shoreGround, seaLevel)
         val mouth = shoreCrossing(toTheSea, ::shoreGround, seaLevel)
-        if (mouth < params.minReachLength) continue
+        // Hardly any of it is on land where its rivers meet right on the shore; they already reach the sea there.
+        if (mouth < params.stationSpacing) continue
+        if (isHeadwater && mouth < params.minReachLength) continue
         toTheSea.truncatedTo(mouth)
       } else {
         meandered
@@ -939,13 +999,12 @@ class HydrologyStage(
       // Both ends then bend that: a headwater fades the riffle in from nothing and starts in a narrow
       // floodplain, and a sea-ending reach opens out into its own mouth. See RiverEnds. Neither ever takes
       // the width under the gauge's floor - the source holds *at* it and the mouth only widens.
-      val isHeadwater = reach.id !in fedReaches
       fun sourceAt(s: Double) =
         if (isHeadwater) RiverEnds.sourceProgress(s, params.sourceTaperLength) else 1.0
 
       val mouth = if (reach.endsInSea) {
         val last = (cellCount - 2).coerceAtLeast(0)
-        val first = (last - MOUTH_GRADIENT_CELLS).coerceAtLeast(0)
+        val first = (last - ceil(MOUTH_GRADIENT_METRES / metres).toInt()).coerceAtLeast(0)
         val run = (last - first) * metres
         val gradient = if (run > 0.0) ((coarseBed[first] - coarseBed[last]) / run).coerceAtLeast(0.0) else 0.0
         val mouthFlow = flowAt(line.length)
@@ -1006,10 +1065,10 @@ class HydrologyStage(
       }
       val bed = descendingBed(floor, line)
 
-      // Indexed by *normalised* arc length rather than by station count, so the chord shortening a
-      // resample leaves cannot walk the last station off the end of the array.
+      // Read back by station, not by share of the length: a resample leaves shorter chords in the bends than on
+      // the straights, and over a long reach a share drifts stations away from the ground its bed was probed at.
       val bedSpan = line.length.coerceAtLeast(1e-9)
-      fun bedAt(s: Double) = Tables.linear(bed, (s / bedSpan).coerceIn(0.0, 1.0) * (bed.size - 1))
+      fun bedAt(s: Double) = Tables.linear(bed, line.stationParamAt(s.coerceIn(0.0, bedSpan)))
 
       // Unit stream power, `omega = gamma Q S / w` in W/m2, which is what decides whether a reach can
       // move gravel, only sand, or nothing at all. Stored as a continuous quantity rather than as a
@@ -1329,14 +1388,17 @@ class HydrologyStage(
 
     private const val SMOOTHING_PASSES = 2
 
+    /** Shares of the meander amplitude tried in turn until a reach does not cross itself. */
+    private val MEANDER_EASING = doubleArrayOf(1.0, 0.7, 0.45, 0.25).toList()
+
     /**
      * Stations per meander wavelength, below which the offset geometry stops being a curve.
      *
      * `Polyline.offsetLaterally` moves vertices, so a wavelength spanning fewer than about this many of
-     * them comes out as a zigzag. Five rather than the three it was, because the amplitude is now large
-     * enough that an under-resolved bend reads as a kink rather than as a slightly coarse curve.
+     * them comes out as a zigzag. Ten, because `Meander`'s second octave runs at 0.41 of the wavelength and needs
+     * about four stations of its own.
      */
-    private const val MIN_WAVELENGTH_STATIONS = 5.0
+    private const val MIN_WAVELENGTH_STATIONS = 10.0
 
     /** Ceiling on the end taper as a share of reach length, so a short reach keeps a middle. */
     private const val MAX_TAPER_FRACTION = 0.45
@@ -1372,8 +1434,14 @@ class HydrologyStage(
     /** Stations either side of a station over which the bed slope is measured. See `bedSlopeAt`. */
     private const val SLOPE_WINDOW_STATIONS = 5.0
 
-    /** Coarse cells above the mouth over which the run to the sea is measured, for the estuary lean. */
-    private const val MOUTH_GRADIENT_CELLS = 3
+    /** Metres above the mouth over which the run to the sea is measured, for the estuary lean. */
+    private const val MOUTH_GRADIENT_METRES = 3_000.0
+
+    /** Its own salt, so which way a cell drains shares nothing with the meanders. */
+    private const val WANDER_SALT = 0x57414e44L
+
+    /** Cells per edge of the tiles the routing ground is sampled in; one feature query each. */
+    private const val GROUND_TILE = 32
 
     /** Halvings of the segment a sea mouth is found in. Twelve take sixty metres to about a centimetre. */
     private const val CROSSING_BISECTIONS = 12

@@ -51,6 +51,7 @@ class BorderWritesToTheMasterTest {
     coin = world.west.bean<CommodityItems>().coinItemId()!!
     val west = world.west.bean<ConnectionInfoService>()
     val bestia = west.getOwnedEntitiesByMaster(player.accountId, west.getMasterId(player.accountId)).first().entityId
+    player.holdStill(bestia)
     player.putAcrossTheBorder(bestia)
     await().atMost(WAIT).until { world.onTick(world.east) { isAlive(bestia) && !isGhost(bestia) } }
 

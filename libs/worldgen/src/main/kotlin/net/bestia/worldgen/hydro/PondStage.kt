@@ -376,6 +376,7 @@ class PondStage(
         // The oxbow's level was read off the ground in this band; another pond's bowl inside it would undercut it.
         val band = oxbow.bbox.expanded(RIM_THICKNESS)
         if (ponds.any { it.bbox.intersects(band) }) continue
+        if (rivers.any { it.bbox.intersects(band) && touchesChannel(it, oxbow.ring) }) continue
         if (!standsOnDryLand(
             oxbow.ring.centroid, region, elevation, waterLevel, metres, ctx.config.seaLevel,
             oxbow.attribute(LakeChannels.SURFACE_ELEVATION)
@@ -696,6 +697,17 @@ class PondStage(
       )
     }
     return null
+  }
+
+  /** Whether the bed of [river] comes within [RIM_THICKNESS] of [ring], which would drain a pond there. */
+  private fun touchesChannel(river: PolylineFeature, ring: Ring): Boolean {
+    val width = river.stations.channel(Profiles.CHANNEL_WIDTH)
+    fun reaches(at: Vec2d): Boolean {
+      val hit = river.centerline.project(at)
+      return hit.distance <= river.stations.sample(width, hit.u) * 0.5 + RIM_THICKNESS
+    }
+    return (0 until ring.vertexCount).any { reaches(ring.vertex(it)) } ||
+        river.centerline.points.any { ring.bbox.contains(it.x, it.y) && ring.contains(it) }
   }
 
   /** An oxbow's shape and level, before it is a feature. */

@@ -148,6 +148,14 @@ class PlayerAtTheBorder(
     return blob
   }
 
+  /** Before a bestia crosses and has to stay there: its own AI would walk it home over the border. */
+  fun holdStill(bestia: EntityId) {
+    world.onTick(world.west) {
+      remove(bestia, AiAgent::class)
+      remove(bestia, Path::class)
+    }
+  }
+
   /** Sets a bestia of the west node on the east node's ground. @return where it stands, the height aside */
   fun putAcrossTheBorder(entityId: EntityId): Vec3L {
     return put(entityId, eastOfBorder, on = world.west)

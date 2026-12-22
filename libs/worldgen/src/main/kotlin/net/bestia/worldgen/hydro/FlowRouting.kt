@@ -1,5 +1,6 @@
 package net.bestia.worldgen.hydro
 
+import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.core.Parallel
 import net.bestia.worldgen.core.Timings
 import net.bestia.worldgen.fields.D8
@@ -95,11 +96,23 @@ object FlowRouting {
    */
   const val EPSILON = 1e-4
 
-  /** Solve everything: ocean mask, fill, route, order. */
-  fun solve(elevation: Grid, seaLevel: Double, metresPerCell: Double): DrainageNetwork {
+  /**
+   * Solve everything: ocean mask, fill, route, order.
+   *
+   * @param wander how far a cell's eight directions are weighted apart at random, from 0 to below 1. Steepest
+   *   descent over eight directions turns an even slope into parallel straight lines; this breaks them, after
+   *   Fairfield and Leymarie's Rho8. Water still only ever runs downhill.
+   */
+  fun solve(
+    elevation: Grid,
+    seaLevel: Double,
+    metresPerCell: Double,
+    wander: Double = 0.0,
+    wanderSeed: Long = 0L
+  ): DrainageNetwork {
     val ocean = Timings.measure("flow.oceanMask") { oceanMask(elevation, seaLevel) }
     val (filled, fillDepth) = Timings.measure("flow.priorityFlood") { priorityFlood(elevation, ocean) }
-    return route(filled, fillDepth, ocean, metresPerCell)
+    return route(filled, fillDepth, ocean, metresPerCell, wander, wanderSeed)
   }
 
   /**
@@ -247,7 +260,9 @@ object FlowRouting {
     filled: Grid,
     fillDepth: Grid,
     ocean: BooleanArray,
-    metresPerCell: Double
+    metresPerCell: Double,
+    wander: Double = 0.0,
+    wanderSeed: Long = 0L
   ): DrainageNetwork {
     val width = filled.width
     val height = filled.height
@@ -281,7 +296,10 @@ object FlowRouting {
             val ny = y + D8.DY[d]
             val j = ny * width + nx
             // Strictly greater, and the neighbour order is fixed, so ties always resolve the same way.
-            val drop = (here - filled.data[j]) / D8.LENGTH[d]
+            val fall = (here - filled.data[j]) / D8.LENGTH[d]
+            val drop = if (wander <= 0.0 || fall <= 0.0) fall else {
+              fall * (1.0 - wander * GenRng.unit(GenRng.hash(wanderSeed, i.toLong(), d.toLong())))
+            }
             if (drop > bestDrop) {
               bestDrop = drop
               bestDir = d
