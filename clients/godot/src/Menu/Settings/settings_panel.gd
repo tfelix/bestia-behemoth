@@ -188,6 +188,15 @@ func _build_video_tab() -> Control:
 	)
 	render_scale.tooltip_text = "SETTINGS_RENDER_SCALE_TIP"
 	grid.add_child(render_scale)
+
+	grid.add_child(_name_label("SETTINGS_CAMERA_SHAKE"))
+	var camera_shake := _toggle(settings.camera_shake)
+	camera_shake.tooltip_text = "SETTINGS_CAMERA_SHAKE_TIP"
+	camera_shake.toggled.connect(func(on: bool):
+		settings.camera_shake = on
+		SettingsManager.save()
+	)
+	grid.add_child(camera_shake)
 	return tab
 
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CameraShake" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shake.gd" id="1_shake"]
+
+[resource]
+script = ExtResource("1_shake")
+strength = 0.007
+roll_degrees = 0.0
+seconds = 0.7
+frequency = 14.0
+full_metres = 12.0
+reach_metres = 40.0

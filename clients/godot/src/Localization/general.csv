@@ -2349,6 +2349,8 @@ SETTINGS_QUALITY_MEDIUM,Medium,Mittel
 SETTINGS_QUALITY_HIGH,High,Hoch
 SETTINGS_RENDER_SCALE,3D resolution,3D-Auflösung
 SETTINGS_RENDER_SCALE_TIP,A lower value runs faster but draws the world less sharply. The interface stays sharp.,"Ein niedriger Wert läuft schneller, zeichnet die Welt aber unschärfer. Die Oberfläche bleibt scharf."
+SETTINGS_CAMERA_SHAKE,Camera shake,Kamerawackeln
+SETTINGS_CAMERA_SHAKE_TIP,Explosions and earthquakes shake the view.,Explosionen und Erdbeben lassen die Ansicht wackeln.
 SETTINGS_CHAT_FILTER,Filter bad words,Schimpfwörter filtern
 SETTINGS_CHAT_FILTER_TIP,"Masks bad words in chat, letters and the guild message. Lines already shown stay as they are.","Verdeckt Schimpfwörter im Chat, in Briefen und in der Gildennachricht. Bereits angezeigte Zeilen bleiben, wie sie sind."
 SETTINGS_CRASH_REPORTS,Send crash reports,Absturzberichte senden

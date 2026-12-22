@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shake.gd" id="7_shake"]
 [ext_resource type="Script" path="res://Game/VFX/Explosion/explosion_fx.gd" id="1_fx"]
 [ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_puff.gdshader" id="2_puff"]
 [ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_streak.gdshader" id="3_streak"]
@@ -321,6 +322,15 @@ size = Vector2(5, 5)
 material = SubResource("ShaderMaterial_arcs")
 size = Vector2(6.6, 6.6)
 
+[sub_resource type="Resource" id="CameraShake_explosion"]
+script = ExtResource("7_shake")
+strength = 0.012
+roll_degrees = 0.35
+seconds = 0.6
+frequency = 12.0
+full_metres = 6.0
+reach_metres = 35.0
+
 [sub_resource type="Animation" id="Animation_explode"]
 resource_name = "explode"
 length = 2.5
@@ -456,6 +466,20 @@ tracks/10/keys = {
 "update": 0,
 "values": [2.0, 9.0, 5.0, 1.0, 0.0]
 }
+tracks/11/type = "method"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath(".")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0.05),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"shake_cameras"
+}]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_explosion"]
 _data = {
@@ -464,6 +488,7 @@ _data = {
 
 [node name="ExplosionFx" type="Node3D"]
 script = ExtResource("1_fx")
+shake = SubResource("CameraShake_explosion")
 
 [node name="Halo" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
