@@ -197,7 +197,31 @@ func _build_video_tab() -> Control:
 		SettingsManager.save()
 	)
 	grid.add_child(camera_shake)
+
+	grid.add_child(_name_label("SETTINGS_MARKER_COLOR"))
+	grid.add_child(_marker_color_picker(settings))
 	return tab
+
+
+func _marker_color_picker(settings: ClientSettings) -> OptionButton:
+	var picker := _picker()
+	picker.tooltip_text = "SETTINGS_MARKER_COLOR_TIP"
+	var colors := GamePalette.current().move_marker_colors
+	var names := colors.keys()
+	for color_name: String in names:
+		picker.add_icon_item(_swatch(colors[color_name]), "SETTINGS_MARKER_" + color_name.to_upper())
+	picker.select(names.find(settings.move_marker_color))
+	picker.item_selected.connect(func(index: int) -> void:
+		settings.move_marker_color = names[index]
+		SettingsManager.save()
+	)
+	return picker
+
+
+func _swatch(color: Color) -> Texture2D:
+	var image := Image.create(14, 14, false, Image.FORMAT_RGBA8)
+	image.fill(color)
+	return ImageTexture.create_from_image(image)
 
 
 ## A list of percentages with the one nearest to [param current] chosen. [param choose] takes the picked scale,

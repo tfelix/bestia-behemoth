@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://q7faijbdj6o4" path="res://Game/Mouse/MoveMarker/move_marker.gd" id="1_marker"]
+[ext_resource type="PackedScene" path="res://Game/Mouse/MoveMarker/GroundMark.tscn" id="2_mark"]
+[ext_resource type="Texture2D" path="res://Game/Mouse/MoveMarker/brackets.svg" id="3_brackets"]
+[ext_resource type="Texture2D" path="res://Game/Mouse/MoveMarker/closing_ring.svg" id="4_closing"]
+[ext_resource type="Texture2D" path="res://Game/Mouse/MoveMarker/goal_ring.svg" id="5_goal"]
+
+[node name="MoveMarker" type="Node3D"]
+script = ExtResource("1_marker")
+
+[node name="Brackets" parent="." instance=ExtResource("2_mark")]
+visible = false
+picture = ExtResource("3_brackets")
+
+[node name="ClosingRing" parent="." instance=ExtResource("2_mark")]
+visible = false
+picture = ExtResource("4_closing")
+
+[node name="GoalRing" parent="." instance=ExtResource("2_mark")]
+visible = false
+picture = ExtResource("5_goal")

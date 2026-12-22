@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://coopsp0c6tacr" path="res://Game/UI/UI.tscn" id="2_eqev2"]
 [ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="3_jxerj"]
 [ext_resource type="Script" uid="uid://cnjm7a2eprhpj" path="res://Game/entity_manager.gd" id="9_eqev2"]
-[ext_resource type="Script" uid="uid://q7faijbdj6o4" path="res://Game/Mouse/mouse_marker.gd" id="11_msmrk"]
+[ext_resource type="PackedScene" path="res://Game/Mouse/MoveMarker/MoveMarker.tscn" id="11_msmrk"]
 [ext_resource type="Script" uid="uid://ddv6ljagsrg87" path="res://Game/Entity/NameTag/emblem_cache.gd" id="12_emblem"]
 [ext_resource type="Script" path="res://Game/Text/text_source.gd" id="17_texts"]
 [ext_resource type="Script" uid="uid://cxxwsgl6fa6iq" path="res://Game/Mouse/Selection/selection_marker.gd" id="13_selmrk"]
@@ -14,17 +14,6 @@
 [ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="16_scry"]
 [ext_resource type="Script" uid="uid://w8e2nen6v84" path="res://Game/Music/master_surroundings.gd" id="18_surround"]
 [ext_resource type="Script" uid="uid://3pa1aavudgu" path="res://Game/Music/music_director.gd" id="19_music"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oscxy"]
-transparency = 1
-no_depth_test = true
-shading_mode = 0
-albedo_color = Color(0.103474684, 0.72838503, 0.53577566, 0.7882353)
-disable_receive_shadows = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_eqev2"]
-material = SubResource("StandardMaterial3D_oscxy")
-size = Vector3(1, 0.2, 1)
 
 [node name="Game" type="Node3D" unique_id=681863742]
 script = ExtResource("1_oscxy")
@@ -45,13 +34,7 @@ script = ExtResource("9_eqev2")
 [node name="ScryView" type="Node3D" parent="."]
 script = ExtResource("16_scry")
 
-[node name="MouseMarker" type="Node3D" parent="." unique_id=1320338604]
-script = ExtResource("11_msmrk")
-
-[node name="MoverMarker" type="MeshInstance3D" parent="MouseMarker" unique_id=1079159696]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.118, 0.5)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_eqev2")
+[node name="MoveMarker" parent="." instance=ExtResource("11_msmrk")]
 
 [node name="SelectionMarker" type="Sprite3D" parent="."]
 script = ExtResource("13_selmrk")

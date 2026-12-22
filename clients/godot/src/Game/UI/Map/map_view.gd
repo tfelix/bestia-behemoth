@@ -1142,6 +1142,7 @@ func _send(stops: Array[Vector2]) -> void:
 	if entity == null:
 		return
 
+	MovementPilot.cancel_for(entity.entity_id)
 	MoveRequests.send_on_journey(entity.entity_id, _waypoints_of(stops, entity))
 
 

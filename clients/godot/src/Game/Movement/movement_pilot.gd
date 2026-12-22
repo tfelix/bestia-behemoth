@@ -52,6 +52,10 @@ const _STEER_SLIDE_SLANT := 0.35
 ## [method steer] runs into something it cannot get past; [param tile] is the first one it is kept from.
 signal steering_blocked(tile: Vector2i)
 
+## The last click on the ground, until something replaces it. It outlives the walk: whether the body is still on its way
+## is the entity's to say. A new object for every click, so two clicks on one tile can be told apart.
+var walk_order: WalkOrder = null
+
 var _goal: PilotGoal = null
 
 ## Whether the current goal is in reach and has been told so.
@@ -127,7 +131,8 @@ func loot(target: Node3D, entity_id: int) -> void:
 ## replaces whatever goal was being steered towards.
 func walk_to(destination: Vector3) -> void:
 	cancel()
-	_walk(destination)
+	if _walk(destination):
+		walk_order = WalkOrder.new(TileSpace.world_to_tile(destination))
 
 
 ## Walks on in [param direction] of the ground plane, x east and y south, for as long as it is called: every frame a
@@ -210,6 +215,18 @@ func _finish_step(entity: Entity) -> void:
 ## overwritten by one. Cancelling here means "stop steering", not "stand still".
 func cancel() -> void:
 	_goal = null
+	walk_order = null
+
+
+## [method cancel], but only if [param entity_id] is the body being steered: the player has just sent it elsewhere.
+static func cancel_for(entity_id: int) -> void:
+	var pilot := get_instance()
+	if pilot == null:
+		return
+
+	var entity := pilot._owned_entity()
+	if entity != null and entity.entity_id == entity_id:
+		pilot.cancel()
 
 
 func is_steering() -> bool:
@@ -292,6 +309,7 @@ func _start(goal: PilotGoal) -> void:
 	assert(goal.arrival_tiles() >= sqrt(2))
 
 	_goal = goal
+	walk_order = null
 	_stalls = 0
 	_cooldown = 0.0
 	_closest = INF
@@ -365,11 +383,11 @@ func _walker() -> Entity:
 	return entity
 
 
-## Moves the controlled entity to [param destination], walking the first tiles at once.
-func _walk(destination: Vector3) -> void:
+## Moves the controlled entity to [param destination], walking the first tiles at once. False if no walk was sent.
+func _walk(destination: Vector3) -> bool:
 	var entity := _walker()
 	if entity == null:
-		return
+		return false
 
 	# Mid-walk the route starts on the tile being stepped onto, and goes out with that tile in front so the server
 	# joins it onto the walk there - see Entity.joining_tile. Otherwise from the logical position, not the rendered
@@ -380,7 +398,7 @@ func _walk(destination: Vector3) -> void:
 	var start: Vector3 = join if walking else entity.get_logical_position()
 	var drawn := PathCalculator.calculate_tile_path(start, destination)
 	if drawn.is_empty():
-		return
+		return false
 
 	# Only as far as the server will walk it. Predicting a step it refuses - into a slope, out over deep water - had
 	# the body walk on and then be pulled back to where the server stopped. The click still goes out whole: the
@@ -394,6 +412,7 @@ func _walk(destination: Vector3) -> void:
 	# stopped one short of its goal, planned its own over it, and the client - not recognising that answer as its own
 	# click - waited it out and snapped back.
 	_send_path(entity, TileSpace.world_to_tile(destination), path)
+	return true
 
 
 ## Orders the walk to [param destination], a tile, and starts along [param path], its first steps.

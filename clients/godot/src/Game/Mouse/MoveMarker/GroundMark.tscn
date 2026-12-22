@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Mouse/MoveMarker/ground_mark.gd" id="1_mark"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_quad"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
+resource_local_to_scene = true
+render_priority = 1
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+disable_receive_shadows = true
+stencil_mode = 3
+stencil_flags = 1
+stencil_compare = 2
+stencil_reference = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cover"]
+resource_local_to_scene = true
+render_priority = 1
+transparency = 1
+shading_mode = 0
+disable_receive_shadows = true
+
+[node name="GroundMark" type="Node3D"]
+script = ExtResource("1_mark")
+
+[node name="Decal" type="Decal" parent="."]
+size = Vector3(1, 3, 1)
+upper_fade = 0.01
+lower_fade = 0.01
+cull_mask = 512
+
+[node name="GrassQuad" type="MeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_grass")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_quad")
+
+[node name="CoverQuad" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("StandardMaterial3D_cover")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_quad")
