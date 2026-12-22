@@ -2,13 +2,17 @@ package net.bestia.zone.master
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.world.ArrivalScatter
 import net.bestia.zone.world.MasterSpawnPointService
 import net.bestia.zone.world.WorldRecreatedEvent
+import net.bestia.zone.world.WorldService
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.core.annotation.Order
 import net.bestia.zone.account.persistence.MasterRepository
+import kotlin.random.Random
 
 /**
  * Re-homes every master onto a spawn point of the new world after the old one has been thrown away and rebuilt.
@@ -26,7 +30,8 @@ import net.bestia.zone.account.persistence.MasterRepository
 class MasterWorldResetListener(
   private val masterRepository: MasterRepository,
   private val playerBestiaRepository: PlayerBestiaRepository,
-  private val masterSpawnPointService: MasterSpawnPointService
+  private val masterSpawnPointService: MasterSpawnPointService,
+  private val worldService: WorldService,
 ) {
 
   /**
@@ -69,7 +74,7 @@ class MasterWorldResetListener(
       val spawnPoint = byName[master.homeSettlementName]?.also { kept++ } ?: fallback
 
       master.spawnPosition = spawnPoint.position
-      master.currentPosition = spawnPoint.position
+      master.currentPosition = besideStone(spawnPoint.position)
       master.homeSettlementName = spawnPoint.settlementName
       // The count only makes atonement dearer within one world.
       master.atonements = 0
@@ -80,7 +85,7 @@ class MasterWorldResetListener(
       val ownedBestias = playerBestiaRepository.findAllByMasterId(master.id)
       for (playerBestia in ownedBestias) {
         playerBestia.spawnPosition = spawnPoint.position
-        playerBestia.position = spawnPoint.position
+        playerBestia.position = besideStone(spawnPoint.position)
       }
       playerBestiaRepository.saveAll(ownedBestias)
       bestias += ownedBestias.size
@@ -94,6 +99,10 @@ class MasterWorldResetListener(
           "were moved to '${fallback.settlementName}' at ${fallback.position}), because where they were " +
           "standing is not there any more"
     }
+  }
+
+  private fun besideStone(stone: Vec3L): Vec3L {
+    return ArrivalScatter.pick(worldService.generated, stone, Random.Default)
   }
 
   private companion object {
