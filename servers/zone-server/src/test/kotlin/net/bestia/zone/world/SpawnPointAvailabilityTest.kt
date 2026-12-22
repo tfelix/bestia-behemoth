@@ -16,8 +16,12 @@ import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.stream.ChunkStreamConfig
 import net.bestia.zone.world.stream.DryLand
 import org.junit.jupiter.api.Test
+import kotlin.math.abs
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SpawnPointAvailabilityTest {
 
@@ -87,6 +91,36 @@ class SpawnPointAvailabilityTest {
     assertEquals("Town 0", offers.single().settlementName)
   }
 
+  @Test
+  fun `the dry home is a tile beside the first home on offer, clear of flood water`() {
+    val reach = ArrivalScatter.RADIUS_TILES.toLong()
+    for (dx in -reach until 0) {
+      for (dy in -reach..reach) flood(ground.x + dx, ground.y + dy)
+    }
+    sut.load(points)
+
+    repeat(DRY_HOME_PICKS) {
+      val spot = sut.dryHome()!!
+
+      assertNotEquals(ground.x to ground.y, spot.x to spot.y)
+      assertTrue(spot.x - ground.x in 0..reach, "$spot is flooded or too far from $ground")
+      assertTrue(abs(spot.y - ground.y) <= reach, "$spot is too far from $ground")
+    }
+  }
+
+  @Test
+  fun `without a home on offer there is no dry home`() {
+    assertNull(sut.dryHome())
+  }
+
+  @Test
+  fun `a home's tile is recognised at any height, its neighbour is not`() {
+    sut.load(points)
+
+    assertTrue(sut.isHomeTile(ground.copy(z = ground.z + 5)))
+    assertFalse(sut.isHomeTile(ground.copy(x = ground.x + 1)))
+  }
+
   private fun MasterSpawnPoint.copyAt(position: Vec3L): MasterSpawnPoint {
     return MasterSpawnPoint(settlementIndex, settlementName, tier, population, position, rank)
   }
@@ -105,6 +139,7 @@ class SpawnPointAvailabilityTest {
   private companion object {
     const val SEED = 9001L
     const val WORLD_CELLS = 48
+    const val DRY_HOME_PICKS = 50
 
     val config = WorldConfig(seed = SEED, widthCells = WORLD_CELLS, heightCells = WORLD_CELLS)
 

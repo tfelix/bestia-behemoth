@@ -8,7 +8,7 @@ interface SafeGround {
   /** Whether the ground at ([x], [y]) stands above the sea and has no water on it. */
   fun isDry(x: Long, y: Long): Boolean
 
-  /** The first home on offer, which is dry by construction; null when the world offers none. */
+  /** A dry tile beside the first home on offer, whose own tile a ward stone fills; null when the world offers none. */
   fun dryHome(): Vec3L?
 
   /**

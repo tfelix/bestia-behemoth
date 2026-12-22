@@ -8,13 +8,17 @@ import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.PlayerBestiaId
+import net.bestia.zone.world.ArrivalScatter
 import net.bestia.zone.world.SpawnPointAvailability
+import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import kotlin.random.Random
 
 /**
- * Where a dead player-owned entity belongs once it gets back up. A master without a save point gets the nearest
- * start town as one, the first time anybody asks.
+ * Where a dead player-owned entity belongs once it gets back up: on its save point, or beside it at a home, where a
+ * ward stone fills that tile. A master without a save point gets the nearest start town as one, the first time
+ * anybody asks.
  *
  * Reads the database rather than caching the answer on the entity: a save point changes rarely and is needed only
  * on the rare tick somebody actually dies. Every caller runs off the tick thread.
@@ -24,13 +28,23 @@ class SavePointService(
   private val masterRepository: MasterRepository,
   private val playerBestiaRepository: PlayerBestiaRepository,
   private val startTowns: SpawnPointAvailability,
+  private val worldService: WorldService,
 ) {
 
   @Transactional
   fun forMaster(masterId: Long): Vec3L {
     val master = masterRepository.findByIdOrThrow(masterId)
 
-    return savePointOf(master, near = master.currentPosition)
+    return forMaster(master, near = master.currentPosition)
+  }
+
+  /**
+   * For a caller that already holds the row. A master without a save point gets the start town nearest to [near],
+   * written through [master], so the caller's transaction saves it; `@DynamicUpdate` keeps that write to the save
+   * point columns.
+   */
+  fun forMaster(master: Master, near: Vec3L): Vec3L {
+    return standingSpotAt(savePointOf(master, near))
   }
 
   /**
@@ -44,20 +58,24 @@ class SavePointService(
     val playerBestia = playerBestiaRepository.findByIdOrThrow(playerBestiaId)
 
     if (playerBestia.spawnPosition != Vec3L.ZERO) {
-      return playerBestia.spawnPosition
+      return standingSpotAt(playerBestia.spawnPosition)
     }
 
     LOG.debug { "Player bestia $playerBestiaId has no save point, using its master's" }
     val master = playerBestia.master
 
-    return savePointOf(master, near = master.currentPosition)
+    return forMaster(master, near = master.currentPosition)
   }
 
-  /**
-   * Gives [master] the start town nearest to [near] when it has no save point. Written through the entity, so the
-   * caller's transaction saves it; `@DynamicUpdate` keeps that write to the save point columns.
-   */
-  fun savePointOf(master: Master, near: Vec3L): Vec3L {
+  private fun standingSpotAt(savePoint: Vec3L): Vec3L {
+    if (!startTowns.isHomeTile(savePoint)) {
+      return savePoint
+    }
+
+    return ArrivalScatter.pick(worldService.generated, savePoint, Random.Default)
+  }
+
+  private fun savePointOf(master: Master, near: Vec3L): Vec3L {
     if (master.spawnPosition != Vec3L.ZERO) {
       return master.spawnPosition
     }
