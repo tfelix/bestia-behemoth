@@ -13,21 +13,20 @@ import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.PropDeathDivergenceSystem
-import net.bestia.zone.spawn.BestiaEntitySpawner
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
  * Wakes the world boss bound in a seal crystal when the crystal breaks. The boss rises where the crystal stood.
  *
- * Once per world: the crystal is a terminal prop, so its divergence keeps it broken. The boss is persisted, so a
- * restart does not put it back in the crystal, and no den brings it back once it dies.
+ * Once per world: the crystal is a terminal prop, so its divergence keeps it broken. The boss makes its lair here and
+ * is remembered like one that always had a lair, see [FreedWorldBosses].
  *
  * Before [PropDeathDivergenceSystem], which removes the broken crystal.
  */
 @SpringComponent
 class WorldBossSealSystem(
   private val seals: WorldBossSealService,
-  private val bestiaEntitySpawner: BestiaEntitySpawner,
+  private val freed: FreedWorldBosses,
   private val tremors: WorldTremors,
   private val fates: WorldBossFates,
 ) : System {
@@ -46,7 +45,7 @@ class WorldBossSealSystem(
       val boss = seals.bossOf(propId) ?: return@each
       val at = world.get(id, Position::class)?.toVec3L() ?: return@each
 
-      bestiaEntitySpawner.spawnMob(world, boss, at, persistent = true)
+      freed.free(boss, at)
       tremors.feel(world, at)
       fates.freed(boss)
       LOG.info { "Seal crystal $propId broke at $at; world boss $boss is awake" }

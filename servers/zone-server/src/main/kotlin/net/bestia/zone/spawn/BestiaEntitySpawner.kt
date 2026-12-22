@@ -8,6 +8,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.ecs.AiAgentFactory
+import net.bestia.zone.ai.ecs.Leash
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.battle.NaturalArmor
 import net.bestia.zone.battle.StatusEffectService
@@ -141,6 +142,7 @@ class BestiaEntitySpawner(
         )
       )
       if (persistent) add(id, Persistent)
+      if (bestia.boss && den != null) add(id, Leash())
       if (bestia.nonCombatant) statusEffectService.applyEffect(this, id, StatusEffectId.INVULNERABLE, level = 1)
       if (manaTier.breedsManaTouched) statusEffectService.applyEffect(this, id, StatusEffectId.MANA_TOUCHED, level = 1)
       if (corrupted) statusEffectService.applyEffect(this, id, StatusEffectId.CORRUPTED, level = 1)

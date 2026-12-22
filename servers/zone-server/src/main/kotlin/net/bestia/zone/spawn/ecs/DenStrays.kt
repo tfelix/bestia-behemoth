@@ -25,6 +25,7 @@ class DenStrays(
 
     val strays = HashMap<EntityId, Vec3L?>()
     world.each(DenMember::class) { id, member ->
+      if (world.has(id, NotRestocked::class)) return@each
       val den = dens[member.den]
       when {
         den == null -> strays[id] = positionOf(world, id)

@@ -14,7 +14,6 @@ import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.spawn.ecs.DenIdentity
 import net.bestia.zone.spawn.ecs.DenMember
-import net.bestia.zone.worldboss.WorldBossLairService
 import net.bestia.zone.battle.ecs.effects.ActiveStatusEffect
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
@@ -27,6 +26,8 @@ import net.bestia.zone.persistence.PersistedEntityDeletionQueue
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.worldboss.WorldBossDefeats
+import net.bestia.zone.worldboss.ecs.WorldBossBody
 import org.junit.jupiter.api.Test
 import org.springframework.context.ApplicationEventPublisher
 import java.util.Random
@@ -40,9 +41,7 @@ class BestiaTrapSystemTest {
   private val out = mockk<OutMessageProcessor>(relaxed = true)
   private val events = mockk<ApplicationEventPublisher>(relaxed = true)
   private val statusEffects = mockk<StatusEffectService>(relaxed = true)
-  private val lairs = mockk<WorldBossLairService>(relaxed = true) {
-    every { isLair(LAIR_FEATURE_ID) } returns true
-  }
+  private val bossDefeats = mockk<WorldBossDefeats>(relaxed = true)
   private val catalogue = mockk<BestiaCatalogue> {
     every { byId(SPECIES_ID) } returns species(boss = false)
     every { byId(BOSS_ID) } returns species(boss = true)
@@ -66,9 +65,7 @@ class BestiaTrapSystemTest {
     outMessageProcessor = out,
     skillIds = mockk(relaxed = true),
     statusEffects = statusEffects,
-    lairs = lairs,
-    freedBosses = mockk { every { isFreed(any(), any()) } returns false },
-    fates = mockk(relaxed = true),
+    bossDefeats = bossDefeats,
     random = random,
   )
   private val world = testWorld(systems = listOf(sut))
@@ -103,15 +100,16 @@ class BestiaTrapSystemTest {
   }
 
   @Test
-  fun `a caught lair boss defeats its lair`() {
+  fun `a caught world boss is defeated, and its lair does not bring it back`() {
     trapAt(TRAP_TILE)
     val boss = mobAt(TRAP_TILE, speciesId = BOSS_ID)
     world.add(boss, DenMember(DenIdentity(LAIR_FEATURE_ID, worldId = 1, worldVersion = 1)))
+    world.add(boss, WorldBossBody(LAIR_FEATURE_ID))
     roll = 0.0
 
     world.tick(TICK)
 
-    verify { lairs.defeatedByPlayers(world, LAIR_FEATURE_ID, ACCOUNT_ID, any(), caught = true) }
+    verify { bossDefeats.byPlayers(world, LAIR_FEATURE_ID, ACCOUNT_ID, TRAPPER_ID, caught = true) }
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, BOSS_ID, 5, TRAP_TILE, false) as Any) }
   }
 
@@ -124,7 +122,7 @@ class BestiaTrapSystemTest {
 
     world.tick(TICK)
 
-    verify(exactly = 0) { lairs.defeatedByPlayers(any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { bossDefeats.byPlayers(any(), any(), any(), any(), any()) }
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, SPECIES_ID, 5, TRAP_TILE, true) as Any) }
   }
 

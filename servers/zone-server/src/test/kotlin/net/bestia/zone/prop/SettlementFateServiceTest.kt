@@ -20,6 +20,7 @@ import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import java.time.Clock
 
 class SettlementFateServiceTest {
 
@@ -111,6 +112,32 @@ class SettlementFateServiceTest {
 
     assertEquals(1, sut.raze(testWorld(), VILLAGE))
     assertTrue(sut.hasFallen(VILLAGE))
+  }
+
+  @Test
+  fun `a village whose every house was wrecked has not fallen, and its houses stand again later`() {
+    var now = Instant.parse("2026-12-22T10:00:00Z")
+    val clock = mockk<Clock> { every { instant() } answers { now } }
+    val sut = SettlementFateService(divergence, sites, residency, removal, worldService, clock = clock)
+    val rebuiltAt = now.plusSeconds(3_600)
+
+    listOf(HOUSE_A, HOUSE_B).forEach { sut.wreck(testWorld(), VILLAGE, it, rebuiltAt) }
+
+    assertFalse(sut.isStanding(HOUSE_A) || sut.isStanding(HOUSE_B))
+    assertFalse(sut.hasFallen(VILLAGE))
+
+    now = rebuiltAt
+    assertTrue(sut.isStanding(HOUSE_A) && sut.isStanding(HOUSE_B))
+  }
+
+  @Test
+  fun `a house that is gone for good is not wrecked back into one that returns`() {
+    val sut = SettlementFateService(divergence, sites, residency, removal, worldService)
+    destroy(HOUSE_A)
+
+    sut.wreck(testWorld(), VILLAGE, HOUSE_A, Instant.now())
+
+    assertEquals(null, divergence.of(HOUSE_A)!!.resumeAt)
   }
 
   private companion object {

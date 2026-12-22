@@ -1,50 +1,54 @@
 package net.bestia.zone.worldboss
 
-import net.bestia.zone.ecs.core.ComponentClassSet
-import net.bestia.zone.ecs.core.World
-import net.bestia.zone.entity.ecs.EntityVisual
-import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.identity.ecs.Account
-import net.bestia.zone.movement.ecs.Position
-import net.bestia.zone.spawn.ecs.DenMember
-import net.bestia.zone.util.EntityId
+import net.bestia.zone.navigation.route.GroundRoute.Point
+import net.bestia.zone.world.time.BestiaClock
+import net.bestia.zone.worldboss.agenda.BossRoutines
 import org.springframework.stereotype.Service
+import kotlin.random.Random
 
 /**
- * The world bosses that walk free since their seal broke. Such a boss has no den, so whatever keys a boss by its
- * lair - a bounty, slain tracking - keys it by [boardIdOf] instead. Tick thread.
+ * The world bosses that walk free since their seal broke. Such a boss makes its lair where the seal was. That lair is
+ * no feature of the world, so whatever keys a boss by its lair - a bounty, slain tracking - keys it by [boardIdOf]
+ * instead.
  */
 @Service
-class FreedWorldBosses(private val monsters: WorldBossMonsters) {
+class FreedWorldBosses(
+  private val monsters: WorldBossMonsters,
+  private val bosses: WorldBosses,
+  private val routines: BossRoutines,
+  private val clock: BestiaClock,
+  private val random: Random = Random.Default,
+) {
 
-  /** A freed boss standing in the world now. */
-  data class Standing(val boardId: Long, val speciesId: Long, val at: Vec3L)
+  /** A freed boss that is in the world now, with a body or without. */
+  data class Standing(val boardId: Long, val speciesId: Long, val at: Point)
 
   /**
    * The id a freed boss of [speciesId] goes by in place of a lair's feature id, or null for a species that is no
    * world boss. Negative, so it never names a real feature.
    */
-  fun boardIdOf(speciesId: Long): Long? = monsters.monsterOf(speciesId)?.let { -(it + 1L) }
-
-  /** Whether [id] is a world boss that nobody owns and no den holds: one a broken seal let out. */
-  fun isFreed(world: World, id: EntityId): Boolean {
-    val visual = world.get(id, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA } ?: return false
-    if (world.has(id, Account::class) || world.has(id, DenMember::class)) return false
-
-    return monsters.monsterOf(visual.id) != null
+  fun boardIdOf(speciesId: Long): Long? {
+    return monsters.monsterOf(speciesId)?.let { -(it + 1L) }
   }
 
-  fun standing(world: World): List<Standing> {
-    return world.query(EntityVisual::class, Position::class).map { id ->
-      if (!isFreed(world, id)) return@map null
-      val species = get<EntityVisual>().id
-      Standing(boardIdOf(species) ?: return@map null, species, get<Position>().toVec3L())
-    }.filterNotNull()
+  /** The seal at [at] broke, on the open ground, and lets out the boss of [speciesId]. */
+  fun free(speciesId: Long, at: Vec3L) {
+    val boardId = boardIdOf(speciesId) ?: return
+    val now = clock.now().absoluteSecond
+    val nextRaidAt = routines.of(speciesId).raids.nextAfter(now, random)
+
+    bosses.enter(WorldBossState.awake(boardId, speciesId, Point(at.x, at.y), now, STAYS_SECONDS, nextRaidAt))
   }
 
-  companion object {
-    /** What [isFreed] reads, for a system's own `reads`. */
-    val READS: ComponentClassSet = setOf(EntityVisual::class, Account::class, DenMember::class)
+  fun standing(): List<Standing> {
+    val now = clock.now().absoluteSecond
+
+    return bosses.states().filter { it.id < 0 && it.isAbout }.map { Standing(it.id, it.bestiaId, it.positionAt(now)) }
+  }
+
+  private companion object {
+    /** Half a real hour, so those who saw the seal break find it still there. */
+    const val STAYS_SECONDS = 90 * 60L
   }
 }

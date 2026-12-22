@@ -8,6 +8,7 @@ import net.bestia.zone.ai.domain.bestia.WorkArea
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ai.ecs.AiDetailSystem
 import net.bestia.zone.ai.ecs.AiThrottle
+import net.bestia.zone.ai.ecs.LeashSystem
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.aoi.EntityAOIService
@@ -20,6 +21,7 @@ import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
@@ -34,6 +36,9 @@ import net.bestia.zone.world.time.BestiaDateTime
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
+import net.bestia.zone.entity.ecs.WardProtected
+import net.bestia.zone.identity.ecs.FactionOwned
+import net.bestia.zone.identity.ecs.GuildOwned
 import net.bestia.zone.weather.WeatherSight
 import org.springframework.stereotype.Component as SpringComponent
 import kotlin.math.abs
@@ -63,7 +68,7 @@ class PerceptionSystem(
   private val weatherSight: WeatherSight? = null,
 ) : EcsSystem {
   override val phase = Phase.AI
-  override val after = setOf(AiDetailSystem::class)
+  override val after = setOf(AiDetailSystem::class, LeashSystem::class)
 
   /** Every tick, but each agent only on its own bucket: the work is spread out rather than all in one tick. */
   override val schedule: Schedule = Schedule.EveryTick
@@ -76,6 +81,8 @@ class PerceptionSystem(
     Taunted::class,
     Level::class,
     EntityVisual::class,
+    Nature::class,
+    WardProtected::class,
   ) + Hostility.READS + DamageGate.READS + NoticeRange.READS + orderGuarding?.reads.orEmpty()
 
   /**
@@ -125,21 +132,24 @@ class PerceptionSystem(
       val guardArea = memory.get(BestiaDomain.GUARD_AREA)
       val sightRadius = sightRadiusOf(world, id, selfPos, profile.perception.sightRadius)
       val lastTarget = memory.get(CommonKeys.TARGET_ID)
-      val nearestHostile = nearestHostile(world, id, selfPos, sightRadius, guardArea, lastTarget)
-      val attacker = recentAttacker(world, id, selfPos, profile.perception.aggroMemoryMs, lastTarget)
+      val breaksOff = memory.get(BestiaDomain.BREAKING_OFF) == true
+      val nearestHostile = if (breaksOff) null else nearestHostile(world, id, selfPos, sightRadius, guardArea, lastTarget)
+      val attacker = if (breaksOff) null else recentAttacker(world, id, selfPos, profile.perception.aggroMemoryMs, lastTarget)
 
       // Retaliation outranks opportunistic aggression: whoever is actually hitting us is the target,
       // even if something else is closer. `TakenDamage` already records this for experience attribution,
       // so retaliation needs no new bookkeeping — it just needed someone to read it, which is why the
       // aggro key existed but was never set by anything.
       // A taunt outranks both: a provoked creature fights the one who provoked it.
-      val taunter = world.get(id, Taunted::class)?.byEntityId?.takeIf { world.isAlive(it) }
+      val taunter = world.get(id, Taunted::class)?.byEntityId?.takeIf { !breaksOff && world.isAlive(it) }
       val allyAttacker = if (taunter == null && attacker == null && memory.get(BestiaDomain.HELPS_ALLIES) == true) {
         allyAttacker(world, id, selfPos, sightRadius, profile.perception.aggroMemoryMs, lastTarget)
       } else {
         null
       }
-      val target = taunter ?: attacker ?: allyAttacker ?: nearestHostile
+      val hunts = !breaksOff && memory.get(BestiaDomain.HUNTS_PREY) == true
+      val foe = taunter ?: attacker ?: allyAttacker ?: nearestHostile
+      val target = foe ?: if (hunts) nearestPrey(world, id, selfPos, lastTarget) else null
 
       // A provoked creature fights back even if it was never hit and its kind never picks a fight.
       memory.set(CommonKeys.IS_AGGRO, attacker != null || taunter != null)
@@ -226,6 +236,28 @@ class PerceptionSystem(
     if (guardArea == null) offerFarNoticed(world, self, selfPos, sightRadius, choice)
 
     return choice.pick()
+  }
+
+  /** The nearest wild bestia a hunter may take: no boss, and nobody's guard. */
+  private fun nearestPrey(world: World, self: Long, selfPos: Vec3L, lastTarget: Long?): Long? {
+    val choice = TargetChoice(lastTarget)
+
+    aoiService.forEachInCube(selfPos, PREY_SIGHT_RADIUS * 2, AoiLayer.DYNAMIC_ONLY) { candidate, _, _, _ ->
+      if (candidate == self || !isPrey(world, candidate) || isOutOfReach(world, self, candidate)) return@forEachInCube
+
+      val distance = world.get(candidate, Position::class)?.toVec3L()?.distance(selfPos) ?: return@forEachInCube
+      choice.offer(candidate, distance)
+    }
+
+    return choice.pick()
+  }
+
+  private fun isPrey(world: World, candidate: Long): Boolean {
+    if (world.get(candidate, EntityVisual::class)?.kind != VisualKind.BESTIA) return false
+    if (world.get(candidate, Nature::class)?.boss != false || !Hostility.isUntamed(world, candidate)) return false
+
+    return !world.has(candidate, GuildOwned::class) && !world.has(candidate, FactionOwned::class) &&
+      !world.has(candidate, WardProtected::class)
   }
 
   /** The wearers of Stench, whom the wild smell from twice as far as they see. */
@@ -362,5 +394,8 @@ class PerceptionSystem(
 
     /** How much farther than it sees a wild creature smells a Stench. */
     const val STENCH_REACH_FACTOR = 2
+
+    /** Farther than it looks out for players, or a hunter would seldom find anything. */
+    const val PREY_SIGHT_RADIUS = 40L
   }
 }

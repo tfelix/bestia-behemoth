@@ -105,4 +105,13 @@ enum class RumourKind(
 
   /** Somebody who travelled alone was killed. */
   WANDERER_DIED(baseImportance = 75, lifetimeDays = 60),
+
+  /** A world boss has left its lair and marches on a town nearby. Posted by `WorldBossRumours`. */
+  BOSS_MARCHES(baseImportance = 85, lifetimeDays = 2),
+
+  /** A world boss wrecked houses in a town nearby and went home. */
+  BOSS_RAIDED(baseImportance = 80, lifetimeDays = 20),
+
+  /** Somebody drove a world boss off before it was done with a town nearby. */
+  BOSS_DRIVEN_OFF(baseImportance = 80, lifetimeDays = 20),
 }

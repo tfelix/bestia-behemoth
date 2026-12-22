@@ -1,5 +1,7 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoutes
+import net.bestia.zone.navigation.route.GroundRoute
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.wanderer.persistence.StoredCompany
@@ -25,7 +27,7 @@ class WandererPlanner(
   private val companies: Companies,
   private val dates: StoredDateRepository,
   private val towns: WandererTowns,
-  private val roads: WandererRoads,
+  private val roads: GroundRoutes,
   private val news: WandererNews,
   private val config: WandererConfig,
   private val worldService: WorldService,
@@ -35,7 +37,7 @@ class WandererPlanner(
 ) {
 
   /** @property settlement null for a spot outside every town */
-  data class Destination(val at: WanderRoute.Point, val settlement: Int?)
+  data class Destination(val at: GroundRoute.Point, val settlement: Int?)
 
   @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
   fun run() {
@@ -191,7 +193,7 @@ class WandererPlanner(
   }
 
   /** The ones within a leg in any order, then the rest from near to far. */
-  private fun inOrder(candidates: List<WandererTowns.Town>, from: WanderRoute.Point): List<WandererTowns.Town> {
+  private fun inOrder(candidates: List<WandererTowns.Town>, from: GroundRoute.Point): List<WandererTowns.Town> {
     val reach = config.legMetres / worldService.config.voxelSize
     val (near, far) = candidates.partition { it.at.distanceTo(from) <= reach }
 

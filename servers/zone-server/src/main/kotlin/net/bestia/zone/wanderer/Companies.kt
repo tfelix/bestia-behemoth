@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.wanderer.persistence.StoredCompany
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
 import net.bestia.zone.wanderer.persistence.StoredCompanyRepository
@@ -32,7 +33,7 @@ class Companies(
   }
 
   /** Known at once in memory, so nobody comes back while the death is being stored. The caller stores it. */
-  fun brokeUp(companyId: String, member: String, at: WanderRoute.Point) {
+  fun brokeUp(companyId: String, member: String, at: GroundRoute.Point) {
     states.computeIfPresent(companyId) { _, state -> state.brokenUpBy(member, at) }
   }
 

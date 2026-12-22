@@ -13,7 +13,7 @@ import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.wanderer.CompanyLosses
-import net.bestia.zone.wanderer.WanderRoute
+import net.bestia.zone.navigation.route.GroundRoute
 import org.junit.jupiter.api.Test
 
 class WandererDeathSystemTest {
@@ -36,7 +36,7 @@ class WandererDeathSystemTest {
   fun `a character killed by a player breaks up the company and costs honor`() {
     die(TakenDamage().also { it.addDamage(killer, 10) })
 
-    verify(exactly = 1) { losses.killed("band", "singer", WanderRoute.Point(4, 5)) }
+    verify(exactly = 1) { losses.killed("band", "singer", GroundRoute.Point(4, 5)) }
     verify { honor.record(any(), HonorAct.KILL_NPC, killer, Vec3L(1, 2, 0)) }
   }
 

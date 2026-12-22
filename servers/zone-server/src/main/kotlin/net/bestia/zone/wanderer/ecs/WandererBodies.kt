@@ -17,13 +17,14 @@ import net.bestia.zone.townsfolk.ecs.TownsfolkResidencySystem
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.wanderer.Companies
 import net.bestia.zone.wanderer.CompanyState
-import net.bestia.zone.wanderer.WanderRoute
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.wanderer.WandererCatalogue
 import net.bestia.zone.wanderer.WandererConfig
 import net.bestia.zone.world.GroundOfThisNode
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.world.time.BestiaClock
+import net.bestia.zone.worldboss.ecs.WorldBossBodies
 import net.bestia.zone.worldevent.EventGround
 import org.springframework.stereotype.Component
 import kotlin.math.cos
@@ -48,7 +49,7 @@ class WandererBodies(
 ) : System {
   override val phase = Phase.SPAWN
   override val schedule: Schedule = Schedule.EverySeconds(0.5f)
-  override val after = setOf(TownsfolkResidencySystem::class)
+  override val after = setOf(TownsfolkResidencySystem::class, WorldBossBodies::class)
 
   override val reads: ComponentClassSet = setOf(ActivePlayer::class, Position::class)
   override val writes: ComponentClassSet =
@@ -139,7 +140,7 @@ class WandererBodies(
     state: CompanyState,
     member: String,
     body: Body,
-    spot: WanderRoute.Point,
+    spot: GroundRoute.Point,
     players: List<Vec3L>,
   ): Boolean {
     if (players.none { isNear(it, body.at.x, body.at.y, config.activationRadiusTiles) }) return false
@@ -153,7 +154,7 @@ class WandererBodies(
     return true
   }
 
-  private fun embody(world: World, state: CompanyState, member: String, spot: WanderRoute.Point): Boolean {
+  private fun embody(world: World, state: CompanyState, member: String, spot: GroundRoute.Point): Boolean {
     val character = catalogue.character(member) ?: return false
     // Over water or on ground not loaded yet: they appear a few steps on.
     val at = standing(spot) ?: return false
@@ -164,17 +165,17 @@ class WandererBodies(
   }
 
   /** The first member walks where the company is, the others around them. */
-  private fun spotOf(centre: WanderRoute.Point, index: Int): WanderRoute.Point {
+  private fun spotOf(centre: GroundRoute.Point, index: Int): GroundRoute.Point {
     if (index == 0) return centre
     val angle = index * GOLDEN_ANGLE
 
-    return WanderRoute.Point(
+    return GroundRoute.Point(
       centre.x + (cos(angle) * COMPANY_RADIUS).roundToLong(),
       centre.y + (sin(angle) * COMPANY_RADIUS).roundToLong(),
     )
   }
 
-  private fun standing(spot: WanderRoute.Point): Vec3L? {
+  private fun standing(spot: GroundRoute.Point): Vec3L? {
     val voxel = worldService.config.voxelSize
     return ground.grounded((spot.x + 0.5) * voxel, (spot.y + 0.5) * voxel)
   }

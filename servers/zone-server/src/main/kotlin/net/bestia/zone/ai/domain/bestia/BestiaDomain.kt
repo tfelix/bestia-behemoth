@@ -186,6 +186,12 @@ object BestiaDomain : AiDomainCatalogue {
   /** Whether it joins the fights of its master and its master's other bestias. Wild mobs have no allies. */
   val HELPS_ALLIES = StateKey<Boolean>("helpsAllies", retain = Blackboard.PERMANENT)
 
+  /** It gave up a fight and walks home, noticing nobody. See `LeashSystem`. */
+  val BREAKING_OFF = StateKey<Boolean>("breakingOff", retain = Blackboard.PERMANENT)
+
+  /** It hunts the wild now, whenever no player is there to fight. */
+  val HUNTS_PREY = StateKey<Boolean>("huntsPrey", retain = Blackboard.PERMANENT)
+
   /** Its target is hurting its master or another of its master's bestias. See `PerceptionSystem`. */
   val ALLY_ATTACKED = StateKey<Boolean>("allyAttacked", observed = true)
 
@@ -624,6 +630,9 @@ object BestiaDomain : AiDomainCatalogue {
    */
   private val restingPhaseUrgency = Curve { state -> if (isRestingPhase(state)) 0.9 else 0.0 }
 
+  /** Of 100: one that breaks off a fight goes home before it sleeps or grazes, any other when nothing presses. */
+  private val homeUrgency = Curve { state -> if (state.get(BREAKING_OFF) == true) 0.96 else 0.7 }
+
   object Goals {
 
     val EAT_VEGETATION = Goal(
@@ -672,7 +681,7 @@ object BestiaDomain : AiDomainCatalogue {
      */
     val RETURN_HOME = Goal(
       name = "ReturnHome",
-      priority = priority(base = 70f),
+      priority = priority(base = 100f) { consider(homeUrgency) },
       // Unknown distance means unavailable, never "infinitely far" — see homeDistanceOrNull.
       availability = Precondition { s ->
         (homeDistanceOrNull(s) ?: 0L) > wanderRadiusOf(s) && !seeksShelter(s) && !followsMaster(s)

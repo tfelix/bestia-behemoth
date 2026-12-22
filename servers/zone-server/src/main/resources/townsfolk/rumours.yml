@@ -59,3 +59,6 @@ rumours:
   WANDERER_WAS_HERE: { variants: 2, slots: [who] }
   WANDERER_BROKE_UP: { variants: 2, slots: [who, name] }
   WANDERER_DIED: { variants: 2, slots: [who, name] }
+  BOSS_MARCHES: { variants: 2, slots: [town] }
+  BOSS_RAIDED: { variants: 2, slots: [town] }
+  BOSS_DRIVEN_OFF: { variants: 2, slots: [town] }

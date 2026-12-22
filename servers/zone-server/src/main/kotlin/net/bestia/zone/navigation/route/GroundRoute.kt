@@ -1,12 +1,13 @@
-package net.bestia.zone.wanderer
+package net.bestia.zone.navigation.route
 
 import kotlin.math.hypot
 import kotlin.math.roundToLong
 
-/** A way on the map in voxels, without heights: whoever stands on it asks the ground. */
-class WanderRoute(val points: List<Point>) {
+/** A way on the map in voxels. Whoever stands on a point without a height asks the ground. */
+class GroundRoute(val points: List<Point>) {
 
-  data class Point(val x: Long, val y: Long) {
+  /** @property z set only where the way does not lie on the surface, as in a cave */
+  data class Point(val x: Long, val y: Long, val z: Long? = null) {
 
     fun distanceTo(other: Point): Double {
       return hypot((other.x - x).toDouble(), (other.y - y).toDouble())
@@ -38,18 +39,28 @@ class WanderRoute(val points: List<Point>) {
     val to = points[next]
     val share = (tiles - reached[next - 1]) / (reached[next] - reached[next - 1])
 
-    return Point(from.x + ((to.x - from.x) * share).roundToLong(), from.y + ((to.y - from.y) * share).roundToLong())
+    return Point(between(from.x, to.x, share), between(from.y, to.y, share), heightBetween(from, to, share))
   }
 
   fun encode(): String {
-    return points.joinToString(";") { "${it.x},${it.y}" }
+    return points.joinToString(";") { listOfNotNull(it.x, it.y, it.z).joinToString(",") }
+  }
+
+  private fun heightBetween(from: Point, to: Point, share: Double): Long? {
+    if (from.z == null || to.z == null) return null
+
+    return between(from.z, to.z, share)
+  }
+
+  private fun between(from: Long, to: Long, share: Double): Long {
+    return from + ((to - from) * share).roundToLong()
   }
 
   companion object {
-    fun decode(text: String): WanderRoute {
-      return WanderRoute(text.split(';').map { point ->
-        val (x, y) = point.split(',')
-        Point(x.toLong(), y.toLong())
+    fun decode(text: String): GroundRoute {
+      return GroundRoute(text.split(';').map { point ->
+        val numbers = point.split(',').map { it.toLong() }
+        Point(numbers[0], numbers[1], numbers.getOrNull(2))
       })
     }
   }

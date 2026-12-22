@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.townsfolk.knowledge.Knowledge
 import net.bestia.zone.townsfolk.rumour.RumourKind
@@ -56,7 +57,7 @@ class WandererNews(
   }
 
   /** Told around the place it happened, and in every town that remembers the company. */
-  fun brokeUp(company: WanderingCompany, lost: WandererCharacter, at: WanderRoute.Point, visited: List<Int>) {
+  fun brokeUp(company: WanderingCompany, lost: WandererCharacter, at: GroundRoute.Point, visited: List<Int>) {
     // A lone traveller has no company to break up.
     val kind = if (company.members.size > 1) RumourKind.WANDERER_BROKE_UP else RumourKind.WANDERER_DIED
     val slots = mapOf(

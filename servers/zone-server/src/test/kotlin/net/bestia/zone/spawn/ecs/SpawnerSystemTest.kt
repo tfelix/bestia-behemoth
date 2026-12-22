@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
@@ -156,6 +157,23 @@ class SpawnerSystemTest {
 
     assertTrue(places.isNotEmpty())
     assertTrue(places.all { it.x < 0 }, "none across the border: $places")
+  }
+
+  @Test
+  fun `a den whose creature is still fighting keeps its pack until the fight is over`() {
+    val den = placeDen(Vec3L(0, 0, 0)).spawner
+    val player = placePlayer(Vec3L(50, 0, 0))
+    tick(1f)
+    val pack = livingPackOf(den)
+    world.add(pack.first(), InCombat())
+
+    moveTo(player, Vec3L(5_000, 0, 0))
+    tick(SpawnerSystem.UNLOAD_DELAY_SECONDS * 2)
+    assertEquals(pack, livingPackOf(den))
+
+    world.remove(pack.first(), InCombat::class)
+    tick(SpawnerSystem.UNLOAD_DELAY_SECONDS + 1f)
+    assertTrue(livingPackOf(den).isEmpty())
   }
 
   private fun denCreatureFromElsewhere(at: Vec3L, featureId: Long): EntityId {

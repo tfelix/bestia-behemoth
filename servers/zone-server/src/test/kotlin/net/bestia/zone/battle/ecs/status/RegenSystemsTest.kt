@@ -117,6 +117,18 @@ class RegenSystemsTest {
   }
 
   @Test
+  fun `one that heals only where its wounds are kept does not regenerate`() {
+    val world = newWorld()
+    val entity = world.woundedEntity()
+    world.add(entity, WithoutPassiveHealing)
+
+    world.tick(allDue)
+
+    assertEquals(1, world.get(entity, Health::class)!!.current)
+    assertEquals(3, world.get(entity, Mana::class)!!.current, "only its wounds are kept")
+  }
+
+  @Test
   fun `a full pool is left alone`() {
     val world = newWorld()
     val entity = world.createEntity { }

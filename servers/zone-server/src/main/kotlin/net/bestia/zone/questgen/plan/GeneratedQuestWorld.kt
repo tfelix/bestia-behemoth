@@ -204,12 +204,11 @@ class GeneratedQuestWorld(
   /** The boss where it stands: in its lair, or, freed from its seal, wherever it walks now. */
   private fun worldBossOf(monster: Int): Binding? {
     val species = bossMonsters.all().entries.firstOrNull { it.value == monster }?.key ?: return null
-    val (target, at) = world.read {
-      lairs.lairs.firstOrNull { it.monster == monster && !lairs.isSlain(it.identity.featureId) }
-        ?.let { WorldTarget.lair(it.identity.featureId) to it.position }
-        ?: freedBosses.standing(this).firstOrNull { it.speciesId == species }?.let { WorldTarget.lair(it.boardId) to it.at }
-    } ?: return null
-    val spot = Vec2d(at.x.toDouble(), at.y.toDouble())
+    val (target, spot) = lairs.lairs.firstOrNull { it.monster == monster && !lairs.isSlain(it.identity.featureId) }
+      ?.let { WorldTarget.lair(it.identity.featureId) to Vec2d(it.position.x.toDouble(), it.position.y.toDouble()) }
+      ?: freedBosses.standing().firstOrNull { it.speciesId == species }
+        ?.let { WorldTarget.lair(it.boardId) to Vec2d(it.at.x.toDouble(), it.at.y.toDouble()) }
+      ?: return null
     val near = landmarks.nearestStandingTown(spot)
 
     return Binding(target, spot, landmarks.namedPlace(ARG_NEAR, near), speciesId = species)

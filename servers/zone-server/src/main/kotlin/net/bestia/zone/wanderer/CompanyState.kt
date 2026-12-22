@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.wanderer.persistence.StoredCompany
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
 
@@ -15,8 +16,8 @@ class CompanyState(
   val dateId: Long?,
   val visited: List<Int>,
   val lostMember: String?,
-  private val place: WanderRoute.Point,
-  private val route: WanderRoute?,
+  private val place: GroundRoute.Point,
+  private val route: GroundRoute?,
 ) {
 
   /** In the world, as opposed to sent away or broken up. */
@@ -31,7 +32,7 @@ class CompanyState(
     }
 
   /** Where the company is at Bestia second [second]. */
-  fun positionAt(second: Long): WanderRoute.Point {
+  fun positionAt(second: Long): GroundRoute.Point {
     val way = route ?: return place
     val duration = (untilSecond - sinceSecond).toDouble()
     if (duration <= 0.0) return place
@@ -40,7 +41,7 @@ class CompanyState(
   }
 
   /** This company the moment [member] was killed at [at]. */
-  fun brokenUpBy(member: String, at: WanderRoute.Point): CompanyState {
+  fun brokenUpBy(member: String, at: GroundRoute.Point): CompanyState {
     return CompanyState(
       company, Phase.BROKEN_UP, stopIndex, settlement, sinceSecond, untilSecond, pausedAtSecond, dateId, visited,
       lostMember = member, place = at, route = null,
@@ -60,8 +61,8 @@ class CompanyState(
         dateId = stored.dateId,
         visited = visitedOf(stored),
         lostMember = stored.lostMember,
-        place = WanderRoute.Point(stored.x, stored.y),
-        route = stored.route.takeIf { stored.phase == Phase.TRAVELLING && it.isNotEmpty() }?.let(WanderRoute::decode),
+        place = GroundRoute.Point(stored.x, stored.y),
+        route = stored.route.takeIf { stored.phase == Phase.TRAVELLING && it.isNotEmpty() }?.let(GroundRoute::decode),
       )
     }
 

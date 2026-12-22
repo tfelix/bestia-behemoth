@@ -7,48 +7,28 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.entity.ecs.EntityVisual
-import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.spawn.ecs.DeathSystem
-import net.bestia.zone.spawn.ecs.DenMember
-import net.bestia.zone.spawn.ecs.Spawner
+import net.bestia.zone.worldboss.ecs.WorldBossBody
 import org.springframework.stereotype.Component as SpringComponent
 
-/** Notices a world boss that players killed, in its lair or freed from its seal, before [DeathSystem] destroys its body. */
+/** Notices the death of a world boss before [DeathSystem] destroys its body. */
 @SpringComponent
-class WorldBossSlainSystem(
-  private val lairs: WorldBossLairService,
-  private val freed: FreedWorldBosses,
-  private val fates: WorldBossFates,
-) : System {
+class WorldBossSlainSystem(private val defeats: WorldBossDefeats) : System {
 
   override val phase = Phase.DEATH
   override val after = setOf(PlayerDeathSystem::class)
   override val before = setOf(DeathSystem::class)
 
   override val reads: ComponentClassSet =
-    setOf(Dead::class, DenMember::class, TakenDamage::class) + WorldBossFates.READS + FreedWorldBosses.READS
-
-  // The lair's den is destroyed.
-  override val writes: ComponentClassSet = setOf(Spawner::class)
+    setOf(Dead::class, WorldBossBody::class, TakenDamage::class) + WorldBossFates.READS
 
   override fun update(world: World, deltaTime: Float) {
-    world.query(Dead::class, DenMember::class).each { id ->
-      val lair = get<DenMember>().den.featureId
-      if (!lairs.isLair(lair)) return@each
+    world.query(Dead::class, WorldBossBody::class).each { id ->
+      val bossId = get<WorldBossBody>().bossId
+      val damage = world.get(id, TakenDamage::class)
+      val slayer = damage?.topAccount(world)
 
-      val damage = world.get(id, TakenDamage::class) ?: return@each
-      val slayer = damage.topAccount(world) ?: return@each
-      lairs.defeatedByPlayers(world, lair, slayer, by = damage.topSource())
-    }
-
-    // A boss a broken seal let out has no den, so it is known by its species. Only players end it for good.
-    world.query(Dead::class, TakenDamage::class).each { id ->
-      if (!freed.isFreed(world, id)) return@each
-      val damage = get<TakenDamage>()
-      if (damage.topAccount(world) == null) return@each
-
-      fates.defeated(world, world.get(id, EntityVisual::class)!!.id, damage.topSource(), caught = false)
+      if (slayer == null) defeats.byNobody(bossId) else defeats.byPlayers(world, bossId, slayer, by = damage.topSource())
     }
   }
 }

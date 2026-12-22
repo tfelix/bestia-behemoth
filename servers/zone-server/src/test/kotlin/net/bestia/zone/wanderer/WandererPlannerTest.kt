@@ -1,5 +1,6 @@
 package net.bestia.zone.wanderer
 
+import net.bestia.zone.navigation.route.GroundRoute
 import io.mockk.every
 import io.mockk.verify
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
@@ -36,7 +37,7 @@ class WandererPlannerTest {
     assertEquals(3, travelling.settlement)
     // 5 000 tiles at 2 tiles a real second, on a calendar three times as fast.
     assertEquals(1_000L + 7_500, travelling.untilSecond)
-    assertEquals(WanderRoute.Point(2_500, 0), travelling.positionAt(1_000L + 3_750))
+    assertEquals(GroundRoute.Point(2_500, 0), travelling.positionAt(1_000L + 3_750))
     verify { fixture.news.wasHere(fixture.company, 1) }
 
     fixture.runAt(8_500)

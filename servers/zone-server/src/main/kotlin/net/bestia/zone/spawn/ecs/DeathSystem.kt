@@ -222,6 +222,7 @@ class DeathSystem(
 
     val species = world.bestiaSpeciesOf(entityId)
       ?: return
+    if (isPreyOfABoss(world, entityId)) return
 
     val loot = world.get(entityId, TakenDamage::class)?.let { lootClaims.of(world, it, position) }
     val chanceFactor = loot
@@ -229,6 +230,13 @@ class DeathSystem(
       ?: 1.0
     val mobLevel = world.get(entityId, Level::class)?.level ?: 1
     mobLootSpawner.spawnLoot(world, species, position, loot, chanceFactor, mobLevel)
+  }
+
+  /** A boss eats what it hunts down, so nothing is left to pick up. */
+  private fun isPreyOfABoss(world: World, entityId: EntityId): Boolean {
+    val killer = world.get(entityId, TakenDamage::class)?.topSource() ?: return false
+
+    return world.get(killer, Nature::class)?.boss == true && !world.has(killer, Account::class)
   }
 
   /**
