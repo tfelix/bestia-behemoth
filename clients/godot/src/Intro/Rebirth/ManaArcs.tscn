@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Intro/Rebirth/mana_arcs.gd" id="1_arcs"]
+
+[sub_resource type="StandardMaterial3D" id="Material_arc"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.55, 1.9, 1)
+disable_fog = true
+
+[node name="ManaArcs" type="Node3D" node_paths=PackedStringArray("ribbons", "light")]
+script = ExtResource("1_arcs")
+ribbons = NodePath("Ribbons")
+light = NodePath("Light")
+
+[node name="Ribbons" type="MeshInstance3D" parent="."]
+top_level = true
+material_override = SubResource("Material_arc")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+top_level = true
+light_color = Color(0.66, 0.44, 1, 1)
+light_energy = 3.0
+omni_range = 14.0

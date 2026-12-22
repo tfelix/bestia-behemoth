@@ -17,13 +17,15 @@ namespace BestiaBehemothClient.Intro
     void SendBatch(ulong entityId, params ComponentDelta[] components);
     void SendDamage(ulong targetId, ulong sourceId, uint damage, DamageType type);
     void Vanish(ulong entityId, VanishKind kind);
-    void OnMasterFell();
+
+    /// <summary>The master can fight no more. It is not death: that comes with the Herald's blade.</summary>
+    void OnMasterBeaten();
   }
 
   /// <summary>
   /// The fight at the stone circle, which the player always loses: rift crawlers pour out of the four small rifts, the
-  /// Herald cannot be harmed, every blow of theirs lands hard, and if the master still stands after
-  /// <see cref="FinishingBlowSeconds"/>, his last blow fells them.
+  /// Herald cannot be harmed, every blow of theirs lands hard, and if the master still has health to lose after
+  /// <see cref="FinishingBlowSeconds"/>, his last blow takes it. None of the blows kills.
   /// </summary>
   public sealed class IntroFight
   {
@@ -39,6 +41,10 @@ namespace BestiaBehemothClient.Intro
     /// <summary>A blow of a crawler's or the Herald's lands anywhere in this range, about 15.</summary>
     public const uint LeastBlow = 10;
     public const uint HardestBlow = 20;
+
+    /// <summary>The blows stop here: the master is beaten, and alive.</summary>
+    public const uint BeatenHealth = 1;
+
     public const float CrawlerSpeed = 3.0f;
 
     /// <summary>One comes out at once; another follows this often, up to <see cref="MostCrawlers"/>.</summary>
@@ -66,6 +72,9 @@ namespace BestiaBehemothClient.Intro
       public double UntilSwing;
       public double UntilChase;
       public bool Immune;
+
+      /// <summary>In tiles: how close it comes, and from how far it strikes and is struck.</summary>
+      public int Reach = 1;
     }
 
     private readonly IIntroFightWorld _world;
@@ -96,7 +105,8 @@ namespace BestiaBehemothClient.Intro
         Mover = new LocalMover(map, TileAt(IntroHerald.Tile), HeraldSpeed),
         Health = IntroHerald.Health,
         SwingSeconds = HeraldSwingSeconds,
-        Immune = true
+        Immune = true,
+        Reach = IntroHerald.Reach
       };
       _foes.Add(_herald);
     }
@@ -113,8 +123,8 @@ namespace BestiaBehemothClient.Intro
 
     public bool Holds(ulong entityId) => _foes.Any(f => f.Id == entityId);
 
-    /// <summary>The creatures and the Herald still in the arena.</summary>
-    public IEnumerable<ulong> FoeIds => _foes.Select(f => f.Id);
+    /// <summary>Once the fight is over, the zone walks him on.</summary>
+    public LocalMover HeraldMover => _herald.Mover;
 
     /// <summary>The master swings at a foe until it falls or the master walks away.</summary>
     public void Attack(ulong entityId)
@@ -147,7 +157,7 @@ namespace BestiaBehemothClient.Intro
 
       MasterStrikes(deltaSeconds);
 
-      if (_elapsed >= FinishingBlowSeconds && _world.MasterHealth > 0)
+      if (_elapsed >= FinishingBlowSeconds && _world.MasterHealth > BeatenHealth)
       {
         Hurt(_herald, _world.MasterHealth);
       }
@@ -199,7 +209,7 @@ namespace BestiaBehemothClient.Intro
         if (foe.UntilChase <= 0)
         {
           foe.UntilChase = ChaseSeconds;
-          foe.Mover.Head(BesideTheMasterFrom(foe.Mover.Position));
+          foe.Mover.Head(BeforeTheMaster(foe.Mover.Position, foe.Reach));
         }
       }
       else if (foe.Mover.IsWalking && IsBeside(foe))
@@ -228,22 +238,28 @@ namespace BestiaBehemothClient.Intro
 
     private void Hurt(Fighter foe, uint damage)
     {
-      damage = Math.Min(damage, _world.MasterHealth);
+      damage = Math.Min(damage, _world.MasterHealth - BeatenHealth);
       _world.MasterHealth -= damage;
       _world.SendDamage(IntroMaster.EntityId, foe.Id, damage, DamageType.Normal);
       _world.SendBatch(IntroMaster.EntityId,
         new ComponentDelta { Health = new HealthComponentSMSG { Current = _world.MasterHealth, Max = IntroMaster.MaxHealth } });
 
-      if (_world.MasterHealth == 0)
+      if (_world.MasterHealth == BeatenHealth)
       {
-        IsOver = true;
-        foreach (var each in _foes)
-        {
-          each.Mover.Stop();
-        }
-
-        _world.OnMasterFell();
+        End();
       }
+    }
+
+    /// <summary>The crawlers have done their work and fade away; the Herald is left with the master.</summary>
+    private void End()
+    {
+      IsOver = true;
+      foreach (var crawler in _foes.Where(f => !f.Immune))
+      {
+        _world.Vanish(crawler.Id, VanishKind.Gone);
+      }
+
+      _world.OnMasterBeaten();
     }
 
     /// <summary>The Herald only ever blocks; a crawler falls after a few blows.</summary>
@@ -281,19 +297,23 @@ namespace BestiaBehemothClient.Intro
     {
       var at = foe.Mover.Position;
       var master = _world.Master.Position;
-      return Math.Max(Math.Abs(at.X - master.X), Math.Abs(at.Y - master.Y)) <= 1;
+      return Math.Max(Math.Abs(at.X - master.X), Math.Abs(at.Y - master.Y)) <= foe.Reach;
     }
 
-    /// <summary>The tile next to the master on the side a creature comes from, so it does not walk onto them.</summary>
-    private Vec3 BesideTheMasterFrom(Vec3 from)
+    /// <summary>
+    /// The tile <paramref name="reach"/> tiles from the master on the side <paramref name="from"/> lies on, so nobody
+    /// walks onto them.
+    /// </summary>
+    public Vec3 BeforeTheMaster(Vec3 from, int reach)
     {
       var master = _world.Master.Position;
-      return new Vec3
+      var (dx, dy) = (Math.Sign(from.X - master.X), Math.Sign(from.Y - master.Y));
+      if (dx == 0 && dy == 0)
       {
-        X = master.X + Math.Sign(from.X - master.X),
-        Y = master.Y + Math.Sign(from.Y - master.Y),
-        Z = master.Z
-      };
+        dy = -1;
+      }
+
+      return new Vec3 { X = master.X + dx * reach, Y = master.Y + dy * reach, Z = master.Z };
     }
 
     private static Vec3 TileAt((int X, int Y) tile) => new() { X = tile.X, Y = tile.Y, Z = IntroMap.GroundZ };

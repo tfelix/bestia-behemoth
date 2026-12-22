@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Intro/Rebirth/mana_blade.gd" id="1_blade"]
+[ext_resource type="Shader" path="res://Intro/Rebirth/mana_crystal.gdshader" id="2_crystal"]
+
+[sub_resource type="ShaderMaterial" id="Material_crystal"]
+resource_local_to_scene = true
+shader = ExtResource("2_crystal")
+shader_parameter/deep_colour = Color(0.16, 0.05, 0.36, 1)
+shader_parameter/glow_colour = Color(0.62, 0.34, 1, 1)
+shader_parameter/glow = 1.0
+
+[sub_resource type="Curve" id="Curve_mote"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_mote"]
+curve = SubResource("Curve_mote")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_motes"]
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0.7, 0.12)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.5
+gravity = Vector3(0, 0.4, 0)
+scale_min = 0.5
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_mote")
+
+[sub_resource type="StandardMaterial3D" id="Material_mote"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+billboard_mode = 3
+billboard_keep_scale = true
+albedo_color = Color(0.72, 0.5, 1, 1)
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="Quad_mote"]
+material = SubResource("Material_mote")
+size = Vector2(0.03, 0.03)
+
+[node name="ManaBlade" type="Node3D" node_paths=PackedStringArray("crystal", "light", "motes")]
+script = ExtResource("1_blade")
+crystal = NodePath("Crystal")
+light = NodePath("Light")
+motes = NodePath("Motes")
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_crystal")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(0.62, 0.4, 1, 1)
+light_energy = 3.0
+omni_range = 5.0
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+amount = 40
+lifetime = 1.4
+process_material = SubResource("Process_motes")
+draw_pass_1 = SubResource("Quad_mote")

@@ -18,6 +18,15 @@
 [ext_resource type="Resource" path="res://Intro/Hints/intro_talk.tres" id="18_talk_hint"]
 [ext_resource type="Resource" path="res://Intro/Hints/intro_chop.tres" id="19_chop_hint"]
 [ext_resource type="Script" path="res://Game/UI/Readable/readable_sheet.gd" id="20_readable"]
+[ext_resource type="PackedScene" uid="uid://rcjqqxi34fvy" path="res://Game/UI/Shortcuts/Shortcuts.tscn" id="21_shortcuts"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_eruption.tres" id="22_eruption_hint"]
+[ext_resource type="Script" path="res://Intro/Rebirth/rebirth_sequence.gd" id="23_rebirth"]
+[ext_resource type="PackedScene" path="res://Intro/Video/IntroVideo.tscn" id="24_video"]
+[ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaBlade.tscn" id="25_blade"]
+[ext_resource type="PackedScene" path="res://Intro/Rebirth/DarkWorld.tscn" id="26_dark"]
+[ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaArcs.tscn" id="27_arcs"]
+[ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaEruptionFx.tscn" id="28_eruption"]
+[ext_resource type="Resource" path="res://Intro/Rebirth/mana_filled.tres" id="29_filled"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -66,6 +75,22 @@ visible = false
 layout_mode = 0
 script = ExtResource("20_readable")
 
+[node name="Shortcuts" parent="." instance=ExtResource("21_shortcuts")]
+visible = false
+layout_mode = 1
+offset_left = -216.0
+offset_top = -136.0
+offset_right = 216.0
+offset_bottom = -4.0
+keeps_layout = false
+
+[node name="Side" parent="Shortcuts" index="0"]
+visible = false
+
+[node name="IntroVideo" parent="." instance=ExtResource("24_video")]
+visible = false
+layout_mode = 1
+
 [node name="IntroStage" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -76,9 +101,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("7_stage")
 
+[node name="RebirthSequence" type="Node" parent="IntroStage" node_paths=PackedStringArray("stage", "video")]
+script = ExtResource("23_rebirth")
+stage = NodePath("..")
+video = NodePath("../../IntroVideo")
+blade_scene = ExtResource("25_blade")
+dark_world_scene = ExtResource("26_dark")
+arcs_scene = ExtResource("27_arcs")
+eruption_scene = ExtResource("28_eruption")
+filled_fx = ExtResource("29_filled")
+thoughts = Array[String](["INTRO_THOUGHT_DYING_1", "INTRO_THOUGHT_DYING_2", "INTRO_THOUGHT_DYING_3", "INTRO_THOUGHT_DYING_4"])
+
 [node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
 layout_mode = 1
-hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint"), ExtResource("18_talk_hint"), ExtResource("19_chop_hint")])
+hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint"), ExtResource("18_talk_hint"), ExtResource("19_chop_hint"), ExtResource("22_eruption_hint")])
 
 [node name="IntroTriggers" type="Node" parent="TutorialCoach"]
 script = ExtResource("17_triggers")
@@ -86,3 +122,5 @@ script = ExtResource("17_triggers")
 [node name="MessageDialog" parent="." instance=ExtResource("6_dialog")]
 layout_mode = 1
 bottom_margin = 24.0
+
+[editable path="Shortcuts"]

@@ -18,6 +18,10 @@ namespace BestiaBehemothClient.Intro
     /// <summary>A little short of full after the night, so the apple shows what eating does.</summary>
     public const uint WakeUpHealth = 95;
     public const uint MaxMana = 40;
+
+    /// <summary>With the mana of the Herald's blade in them: ten times what a body like theirs holds.</summary>
+    public const uint StolenMana = 400;
+
     public const uint Level = 1;
 
     public static Vec3 SpawnTile() => new()

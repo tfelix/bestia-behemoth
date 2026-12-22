@@ -28,6 +28,7 @@ var _rmb_dragged: bool = false
 var _rmb_press_position: Vector2 = Vector2.ZERO
 ## Set by [method frame]: a cutscene holds the view, so the player can neither turn it nor have it saved.
 var _framed: bool = false
+var _framing: Tween
 
 
 func _ready() -> void:
@@ -43,13 +44,24 @@ func _exit_tree() -> void:
 	save_camera()
 
 
-## Holds the view [param length] metres away at [param pitch] for a cutscene, keeping the player's yaw.
-func frame(pitch: float, length: float) -> void:
+## Holds the view [param length] metres away at [param pitch] for a cutscene, at the player's yaw unless another is
+## given. It gets there in [param seconds].
+func frame(pitch: float, length: float, yaw: float = rotation.y, seconds: float = 0.0) -> void:
 	_framed = true
 	_rmb_pressed = false
 	_rmb_dragged = false
-	rotation.x = pitch
-	spring_arm.spring_length = length
+	if _framing != null:
+		_framing.kill()
+
+	var turned := rotation.y + angle_difference(rotation.y, yaw)
+	if seconds <= 0.0:
+		rotation = Vector3(pitch, turned, 0.0)
+		spring_arm.spring_length = length
+		return
+
+	_framing = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	_framing.tween_property(self, "rotation", Vector3(pitch, turned, 0.0), seconds)
+	_framing.tween_property(spring_arm, "spring_length", length, seconds)
 
 
 ## Moves the view out to at least [param length] metres and lifts it to at least [param pitch], for something too tall

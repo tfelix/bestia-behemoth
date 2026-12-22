@@ -4,12 +4,12 @@ DIALOG_CONTINUE,Continue,Weiter
 DIALOG_1_TITLE,A New Journey,Eine neue Reise
 DIALOG_1_TEXT,"Welcome in {worldName}, {masterName}.
 
-Explore the world, build yourself an empire, catch the most difficult Bestia.
+Explore the world, shape it to your wishes, catch the most difficult Bestia.
 The world ahead is yours to explore.
 
 Good luck! You will need it.","Willkommen in {worldName}, {masterName}.
 
-Erkunde die Welt, errichte dir ein Imperium, fange die schwierigsten Bestien.
+Erkunde die Welt, forme sie nach deinen Wünschen, fange die schwierigsten Bestien.
 Die Welt vor dir wartet darauf, von dir erkundet zu werden.
 
 Viel Glück! Du wirst es brauchen."
@@ -952,11 +952,24 @@ INTRO_NOTE_HEADER,A Note,Eine Notiz
 INTRO_NOTE,Went to the market. Back before dark. — D.,Bin zum Markt. Vor Einbruch der Dunkelheit zurück. — D.
 INTRO_THOUGHT_AFTER_HER,"The market… that's north, past the old stone circle. I have to go after her!","Der Markt … das ist im Norden, hinter dem alten Steinkreis. Ich muss ihr nach!"
 INTRO_THOUGHT_FIND_DOERTHE_FIRST,Where is Dörthe? I should look for her at the field first.,Wo ist Dörthe? Ich sollte sie zuerst auf dem Feld suchen.
+INTRO_HERALD_NAME,The Herald,Der Herold
 INTRO_HERALD_GREETING,"So. One more spark, still flickering in a world that is already over.","So. Noch ein Funke, der in einer Welt flackert, die schon vorüber ist."
 INTRO_HERALD_ANSWER_WHO,Who… what are you?,Wer … was bist du?
 INTRO_HERALD_UNMAKING,"I am the Herald of the Tear. Your sky is torn, your fields are ash, and all that walked here will be unmade. You will be the last.","Ich bin der Herold des Risses. Dein Himmel ist zerrissen, deine Felder sind Asche, und alles, was hier wandelte, wird ausgelöscht. Du wirst der Letzte sein."
 INTRO_HERALD_ANSWER_DOERTHE,Where is Dörthe?! What have you done with her?,Wo ist Dörthe?! Was hast du mit ihr gemacht?
-INTRO_DEATH_WORDS,Am I dead… what is happening…,Bin ich tot … was passiert hier …
+INTRO_HERALD_LAST_WORDS,All the others begged for their lives. You ask for hers.,Alle anderen baten um ihr Leben. Du fragst nach ihr.
+INTRO_HERALD_ANSWER_HER_NAME,Dörthe…,Dörthe …
+INTRO_THOUGHT_DYING_1,Cold…,Kalt …
+INTRO_THOUGHT_DYING_2,She wanted to be back before dark.,Vor Einbruch der Dunkelheit wollte sie zurück sein.
+INTRO_THOUGHT_DYING_3,"It is dark now, Dörthe.","Es ist dunkel geworden, Dörthe."
+INTRO_THOUGHT_DYING_4,No. Not before I have found you.,"Nein. Nicht, bevor ich dich gefunden habe."
+INTRO_HERALD_SURPRISE,That… does not belong to you.,Das … gehört dir nicht.
+INTRO_HERALD_ANSWER_MINE,It does now.,Jetzt schon.
+INTRO_VIDEO_1,I did not die. I should have.,Ich bin nicht gestorben. Ich hätte es müssen.
+INTRO_VIDEO_2,"The world ended, and I fell out of it with a piece of it in my chest.","Die Welt endete, und ich fiel aus ihr heraus, mit einem Stück von ihr in der Brust."
+INTRO_VIDEO_3,"There are others. I have seen their sparks, far off, in the dark.","Es gibt andere. Ich habe ihre Funken gesehen, weit weg, im Dunkeln."
+INTRO_VIDEO_4,"And somewhere in all those worlds, maybe, there is you.","Und irgendwo in all den Welten, vielleicht, bist du."
+INTRO_VIDEO_5,I will keep walking until I know.,"Ich gehe weiter, bis ich es weiß."
 WANDERER_ASK_HEADING,Where are you going?,Wohin geht die Reise?
 WANDERER_ASK_RIDDLE,Do you have a riddle for me?,Hast du ein Rätsel für mich?
 WANDERER_COMPANY_PROFESSOR,Professor Hanno Quibbel,Professor Hanno Quibbel

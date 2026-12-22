@@ -19,6 +19,9 @@ signal emotes_win_toggled
 		if is_node_ready():
 			_connect_inventory_signal()
 
+## Off for a bar its scene fills, as the intro does: it starts empty, and nothing on it is saved.
+@export var keeps_layout := true
+
 @onready var _rows: VBoxContainer = %Rows
 @onready var _pager: VBoxContainer = %PagerButtons
 @onready var _skills_button: Button = %Skills
@@ -109,6 +112,16 @@ func trigger_emote_slot(number: int) -> void:
 	var emote := EmoteDB.get_instance().get_emote(slot.emote_kind)
 	if emote != null and EmoteDB.controlled_can_play(emote):
 		PlayerRequests.send_emote(emote.kind)
+
+
+## Puts a skill on the master's first bar and returns its slot.
+func put_skill(row: int, number: int, skill_id: int) -> ShortcutContainer:
+	var data := ShortcutData.new()
+	data.type = ShortcutData.ShortcutType.SKILL
+	data.reference_id = skill_id
+	_layout.set_slot(ShortcutLayout.MASTER_KEY, 0, row, number, data)
+	_show_active_layer()
+	return _find_container(row, number)
 
 
 func select_layer(layer: int) -> void:
@@ -330,6 +343,8 @@ func _find_container(row: int, number: int) -> ShortcutContainer:
 
 
 func save_shortcuts() -> void:
+	if not keeps_layout:
+		return
 	var master_key = ConnectionManager.session.current_master_key()
 	if master_key.is_empty():
 		push_warning("Shortcuts: no master selected, not persisting the bar")
@@ -348,8 +363,9 @@ func save_shortcuts() -> void:
 
 
 func load_shortcuts() -> void:
-	_read_store_from_disk()
-	_layout = ShortcutLayout.from_dict(_all_shortcuts.get(ConnectionManager.session.current_master_key()))
+	if keeps_layout:
+		_read_store_from_disk()
+		_layout = ShortcutLayout.from_dict(_all_shortcuts.get(ConnectionManager.session.current_master_key()))
 	_show_active_layer()
 	emote_bar_changed.emit()
 

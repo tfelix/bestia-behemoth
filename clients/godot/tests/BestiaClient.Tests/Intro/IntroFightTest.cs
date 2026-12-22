@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using BestiaBehemothClient.Intro;
 using Protocol;
@@ -6,7 +5,7 @@ using Xunit;
 
 namespace BestiaBehemothClient.Tests.Intro
 {
-  /// <summary>The fight at the stone circle: crawlers from the rifts, a Herald that cannot be harmed, a fall that always comes.</summary>
+  /// <summary>The fight at the stone circle: crawlers from the rifts, a Herald that cannot be harmed, a defeat that always comes.</summary>
   public class IntroFightTest
   {
     private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().AskTheHeraldForDoerthe();
@@ -63,12 +62,12 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.All(blows, b => Assert.Equal((0u, DamageType.Block), (b.Damage, b.Type)));
     }
 
-    /// <summary>Standing still, the master falls in half a minute or so, and the fall ends the fight.</summary>
+    /// <summary>Standing still, the master is beaten in half a minute or so, which ends the fight without killing them.</summary>
     [Fact]
-    public void The_master_always_falls_and_then_nothing_more_strikes()
+    public void The_master_is_always_beaten_and_then_nothing_more_strikes()
     {
       var seconds = 0;
-      while (!_driver.Zone.Story.MasterHasFallen && seconds < 120)
+      while (!_driver.Zone.Story.MasterIsBeaten && seconds < 120)
       {
         _driver.Run(1.0);
         seconds++;
@@ -77,44 +76,33 @@ namespace BestiaBehemothClient.Tests.Intro
       // A player who only stands there lasts about half a minute, long enough for the Herald to join in; one who
       // fights lasts longer, up to the last blow.
       Assert.InRange(seconds, (int)IntroFight.HeraldJoinsAfterSeconds + 10, (int)IntroFight.FinishingBlowSeconds + 1);
-      Assert.Equal(0u, MasterHealth());
-      Assert.Contains(IntroStory.Cues.MasterFalls, _driver.Cues);
+      Assert.Equal(IntroFight.BeatenHealth, MasterHealth());
+      Assert.Contains(IntroStory.Cues.MasterBeaten, _driver.Cues);
+      Assert.DoesNotContain(_driver.ComponentsOf(IntroMaster.EntityId), c => c.Dead != null);
 
       var blowsSoFar = _driver.Replies.Count(r => r.DamageEntity != null);
       _driver.Run(10.0);
       Assert.Equal(blowsSoFar, _driver.Replies.Count(r => r.DamageEntity != null));
     }
 
-    /// <summary>Behind the black the intro scene fades to, the arena empties, so the body lies alone when the view returns.</summary>
     [Fact]
-    public void The_fallen_master_is_dead_and_the_field_is_cleared_behind_the_black()
+    public void The_beaten_master_is_rooted_and_the_crawlers_are_gone_for_good()
     {
-      while (!_driver.Zone.Story.MasterHasFallen)
-      {
-        _driver.Run(1.0);
-      }
+      _driver.LoseTheFight();
 
-      Assert.False(_driver.ComponentsOf(IntroMaster.EntityId).Last(c => c.Dead != null).Dead.Removed);
+      var master = _driver.ComponentsOf(IntroMaster.EntityId).ToList();
+      Assert.Equal(LocalZone.ImmobilizedEffectId, master.Last(c => c.Effects != null).Effects.Effects.Single().EffectId);
+      Assert.Equal(0f, master.Last(c => c.Speed != null).Speed.Speed);
 
-      var foes = Updates().Select(u => u.EntityId)
-        .Where(id => id == IntroHerald.EntityId || id is >= IntroFight.FirstCrawlerId and < IntroFight.FirstCrawlerId + 1000).ToHashSet();
-      _driver.Run(IntroStory.FieldClearsAfterSeconds + 5.0);
-
-      var updates = Updates().ToList();
-      var gone = updates.Where(u => u.Vanish != null).Select(u => u.EntityId).ToHashSet();
-      Assert.Superset(foes, gone);
-      Assert.Contains(IntroHerald.FirstRiftEntityId, gone);
-      Assert.DoesNotContain(IntroMaster.EntityId, gone);
+      _driver.Run(5.0);
+      var updates = _driver.Replies.Where(r => r.StateBatch != null).SelectMany(r => r.StateBatch.Updates).ToList();
+      var crawlers = updates.Select(u => u.EntityId)
+        .Where(id => id is >= IntroFight.FirstCrawlerId and < IntroFight.FirstCrawlerId + 1000).ToHashSet();
+      Assert.NotEmpty(crawlers);
       // Any word about an entity after its vanish would bring it back on the client.
-      foreach (var foe in foes)
-      {
-        Assert.True(updates.FindLastIndex(u => u.EntityId == foe) == updates.FindIndex(u => u.EntityId == foe && u.Vanish != null),
-          $"entity {foe} is updated after its vanish");
-      }
+      Assert.All(crawlers, id => Assert.NotNull(updates.Last(u => u.EntityId == id).Vanish));
+      Assert.DoesNotContain(updates, u => u.EntityId == IntroHerald.EntityId && u.Vanish != null);
     }
-
-    private IEnumerable<EntityUpdate> Updates() =>
-      _driver.Replies.Where(r => r.StateBatch != null).SelectMany(r => r.StateBatch.Updates);
 
     private ulong WaitForABite()
     {

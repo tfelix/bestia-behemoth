@@ -55,15 +55,15 @@ func build(ground: Vector3, viewer: Vector3) -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	var trunk := _jagged(top, ground, cloud_base_metres * 0.08)
-	_add_ribbon(surface, trunk, viewer, width, 1.0)
+	var trunk := jagged(top, ground, cloud_base_metres * 0.08)
+	add_ribbon(surface, trunk, viewer, width, 1.0)
 
 	for i in _BRANCHES:
 		@warning_ignore("integer_division")
 		var from: Vector3 = trunk[randi_range(_SEGMENTS / 5, _SEGMENTS * 3 / 5)]
 		var drop := from.y - ground.y
 		var reach := Vector3(randf_range(-0.5, 0.5), -1.0, randf_range(-0.5, 0.5)) * drop * randf_range(0.25, 0.45)
-		_add_ribbon(surface, _jagged(from, from + reach, drop * 0.05), viewer, width * 0.5, 0.6)
+		add_ribbon(surface, jagged(from, from + reach, drop * 0.05), viewer, width * 0.5, 0.6)
 
 	_mesh_instance.mesh = surface.commit()
 	_ground_light.position = ground + Vector3.UP * 8.0
@@ -82,21 +82,23 @@ func set_energy(energy: float) -> void:
 	_ground_light.light_energy = ground_light_energy * energy if _mesh_instance.mesh != null else 0.0
 
 
-## A polyline from [param from] to [param to] that kinks sideways at every segment, more in the middle.
-func _jagged(from: Vector3, to: Vector3, wander: float) -> PackedVector3Array:
+## A polyline from [param from] to [param to] that kinks at every segment, more in the middle: sideways for a bolt that
+## falls, or whichever way [param axes] lets it.
+static func jagged(from: Vector3, to: Vector3, wander: float, axes := Vector3(1.0, 0.0, 1.0)) -> PackedVector3Array:
 	var points := PackedVector3Array()
 	var drift := Vector3.ZERO
 
 	for i in _SEGMENTS + 1:
 		var t := float(i) / _SEGMENTS
 		# Drift is a random walk so the kinks build into a path; the sine pins both ends to where they belong.
-		drift += Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * wander * 0.35
+		drift += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * axes * wander * 0.35
 		points.append(from.lerp(to, t) + drift * sin(t * PI))
 
 	return points
 
 
-func _add_ribbon(surface: SurfaceTool, points: PackedVector3Array, viewer: Vector3, width: float,
+## A flat strip along [param points] that faces [param viewer].
+static func add_ribbon(surface: SurfaceTool, points: PackedVector3Array, viewer: Vector3, width: float,
 		brightness: float) -> void:
 	for i in points.size() - 1:
 		var a := points[i]

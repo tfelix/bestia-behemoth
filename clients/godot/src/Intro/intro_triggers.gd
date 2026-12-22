@@ -1,5 +1,6 @@
 extends TutorialTriggers
-## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, then chop firewood.
+## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, chop firewood, and at the end use
+## Mana Eruption.
 
 ## IntroBags: the apple, the stone hatchet and the leather jerkin.
 const _APPLE := 1
@@ -17,11 +18,20 @@ func _on_start() -> void:
 	DialogManager.all_dialogs_closed.connect(_offer_first_hints, CONNECT_ONE_SHOT)
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	ConnectionManager.on(ConversationSMSG).connect(_on_conversation_received)
+	ConnectionManager.session.intro_connector.Cue.connect(_on_cue)
 
 
 func _offer_first_hints() -> void:
 	coach.offer(&"intro_chest")
 	coach.offer(&"intro_apple")
+
+
+func _on_cue(cue_name: String, _at: Vector3) -> void:
+	match cue_name:
+		"eruption_ready":
+			coach.offer(&"intro_eruption")
+		"eruption":
+			coach.complete(&"intro_eruption")
 
 
 func _on_entity_received(message: EntitySMSG) -> void:

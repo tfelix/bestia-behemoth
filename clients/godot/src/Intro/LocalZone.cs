@@ -41,6 +41,7 @@ namespace BestiaBehemothClient.Intro
       Case.UnequipItem,
       Case.Interact,
       Case.ConversationChoice,
+      Case.ActivateSkill,
       Case.AttackEntity,
     };
 
@@ -55,9 +56,6 @@ namespace BestiaBehemothClient.Intro
     /// <summary>What a swing of the master's deals, with the hatchet in hand and without.</summary>
     private const uint HatchetDamage = 12;
     private const uint FistDamage = 5;
-
-    /// <summary>Well inside the stone circle's ragged edge (<see cref="IntroLayout.CircleRadius"/>).</summary>
-    private const double BodyOnTheStonesRadius = 14.0;
 
     /// <summary>status_effects.yml's <c>IMMOBILIZED</c>.</summary>
     public const uint ImmobilizedEffectId = 28;
@@ -99,8 +97,11 @@ namespace BestiaBehemothClient.Intro
     private IntroWoodcutter _chopping;
     private IntroFight _fight;
 
-    /// <summary>Walks the Herald out of the rift. The fight moves him once it has begun.</summary>
-    private LocalMover _heraldsEntrance;
+    /// <summary>The Herald's walks for the story: out of the rift, and all of them after the fight, which moves him itself.</summary>
+    private LocalMover _heraldsWalk;
+
+    /// <summary>What happens where his walk ends.</summary>
+    private Action _heraldArrives;
 
     private ulong _nextLogEntityId = FirstLogEntityId;
 
@@ -137,7 +138,7 @@ namespace BestiaBehemothClient.Intro
         Story.Tick(TickSeconds);
         ChopOnce();
         _fight?.Tick(TickSeconds);
-        WalkTheHeraldOut();
+        WalkTheHerald();
         TellTheStoryWhereTheMasterIs();
 
         var changes = _master?.Tick((float)TickSeconds);
@@ -188,6 +189,9 @@ namespace BestiaBehemothClient.Intro
         case Case.ConversationChoice:
           Story.OnAnswer(envelope.ConversationChoice.EntityId, envelope.ConversationChoice.TopicId);
           break;
+        case Case.ActivateSkill:
+          Story.OnSkillUsed();
+          break;
         case Case.TransferItem:
           OnTransferItem(envelope.TransferItem);
           break;
@@ -233,16 +237,7 @@ namespace BestiaBehemothClient.Intro
 
     private void OnSelectMaster()
     {
-      Send(new Envelope
-      {
-        Weather = new WeatherSMSG
-        {
-          Kind = WeatherKind.WeatherClear,
-          CloudCover = 0.2f,
-          WindSpeed = 2.0f,
-          TemperatureCelsius = 16.0f
-        }
-      });
+      Send(new Envelope { Weather = CalmWeather() });
       Send(new Envelope { OwnedBestias = new OwnedBestiasSMSG() });
       Send(new Envelope { ChunkManifest = Manifest() });
     }
@@ -502,8 +497,7 @@ namespace BestiaBehemothClient.Intro
       }
 
       _health = Math.Min(IntroMaster.MaxHealth, _health + AppleHeals);
-      SendBatch(IntroMaster.EntityId,
-        new ComponentDelta { Health = new HealthComponentSMSG { Current = _health, Max = IntroMaster.MaxHealth } });
+      SendMasterHealth();
       SendMasterBags();
       Story.OnAppleEaten();
     }
@@ -528,6 +522,15 @@ namespace BestiaBehemothClient.Intro
     public void BreakTheSky() => Send(new Envelope { Weather = DoomWeather(doomLevel: 3) });
 
     public void DeepenTheDoom() => Send(new Envelope { Weather = DoomWeather(doomLevel: 4) });
+
+    /// <summary>No storm and no doom, which is also what makes the thunder stop.</summary>
+    private static WeatherSMSG CalmWeather() => new()
+    {
+      Kind = WeatherKind.WeatherClear,
+      CloudCover = 0.2f,
+      WindSpeed = 2.0f,
+      TemperatureCelsius = 16.0f
+    };
 
     private static WeatherSMSG DoomWeather(int doomLevel) => new()
     {
@@ -584,7 +587,7 @@ namespace BestiaBehemothClient.Intro
       };
     }
 
-    public void HoldMaster()
+    private void HoldMaster()
     {
       _masterHeld = true;
       _chopping = null;
@@ -620,55 +623,88 @@ namespace BestiaBehemothClient.Intro
       var tiles = new[] { IntroHerald.RiftTile }.Concat(IntroHerald.PortalTiles).ToArray();
       for (var i = 0; i < tiles.Length; i++)
       {
-        SendBatch(IntroHerald.FirstRiftEntityId + (ulong)i,
-          new ComponentDelta { Position = new PositionComponent { Position = TileAt(tiles[i]) } },
-          new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Structure, Id = IntroHerald.RiftGateKind } });
+        OpenRift(IntroHerald.FirstRiftEntityId + (ulong)i, tiles[i]);
       }
     }
+
+    private void OpenRift(ulong entityId, (int X, int Y) tile) => SendBatch(entityId,
+      new ComponentDelta { Position = new PositionComponent { Position = TileAt(tile) } },
+      new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Structure, Id = IntroHerald.RiftGateKind } });
 
     public void BeginFight()
     {
       _masterHeld = false;
       Unroot();
+      _heraldsWalk = null;
       _fight = new IntroFight(this, _map);
       _fight.Start();
     }
 
-    public void StrikeTheMasterDead() => SendBatch(IntroMaster.EntityId,
-      new ComponentDelta { Dead = new DeadComponentSMSG { Removed = false } });
-
-    public void ClearTheField()
+    public void BringTheHerald()
     {
-      var rifts = Enumerable.Range(0, IntroHerald.PortalTiles.Length + 1).Select(i => IntroHerald.FirstRiftEntityId + (ulong)i);
-      foreach (var id in (_fight?.FoeIds ?? Enumerable.Empty<ulong>()).Concat(rifts).ToList())
-      {
-        Vanish(id);
-      }
-
-      LayTheBodyOnTheStones();
+      var from = _heraldsWalk.Position;
+      var before = _fight.BeforeTheMaster(from, IntroHerald.Reach);
+      var tiles = Math.Max(Math.Abs(from.X - before.X), Math.Abs(from.Y - before.Y));
+      Vanish(IntroHerald.SigilEntityId);
+      var speed = Math.Max(IntroFight.HeraldSpeed, (float)(tiles / IntroHerald.ApproachSeconds));
+      SendTheHeraldTo(before, from, speed, Story.OnHeraldBeforeTheMaster);
     }
 
-    /// <summary>The body lies on the circle's stones when the view returns: moved there behind the black if it fell off them.</summary>
-    private void LayTheBodyOnTheStones()
+    public void StabTheMaster()
     {
-      if (_master == null)
-      {
-        return;
-      }
-
-      var fell = _master.Position;
-      var fromCentre = IntroLayout.DistanceToCircleCentre(fell.X, fell.Y);
-      if (fromCentre <= BodyOnTheStonesRadius)
-      {
-        return;
-      }
-
-      var towardsCentre = BodyOnTheStonesRadius / fromCentre;
-      var tile = TileAt(((int)Math.Round(IntroLayout.CircleCentreX + (fell.X - IntroLayout.CircleCentreX) * towardsCentre),
-        (int)Math.Round(IntroLayout.CircleCentreY + (fell.Y - IntroLayout.CircleCentreY) * towardsCentre)));
-      _master.Place(tile);
-      SendBatch(IntroMaster.EntityId, new ComponentDelta { Position = new PositionComponent { Position = tile } });
+      _health = 0;
+      SendMasterHealth();
     }
+
+    public void LayTheMasterDown()
+    {
+      Vanish(IntroHerald.EntityId);
+      for (var i = 0; i <= IntroHerald.PortalTiles.Length; i++)
+      {
+        Vanish(IntroHerald.FirstRiftEntityId + (ulong)i);
+      }
+
+      Send(new Envelope { Weather = CalmWeather() });
+      _master.Place(TileAt(IntroHerald.MasterTile));
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = _master.Position } },
+        new ComponentDelta { Dead = new DeadComponentSMSG { Removed = false } });
+    }
+
+    public void RaiseTheMaster()
+    {
+      _health = IntroMaster.MaxHealth;
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Dead = new DeadComponentSMSG { Removed = true } },
+        new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.StolenMana, Max = IntroMaster.StolenMana } });
+      SendMasterHealth();
+      OpenRift(IntroHerald.FirstRiftEntityId, IntroHerald.RiftTile);
+      ShowTheHerald(TileAt(IntroHerald.Tile), IntroHerald.RushSpeed);
+    }
+
+    public void SendTheHerald() =>
+      SendTheHeraldTo(_master.Position, TileAt(IntroHerald.Tile), IntroHerald.RushSpeed, null);
+
+    public void HoldTheHerald() => _heraldsWalk?.Stop();
+
+    public void ThrowTheHerald()
+    {
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Mana = new ManaComponentSMSG { Current = 0, Max = IntroMaster.StolenMana } });
+      SendTheHeraldTo(TileAt(IntroHerald.RiftTile), _heraldsWalk?.Position ?? TileAt(IntroHerald.Tile),
+        IntroHerald.ThrownSpeed, () => Vanish(IntroHerald.EntityId));
+    }
+
+    private void SendTheHeraldTo(Vec3 target, Vec3 from, float speed, Action arrives)
+    {
+      _heraldsWalk = new LocalMover(_map, from, speed);
+      _heraldArrives = arrives;
+      SendBatch(IntroHerald.EntityId, new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = speed } });
+      _heraldsWalk.Head(target);
+    }
+
+    private void SendMasterHealth() => SendBatch(IntroMaster.EntityId,
+      new ComponentDelta { Health = new HealthComponentSMSG { Current = _health, Max = IntroMaster.MaxHealth } });
 
     LocalMover IIntroFightWorld.Master => _master;
 
@@ -689,26 +725,44 @@ namespace BestiaBehemothClient.Intro
 
     void IIntroFightWorld.Vanish(ulong entityId, VanishKind kind) => Vanish(entityId, kind);
 
-    void IIntroFightWorld.OnMasterFell() => Story.OnMasterFell();
+    void IIntroFightWorld.OnMasterBeaten()
+    {
+      _heraldsWalk = _fight.HeraldMover;
+      HoldTheHerald();
+      Story.OnMasterBeaten();
+    }
 
     public void SummonHerald()
     {
-      _heraldsEntrance = new LocalMover(_map, TileAt(IntroHerald.RiftTile), IntroHerald.EntranceSpeed);
-      SendBatch(IntroHerald.EntityId,
-        new ComponentDelta { Position = new PositionComponent { Position = _heraldsEntrance.Position } },
-        new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
-        new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroHerald.EntranceSpeed } },
-        new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroHerald.Level } },
-        new ComponentDelta { Health = new HealthComponentSMSG { Current = IntroHerald.Health, Max = IntroHerald.Health } });
-      _heraldsEntrance.Head(TileAt(IntroHerald.Tile));
+      ShowTheHerald(TileAt(IntroHerald.RiftTile), IntroHerald.EntranceSpeed);
+      SendTheHeraldTo(TileAt(IntroHerald.Tile), TileAt(IntroHerald.RiftTile), IntroHerald.EntranceSpeed, null);
     }
 
-    private void WalkTheHeraldOut()
+    private void ShowTheHerald(Vec3 at, float speed) => SendBatch(IntroHerald.EntityId,
+      new ComponentDelta { Position = new PositionComponent { Position = at } },
+      new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
+      new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = speed } },
+      new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroHerald.Level } },
+      new ComponentDelta { Health = new HealthComponentSMSG { Current = IntroHerald.Health, Max = IntroHerald.Health } });
+
+    private void WalkTheHerald()
     {
-      var changes = _fight == null ? _heraldsEntrance?.Tick((float)TickSeconds) : null;
-      if (changes is { Count: > 0 })
+      if (_heraldsWalk == null)
+      {
+        return;
+      }
+
+      var changes = _heraldsWalk.Tick((float)TickSeconds);
+      if (changes.Count > 0)
       {
         SendBatch(IntroHerald.EntityId, changes.ToArray());
+      }
+
+      if (!_heraldsWalk.IsWalking)
+      {
+        var arrives = _heraldArrives;
+        _heraldArrives = null;
+        arrives?.Invoke();
       }
     }
 
@@ -787,6 +841,9 @@ namespace BestiaBehemothClient.Intro
         Story.OnGateRefused(gate);
       }
     }
+
+    /// <inheritdoc cref="IntroStory.OnBladeAbsorbed"/>
+    public void BladeAbsorbed() => Story.OnBladeAbsorbed();
 
     /// <summary>
     /// Logs out at once: the real zone counts down first, but there is nothing in the intro to protect. The
