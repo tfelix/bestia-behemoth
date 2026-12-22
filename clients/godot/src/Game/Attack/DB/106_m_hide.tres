@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Script" path="res://Game/Attack/self_cast_use.gd" id="2_self"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/106_m_hide.png" id="3_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/vanish.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/shadow.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +19,5 @@ target_type = "FRIENDLY"
 tree = "WARRIOR"
 sub_tree = "ASSASSIN"
 attack_script = ExtResource("2_self")
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

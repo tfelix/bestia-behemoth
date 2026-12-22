@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_missile.gd" id="script"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/eruption.gdshader" id="eruption"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/stone.obj" id="model"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail.gdshader" id="trail"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail_follow.gdshader" id="trail_motion"]
+
+[sub_resource type="ShaderMaterial" id="Material_model"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("eruption")
+shader_parameter/primary_color = Color(0.8, 0.72, 0.6, 1)
+shader_parameter/secondary_color = Color(0.52, 0.46, 0.38, 1)
+shader_parameter/tertiary_color = Color(0.22, 0.18, 0.14, 1)
+shader_parameter/facet_contrast = 0.1
+shader_parameter/grain = 0.6
+shader_parameter/rim = 0.06
+shader_parameter/foot_shade = 0.35
+
+
+[sub_resource type="ShaderMaterial" id="Material_trail"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("trail")
+shader_parameter/primary_color = Color(0.8, 0.72, 0.6, 1)
+shader_parameter/secondary_color = Color(0.52, 0.46, 0.38, 1)
+shader_parameter/tertiary_color = Color(0.22, 0.18, 0.14, 1)
+shader_parameter/opacity = 0.22
+shader_parameter/emission = 1.0
+
+
+[sub_resource type="ShaderMaterial" id="Motion_trail"]
+shader = ExtResource("trail_motion")
+
+[sub_resource type="Curve" id="Curve_trail"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="TubeTrailMesh" id="Mesh_trail"]
+radius = 0.08
+radial_steps = 8
+cap_top = false
+cap_bottom = false
+sections = 12
+section_length = 0.1
+curve = SubResource("Curve_trail")
+
+[node name="Stone" type="Node3D" node_paths=PackedStringArray("model")]
+script = ExtResource("script")
+model = NodePath("Model")
+turns = Vector3(1.6, 0.4, 0)
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0)
+material_override = SubResource("Material_model")
+mesh = ExtResource("model")
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_trail")
+cast_shadow = 0
+amount = 1
+lifetime = 8.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
+trail_enabled = true
+trail_lifetime = 0.15
+process_material = SubResource("Motion_trail")
+draw_pass_1 = SubResource("Mesh_trail")

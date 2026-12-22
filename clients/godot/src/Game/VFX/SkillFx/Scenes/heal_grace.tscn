@@ -1,0 +1,259 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="1_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="2_area_whirl"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/sun_cross.svg" id="3_sun_cross"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_AreaMark"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/ring_band.gdshader" id="6_ring_band"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/four_point_star.gdshader" id="7_four_point_star"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="8_vfx_scene"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shaft"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_area_whirl")
+shader_parameter/noise_texture = ExtResource("1_area_noise")
+shader_parameter/emission = 1.25
+shader_parameter/streaks = Vector2(5, 0.08)
+shader_parameter/flare = 0.8
+shader_parameter/turn = 0.08
+shader_parameter/climb = 0.0
+shader_parameter/gaps = 0.2
+shader_parameter/softness = 0.7
+shader_parameter/opacity = 0.7
+shader_parameter/fades_from = 0.0
+shader_parameter/front = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shaft"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 32
+rings = 8
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sun"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("1_area_noise")
+shader_parameter/emission = 1.2
+shader_parameter/ring = 0.9
+shader_parameter/ring_reach = 0.3
+shader_parameter/fill = 0.0
+shader_parameter/picture = ExtResource("3_sun_cross")
+shader_parameter/picture_strength = 0.9
+shader_parameter/picture_turn = 0.25
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_ring_band")
+shader_parameter/emission = 1.7
+shader_parameter/noise_texture = ExtResource("1_area_noise")
+shader_parameter/trails_above = false
+shader_parameter/edge = 0.5
+shader_parameter/trail_opacity = 0.5
+shader_parameter/raggedness = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_halo"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sparkles"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_four_point_star")
+shader_parameter/emission = 1.6
+shader_parameter/star_shape = 0.75
+shader_parameter/star_smoothness = 0.4
+
+[sub_resource type="Curve" id="Curve_sparkles_swell"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_sparkles_swell"]
+width = 32
+curve = SubResource("Curve_sparkles_swell")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparkles"]
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.15
+scale_curve = SubResource("CurveTexture_sparkles_swell")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 0.55
+emission_ring_inner_radius = 0.15
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 6.0
+initial_velocity_min = 1.3
+initial_velocity_max = 2.4
+
+[sub_resource type="QuadMesh" id="QuadMesh_sparkles"]
+size = Vector2(0.28, 0.28)
+
+[sub_resource type="Animation" id="Animation_play"]
+length = 1.9
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sun")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1.3),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"stop"
+}]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shaft:material_override:shader_parameter/fade_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 1, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.0, 0.85, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shaft:material_override:shader_parameter/grow_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Shaft:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 1.6),
+"transitions": PackedFloat32Array(0.4, 1, 1),
+"update": 0,
+"values": [Vector3(0.12, 5, 0.12), Vector3(0.62, 5, 0.62), Vector3(0.5, 5, 0.5)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Halo:scale")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.05, 0.16, 0.05), Vector3(0.05, 0.16, 0.05), Vector3(0.36, 0.16, 0.36)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Halo:material_override:shader_parameter/fade_amount")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.5, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Light:light_energy")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 2.2, 0.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Sparkles:emitting")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_play"]
+_data = {
+&"play": SubResource("Animation_play")
+}
+
+[node name="HealGrace" type="Node3D" node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("8_vfx_scene")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Pivot/Light")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Shaft" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(0.62, 0, 0, 0, 5, 0, 0, 0, 0.62, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_shaft")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_shaft")
+
+[node name="Sun" parent="Pivot" instance=ExtResource("5_AreaMark")]
+width = 2.6
+look = SubResource("ShaderMaterial_sun")
+speed = 1.4
+
+[node name="Halo" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(0.36, 0, 0, 0, 0.16, 0, 0, 0, 0.36, 0, 2.1, 0)
+material_override = SubResource("ShaderMaterial_halo")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_halo")
+
+[node name="Sparkles" type="GPUParticles3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("ShaderMaterial_sparkles")
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.15
+fixed_fps = 60
+local_coords = true
+transform_align = 1
+process_material = SubResource("ParticleProcessMaterial_sparkles")
+draw_pass_1 = SubResource("QuadMesh_sparkles")
+
+[node name="Light" type="OmniLight3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_energy = 0.0
+omni_range = 4.0
+omni_attenuation = 1.4
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_play")

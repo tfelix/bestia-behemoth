@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/twister_fire.tscn" id="3_twister_fire"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/impact_a.tscn" id="4_impact_a"]
+
+[sub_resource type="Resource" id="Landing_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_twister_fire")
+at = 2
+height = 0
+size = 1.25
+seconds = 1.2
+renews = true
+
+[sub_resource type="Resource" id="Landing_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_impact_a")
+at = 2
+height = 0
+size = 1.3
+
+[sub_resource type="Resource" id="Landing_3"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_twister_fire")
+at = 2
+height = 0
+size = 1.25
+seconds = 1.2
+renews = true
+
+[sub_resource type="Resource" id="Landing_4"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_twister_fire")
+at = 2
+height = 0
+size = 0.8
+seconds = 0.8
+
+[sub_resource type="Resource" id="Landing_5"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_impact_a")
+at = 2
+height = 0
+size = 0.9
+
+[sub_resource type="Resource" id="Strike_6"]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_3"), SubResource("Landing_4"), SubResource("Landing_5")])
+
+[resource]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1"), SubResource("Landing_2")])
+strike = SubResource("Strike_6")

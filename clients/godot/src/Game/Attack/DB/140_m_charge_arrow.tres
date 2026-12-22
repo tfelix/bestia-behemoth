@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/140_m_charge_arrow.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/arrow.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/steel.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +19,5 @@ sub_tree = "HUNTER"
 prerequisite_ids = PackedInt32Array(137)
 prerequisite_levels = PackedInt32Array(3)
 cast_time = 1.5
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

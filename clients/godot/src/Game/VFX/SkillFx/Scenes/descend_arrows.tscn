@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Picture/arrow_down.svg" id="1_arrow_down"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/picture_particle.gdshader" id="2_picture_particle"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/descend.tscn" id="3_descend"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_motif"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_picture_particle")
+shader_parameter/picture = ExtResource("1_arrow_down")
+shader_parameter/emission = 1.1
+shader_parameter/darkness = 0.35
+
+[sub_resource type="Curve" id="Curve_swell"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 0.95), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_swell"]
+width = 32
+curve = SubResource("Curve_swell")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_motif"]
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.15
+scale_curve = SubResource("CurveTexture_swell")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.45
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -1, 0)
+spread = 0.0
+initial_velocity_min = 1.7
+initial_velocity_max = 2.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_motif"]
+size = Vector2(0.52, 0.52)
+
+[node name="DescendArrows" instance=ExtResource("3_descend")]
+
+[node name="Motif" parent="Pivot"]
+material_override = SubResource("ShaderMaterial_motif")
+amount = 6
+lifetime = 0.95
+process_material = SubResource("ParticleProcessMaterial_motif")
+draw_pass_1 = SubResource("QuadMesh_motif")
+transform_align = 1
+explosiveness = 0.3

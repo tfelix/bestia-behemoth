@@ -14,6 +14,8 @@ var BobberScn = preload("res://Game/Fishing/Bobber.tscn")
 const _SHOT_FROM_HEIGHT := 1.2
 const _SHOT_AT_HEIGHT := 0.8
 
+@export var skill_fx: SkillFxPlayer
+
 # TODO not sure if int is enough here. Sadly we can not seem to be able to use long for
 #   entity IDs. Maybe we need to convert into a string.
 var _entities: Dictionary[int, Entity] = {}
@@ -389,6 +391,10 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 	if _keep_detached(msg):
 		return
 
+	if msg is SkillFxSMSG:
+		skill_fx.play(msg, _entities.get(int(msg.EntityId)), _entities.get(int(msg.TargetEntityId)))
+		return
+
 	# Something that happened to an entity out of view, not news of one coming into it.
 	if msg is DamageEntitySMSG and not _entities.has(msg.EntityId):
 		return
@@ -464,7 +470,7 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		if msg.ProjectileItemId != 0:
 			_shoot_then_show(entity, msg)
 		else:
-			entity.show_damage(msg)
+			_land_then_show(entity, msg)
 	elif msg is InventoryComponentSMSG:
 		# no handling so far. The inventory of our entity is handled via a own handler
 		# directly in the inventory node. On an per entity level it is not handled.
@@ -645,5 +651,20 @@ func _shoot_then_show(target: Entity, msg: DamageEntitySMSG) -> void:
 	)
 	arrow.arrived.connect(func() -> void:
 		if is_instance_valid(target):
-			target.show_damage(msg)
+			_show_blow(target, msg)
 	)
+
+
+## Damage of a skill still in flight shows once it has arrived.
+func _land_then_show(target: Entity, msg: DamageEntitySMSG) -> void:
+	var seconds := skill_fx.seconds_until_landed(msg.SourceEntityId, msg.AttackId) if msg.AttackId != 0 else 0.0
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds).timeout
+	if is_instance_valid(target):
+		_show_blow(target, msg)
+
+
+func _show_blow(target: Entity, msg: DamageEntitySMSG) -> void:
+	target.show_damage(msg)
+	if msg.AttackId != 0 and msg.Type in [DamageType.NORMAL, DamageType.CRIT, DamageType.HEAL]:
+		skill_fx.show_hit(msg.AttackId, _entities.get(int(msg.SourceEntityId)), target, msg.Div)

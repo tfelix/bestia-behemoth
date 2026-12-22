@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/swirl.svg" id="2_swirl"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/wind.tres" id="5_wind"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="9_area_puff"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMist.tscn" id="10_areamist"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/twister_wind.tscn" id="twister"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.5
+shader_parameter/picture_turn = -2.0
+shader_parameter/ring = 0.8
+shader_parameter/fill = 0.2
+shader_parameter/ring_reach = 0.9
+shader_parameter/unrest = 0.9
+shader_parameter/picture = ExtResource("2_swirl")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dust"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("9_area_puff")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/opacity = 0.35
+shader_parameter/raggedness = 0.6
+
+[sub_resource type="Curve" id="Curve_dust_fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_dust_fade"]
+width = 32
+curve = SubResource("Curve_dust_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+resource_local_to_scene = true
+emission_shape_offset = Vector3(0, 0.4, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.2
+emission_ring_radius = 0.45
+emission_ring_inner_radius = 0.2
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 10.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.7
+orbit_velocity_min = 0.4
+orbit_velocity_max = 0.6
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.2
+alpha_curve = SubResource("CurveTexture_dust_fade")
+
+[node name="Hurricane" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 5.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_wind")
+
+
+[node name="Dust" parent="." instance=ExtResource("10_areamist")]
+width = 5.0
+amount = 16
+look = SubResource("ShaderMaterial_dust")
+motion = SubResource("ParticleProcessMaterial_dust")
+palette = ExtResource("5_wind")
+
+[node name="Twister" parent="." instance=ExtResource("twister")]
+size = 1.1

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/2035_frost_breath.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/breath.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/ice.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +19,5 @@ aoe_radius = 2.0
 cast_time = 2.0
 skill_range = 6
 element = "WATER"
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

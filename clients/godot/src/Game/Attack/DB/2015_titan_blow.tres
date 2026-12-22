@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/2015_titan_blow.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/crush.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/neutral.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -15,3 +17,5 @@ max_level = 10
 target_type = "ENEMY"
 cast_time = 0.0
 skill_range = 1
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

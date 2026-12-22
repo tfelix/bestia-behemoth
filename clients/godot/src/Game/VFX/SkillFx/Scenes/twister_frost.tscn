@@ -1,0 +1,357 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="script"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/twister.gdshader" id="twister"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/whirled.gdshader" id="whirled"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/particle_sprite.gdshader" id="sprite"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Textures/snowflake.svg" id="snowflake"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Textures/ember.svg" id="ember"]
+
+[sub_resource type="FastNoiseLite" id="Noise_ribbons"]
+seed = 3
+frequency = 0.022
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="Texture_ribbons"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("Noise_ribbons")
+
+[sub_resource type="Curve" id="Curve_funnel"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.05, 0.55), 0.0, 0.0, 0, 0, Vector2(0.14, 0.3), 0.0, 0.0, 0, 0, Vector2(0.32, 0.24), 0.0, 0.0, 0, 0, Vector2(0.55, 0.4), 0.0, 0.0, 0, 0, Vector2(0.8, 0.72), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 7
+
+[sub_resource type="CurveTexture" id="Profile_funnel"]
+width = 64
+curve = SubResource("Curve_funnel")
+
+[sub_resource type="CylinderMesh" id="Mesh_shell"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 40
+rings = 24
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="Material_shell_0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("twister")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.45, 0.78, 1, 1)
+shader_parameter/tertiary_color = Color(0.1, 0.3, 0.7, 1)
+shader_parameter/emission = 1.05
+shader_parameter/height = 5.2
+shader_parameter/radius = 2.7
+shader_parameter/profile = SubResource("Profile_funnel")
+shader_parameter/noise_texture = SubResource("Texture_ribbons")
+shader_parameter/turn = 0.9
+shader_parameter/gaps = 0.47
+shader_parameter/front = 0.55
+shader_parameter/amount = 0.0
+
+
+[sub_resource type="ShaderMaterial" id="Material_shell_1"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("twister")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.45, 0.78, 1, 1)
+shader_parameter/tertiary_color = Color(0.1, 0.3, 0.7, 1)
+shader_parameter/emission = 1.05
+shader_parameter/height = 5.2
+shader_parameter/radius = 2.16
+shader_parameter/profile = SubResource("Profile_funnel")
+shader_parameter/noise_texture = SubResource("Texture_ribbons")
+shader_parameter/turn = 1.5
+shader_parameter/gaps = 0.44
+shader_parameter/ribbons = Vector2(1, 4)
+shader_parameter/climb = 2
+shader_parameter/front = 0.75
+shader_parameter/amount = 0.0
+
+
+[sub_resource type="ShaderMaterial" id="Material_shell_2"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("twister")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.45, 0.78, 1, 1)
+shader_parameter/tertiary_color = Color(0.1, 0.3, 0.7, 1)
+shader_parameter/emission = 1.05
+shader_parameter/height = 5.2
+shader_parameter/radius = 1.35
+shader_parameter/profile = SubResource("Profile_funnel")
+shader_parameter/noise_texture = SubResource("Texture_ribbons")
+shader_parameter/turn = 2.2
+shader_parameter/gaps = 0.4
+shader_parameter/ribbons = Vector2(1, 2)
+shader_parameter/climb = -1
+shader_parameter/opacity = 0.95
+shader_parameter/amount = 0.0
+
+
+[sub_resource type="ShaderMaterial" id="Material_Flakes"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("sprite")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.45, 0.78, 1, 1)
+shader_parameter/tertiary_color = Color(0.1, 0.3, 0.7, 1)
+shader_parameter/emission = 1.3
+shader_parameter/picture = ExtResource("snowflake")
+
+
+[sub_resource type="ShaderMaterial" id="Motion_Flakes"]
+shader = ExtResource("whirled")
+shader_parameter/height = 5.2
+shader_parameter/radius = 2.7
+shader_parameter/profile = SubResource("Profile_funnel")
+shader_parameter/least_beside = 1.0
+shader_parameter/most_beside = 1.9
+shader_parameter/turn = 0.6
+shader_parameter/climb = 0.35
+
+
+[sub_resource type="QuadMesh" id="Mesh_Flakes"]
+size = Vector2(0.26, 0.26)
+
+[sub_resource type="ShaderMaterial" id="Material_Shards"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("sprite")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.45, 0.78, 1, 1)
+shader_parameter/tertiary_color = Color(0.1, 0.3, 0.7, 1)
+shader_parameter/emission = 1.3
+shader_parameter/picture = ExtResource("ember")
+
+
+[sub_resource type="ShaderMaterial" id="Motion_Shards"]
+shader = ExtResource("whirled")
+shader_parameter/height = 5.2
+shader_parameter/radius = 2.7
+shader_parameter/profile = SubResource("Profile_funnel")
+shader_parameter/least_beside = 0.8
+shader_parameter/most_beside = 1.6
+shader_parameter/turn = 1.1
+shader_parameter/climb = 0.5
+
+
+[sub_resource type="QuadMesh" id="Mesh_Shards"]
+size = Vector2(0.05, 0.4)
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shell1:material_override:shader_parameter/amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shell2:material_override:shader_parameter/amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shell3:material_override:shader_parameter/amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Flakes:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Shards:emitting")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Light:light_energy")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.6]
+}
+
+[sub_resource type="Animation" id="Animation_close"]
+resource_name = "close"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shell1:material_override:shader_parameter/amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shell2:material_override:shader_parameter/amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shell3:material_override:shader_parameter/amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Flakes:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Shards:emitting")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Light:light_energy")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.6, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"open": SubResource("Animation_open"),
+&"close": SubResource("Animation_close")
+}
+
+[node name="TwisterFrost" type="Node3D" node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("script")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Light")
+
+[node name="Shell1" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_shell_0")
+cast_shadow = 0
+extra_cull_margin = 5.2
+mesh = SubResource("Mesh_shell")
+
+[node name="Shell2" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_shell_1")
+cast_shadow = 0
+extra_cull_margin = 5.2
+mesh = SubResource("Mesh_shell")
+
+[node name="Shell3" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_shell_2")
+cast_shadow = 0
+extra_cull_margin = 5.2
+mesh = SubResource("Mesh_shell")
+
+[node name="Flakes" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_Flakes")
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 1.4
+visibility_aabb = AABB(-6, -1, -6, 12, 9, 12)
+local_coords = true
+process_material = SubResource("Motion_Flakes")
+draw_pass_1 = SubResource("Mesh_Flakes")
+
+[node name="Shards" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_Shards")
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.9
+visibility_aabb = AABB(-6, -1, -6, 12, 9, 12)
+local_coords = true
+process_material = SubResource("Motion_Shards")
+draw_pass_1 = SubResource("Mesh_Shards")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(0.5, 0.8, 1, 1)
+light_energy = 0.0
+omni_range = 7.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Library")

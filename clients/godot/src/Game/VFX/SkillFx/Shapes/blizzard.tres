@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/twister_frost.tscn" id="3_twister_frost"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/ice_shards.tscn" id="4_ice_shards"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/crystal.tres" id="5_crystal"]
+
+[sub_resource type="Resource" id="Landing_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_twister_frost")
+at = 2
+height = 0
+size = 1.2
+seconds = 1.6
+renews = true
+
+[sub_resource type="Resource" id="Landing_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_twister_frost")
+at = 2
+height = 0
+size = 1.2
+seconds = 1.6
+renews = true
+
+[sub_resource type="Resource" id="Landing_3"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_ice_shards")
+palette = ExtResource("5_crystal")
+at = 2
+height = 0
+size = 1.8
+
+[sub_resource type="Resource" id="Strike_4"]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_2"), SubResource("Landing_3")])
+
+[resource]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1")])
+strike = SubResource("Strike_4")

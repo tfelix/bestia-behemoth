@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VfxPalette" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_palette.gd" id="1_palette"]
+
+[resource]
+script = ExtResource("1_palette")
+primary = Color(1, 0.98, 0.84, 1)
+secondary = Color(1, 0.82, 0.36, 1)
+tertiary = Color(0.72, 0.45, 0.1, 1)
+glow = 0.9
+light = Color(0.55, 0.42, 0.22, 1)

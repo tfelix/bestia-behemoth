@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/159_m_replanting.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/sprout.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/heal.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -18,3 +20,5 @@ prerequisite_ids = PackedInt32Array(28)
 prerequisite_levels = PackedInt32Array(2)
 cast_time = 3.0
 skill_range = 2
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

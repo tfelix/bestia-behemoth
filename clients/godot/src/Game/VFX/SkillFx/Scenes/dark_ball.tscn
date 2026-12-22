@@ -1,0 +1,370 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="1_1mqrm"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/void_particles.gdshader" id="2_3y13p"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/void_aura.gdshader" id="3_aw2y3"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/void_ball.gdshader" id="4_kkccd"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/void_core.gdshader" id="5_ander"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_lpy0q"]
+seed = 3
+frequency = 0.02
+fractal_type = 2
+fractal_octaves = 2
+fractal_lacunarity = 1.5
+fractal_weighted_strength = 1.0
+domain_warp_amplitude = 15.0
+domain_warp_frequency = 0.1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_d6qk7"]
+width = 256
+height = 256
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_lpy0q")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ql8ny"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_3y13p")
+shader_parameter/primary_color = Color(1, 0.37254903, 0, 1)
+shader_parameter/secondary_color = Color(1, 0, 0, 1)
+shader_parameter/emission = 4.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_d6qk7")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 0.2)
+shader_parameter/noise_shape = 1.0
+shader_parameter/wave_strength = 0.5
+shader_parameter/wave_frequency = 5.0
+shader_parameter/edge_position = 0.05000000074506
+shader_parameter/edge_hardness = 0.0
+shader_parameter/speed_scale = 1.0
+
+[sub_resource type="Curve" id="Curve_jkf85"]
+_data = [Vector2(0, 0), 0.0, 3.261884, 0, 0, Vector2(0.7702703, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.048852, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ql8ny"]
+curve = SubResource("Curve_jkf85")
+
+[sub_resource type="Gradient" id="Gradient_jkf85"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ql8ny"]
+gradient = SubResource("Gradient_jkf85")
+
+[sub_resource type="Curve" id="Curve_l6mpe"]
+_data = [Vector2(0, 0), 0.0, 2.525177, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_mv8cw"]
+curve = SubResource("Curve_l6mpe")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_h1ypw"]
+emission_shape = 2
+emission_sphere_radius = 1.0
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -5.000002
+radial_accel_max = -4.0000024
+scale_curve = SubResource("CurveTexture_mv8cw")
+color_initial_ramp = SubResource("GradientTexture1D_ql8ny")
+alpha_curve = SubResource("CurveTexture_ql8ny")
+
+[sub_resource type="QuadMesh" id="QuadMesh_jkf85"]
+size = Vector2(0.6, 1.4)
+subdivide_width = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6qk7"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aw2y3")
+shader_parameter/effect_decay = 0.0
+shader_parameter/primary_color = Color(1, 0.37254903, 0, 1)
+shader_parameter/secondary_color = Color(1, 0, 0, 1)
+shader_parameter/emission = 4.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_d6qk7")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 0.2)
+shader_parameter/noise_shape = 1.0
+shader_parameter/wave_strength = 0.5
+shader_parameter/wave_frequency = 5.0
+shader_parameter/edge_position = 0.05000000074506
+shader_parameter/edge_hardness = 0.0
+shader_parameter/speed_scale = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_c2owe"]
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c2owe"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_kkccd")
+shader_parameter/effect_decay = 0.0
+shader_parameter/primary_color = Color(1, 0.37254903, 0, 1)
+shader_parameter/secondary_color = Color(1, 0, 0, 1)
+shader_parameter/emission = 4.0
+shader_parameter/displacement_frequency = 3.0
+shader_parameter/displacement_amount = 0.5
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_d6qk7")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 0.2)
+shader_parameter/speed_scale = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_ql8ny"]
+radius = 0.55
+height = 1.1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l6mpe"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("5_ander")
+shader_parameter/effect_decay = 0.0
+shader_parameter/displacement_frequency = 2.0
+shader_parameter/displacement_amount = 0.5
+shader_parameter/speed_scale = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_d6qk7"]
+radius = 0.4
+height = 0.8
+
+[sub_resource type="Animation" id="Animation_rnn8e"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Particles:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Aura:material_override:shader_parameter/effect_decay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Ball:material_override:shader_parameter/effect_decay")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Core:material_override:shader_parameter/effect_decay")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [4.0]
+}
+
+[sub_resource type="Animation" id="Animation_5jopv"]
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Particles:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.099999994),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Aura:material_override:shader_parameter/effect_decay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.70000005),
+"transitions": PackedFloat32Array(6, 0.2),
+"update": 0,
+"values": [0.0, 0.999999977648]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Ball:material_override:shader_parameter/effect_decay")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.70000005),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 0.999999977648]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Core:material_override:shader_parameter/effect_decay")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.70000005),
+"transitions": PackedFloat32Array(2, 1),
+"update": 0,
+"values": [0.0, 0.999999977648]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [4.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_nijcj"]
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Particles:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Aura:material_override:shader_parameter/effect_decay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(0.2, 1),
+"update": 0,
+"values": [0.999999977648, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Ball:material_override:shader_parameter/effect_decay")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.999999977648, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Core:material_override:shader_parameter/effect_decay")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.999999977648, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 4.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_atga3"]
+_data = {
+&"RESET": SubResource("Animation_rnn8e"),
+&"close": SubResource("Animation_5jopv"),
+&"open": SubResource("Animation_nijcj")
+}
+
+[node name="DarkBall" type="Node3D" unique_id=1363288950 node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("1_1mqrm")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Pivot/Light")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=420594136]
+
+[node name="Particles" type="GPUParticles3D" parent="Pivot" unique_id=1614425085]
+material_override = SubResource("ShaderMaterial_ql8ny")
+cast_shadow = 0
+amount = 32
+lifetime = 0.6
+local_coords = true
+transform_align = 3
+process_material = SubResource("ParticleProcessMaterial_h1ypw")
+draw_pass_1 = SubResource("QuadMesh_jkf85")
+
+[node name="Aura" type="MeshInstance3D" parent="Pivot" unique_id=1678611274]
+sorting_offset = -0.1
+material_override = SubResource("ShaderMaterial_d6qk7")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_c2owe")
+
+[node name="Ball" type="MeshInstance3D" parent="Pivot" unique_id=1354257588]
+material_override = SubResource("ShaderMaterial_c2owe")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ql8ny")
+
+[node name="Core" type="MeshInstance3D" parent="Pivot" unique_id=171033352]
+sorting_offset = 0.1
+material_override = SubResource("ShaderMaterial_l6mpe")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_d6qk7")
+
+[node name="Light" type="OmniLight3D" parent="Pivot" unique_id=1547731552]
+light_color = Color(1, 0.37254903, 0, 1)
+light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+metadata/_custom_type_script = "uid://bwmucxp58uvvt"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1303581098]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_atga3")

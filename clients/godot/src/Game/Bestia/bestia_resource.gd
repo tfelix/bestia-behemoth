@@ -110,6 +110,11 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 ## tools/client/install_bestia_paintings.py.
 @export var portrait: Texture2D
 
+@export_group("Skill effects")
+## Multiplies every skill effect on this species and every one it casts. They follow the size of its body already; this
+## is for a body whose bounds mislead, such as one with long horns or wide wings.
+@export_range(0.2, 5.0, 0.05) var fx_scale: float = 1.0
+
 @export_group("Placeholder")
 ## How [constant MISSING_VISUAL] draws this species, so species without art still tell apart. The defaults
 ## are the orange sphere every species had before.

@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_missile.gd" id="script"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/eruption.gdshader" id="eruption"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/bottle.obj" id="model"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail.gdshader" id="trail"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/trail_follow.gdshader" id="trail_motion"]
+
+[sub_resource type="StandardMaterial3D" id="Surface_0"]
+transparency = 1
+albedo_color = Color(0.8, 1, 0.92, 0.32)
+roughness = 0.08
+metallic_specular = 0.9
+rim_enabled = true
+rim = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Surface_1"]
+albedo_color = Color(0.24, 0.85, 0.3, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.2, 0.9, 0.3, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Surface_2"]
+albedo_color = Color(0.52, 0.34, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Surface_3"]
+albedo_color = Color(0.95, 0.9, 0.76, 1)
+roughness = 1.0
+
+[sub_resource type="ShaderMaterial" id="Material_trail"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("trail")
+shader_parameter/primary_color = Color(0.86, 1, 0.66, 1)
+shader_parameter/secondary_color = Color(0.3, 0.9, 0.38, 1)
+shader_parameter/tertiary_color = Color(0.04, 0.4, 0.18, 1)
+shader_parameter/opacity = 0.75
+shader_parameter/emission = 1.1
+
+
+[sub_resource type="ShaderMaterial" id="Motion_trail"]
+shader = ExtResource("trail_motion")
+
+[sub_resource type="Curve" id="Curve_trail"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="TubeTrailMesh" id="Mesh_trail"]
+radius = 0.15
+radial_steps = 8
+cap_top = false
+cap_bottom = false
+sections = 12
+section_length = 0.1
+curve = SubResource("Curve_trail")
+
+[node name="Bottle" type="Node3D" node_paths=PackedStringArray("model", "light")]
+script = ExtResource("script")
+model = NodePath("Model")
+turns = Vector3(1.8, 0, 0.35)
+light = NodePath("Light")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
+mesh = ExtResource("model")
+surface_material_override/0 = SubResource("Surface_0")
+surface_material_override/1 = SubResource("Surface_1")
+surface_material_override/2 = SubResource("Surface_2")
+surface_material_override/3 = SubResource("Surface_3")
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_trail")
+cast_shadow = 0
+amount = 1
+lifetime = 8.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
+trail_enabled = true
+trail_lifetime = 0.35
+process_material = SubResource("Motion_trail")
+draw_pass_1 = SubResource("Mesh_trail")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.3, 0.9, 0.4, 1)
+light_energy = 0.7
+omni_range = 2.5

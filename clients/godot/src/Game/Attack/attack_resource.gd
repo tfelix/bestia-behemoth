@@ -56,6 +56,11 @@ const MISSING_ICON: Texture2D = preload("res://Game/UI/Inventory/InventoryItem/i
 ## activated. Synced by SkillDbSyncTask.
 @export var is_passive: bool = false
 
+## What the skill looks like as it takes effect. Hand-authored; none for a skill that shows nothing.
+@export var fx: SkillFx
+## The colours of [member fx], which several skills share.
+@export var fx_palette: VfxPalette
+
 ## Cache for instantiated AttackUse objects. Key: GDScript path, Value: AttackUse instance
 static var _script_instance_cache: Dictionary = {}
 

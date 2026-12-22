@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/sun_cross.svg" id="2_sun_cross"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/heal.tres" id="5_heal"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaCrosses.tscn" id="7_areacrosses"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/holy.tres" id="8_holy"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaSparks.tscn" id="9_areasparks"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.35
+shader_parameter/ring = 0.7
+shader_parameter/fill = 0.13
+shader_parameter/ring_reach = 0.9
+shader_parameter/unrest = 0.06
+shader_parameter/pulse_speed = 1.2
+shader_parameter/picture = ExtResource("2_sun_cross")
+
+[node name="BestiaSanctuary" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 7.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_heal")
+
+[node name="Crosses" parent="." instance=ExtResource("7_areacrosses")]
+width = 7.0
+amount = 36
+palette = ExtResource("5_heal")
+
+[node name="Sparks" parent="." instance=ExtResource("9_areasparks")]
+width = 7.0
+amount = 30
+palette = ExtResource("8_holy")

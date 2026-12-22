@@ -1,26 +1,63 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/holy_ground.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/cracks.svg" id="2_cracks"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/earth.tres" id="5_earth"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaRubble.tscn" id="7_arearubble"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="8_area_puff"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_palette.gd" id="9_vfx_palette"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMist.tscn" id="10_areamist"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(5, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
 resource_local_to_scene = true
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-albedo_color = Color(0.5, 0.35, 0.18, 0.6)
-emission_enabled = true
-emission = Color(0.45, 0.3, 0.12, 1)
-emission_energy_multiplier = 0.8
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.85
+shader_parameter/picture_darkness = 1.0
+shader_parameter/ring = 0.6
+shader_parameter/fill = 0.3
+shader_parameter/ring_reach = 0.9
+shader_parameter/unrest = 0.3
+shader_parameter/pulse_speed = 11.0
+shader_parameter/pulse_depth = 0.12
+shader_parameter/picture = ExtResource("2_cracks")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dust"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("8_area_puff")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/opacity = 0.5
+shader_parameter/darkness = 0.35
+shader_parameter/emission = 0.9
+shader_parameter/raggedness = 0.5
+
+[sub_resource type="Resource" id="Resource_dust"]
+script = ExtResource("9_vfx_palette")
+primary = Color(0.84, 0.76, 0.56, 1)
+secondary = Color(0.66, 0.57, 0.38, 1)
+tertiary = Color(0.36, 0.3, 0.19, 1)
+glow = 1.0
 
 [node name="Earthquake" type="Node3D"]
-script = ExtResource("1_script")
-pulse_speed = 12.0
-pulse_depth = 0.35
+script = ExtResource("1_lingering_area")
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-mesh = SubResource("PlaneMesh_ground")
-material_override = SubResource("StandardMaterial3D_glow")
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 5.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_earth")
+
+[node name="Rubble" parent="." instance=ExtResource("7_arearubble")]
+width = 5.0
+amount = 24
+
+[node name="Dust" parent="." instance=ExtResource("10_areamist")]
+width = 5.0
+amount = 14
+look = SubResource("ShaderMaterial_dust")
+palette = SubResource("Resource_dust")
+size = 1.15

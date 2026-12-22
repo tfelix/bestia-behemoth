@@ -87,3 +87,53 @@ Title: Godot Portal VFX (basis of Game/VFX/RiftPortal/rift_hole.gdshader and rif
 Author: Binbun
 Source: https://binbun3d.itch.io/godot-portal-vfx
 License: CC0 1.0
+
+Title: Battle FX (basis of charge, claw, slash, swing and ward in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/battle-fx
+License: CC0 1.0
+
+Title: Godot Beam VFX (basis of beam in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/beam-vfx
+License: CC0 1.0
+
+Title: Dark Magic FX (basis of dark_area, dark_ball and dark_bolt in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/dark-magic-fx
+License: CC0 1.0
+
+Title: Electric FX (basis of ball_lightning and zap in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/electric-fx
+License: CC0 1.0
+
+Title: Elemental Magic FX (basis of comet, element_area and flare in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/elemental-magic-fx
+License: CC0 1.0
+
+Title: Stylized Explosion FX (basis of ground_explosion in Game/VFX/SkillFx/Scenes and its shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/explosion-fx
+License: CC0 1.0
+
+Title: Stylized Flame FX (basis of fire_particle in Game/VFX/SkillFx/Shader)
+Author: Binbun
+Source: https://binbun3d.itch.io/flame-fx
+License: CC0 1.0
+
+Title: Stylized Hit FX (basis of big_impact_*, hit_* and impact_* in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/hit-fx
+License: CC0 1.0
+
+Title: Magic Projectiles VFX (basis of javelin, orb and wave in Game/VFX/SkillFx/Scenes and their shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/magic-projectiles-vfx
+License: CC0 1.0
+
+Title: Stylized Status FX (basis of aura and heal in Game/VFX/SkillFx/Scenes and their shaders, and of bubble_particle and ice_particle in Game/VFX/SkillFx/Shader)
+Author: Binbun
+Source: https://binbun3d.itch.io/status-fx
+License: CC0 1.0

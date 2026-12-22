@@ -507,6 +507,9 @@ so neither is edited by hand.
    `syncSkillDb` will create the file as a stub for you if you'd rather start from that.
    For `icon`, drop `<id>_<identifier>.png` in the same folder and assign it in the inspector
    (see Icons above) — leaving it unset is fine, the skill just shows the placeholder.
+   `fx` and `fx_palette` are what the cast looks like: pick a shape from `Game/VFX/SkillFx/Shapes/` and the element's
+   palette from `Palettes/`, and look at it in `Dev/SkillFxHarness`. The docs page `client/world/skill-effects` has
+   the rest. Unset, the cast shows nothing.
 4. Restart zone-server once to confirm boot doesn't throw (duplicate id, unresolved
    `master_skill_tree.yml` identifier, or an `aoeRadius` that disagrees with `targetType`), and
    to see whether the new skill shows up in `SkillScriptBootValidator`'s "no skill script found"

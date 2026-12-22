@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Script" path="res://Game/Attack/self_cast_use.gd" id="2_self"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/118_m_shield_wall.png" id="3_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/ward.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/steel.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -19,3 +21,5 @@ sub_tree = "KNIGHT"
 prerequisite_ids = PackedInt32Array(116)
 prerequisite_levels = PackedInt32Array(2)
 attack_script = ExtResource("2_self")
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

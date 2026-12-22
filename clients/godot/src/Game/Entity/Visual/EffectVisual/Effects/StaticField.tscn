@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/lightning.tres" id="4_lightning"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaArcs.tscn" id="6_areaarcs"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_palette.gd" id="7_vfx_palette"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/ball_lightning.tscn" id="8_ball_lightning"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.9
+shader_parameter/fill = 0.2
+shader_parameter/ring_reach = 0.7
+shader_parameter/unrest = 0.9
+shader_parameter/raggedness = 0.8
+shader_parameter/pulse_speed = 9.0
+
+[sub_resource type="Resource" id="Resource_dim_lightning"]
+script = ExtResource("7_vfx_palette")
+primary = Color(0.78, 0.86, 1, 1)
+secondary = Color(0.36, 0.55, 1, 1)
+tertiary = Color(0.18, 0.16, 0.7, 1)
+glow = 0.55
+
+[node name="StaticField" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 3.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_lightning")
+
+[node name="Arcs" parent="." instance=ExtResource("6_areaarcs")]
+width = 3.0
+amount = 12
+palette = ExtResource("4_lightning")
+
+[node name="Ball" parent="." instance=ExtResource("8_ball_lightning")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+palette = SubResource("Resource_dim_lightning")
+size = 0.55
+
+[node name="Light" parent="Ball/Pivot" index="4"]
+visible = false
+
+[editable path="Ball"]

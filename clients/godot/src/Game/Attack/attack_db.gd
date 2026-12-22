@@ -46,3 +46,11 @@ func _load_attacks() -> void:
 
 func get_attack(skill_id: int) -> AttackResource:
 	return _attacks.get(skill_id, null)
+
+
+## Every skill, by id.
+func all() -> Array[AttackResource]:
+	var attacks: Array[AttackResource] = []
+	attacks.assign(_attacks.values())
+	attacks.sort_custom(func(a: AttackResource, b: AttackResource) -> bool: return a.skill_id < b.skill_id)
+	return attacks

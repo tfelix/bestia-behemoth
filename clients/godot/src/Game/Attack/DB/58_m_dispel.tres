@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/58_m_dispel.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/break.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/arcane.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -20,3 +22,5 @@ sub_tree = "SAGE"
 prerequisite_ids = PackedInt32Array(55)
 prerequisite_levels = PackedInt32Array(2)
 skill_range = 9
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

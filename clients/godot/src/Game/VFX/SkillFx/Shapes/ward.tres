@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/ward.tscn" id="3_ward"]
+
+[sub_resource type="Resource" id="Landing_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_ward")
+size = 0.4
+sized = 1
+follows = true
+seconds = 0.9
+speed = 1.6
+
+[resource]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1")])

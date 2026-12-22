@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/wind.tres" id="4_wind"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="6_area_whirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaWhirl.tscn" id="7_areawhirl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.8
+shader_parameter/fill = 0.15
+shader_parameter/ring_reach = 0.5
+shader_parameter/unrest = 0.08
+shader_parameter/pulse_speed = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dome"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_area_whirl")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/streaks = Vector2(2, 1.4)
+shader_parameter/flare = 0.45
+shader_parameter/turn = 0.22
+shader_parameter/climb = 0.25
+shader_parameter/gaps = 0.36
+shader_parameter/softness = 0.45
+shader_parameter/opacity = 0.6
+shader_parameter/front = 0.45
+shader_parameter/fades_from = 0.75
+
+[node name="WindWard" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 3.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_wind")
+
+[node name="Dome" parent="." instance=ExtResource("7_areawhirl")]
+width = 3.0
+height = 2.4
+look = SubResource("ShaderMaterial_dome")
+palette = ExtResource("4_wind")

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/2133_dispel.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/break.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/arcane.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +19,5 @@ cast_time = 1.0
 targets_enchanted_items = true
 skill_range = 6
 element = "HOLY"
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

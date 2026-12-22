@@ -1,40 +1,33 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/holy_ground.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/lightning.tres" id="4_lightning"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaArcs.tscn" id="6_areaarcs"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(5, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
 resource_local_to_scene = true
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-albedo_color = Color(0.8, 0.8, 1, 0.5)
-emission_enabled = true
-emission = Color(0.75, 0.75, 1, 1)
-emission_energy_multiplier = 1.2
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_cloud"]
-size = Vector2(5, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloud"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.2, 0.2, 0.28, 0.6)
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.6
+shader_parameter/fill = 0.12
+shader_parameter/ring_reach = 0.8
+shader_parameter/unrest = 0.5
+shader_parameter/raggedness = 0.7
+shader_parameter/pulse_speed = 9.0
 
 [node name="ThunderStorm" type="Node3D"]
-script = ExtResource("1_script")
-pulse_speed = 8.0
-pulse_depth = 0.4
+script = ExtResource("1_lingering_area")
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-mesh = SubResource("PlaneMesh_ground")
-material_override = SubResource("StandardMaterial3D_glow")
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 5.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_lightning")
 
-[node name="Cloud" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
-mesh = SubResource("PlaneMesh_cloud")
-material_override = SubResource("StandardMaterial3D_cloud")
+[node name="Arcs" parent="." instance=ExtResource("6_areaarcs")]
+width = 5.0
+amount = 5
+palette = ExtResource("4_lightning")
