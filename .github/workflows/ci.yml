@@ -1,10 +1,9 @@
 # Tests for every part of the repo, one runner per part. The worldgen suite has its own workflow (worldgen.yml).
+# A merge to main does not start it. To test main, for example before a release, run it from the Actions tab.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
