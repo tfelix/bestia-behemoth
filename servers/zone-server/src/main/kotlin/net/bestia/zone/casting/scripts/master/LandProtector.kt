@@ -5,8 +5,11 @@ import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.battle.ecs.effects.AreaMechanics
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.casting.SkillStrategy
 import net.bestia.zone.casting.scripts.bestia.BestiaPatchVisual
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
@@ -15,6 +18,10 @@ import org.springframework.stereotype.Component
  */
 @Component
 class LandProtector : SkillStrategy {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = radiusOf(level).toInt()))
+  }
 
   override fun isCastPossible(ctx: SkillContext): Boolean = ctx.targetPosition != null
 
@@ -29,7 +36,7 @@ class LandProtector : SkillStrategy {
         casterId = ctx.casterId,
         skillId = ctx.skillId,
         skillLevel = level,
-        radiusTiles = BASE_RADIUS + (level - 1),
+        radiusTiles = radiusOf(level),
         damagePerTick = 0,
         tickIntervalSeconds = TICK_SECONDS,
         durationSeconds = BASE_SECONDS + SECONDS_PER_LEVEL * (level - 1),
@@ -46,5 +53,9 @@ class LandProtector : SkillStrategy {
     const val BASE_SECONDS = 15f
     const val SECONDS_PER_LEVEL = 10f
     const val TICK_SECONDS = 1f
+
+    fun radiusOf(level: Int): Long {
+      return BASE_RADIUS + level.coerceIn(1, MAX_LEVEL) - 1
+    }
   }
 }

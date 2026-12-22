@@ -21,6 +21,7 @@ var TownsfolkModelScn = preload("res://Game/Entity/Visual/TownsfolkVisual/Townsf
 var StructureVisualScn = preload("res://Game/Entity/Visual/StructureVisual/StructureVisual.tscn")
 const PropVisualBuilderScript = preload("res://Game/World/PropVisualBuilder.cs")
 var Camera = preload("res://Game/SpringArmCamera/SpringArmCamera.tscn")
+const _AREA_MARKER_SCENE := preload("res://Game/VFX/AreaMarker/AreaMarker.tscn")
 
 var entity_id: int = 0
 
@@ -113,6 +114,8 @@ var _casting: bool = false
 var _cast_ends_msec: int = 0
 var _cast_deadline_msec: int = 0    # when a cast shown before the server confirmed it is given up, 0 for none
 var _strike_shown_until_msec: int = 0
+## Marks the ground the cast is about to hit, null while none is.
+var _cast_marker: AreaMarker = null
 
 var _camera: Node3D = null
 ## Whether the player drives this entity; its body then lets clicks through to the ground behind it.
@@ -1601,6 +1604,7 @@ func update_casting(msg: CastingComponentSMSG) -> void:
 	_cast_ends_msec = Time.get_ticks_msec() + int(msg.RemainingSeconds * 1000.0)
 	if _driven:
 		SkillCasts.answered(msg.SkillId, msg.TotalSeconds)
+	_mark_cast_area(msg.Area, msg.TargetPosition)
 	var visual = _get_visual_for_method("update_casting")
 	if visual != null:
 		visual.update_casting(msg)
@@ -1611,6 +1615,7 @@ func update_casting(msg: CastingComponentSMSG) -> void:
 func end_casting(msg: CastingComponentSMSG) -> void:
 	_casting = false
 	_cast_deadline_msec = 0
+	_drop_cast_marker()
 	var visual := get_visual()
 	if visual == null:
 		return
@@ -1624,9 +1629,41 @@ func end_casting(msg: CastingComponentSMSG) -> void:
 		visual.interrupt_casting()
 
 
+## Marks the ground [param area] covers, null for a cast that hits none. [param aimed_at] is a tile, unused for an area
+## around the caster, which goes where the caster is pushed.
+func _mark_cast_area(area: SkillArea, aimed_at: Vector3) -> void:
+	if area == null:
+		_drop_cast_marker()
+		return
+
+	if _cast_marker == null:
+		_cast_marker = _AREA_MARKER_SCENE.instantiate()
+		add_child(_cast_marker)
+		# Our own takes over from the marker it was aimed with, on the same tiles.
+		if not _driven:
+			_cast_marker.appear()
+
+	var palette := GamePalette.current()
+	var entities := EntityManager.get_instance()
+	var is_own := entities != null and entities.is_owned_entity_id(entity_id)
+	_cast_marker.color = palette.harmful_cast if area.HarmsPlayers and not is_own else palette.harmless_cast
+	_cast_marker.mark_area(area)
+	_cast_marker.top_level = not area.AroundCaster
+	if area.AroundCaster:
+		_cast_marker.position = Vector3.ZERO
+	else:
+		_cast_marker.global_position = TileSpace.tile_centre(aimed_at)
+
+
+func _drop_cast_marker() -> void:
+	if _cast_marker != null:
+		_cast_marker.fade_out()
+		_cast_marker = null
+
+
 ## Shows a cast of our own at the key press. The server's word on it follows a round trip later; without one the bar
 ## comes down again, see [method _update_unanswered_cast].
-func predict_cast(seconds: float) -> void:
+func predict_cast(seconds: float, area: SkillArea = null, aimed_at: Vector3 = Vector3.ZERO) -> void:
 	if _is_dead:
 		return
 	if seconds <= 0.0:
@@ -1637,6 +1674,7 @@ func predict_cast(seconds: float) -> void:
 	_casting = true
 	_cast_ends_msec = Time.get_ticks_msec() + int(due * 1000.0)
 	_cast_deadline_msec = Time.get_ticks_msec() + _prediction_grace_msec()
+	_mark_cast_area(area, aimed_at)
 	var visual := get_visual()
 	if visual != null:
 		visual.predict_cast(due)
@@ -1684,6 +1722,7 @@ func face_position(logical: Vector3) -> void:
 func clear_casting() -> void:
 	_casting = false
 	_cast_deadline_msec = 0
+	_drop_cast_marker()
 	var visual = _get_visual_for_method("clear_casting")
 	if visual != null:
 		visual.clear_casting()
@@ -1944,6 +1983,7 @@ func vanish(msg: VanishEntitySMSG) -> void:
 	# vanishes still has a death to add.
 	if msg.IsDead() and not _is_dead:
 		_bleed()
+	_drop_cast_marker()
 
 	var visual = get_node_or_null(_VISUAL_NODE_NAME)
 	if visual != null && visual.has_method("vanish"):

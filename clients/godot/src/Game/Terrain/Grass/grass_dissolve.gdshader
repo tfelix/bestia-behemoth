@@ -2,7 +2,7 @@
 // the discard it needs costs every blade drawn with it, revealing or not. `TerrainGrass.DissolveReveal` swaps it in.
 shader_type spatial;
 render_mode cull_disabled;
-// Marks where grass is what one sees, for GroundMark to draw over.
+// Marks where grass is what one sees, for GroundMark and AreaMarker to draw over.
 stencil_mode write, compare_always, 1;
 
 #define GRASS_DISSOLVE

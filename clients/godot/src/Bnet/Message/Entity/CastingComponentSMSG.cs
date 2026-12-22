@@ -20,8 +20,16 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>Whether a removed cast ran to its end rather than being broken off.</summary>
     [Export] public bool Completed { get; set; }
 
+    /// <summary>The ground the cast is about to hit, null when it hits no area.</summary>
+    public SkillArea Area { get; set; }
+
+    /// <summary>The tile <see cref="Area"/> is aimed at; zero when it lies around the caster.</summary>
+    [Export] public Vector3 TargetPosition { get; set; }
+
     public static CastingComponentSMSG FromProto(ulong entityId, global::Protocol.CastingComponentSMSG proto)
     {
+      var target = proto.TargetPosition;
+
       return new CastingComponentSMSG()
       {
         EntityId = entityId,
@@ -29,7 +37,10 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         TotalSeconds = proto.TotalSeconds,
         Removed = proto.Removed,
         SkillId = (int)proto.SkillId,
-        Completed = proto.Outcome == global::Protocol.CastOutcome.CastCompleted
+        Completed = proto.Outcome == global::Protocol.CastOutcome.CastCompleted,
+        Area = SkillArea.FromProto(proto.Area),
+        // Server z-up to Godot y-up.
+        TargetPosition = target != null ? new Vector3(target.X, target.Z, target.Y) : Vector3.Zero
       };
     }
 

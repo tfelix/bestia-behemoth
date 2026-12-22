@@ -215,7 +215,8 @@ class ActivateSkillHandler(
             targetEntityId = targetEntityId,
             targetPosition = targetPosition,
             totalSeconds = castSecondsOf(cost.castTimeSeconds, get(id, CombatStats::class)?.values),
-            args = msg.args
+            args = msg.args,
+            area = cost.area,
           )
         )
         if (Casting.movesWhileCasting(this, id)) add(id, IsStatusValueDirty)

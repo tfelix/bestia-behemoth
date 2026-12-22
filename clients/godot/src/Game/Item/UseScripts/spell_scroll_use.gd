@@ -21,7 +21,7 @@ func _aim(unique_id: int) -> void:
 		printerr("SpellScrollUse: scroll %d holds no attack this client knows" % unique_id)
 		return
 
-	mouse.enter_skill_targeting(attack, spell.y, null, PackedInt64Array(), _read.bind(unique_id))
+	mouse.enter_skill_targeting(attack, spell.y, PackedInt64Array(), _read.bind(unique_id))
 
 
 func _read(target_position: Vector3, target_entity_id: int, unique_id: int) -> void:

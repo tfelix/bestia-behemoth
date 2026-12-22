@@ -2,6 +2,9 @@ syntax = "proto3";
 
 package protocol;
 
+import "messages/component/skill_area.proto";
+import "messages/vec3.proto";
+
 option java_package = "net.bestia.protocol";
 option java_outer_classname = "CastingComponentSmsgProto";
 
@@ -23,4 +26,8 @@ message CastingComponentSMSG {
   uint32 skill_id = 5;
   // Set together with removed.
   CastOutcome outcome = 6;
+  // The ground the cast is about to hit, so everyone in range sees it coming. Unset for a cast that hits no area.
+  SkillArea area = 7;
+  // The tile the area is aimed at, unset when it is centred on the caster.
+  Vec3 target_position = 8;
 }

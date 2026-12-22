@@ -1139,6 +1139,35 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
+    /// The height of the ground, or of the water or built floor over it, at every tile corner of a square: row by row
+    /// along x. One call, because a mark of many tiles asks for hundreds of corners.
+    /// </summary>
+    /// <param name="corner">The square's lowest corner; its height is where the ground is looked for, and the answer for
+    /// a corner that has none.</param>
+    /// <param name="perSide">Tile corners along each side.</param>
+    public float[] CornerHeights(Vector3 corner, int perSide)
+    {
+      var heights = new float[perSide * perSide];
+      for (var i = 0; i < heights.Length; i++)
+      {
+        var x = corner.X + i % perSide;
+        var z = corner.Z + i / perSide;
+        var ground = GroundYAt(x, z, corner.Y);
+        if (float.IsNaN(ground))
+        {
+          heights[i] = corner.Y;
+          continue;
+        }
+
+        var cover = BuiltFloorYAt(new Vector3(x, ground, z));
+        cover = float.IsNaN(cover) ? WaterTopYAt(x, z, ground) : cover;
+        heights[i] = float.IsNaN(cover) ? ground : Math.Max(ground, cover);
+      }
+
+      return heights;
+    }
+
+    /// <summary>
     /// The ore and gem blocks within <paramref name="radiusVoxels"/> of a spot, for Resource Sonar: each as the
     /// Godot position of the block's centre, with its block id in <c>w</c>. Nearest first.
     /// </summary>

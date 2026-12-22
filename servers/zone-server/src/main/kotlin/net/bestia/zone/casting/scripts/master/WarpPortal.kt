@@ -4,10 +4,13 @@ import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.casting.ScrySight
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.casting.SkillStrategy
 import net.bestia.zone.casting.portal.WarpMarks
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -22,6 +25,10 @@ import org.springframework.stereotype.Component
  */
 @Component
 class WarpPortal : SkillStrategy {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = 0))
+  }
 
   override fun freeAction(world: World, casterId: EntityId, skillLevel: Int, args: List<Long>): Boolean {
     if (args.firstOrNull() != MARK) return false

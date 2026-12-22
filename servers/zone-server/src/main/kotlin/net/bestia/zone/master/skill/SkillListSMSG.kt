@@ -31,13 +31,15 @@ data class SkillListSMSG(
   }
 
   private fun toProto(cost: SkillLevelCost): SkillListSMSGProto.SkillLevelCost {
-    return SkillListSMSGProto.SkillLevelCost.newBuilder()
+    val proto = SkillListSMSGProto.SkillLevelCost.newBuilder()
       .setManaCost(cost.manaCost)
       .setStaminaCost(cost.staminaCost)
       .setCooldownSeconds(cost.cooldownSeconds)
       .setCastTimeSeconds(cost.castTimeSeconds)
       .setRangeTiles(cost.rangeTiles.toInt())
-      .build()
+    cost.area?.let { proto.setArea(it.toProto()) }
+
+    return proto.build()
   }
 
   data class SkillListEntry(

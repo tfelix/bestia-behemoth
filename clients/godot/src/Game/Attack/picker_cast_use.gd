@@ -28,7 +28,7 @@ func _picked(attack: AttackResource, level: int, args: PackedInt64Array) -> void
 	if _casts_on_self():
 		SkillRequests.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, args)
 	else:
-		MouseManager.get_instance().enter_skill_targeting(attack, level, null, args, Callable(), _max_level)
+		MouseManager.get_instance().enter_skill_targeting(attack, level, args, Callable(), _max_level)
 
 
 func _casts_on_self() -> bool:

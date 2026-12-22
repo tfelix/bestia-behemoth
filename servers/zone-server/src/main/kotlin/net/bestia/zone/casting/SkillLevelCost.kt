@@ -1,5 +1,6 @@
 package net.bestia.zone.casting
 
+import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.skill.persistence.Skill
 
 /**
@@ -15,6 +16,8 @@ data class SkillLevelCost(
   val cooldownSeconds: Float,
   val castTimeSeconds: Float,
   val rangeTiles: Long,
+  /** Null for a skill that hits no area. */
+  val area: SkillArea? = null,
 ) {
 
   /** The stamina a caster pays whose body saves [savedPercent] of it, see `CombatValues.staminaCostReduction`. */
@@ -31,6 +34,7 @@ data class SkillLevelCost(
         cooldownSeconds = skill.cooldown,
         castTimeSeconds = skill.castTime,
         rangeTiles = skill.range?.toLong() ?: DEFAULT_RANGE_TILES,
+        area = SkillArea.of(skill),
       )
     }
 

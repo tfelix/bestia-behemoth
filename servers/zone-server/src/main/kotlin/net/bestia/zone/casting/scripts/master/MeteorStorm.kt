@@ -6,6 +6,8 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
+import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
@@ -15,6 +17,12 @@ import kotlin.math.roundToLong
  */
 @Component
 class MeteorStorm(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    val catalogue = SkillLevelCost.of(skill)
+
+    return catalogue.copy(area = catalogue.area?.copy(strayTiles = SPLASH_RADIUS_TILES))
+  }
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return ctx.battle is GroundBattleContext && super.isCastPossible(ctx)

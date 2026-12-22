@@ -2,9 +2,12 @@ package net.bestia.zone.battle.ecs.skill
 
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.protocol.CastingComponentSmsgProto
+import net.bestia.protocol.StateBatchSmsgProto
 import net.bestia.zone.casting.SkillExecutionService
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -189,6 +192,46 @@ class CastingSystemTest {
     Casting.end(world, brokenOff)
 
     assertEquals(listOf(CastOutcome.CAST_COMPLETED, CastOutcome.CAST_INTERRUPTED), castings.map { it.outcome })
+  }
+
+  @Test
+  fun `a cast tells where its area is aimed, and names no spot for one around the caster`() {
+    val aimed = Vec3L(4, 5, 6)
+
+    val storm = messageOf(SkillArea(tiles = 3, strayTiles = 3), aimed)
+    val nova = messageOf(SkillArea(tiles = 2, aroundCaster = true), aimed)
+    val craft = messageOf(area = null, aimed)
+
+    assertEquals(SkillArea(tiles = 3, strayTiles = 3) to aimed, storm.area to storm.targetPosition)
+    assertEquals(SkillArea(tiles = 2, aroundCaster = true) to null, nova.area to nova.targetPosition)
+    assertEquals(null to null, craft.area to craft.targetPosition)
+  }
+
+  @Test
+  fun `the wire carries the area and its spot, and leaves both out of a cast that hits none`() {
+    val area = SkillArea(tiles = 3, strayTiles = 2, harmsPlayers = true)
+
+    val storm = onWire(messageOf(area, Vec3L(4, 5, 6)))
+    val craft = onWire(messageOf(area = null, Vec3L(4, 5, 6)))
+
+    assertEquals(area.toProto(), storm.area)
+    assertEquals(listOf(4L, 5L, 6L), storm.targetPosition.let { listOf(it.x, it.y, it.z) })
+    assertFalse(craft.hasArea() || craft.hasTargetPosition())
+  }
+
+  private fun onWire(message: CastingComponentSMSG): CastingComponentSmsgProto.CastingComponentSMSG {
+    val update = StateBatchSmsgProto.EntityUpdate.newBuilder()
+    message.writeTo(update)
+
+    return update.getComponents(0).casting
+  }
+
+  private fun messageOf(area: SkillArea?, aimed: Vec3L): CastingComponentSMSG {
+    val casting = Casting(
+      skillId = SKILL_ID, skillLevel = 1, targetEntityId = null, targetPosition = aimed, totalSeconds = 2f, area = area,
+    )
+
+    return casting.toEntityMessage(1L, removed = false) as CastingComponentSMSG
   }
 
   companion object {

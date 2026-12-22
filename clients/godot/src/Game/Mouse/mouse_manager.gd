@@ -165,7 +165,6 @@ func enter_item_targeting(
 func enter_skill_targeting(
 	skill: AttackResource,
 	skill_level: int,
-	indicator_scene: PackedScene = null,
 	args := PackedInt64Array(),
 	on_confirm := Callable(),
 	max_level: int = 0
@@ -177,8 +176,6 @@ func enter_skill_targeting(
 	state.max_skill_level = maxi(max_level, skill_level)
 	state.args = args
 	state.on_confirm = on_confirm
-	if indicator_scene:
-		state.indicator_scene = indicator_scene
 	change_state(state)
 
 

@@ -54,7 +54,9 @@ static func activate_skill(
 		return
 	if target_entity_id != 0 or attack.target_type in [AttackResource.TARGET_TYPE_GROUND, AttackResource.TARGET_TYPE_AOE_GROUND]:
 		entity.face_position(target_position)
-	entity.predict_cast(SkillCasts.expected_seconds(attack_id, skill_level))
+	entity.predict_cast(
+		SkillCasts.expected_seconds(attack_id, skill_level), SkillAreas.area_of(attack, skill_level), target_position
+	)
 
 
 static func _controlled_entity() -> Entity:

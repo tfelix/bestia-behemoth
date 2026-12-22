@@ -9,6 +9,9 @@ import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.RecordingSkillWorld
 import net.bestia.zone.casting.SkillContextFixture
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.SkillTargetType
+import net.bestia.zone.skill.persistence.Skill
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -126,6 +129,43 @@ class WizardAreasTest {
     assertEquals(60, mud.remainingTicks)
     assertEquals(2, mud.skillLevel)
     assertEquals(AreaMechanics(zoneStatus = StatusEffectId.QUAGMIRE), mud.mechanics)
+  }
+
+  @Test
+  fun `the storms tell how far a strike may land beyond the ground aimed at`() {
+    assertEquals(SkillArea(tiles = 3, strayTiles = 3), MeteorStorm(LineOfSightService()).costOf(areaSkill(3.0), 1).area)
+    assertEquals(SkillArea(tiles = 2, strayTiles = 1), ThunderStorm(LineOfSightService()).costOf(areaSkill(2.0), 1).area)
+  }
+
+  @Test
+  fun `Frost Nova and Earthquake mark the ground around the caster, two tiles further per level`() {
+    val skill = SkillContextFixture.skill()
+
+    assertEquals(SkillArea(tiles = 4, aroundCaster = true), FrostNova().costOf(skill, 2).area)
+    assertEquals(SkillArea(tiles = 6, aroundCaster = true), Earthquake().costOf(skill, 3).area)
+  }
+
+  @Test
+  fun `Fire Wall and Safety Wall mark the tiles they stand on, though the catalogue names no radius`() {
+    val skill = SkillContextFixture.skill()
+
+    assertEquals(SkillArea(tiles = 1), FireWall(LineOfSightService()).costOf(skill, 1).area)
+    assertEquals(SkillArea(tiles = 0), SafetyWall(LineOfSightService()).costOf(skill, 1).area)
+  }
+
+  private fun areaSkill(radius: Double): Skill {
+    return Skill(
+      id = 1L,
+      identifier = "AREA",
+      strength = null,
+      script = null,
+      manaCost = 0,
+      range = 9,
+      targetType = SkillTargetType.AOE_GROUND,
+      needsLineOfSight = false,
+      requiredLevel = 0,
+      aoeRadius = radius,
+    )
   }
 
   private fun groundCtx(level: Int, element: Element, aoeRadius: Double? = null) = SkillContextFixture.skillCtx(

@@ -25,22 +25,24 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CihtZXNzYWdlcy9jb21wb25lbnQvc2tpbGxfbGlzdF9zbXNnLnByb3RvEghw",
-            "cm90b2NvbCI/Cg1Ta2lsbExpc3RTTVNHEigKBnNraWxscxgCIAMoCzIYLnBy",
-            "b3RvY29sLlNraWxsTGlzdEVudHJ5SgQIARACIrMBCg5Ta2lsbExpc3RFbnRy",
-            "eRIQCghza2lsbF9pZBgBIAEoBBINCgVsZXZlbBgCIAEoDRIUCgxwb3RlbmN5",
-            "X2JhbmQYAyABKA0SEQoJdGVtcG9yYXJ5GAQgASgIEhQKDGZyb21fZXNzZW5j",
-            "ZRgFIAEoCBISCgpmcm9tX29yZGVyGAYgASgIEi0KC2xldmVsX2Nvc3RzGAcg",
-            "AygLMhgucHJvdG9jb2wuU2tpbGxMZXZlbENvc3QigwEKDlNraWxsTGV2ZWxD",
-            "b3N0EhEKCW1hbmFfY29zdBgBIAEoDRIUCgxzdGFtaW5hX2Nvc3QYAiABKA0S",
-            "GAoQY29vbGRvd25fc2Vjb25kcxgDIAEoAhIZChFjYXN0X3RpbWVfc2Vjb25k",
-            "cxgEIAEoAhITCgtyYW5nZV90aWxlcxgFIAEoDUIpChNuZXQuYmVzdGlhLnBy",
-            "b3RvY29sQhJTa2lsbExpc3RTTVNHUHJvdG9iBnByb3RvMw=="));
+            "cm90b2NvbBojbWVzc2FnZXMvY29tcG9uZW50L3NraWxsX2FyZWEucHJvdG8i",
+            "PwoNU2tpbGxMaXN0U01TRxIoCgZza2lsbHMYAiADKAsyGC5wcm90b2NvbC5T",
+            "a2lsbExpc3RFbnRyeUoECAEQAiKzAQoOU2tpbGxMaXN0RW50cnkSEAoIc2tp",
+            "bGxfaWQYASABKAQSDQoFbGV2ZWwYAiABKA0SFAoMcG90ZW5jeV9iYW5kGAMg",
+            "ASgNEhEKCXRlbXBvcmFyeRgEIAEoCBIUCgxmcm9tX2Vzc2VuY2UYBSABKAgS",
+            "EgoKZnJvbV9vcmRlchgGIAEoCBItCgtsZXZlbF9jb3N0cxgHIAMoCzIYLnBy",
+            "b3RvY29sLlNraWxsTGV2ZWxDb3N0IqYBCg5Ta2lsbExldmVsQ29zdBIRCglt",
+            "YW5hX2Nvc3QYASABKA0SFAoMc3RhbWluYV9jb3N0GAIgASgNEhgKEGNvb2xk",
+            "b3duX3NlY29uZHMYAyABKAISGQoRY2FzdF90aW1lX3NlY29uZHMYBCABKAIS",
+            "EwoLcmFuZ2VfdGlsZXMYBSABKA0SIQoEYXJlYRgGIAEoCzITLnByb3RvY29s",
+            "LlNraWxsQXJlYUIpChNuZXQuYmVzdGlhLnByb3RvY29sQhJTa2lsbExpc3RT",
+            "TVNHUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
+          new pbr::FileDescriptor[] { global::Protocol.SkillAreaReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.SkillListSMSG), global::Protocol.SkillListSMSG.Parser, new[]{ "Skills" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.SkillListEntry), global::Protocol.SkillListEntry.Parser, new[]{ "SkillId", "Level", "PotencyBand", "Temporary", "FromEssence", "FromOrder", "LevelCosts" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.SkillLevelCost), global::Protocol.SkillLevelCost.Parser, new[]{ "ManaCost", "StaminaCost", "CooldownSeconds", "CastTimeSeconds", "RangeTiles" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.SkillLevelCost), global::Protocol.SkillLevelCost.Parser, new[]{ "ManaCost", "StaminaCost", "CooldownSeconds", "CastTimeSeconds", "RangeTiles", "Area" }, null, null, null, null)
           }));
     }
     #endregion
@@ -385,8 +387,7 @@ namespace Protocol {
         = pb::FieldCodec.ForMessage(58, global::Protocol.SkillLevelCost.Parser);
     private readonly pbc::RepeatedField<global::Protocol.SkillLevelCost> levelCosts_ = new pbc::RepeatedField<global::Protocol.SkillLevelCost>();
     /// <summary>
-    /// What a cast costs at each level, Lv. 1 first, for a skill whose script prices its levels differently from
-    /// skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
+    /// What a cast costs and reaches at each level, Lv. 1 first, for a skill whose levels differ from skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -712,6 +713,7 @@ namespace Protocol {
       cooldownSeconds_ = other.cooldownSeconds_;
       castTimeSeconds_ = other.castTimeSeconds_;
       rangeTiles_ = other.rangeTiles_;
+      area_ = other.area_ != null ? other.area_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -781,6 +783,21 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "area" field.</summary>
+    public const int AreaFieldNumber = 6;
+    private global::Protocol.SkillArea area_;
+    /// <summary>
+    /// Unset for a skill that hits no area.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Protocol.SkillArea Area {
+      get { return area_; }
+      set {
+        area_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -801,6 +818,7 @@ namespace Protocol {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(CooldownSeconds, other.CooldownSeconds)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(CastTimeSeconds, other.CastTimeSeconds)) return false;
       if (RangeTiles != other.RangeTiles) return false;
+      if (!object.Equals(Area, other.Area)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -813,6 +831,7 @@ namespace Protocol {
       if (CooldownSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(CooldownSeconds);
       if (CastTimeSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(CastTimeSeconds);
       if (RangeTiles != 0) hash ^= RangeTiles.GetHashCode();
+      if (area_ != null) hash ^= Area.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -851,6 +870,10 @@ namespace Protocol {
         output.WriteRawTag(40);
         output.WriteUInt32(RangeTiles);
       }
+      if (area_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Area);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -881,6 +904,10 @@ namespace Protocol {
         output.WriteRawTag(40);
         output.WriteUInt32(RangeTiles);
       }
+      if (area_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Area);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -905,6 +932,9 @@ namespace Protocol {
       }
       if (RangeTiles != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RangeTiles);
+      }
+      if (area_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Area);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -932,6 +962,12 @@ namespace Protocol {
       }
       if (other.RangeTiles != 0) {
         RangeTiles = other.RangeTiles;
+      }
+      if (other.area_ != null) {
+        if (area_ == null) {
+          Area = new global::Protocol.SkillArea();
+        }
+        Area.MergeFrom(other.Area);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -972,6 +1008,13 @@ namespace Protocol {
             RangeTiles = input.ReadUInt32();
             break;
           }
+          case 50: {
+            if (area_ == null) {
+              Area = new global::Protocol.SkillArea();
+            }
+            input.ReadMessage(Area);
+            break;
+          }
         }
       }
     #endif
@@ -1009,6 +1052,13 @@ namespace Protocol {
           }
           case 40: {
             RangeTiles = input.ReadUInt32();
+            break;
+          }
+          case 50: {
+            if (area_ == null) {
+              Area = new global::Protocol.SkillArea();
+            }
+            input.ReadMessage(Area);
             break;
           }
         }
