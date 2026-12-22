@@ -109,6 +109,9 @@
 [ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
 [ext_resource type="PackedScene" path="res://Game/Cards/Booster/BoosterOpening.tscn" id="booster_opening"]
 [ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
+[ext_resource type="Theme" path="res://Theme/Frames/slate_theme.tres" id="112_slate"]
+[ext_resource type="Theme" path="res://Theme/Frames/wood_theme.tres" id="113_wood"]
+[ext_resource type="PackedScene" path="res://Game/UI/LevelUp/LevelUpBanner.tscn" id="114_level_up"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -131,6 +134,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="TownBanner" parent="." instance=ExtResource("95_town_banner")]
+layout_mode = 1
+
+[node name="LevelUpBanner" parent="." instance=ExtResource("114_level_up")]
 layout_mode = 1
 
 [node name="AnnouncementBanner" parent="." instance=ExtResource("98_announce")]
@@ -307,6 +313,7 @@ window_title = "WINDOW_INN"
 [node name="BlackboardWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
+theme = ExtResource("112_slate")
 content = ExtResource("90_blackboard")
 window_title = "BLACKBOARD_TITLE_NOWHERE"
 
@@ -319,6 +326,7 @@ window_title = "WINDOW_QUEST_LOG"
 [node name="CitySignWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
+theme = ExtResource("113_wood")
 content = ExtResource("43_citysign")
 window_title = "WINDOW_CITY_SIGN"
 

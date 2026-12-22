@@ -11,6 +11,7 @@ signal answered(yes: bool)
 const _PARCHMENT := Color(0.95, 0.90, 0.78)
 const INK := Color(0.24, 0.17, 0.10)
 const _EDGE := Color(0.78, 0.58, 0.24)
+const _BUTTON_LINE := Color(0.45, 0.27, 0.10)
 const _SLIDE_SECONDS := 0.25
 const _SLIDE_DISTANCE := 40.0
 const _ASK_ICON := preload("res://Theme/Icons/book.svg")
@@ -41,9 +42,9 @@ func _ready() -> void:
 
 
 func _style_button(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", UiStyle.flat(_EDGE, 4, 10))
-	button.add_theme_stylebox_override("hover", UiStyle.flat(_EDGE.lightened(0.15), 4, 10))
-	button.add_theme_stylebox_override("pressed", UiStyle.flat(_EDGE.darkened(0.15), 4, 10))
+	button.add_theme_stylebox_override("normal", UiStyle.framed(_EDGE, _BUTTON_LINE, 10))
+	button.add_theme_stylebox_override("hover", UiStyle.framed(_EDGE.lightened(0.15), _BUTTON_LINE, 10))
+	button.add_theme_stylebox_override("pressed", UiStyle.framed(_EDGE.darkened(0.15), _BUTTON_LINE, 10))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 		button.add_theme_color_override(state, INK)

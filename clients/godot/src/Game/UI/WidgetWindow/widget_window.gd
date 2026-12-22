@@ -45,6 +45,12 @@ func _ready() -> void:
 	_fit_to_content()
 
 
+## Only a window whose own theme gives it a frame has one: the slate and wood themes in [code]Theme/Frames[/code].
+func _draw() -> void:
+	if has_theme_stylebox(&"frame", &"WidgetWindow"):
+		draw_style_box(get_theme_stylebox(&"frame", &"WidgetWindow"), Rect2(Vector2.ZERO, size))
+
+
 ## Follows the minimum size both ways. Keeping the largest rect the content ever had kept the one from its first
 ## layout, where an autowrapped Label is measured at zero width and asks for a line per glyph: the party window
 ## came up a screen tall.

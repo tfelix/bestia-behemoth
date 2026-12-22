@@ -229,6 +229,7 @@ func _icon_button(glyph: String, tooltip: String, on_pressed: Callable) -> Butto
 	var button := _button(glyph, on_pressed)
 	button.tooltip_text = tooltip
 	button.flat = true
+	button.theme_type_variation = &"PlainButton"
 	return button
 
 

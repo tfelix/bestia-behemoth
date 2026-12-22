@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://Theme/Icons/chart-bar.svg" id="1_icon"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/github.svg" id="2_link"]
+[ext_resource type="Theme" path="res://Theme/Frames/menu_theme.tres" id="3_menu_theme"]
 
 [node name="UiGallery" type="Control"]
 layout_mode = 3
@@ -171,6 +172,48 @@ text = "SmallLabel"
 layout_mode = 2
 text = "Bestia 1,067"
 theme_type_variation = &"SmallLabel"
+
+[node name="AccentHeadingCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentHeadingCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentHeading"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentHeadingCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentHeading"
+
+[node name="AccentBodyLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentBodyLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentBodyLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentBodyLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentBodyLabel"
+
+[node name="AccentSmallLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentSmallLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentSmallLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentSmallLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentSmallLabel"
 
 [node name="CaptionCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
 layout_mode = 2
@@ -413,6 +456,49 @@ theme_type_variation = &"Caption"
 text = "PrimaryButton"
 
 [node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PrimaryButton"
+
+[node name="PlainButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PlainButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PlainButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PlainButtonCell"]
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "+"
+
+[node name="MenuThemeButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme = ExtResource("3_menu_theme")
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemeButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(Button, menu_theme)"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemeButtonCell"]
+layout_mode = 2
+text = "Button"
+
+[node name="MenuThemePrimaryButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme = ExtResource("3_menu_theme")
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemePrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PrimaryButton, menu_theme"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemePrimaryButtonCell"]
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "PrimaryButton"
@@ -698,6 +784,36 @@ theme_type_variation = &"TitleBar"
 [node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TitleBarCell/Sample"]
 layout_mode = 2
 text = "TitleBar"
+
+[node name="ParchmentFrameCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ParchmentFrameCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ParchmentFrame"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/ParchmentFrameCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ParchmentFrame"
+
+[node name="PortraitFrameCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/PortraitFrameCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PortraitFrame"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/PortraitFrameCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PortraitFrame"
 
 [node name="CardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
 layout_mode = 2

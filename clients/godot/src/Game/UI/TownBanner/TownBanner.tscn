@@ -1,7 +1,24 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Game/UI/TownBanner/town_banner.gd" id="1_banner"]
 [ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/divider_4px.png" id="3_divider"]
+
+[sub_resource type="Gradient" id="Gradient_band"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.05, 0.04, 0.03, 0, 0.05, 0.04, 0.03, 0.72, 0.05, 0.04, 0.03, 0.72, 0.05, 0.04, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_band"]
+gradient = SubResource("Gradient_band")
+width = 512
+height = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_band"]
+content_margin_left = 140.0
+content_margin_top = 4.0
+content_margin_right = 140.0
+content_margin_bottom = 8.0
+texture = SubResource("GradientTexture2D_band")
 
 [node name="TownBanner" type="Control"]
 layout_mode = 3
@@ -13,18 +30,24 @@ grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("1_banner")
 
-[node name="Lines" type="VBoxContainer" parent="."]
+[node name="Band" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-alignment = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_band")
+
+[node name="Lines" type="VBoxContainer" parent="Band"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Subtitle" type="Label" parent="Lines"]
+[node name="Subtitle" type="Label" parent="Band/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -35,7 +58,20 @@ theme_override_font_sizes/font_size = 18
 text = "TOWN_BANNER_ENTERING"
 horizontal_alignment = 1
 
-[node name="Title" type="Label" parent="Lines"]
+[node name="TitleRow" type="HBoxContainer" parent="Band/Lines"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="DividerLeft" type="TextureRect" parent="Band/Lines/TitleRow"]
+modulate = Color(0.96, 0.84, 0.55, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_divider")
+
+[node name="Title" type="Label" parent="Band/Lines/TitleRow"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -47,9 +83,10 @@ theme_override_font_sizes/font_size = 58
 text = "Oakhold"
 horizontal_alignment = 1
 
-[node name="Rule" type="ColorRect" parent="Lines"]
-custom_minimum_size = Vector2(260, 2)
+[node name="DividerRight" type="TextureRect" parent="Band/Lines/TitleRow"]
+modulate = Color(0.96, 0.84, 0.55, 1)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.93, 0.8, 0.5, 0.8)
+texture = ExtResource("3_divider")
+flip_h = true

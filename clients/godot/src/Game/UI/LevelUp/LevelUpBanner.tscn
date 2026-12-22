@@ -1,0 +1,69 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/UI/LevelUp/level_up_banner.gd" id="1_banner"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/divider_1px_rimmed.png" id="3_divider"]
+
+[node name="LevelUpBanner" type="Control"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 268.0
+offset_bottom = 336.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_banner")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="TitleRow" type="HBoxContainer" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="DividerLeft" type="TextureRect" parent="Lines/TitleRow"]
+modulate = Color(0.96, 0.84, 0.55, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_divider")
+
+[node name="Title" type="Label" parent="Lines/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0.16, 0.09, 0.03, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 32
+text = "Level 7"
+horizontal_alignment = 1
+
+[node name="DividerRight" type="TextureRect" parent="Lines/TitleRow"]
+modulate = Color(0.96, 0.84, 0.55, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_divider")
+flip_h = true
+
+[node name="Points" type="Label" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.88, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 15
+text = "LEVEL_UP_BANNER_POINTS"
+horizontal_alignment = 1

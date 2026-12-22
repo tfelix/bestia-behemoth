@@ -1,0 +1,153 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Script" path="res://Theme/Frames/frame_style_box.gd" id="1_frame_box"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/button_frame_2px.png" id="2_button_frame"]
+[ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_normal.tres" id="plain_normal"]
+[ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_hover.tres" id="plain_hover"]
+[ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_pressed.tres" id="plain_pressed"]
+[ext_resource type="StyleBox" path="res://Theme/Controls/plain_button_disabled.tres" id="plain_disabled"]
+
+[sub_resource type="StyleBox" id="StyleBox_button_normal"]
+script = ExtResource("1_frame_box")
+content_margin_left = 11.0
+content_margin_top = 4.0
+content_margin_right = 11.0
+content_margin_bottom = 4.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.153, 0.145, 0.129, 1)
+line = Color(0.42, 0.392, 0.345, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_button_hover"]
+script = ExtResource("1_frame_box")
+content_margin_left = 11.0
+content_margin_top = 4.0
+content_margin_right = 11.0
+content_margin_bottom = 4.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.188, 0.176, 0.157, 1)
+line = Color(0.925, 0.922, 0.902, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_button_pressed"]
+script = ExtResource("1_frame_box")
+content_margin_left = 11.0
+content_margin_top = 4.0
+content_margin_right = 11.0
+content_margin_bottom = 4.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.059, 0.055, 0.047, 1)
+line = Color(0.365, 0.792, 0.647, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_button_disabled"]
+script = ExtResource("1_frame_box")
+content_margin_left = 11.0
+content_margin_top = 4.0
+content_margin_right = 11.0
+content_margin_bottom = 4.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.153, 0.145, 0.129, 0.5)
+line = Color(0.42, 0.392, 0.345, 0.45)
+
+[sub_resource type="StyleBox" id="StyleBox_button_focus"]
+script = ExtResource("1_frame_box")
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0, 0, 0, 0)
+line = Color(0.365, 0.792, 0.647, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_primary_normal"]
+script = ExtResource("1_frame_box")
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.365, 0.792, 0.647, 1)
+line = Color(0.75, 0.96, 0.88, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_primary_hover"]
+script = ExtResource("1_frame_box")
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.624, 0.882, 0.796, 1)
+line = Color(0.925, 1, 0.97, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_primary_pressed"]
+script = ExtResource("1_frame_box")
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.114, 0.62, 0.459, 1)
+line = Color(0.624, 0.882, 0.796, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_primary_disabled"]
+script = ExtResource("1_frame_box")
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+frame = ExtResource("2_button_frame")
+corner = 12
+rim = 0.0
+fill = Color(0.365, 0.792, 0.647, 0.3)
+line = Color(0.75, 0.96, 0.88, 0.3)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_check"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[resource]
+Button/styles/disabled = SubResource("StyleBox_button_disabled")
+Button/styles/focus = SubResource("StyleBox_button_focus")
+Button/styles/hover = SubResource("StyleBox_button_hover")
+Button/styles/hover_pressed = SubResource("StyleBox_button_pressed")
+Button/styles/normal = SubResource("StyleBox_button_normal")
+Button/styles/pressed = SubResource("StyleBox_button_pressed")
+CheckBox/styles/disabled = SubResource("StyleBox_check")
+CheckBox/styles/hover = SubResource("StyleBox_check")
+CheckBox/styles/hover_pressed = SubResource("StyleBox_check")
+CheckBox/styles/normal = SubResource("StyleBox_check")
+CheckBox/styles/pressed = SubResource("StyleBox_check")
+CheckButton/styles/disabled = SubResource("StyleBox_check")
+CheckButton/styles/hover = SubResource("StyleBox_check")
+CheckButton/styles/hover_pressed = SubResource("StyleBox_check")
+CheckButton/styles/normal = SubResource("StyleBox_check")
+CheckButton/styles/pressed = SubResource("StyleBox_check")
+OptionButton/styles/disabled = ExtResource("plain_disabled")
+OptionButton/styles/hover = ExtResource("plain_hover")
+OptionButton/styles/hover_pressed = ExtResource("plain_pressed")
+OptionButton/styles/normal = ExtResource("plain_normal")
+OptionButton/styles/pressed = ExtResource("plain_pressed")
+PlainButton/base_type = &"Button"
+PlainButton/styles/disabled = ExtResource("plain_disabled")
+PlainButton/styles/hover = ExtResource("plain_hover")
+PlainButton/styles/hover_pressed = ExtResource("plain_pressed")
+PlainButton/styles/normal = ExtResource("plain_normal")
+PlainButton/styles/pressed = ExtResource("plain_pressed")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/styles/disabled = SubResource("StyleBox_primary_disabled")
+PrimaryButton/styles/hover = SubResource("StyleBox_primary_hover")
+PrimaryButton/styles/hover_pressed = SubResource("StyleBox_primary_pressed")
+PrimaryButton/styles/normal = SubResource("StyleBox_primary_normal")
+PrimaryButton/styles/pressed = SubResource("StyleBox_primary_pressed")

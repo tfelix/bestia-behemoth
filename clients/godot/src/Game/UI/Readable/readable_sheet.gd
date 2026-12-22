@@ -83,8 +83,8 @@ func _build() -> void:
 	_follow.add_theme_font_size_override("font_size", 13)
 	_follow.add_theme_color_override("font_color", _INK)
 	_follow.add_theme_color_override("font_hover_color", _FAINT_INK)
-	_follow.add_theme_stylebox_override("normal", UiStyle.flat(_PAPER.darkened(0.08), 3, 12, _FAINT_INK, 1))
-	_follow.add_theme_stylebox_override("hover", UiStyle.flat(_PAPER.darkened(0.14), 3, 12, _INK, 1))
+	_follow.add_theme_stylebox_override("normal", UiStyle.framed(_PAPER.darkened(0.08), _FAINT_INK, 12))
+	_follow.add_theme_stylebox_override("hover", UiStyle.framed(_PAPER.darkened(0.14), _INK, 12))
 	_follow.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_follow.visible = false
 	_follow.pressed.connect(_on_follow_pressed)

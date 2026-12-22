@@ -211,12 +211,14 @@ func _build() -> void:
 	footer.add_child(UiStyle.spacer())
 	_previous = Button.new()
 	_previous.text = "‹"
+	_previous.theme_type_variation = &"PlainButton"
 	_previous.pressed.connect(func() -> void: _request(_page - 1))
 	footer.add_child(_previous)
 	_page_label = UiStyle.label("", 12, UiStyle.MUTED)
 	footer.add_child(_page_label)
 	_next = Button.new()
 	_next.text = "›"
+	_next.theme_type_variation = &"PlainButton"
 	_next.pressed.connect(func() -> void: _request(_page + 1))
 	footer.add_child(_next)
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Menu/Credits/credits.gd" id="1_credits"]
 [ext_resource type="PackedScene" path="res://Menu/Main/Background/Background.tscn" id="2_bg"]
 [ext_resource type="PackedScene" path="res://Menu/Credits/CreditEntry.tscn" id="3_entry"]
+[ext_resource type="Theme" path="res://Theme/Frames/menu_theme.tres" id="menu_theme"]
 
 [node name="Credits" type="Control"]
 layout_mode = 3
@@ -11,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("menu_theme")
 script = ExtResource("1_credits")
 entry_scene = ExtResource("3_entry")
 

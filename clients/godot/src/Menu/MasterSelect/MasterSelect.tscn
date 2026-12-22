@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://fevomu0ug42t" path="res://Menu/MasterSelect/master_select.gd" id="1_5datu"]
 [ext_resource type="Texture2D" uid="uid://6agwh7nujv76" path="res://Menu/Main/Background/landscape-nature-clouds-cloudy.jpg" id="2_lqhqb"]
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="90_bugreport"]
+[ext_resource type="Theme" path="res://Theme/Frames/menu_theme.tres" id="menu_theme"]
 
 [node name="MasterSelect" type="Control" unique_id=1412103480]
 layout_mode = 3
@@ -11,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("menu_theme")
 script = ExtResource("1_5datu")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=333206336]

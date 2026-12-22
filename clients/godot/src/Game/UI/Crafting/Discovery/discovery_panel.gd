@@ -164,6 +164,7 @@ func _refresh() -> void:
 
 		var remove := Button.new()
 		remove.text = "x"
+		remove.theme_type_variation = &"PlainButton"
 		remove.pressed.connect(_remove_material.bind(player_item_id))
 		row.add_child(remove)
 

@@ -14,7 +14,8 @@ const _THEME: Theme = preload("res://Theme/bestia_theme.tres")
 ## The theme variations [method label] picks from: a label whose size and colour match one of these takes the
 ## variation instead of its own overrides, so editing the variation in the theme restyles it too.
 const _LABEL_VARIATIONS: Array[StringName] = [
-	&"Caption", &"SmallLabel", &"SmallMutedLabel", &"BodyLabel", &"MenuMutedLabel", &"DangerLabel"
+	&"Caption", &"SmallLabel", &"SmallMutedLabel", &"BodyLabel", &"MenuMutedLabel", &"DangerLabel",
+	&"AccentHeading", &"AccentBodyLabel", &"AccentSmallLabel"
 ]
 
 static var PANEL_BG: Color = _token(&"surface")
@@ -81,6 +82,18 @@ static func flat(bg: Color, radius: int = 4, padding: int = 6, border_color: Col
 	if border > 0:
 		box.border_color = border_color
 		box.set_border_width_all(border)
+	return box
+
+
+## The theme's button frame in other colours, for a button that stands on parchment or paper.
+static func framed(fill: Color, line: Color, padding: int = 8) -> FrameStyleBox:
+	var box: FrameStyleBox = _THEME.get_stylebox("normal", "Button").duplicate()
+	box.fill = fill
+	box.line = line
+	box.content_margin_left = padding
+	box.content_margin_right = padding
+	box.content_margin_top = maxi(padding - 2, 0)
+	box.content_margin_bottom = maxi(padding - 2, 0)
 	return box
 
 

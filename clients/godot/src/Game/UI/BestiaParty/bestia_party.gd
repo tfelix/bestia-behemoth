@@ -28,6 +28,8 @@ const _SLOT_BAR_WIDTH := 4.0
 const _ACTIVE_SLOT_BAR_WIDTH := 8.0
 const _HP_BAR_HEIGHT := 4.0
 const _ICON_SEGMENT_PADDING := 4.0
+## Its boxes are flat ones, whose borders and corners the segments of a row can share.
+const _BUTTON_VARIATION := &"PlainButton"
 const _BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]
 ## Small enough that the master and four bestia rows end above the chat.
 const _FONT_SIZE := 13
@@ -264,7 +266,7 @@ func _make_slot_button(label: String) -> Button:
 func _add_row(slot_color: Color, button: Button, below_button: Control) -> Dictionary:
 	var bar_box := StyleBoxFlat.new()
 	bar_box.bg_color = slot_color
-	var radius := (_THEME.get_stylebox(&"normal", &"Button") as StyleBoxFlat).corner_radius_top_left
+	var radius := (_THEME.get_stylebox(&"normal", _BUTTON_VARIATION) as StyleBoxFlat).corner_radius_top_left
 	bar_box.corner_radius_top_left = radius
 	bar_box.corner_radius_bottom_left = radius
 
@@ -301,7 +303,7 @@ func _join_segments(segments: HBoxContainer) -> void:
 
 func _shape_segment(button: Button, round_right: bool, is_icon: bool) -> void:
 	for state in _BUTTON_STATES:
-		var box := _THEME.get_stylebox(state, &"Button").duplicate() as StyleBoxFlat
+		var box := _THEME.get_stylebox(state, _BUTTON_VARIATION).duplicate() as StyleBoxFlat
 		if box == null:
 			continue
 		box.border_width_left = 0

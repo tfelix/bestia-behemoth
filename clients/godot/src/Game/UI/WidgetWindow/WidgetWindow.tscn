@@ -32,5 +32,6 @@ text = "Window"
 [node name="CloseButton" type="Button" parent="TitleBar/TitleBarMargin/TitleBarRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PlainButton"
 custom_minimum_size = Vector2(24, 24)
 text = "X"

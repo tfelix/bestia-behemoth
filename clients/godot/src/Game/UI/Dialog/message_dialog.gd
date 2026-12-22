@@ -21,11 +21,11 @@ class_name MessageDialog
 signal confirmed()
 
 const _DEFAULT_TITLE_KEY := "DIALOG_DEFAULT_TITLE"
-const _PARCHMENT := Color(0.95, 0.90, 0.78)
 const _INK := Color(0.24, 0.17, 0.10)
 const _EDGE := Color(0.78, 0.58, 0.24)
 const _SPEAKER := Color(0.45, 0.27, 0.10)
 const _CHOICE := Color(0.87, 0.72, 0.48)
+const _BUTTON_LINE := Color(0.55, 0.36, 0.14)
 
 ## How far above the bottom edge the box sits. The game's shortcut bar takes the bottom of the screen; the intro
 ## has none.
@@ -34,7 +34,6 @@ const _CHOICE := Color(0.87, 0.72, 0.48)
 @onready var _portrait_frame: PanelContainer = %PortraitFrame
 @onready var _portrait: TextureRect = %Portrait
 @onready var _self_portrait = %SelfPortrait
-@onready var _box: PanelContainer = %Box
 @onready var _speaker: Label = %Speaker
 ## BBCode, so dialog text can use the same markup as skill descriptions (see skills.csv).
 @onready var _body: RichTextLabel = %Body
@@ -51,8 +50,6 @@ func _ready() -> void:
 	offset_top = -bottom_margin
 	offset_bottom = -bottom_margin
 
-	_box.add_theme_stylebox_override("panel", UiStyle.flat(_PARCHMENT, 8, 14, _EDGE, 2))
-	_portrait_frame.add_theme_stylebox_override("panel", UiStyle.flat(Color.WHITE, 8, 4, _EDGE, 2))
 	_speaker.add_theme_color_override("font_color", _SPEAKER)
 	_body.add_theme_color_override("default_color", _INK)
 	_style_button(_continue, _EDGE)
@@ -102,9 +99,9 @@ func show_dialog(content: DialogContent) -> void:
 
 
 func _style_button(button: Button, colour: Color) -> void:
-	button.add_theme_stylebox_override("normal", UiStyle.flat(colour, 4, 8))
-	button.add_theme_stylebox_override("hover", UiStyle.flat(colour.lightened(0.15), 4, 8))
-	button.add_theme_stylebox_override("pressed", UiStyle.flat(colour.darkened(0.15), 4, 8))
+	button.add_theme_stylebox_override("normal", UiStyle.framed(colour, _BUTTON_LINE))
+	button.add_theme_stylebox_override("hover", UiStyle.framed(colour.lightened(0.15), _BUTTON_LINE))
+	button.add_theme_stylebox_override("pressed", UiStyle.framed(colour.darkened(0.15), _BUTTON_LINE))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 		button.add_theme_color_override(state, _INK)
