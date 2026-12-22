@@ -13,6 +13,7 @@ import net.bestia.zone.world.GeneratedWorlds
 import net.bestia.zone.world.ReadsLargeWorlds
 import net.bestia.zone.world.SettlementLoreService
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -31,7 +32,11 @@ import kotlin.test.assertTrue
  * rare thing working apart from a dead one. `SettlementLoreTest` makes the same argument one tier down.
  */
 @ReadsLargeWorlds
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TownKnowledgeTest {
+
+  private val inhabitedTowns = HashMap<WorldConfig, List<Pair<Int, PopulationSummary>>>()
+  private val knowledge = HashMap<Pair<WorldConfig, Int>, TownKnowledge>()
 
   /**
    * The property the whole model exists for.
@@ -156,7 +161,7 @@ class TownKnowledgeTest {
 
     forEachInhabitedTown(world) { settlement, summary ->
       val first = knowledgeOf(world, settlement, summary)
-      val second = knowledgeOf(world, settlement, summary)
+      val second = computeKnowledge(world, settlement, summary)
 
       for (household in 0 until summary.householdCount) {
         assertEquals(
@@ -330,7 +335,12 @@ class TownKnowledgeTest {
     }
   }
 
+  /** Shared by the tests of the sweep, which all read the same towns. */
   private fun knowledgeOf(world: GeneratedWorld, settlement: Int, summary: PopulationSummary): TownKnowledge {
+    return knowledge.getOrPut(world.config to settlement) { computeKnowledge(world, settlement, summary) }
+  }
+
+  private fun computeKnowledge(world: GeneratedWorld, settlement: Int, summary: PopulationSummary): TownKnowledge {
     return TownKnowledge.of(
       generated = world,
       settlement = settlement,
@@ -351,14 +361,15 @@ class TownKnowledgeTest {
   }
 
   private fun forEachInhabitedTown(world: GeneratedWorld, block: (Int, PopulationSummary) -> Unit) {
-    for (record in world.world.chronicle.settlements) {
-      if (record.isRuin || !record.wasFounded) continue
+    inhabitedTowns.getOrPut(world.config) { findInhabitedTowns(world) }
+      .forEach { (settlement, summary) -> block(settlement, summary) }
+  }
 
-      val summary = EconomyProbe.summaryFor(world.world, record.index) ?: continue
-      if (summary.householdCount <= 0) continue
-
-      block(record.index, summary)
-    }
+  private fun findInhabitedTowns(world: GeneratedWorld): List<Pair<Int, PopulationSummary>> {
+    return world.world.chronicle.settlements
+      .filter { !it.isRuin && it.wasFounded }
+      .mapNotNull { record -> EconomyProbe.summaryFor(world.world, record.index)?.let { record.index to it } }
+      .filter { (_, summary) -> summary.householdCount > 0 }
   }
 
   private companion object {
