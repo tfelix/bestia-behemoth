@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/BestiaModelVisual/bestia_model_visual.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="2_health"]
+[ext_resource type="PackedScene" uid="uid://bq7cst1bar0ck" path="res://Game/VFX/CastBar/CastBar.tscn" id="3_cast"]
+[ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="4_name"]
+[ext_resource type="PackedScene" path="res://Game/Entity/NameTag/LevelLine.tscn" id="5_level"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pick"]
+radius = 0.5
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:body_fade")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_appear"]
+resource_name = "appear"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:body_fade")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_death"]
+resource_name = "death"
+length = 2.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:body_fade")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.4, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fades"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"appear": SubResource("Animation_appear"),
+&"death": SubResource("Animation_death")
+}
+
+[node name="BestiaModelVisual" type="Node3D" node_paths=PackedStringArray("blink_timer", "body", "pick_area", "level_line")]
+script = ExtResource("1_script")
+blink_timer = NodePath("BlinkTimer")
+draws_placeholder = false
+body = NodePath("Body")
+pick_area = NodePath("PickArea")
+level_line = NodePath("NameTag/LevelLine")
+default_click_action = 3
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="PickArea" type="Area3D" parent="."]
+monitoring = false
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_pick")
+
+[node name="HealthBar" parent="." instance=ExtResource("2_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6437862, 0)
+
+[node name="CastBar" parent="." instance=ExtResource("3_cast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
+
+[node name="NameTag" parent="." instance=ExtResource("4_name")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+visible = false
+font_size = 26
+outline_size = 10
+
+[node name="LevelLine" parent="NameTag" instance=ExtResource("5_level")]
+font_size = 18
+outline_size = 7
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_fades")
+}
+
+[node name="DamageTagAnchor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+
+[node name="LightAnchor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.2, 0)
+
+[node name="BlinkTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="input_event" from="PickArea" to="." method="_on_area_3d_input_event"]
+[connection signal="mouse_entered" from="PickArea" to="." method="_on_area_3d_mouse_entered"]
+[connection signal="mouse_exited" from="PickArea" to="." method="_on_area_3d_mouse_exited"]
+[connection signal="timeout" from="BlinkTimer" to="." method="_on_blink_timer_timeout"]

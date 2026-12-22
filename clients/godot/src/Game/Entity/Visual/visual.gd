@@ -53,6 +53,11 @@ func update_animation_from_client(_animation_name: String) -> void:
 	pass
 
 
+## How fast this entity walks right now, told again whenever it changes, mid-walk included.
+func set_walk_speed(_metres_per_second: float) -> void:
+	pass
+
+
 ## Drops this entity into its death pose, or picks it back up. Only player-owned entities are ever
 ## told this - a wild mob is destroyed on death and gets [method vanish] instead.
 func set_dead(_dead: bool) -> void:

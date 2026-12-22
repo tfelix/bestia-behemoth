@@ -888,6 +888,7 @@ func _seed_visual(visual: Node) -> void:
 	if _level > 0 and visual.has_method("set_level"):
 		visual.set_level(_level)
 	if visual is Visual:
+		visual.set_walk_speed(_speed)
 		fx.bind(visual)
 		visual.meshes_changed.connect(fx.bind.bind(visual))
 
@@ -1394,6 +1395,9 @@ func update_speed(msg: SpeedComponentSMSG) -> void:
 	_speed = msg.Speed
 	if _speed <= 0.0:
 		_is_moving = false
+	var visual := get_visual()
+	if visual != null:
+		visual.set_walk_speed(_speed)
 
 
 ## Lying dead, or back on its feet. Also stops the local walk/idle heuristic in _update_movement.
