@@ -97,6 +97,9 @@ const FORMAT_VERSION := 1
 ## The share of the window's resolution the 3D picture is rendered at, from 0.5 to 1. The interface stays sharp.
 @export var render_scale: float = 1.0
 
+## Whether explosions and earthquakes shake the view, see [CameraShaker].
+@export var camera_shake: bool = true
+
 @export_group("Language")
 
 ## A locale code such as "de", applied by [LanguageSettings]. Empty follows the system's language.

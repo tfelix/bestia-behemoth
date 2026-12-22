@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://xtrv0k2dd2pm" path="res://Game/SpringArmCamera/camera_spring_arm.gd" id="1_u6lsw"]
 [ext_resource type="Script" uid="uid://b27dmakyrpyer" path="res://Game/SpringArmCamera/camera_follow.gd" id="2_v0sth"]
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shaker.gd" id="3_shaker"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_dxhch"]
 radius = 0.3
@@ -23,3 +24,8 @@ far = 1000.0
 script = ExtResource("2_v0sth")
 spring_arm_position = NodePath("../SpringArm3D/SpringPosition")
 lerp_power = 8.0
+
+[node name="CameraShaker" type="Node" parent="Camera3D" node_paths=PackedStringArray("camera", "listener")]
+script = ExtResource("3_shaker")
+camera = NodePath("..")
+listener = NodePath("../..")

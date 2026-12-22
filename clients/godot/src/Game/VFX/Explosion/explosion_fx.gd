@@ -4,6 +4,7 @@ class_name ExplosionFx extends Node3D
 
 ## 1 is as built. Set it before adding the explosion to the tree.
 @export_range(0.2, 5.0, 0.05) var size := 1.0
+@export var shake: CameraShake
 
 @onready var _animation: AnimationPlayer = $AnimationPlayer
 @onready var _light: OmniLight3D = $Light
@@ -23,3 +24,8 @@ func _ready() -> void:
 
 	_animation.animation_finished.connect(func(_name: StringName) -> void: queue_free())
 	_animation.play(&"explode")
+
+
+## Called by the "explode" animation.
+func shake_cameras() -> void:
+	CameraShaker.shake_at(global_position, shake, size)

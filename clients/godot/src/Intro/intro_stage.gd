@@ -13,9 +13,7 @@ const _OPEN_RADIUS := 1.2
 const _WAKE_UP_HOLD_SEC := 0.8
 const _WAKE_UP_CLEAR_SEC := 4.0
 
-const _QUAKE_SEC := 2.5
-## How far the view jolts at the quake's start, in metres; it settles from there.
-const _QUAKE_METRES := 0.35
+const _QUAKE_SHAKE: CameraShake = preload("res://Intro/quake_shake.tres")
 
 ## Sounds a cue plays, looked up by name, so a placeholder can be dropped in later without touching code. A cue whose
 ## file does not exist yet plays silently. The Herald's voice lines are such cues.
@@ -26,8 +24,7 @@ const _FIREBALL_FALL_SEC := 0.9
 ## Where a fireball comes from, relative to where it lands: high up and off to the north-west.
 const _FIREBALL_FROM := Vector3(-9.0, 26.0, -7.0)
 const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
-const _LANDING_QUAKE_SEC := 0.5
-const _LANDING_QUAKE_METRES := 0.12
+const _FIREBALL_SHAKE: CameraShake = preload("res://Intro/fireball_shake.tres")
 
 ## The fall: quickly to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body
 ## alone in a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
@@ -105,7 +102,7 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 			_wake_up()
 		"quake":
 			AudioManager.music.play_cue(&"", _MUSIC_OUT_SEC)
-			_quake(_QUAKE_SEC, _QUAKE_METRES)
+			CameraShaker.shake_everywhere(_QUAKE_SHAKE)
 		"fight_begins":
 			AudioManager.music.play_cue(_FIGHT_MUSIC, _MUSIC_OUT_SEC, MusicPlayer.Repeat.LOOP)
 			_play_sound(cue_name)
@@ -156,24 +153,6 @@ func _wake_up() -> void:
 	_vignette.visible = false
 
 
-## The ground shakes: the view jolts and settles, as the camera's offsets tremble and die away.
-func _quake(seconds: float, metres: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return
-
-	var elapsed := 0.0
-	while elapsed < seconds:
-		var strength := metres * (1.0 - elapsed / seconds)
-		camera.h_offset = randf_range(-strength, strength)
-		camera.v_offset = randf_range(-strength, strength)
-		await get_tree().process_frame
-		elapsed += get_process_delta_time()
-
-	camera.h_offset = 0.0
-	camera.v_offset = 0.0
-
-
 func _play_sound(sound_name: String) -> void:
 	var path := _SOUND_PATH % sound_name
 	if not ResourceLoader.exists(path):
@@ -215,7 +194,7 @@ func _throw_fireball(target: Vector3) -> void:
 	fall.tween_property(ball, "global_position", target, _FIREBALL_FALL_SEC).set_ease(Tween.EASE_IN)
 	await fall.finished
 	ball.queue_free()
-	_quake(_LANDING_QUAKE_SEC, _LANDING_QUAKE_METRES)
+	CameraShaker.shake_at(target, _FIREBALL_SHAKE)
 
 
 ## The master has fallen: the screen goes black, the body dissolves into mana in a circle of light, the player wonders

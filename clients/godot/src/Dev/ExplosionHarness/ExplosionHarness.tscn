@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Dev/ExplosionHarness/explosion_harness.gd" id="1_harness"]
 [ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shaker.gd" id="3_shaker"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.33, 0.43, 0.22, 1)
@@ -35,6 +36,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.2, 0, 0.6)
 [node name="Camera" type="Camera3D" parent="."]
 current = true
 fov = 50.0
+
+[node name="CameraShaker" type="Node" parent="Camera" node_paths=PackedStringArray("camera", "listener")]
+script = ExtResource("3_shaker")
+camera = NodePath("..")
+listener = NodePath("../../Body")
 
 [node name="Panel" type="PanelContainer" parent="."]
 offset_left = 12.0
