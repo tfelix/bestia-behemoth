@@ -37,7 +37,7 @@ static func install(tree: SceneTree) -> void:
 
 
 func _ready() -> void:
-	windows.opened.connect(_on_window_opened)
+	windows.came_up.connect(_on_window_came_up)
 	SceneManager.scene_changed.connect(_on_scene_changed)
 	_use_pad()
 	_enter_scene()
@@ -138,9 +138,12 @@ func _is_waiting() -> bool:
 	return get_viewport().get_embedded_subwindows().any(func(popup: Window) -> bool: return popup.has_focus())
 
 
-func _on_window_opened(window: Control) -> void:
+func _on_window_came_up(window: Control) -> void:
 	_is_over_hud = false
-	pointer.jump_into(window)
+	if window != null:
+		pointer.jump_into(window)
+	else:
+		_enter_scene()
 
 
 func _on_scene_changed(_path: String) -> void:
@@ -150,7 +153,9 @@ func _on_scene_changed(_path: String) -> void:
 
 
 func _enter_scene() -> void:
-	pointer.jump_into(get_tree().current_scene as Control)
+	# A question outlives the scene it came up in.
+	var question := windows.question()
+	pointer.jump_into(question if question != null else get_tree().current_scene as Control)
 
 
 func _use_pad() -> void:

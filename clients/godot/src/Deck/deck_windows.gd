@@ -1,39 +1,46 @@
 class_name DeckWindows
 extends Node
 
-## Which panels are open over the world, in the order they opened. The ones that are always there - the HUD - are not
-## among them: the player walks on while they show.
+## Which panels are open over the world, in the order they opened, and the question over them. The ones that are always
+## there - the HUD - are not among them: the player walks on while they show.
 
 const _PANEL_GROUP := &"world_blocking_ui"
+## Covers the whole screen until it is answered, and so lies over panels that open while it waits.
+const _QUESTION_GROUP := &"screen_question"
 
-signal opened(window: Control)
+## [param window] is on top now: it just opened, or the question over it was answered. Null if that left none.
+signal came_up(window: Control)
 
-var _open: Array[Control] = []
+var _panels: Array[Control] = []
+var _question_id := 0
 
 
 func refresh() -> void:
-	var now: Array[Control] = []
-	for node in get_tree().get_nodes_in_group(_PANEL_GROUP):
-		var panel := node as Control
-		if panel != null and panel.is_visible_in_tree() and not _is_hud(panel):
-			now.append(panel)
-	var question := Notices.open_question()
-	if question != null:
-		now.append(question)
+	var now := _showing(_PANEL_GROUP).filter(func(panel: Control) -> bool: return not _is_hud(panel))
+	_panels.assign(_panels.filter(func(panel: Variant) -> bool: return is_instance_valid(panel) and panel in now))
+	var added := now.filter(func(panel: Control) -> bool: return panel not in _panels)
+	_panels.append_array(added)
 
-	_open.assign(_open.filter(func(panel: Variant) -> bool: return is_instance_valid(panel) and panel in now))
-	for panel in now:
-		if panel not in _open:
-			_open.append(panel)
-			opened.emit(panel)
+	var asked := question()
+	var asked_id := asked.get_instance_id() if asked != null else 0
+	var is_other_question := asked_id != _question_id
+	_question_id = asked_id
+	if is_other_question or (asked == null and not added.is_empty()):
+		came_up.emit(all().back())
 
 
 func is_any_open() -> bool:
-	return not _open.is_empty()
+	return not all().is_empty()
 
 
 func all() -> Array[Control]:
-	return _open
+	var asked := question()
+	return _panels if asked == null else _panels + ([asked] as Array[Control])
+
+
+## The one that waits for an answer, or null.
+func question() -> Control:
+	return _showing(_QUESTION_GROUP).back()
 
 
 ## The HUD's own panels that show right now, the row of window buttons first.
@@ -44,16 +51,25 @@ func hud() -> Control:
 
 
 func is_game_menu_open() -> bool:
-	return _open.any(func(panel: Control) -> bool: return panel.get_parent() is GameMenu)
+	return _panels.any(func(panel: Control) -> bool: return panel.get_parent() is GameMenu)
 
 
 ## Closes the window opened last. False for one that has its own idea of what stepping back means, such as a dialog.
 func close_top() -> bool:
-	var window := _open.back() as WidgetWindow
+	var window := all().back() as WidgetWindow
 	if window == null:
 		return false
 	window.hide()
 	return true
+
+
+func _showing(group: StringName) -> Array[Control]:
+	var there: Array[Control] = []
+	for node in get_tree().get_nodes_in_group(group):
+		var window := node as Control
+		if window != null and window.is_visible_in_tree():
+			there.append(window)
+	return there
 
 
 func _is_hud(panel: Control) -> bool:

@@ -33,6 +33,7 @@ func _run() -> void:
 	_shots = _argument("--shot=").get_basename()
 
 	await _settle(3.0)
+	await _answer_the_first_start()
 	await _read_on()
 	await _empty_the_chest()
 	await _eat_the_apple()
@@ -80,6 +81,21 @@ func _fail(reason: String) -> void:
 			get_viewport().gui_get_hovered_control(), _targets().aimed])
 	await _shot("failed")
 	_finish()
+
+
+## Only an unused user folder has the notice on crash reports, which then lies over the story's first dialog.
+func _answer_the_first_start() -> void:
+	if _controls.windows.question() == null:
+		return
+	await _shot("first-start")
+	await _tap(JOY_BUTTON_A)
+	await _settle(0.5)
+	if _controls.windows.question() != null:
+		_fail("A does not answer the first start's notice")
+	elif not SettingsManager.get_instance().send_crash_reports:
+		_fail("A turned the crash reports off")
+	else:
+		print("[smoke] answered the first start's notice")
 
 
 func _empty_the_chest() -> void:

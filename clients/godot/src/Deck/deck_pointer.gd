@@ -140,7 +140,8 @@ func release(button: JoyButton) -> void:
 		_hop_direction = Vector2.ZERO
 
 
-## Goes to the first entry in [param target] once it has been laid out, or to its first button where it has none.
+## Goes to the first entry in [param target] once it has been laid out, or to its first button where it has none. In a
+## question that is the answer Enter gives, so A never picks the other one by accident.
 func jump_into(target: Node) -> void:
 	_jump_target = target
 	_jump_in_frames = _LAYOUT_FRAMES
@@ -156,8 +157,11 @@ func _jump_when_laid_out() -> void:
 	# Not to the window's own close button, which stands above all it holds.
 	var root: Node = _jump_target.get_content() if _jump_target is WidgetWindow else _jump_target
 	var stops := DeckStops.in_reading_order(DeckStops.within(root))
-	var entries := stops.filter(func(stop: DeckStops.Stop) -> bool: return stop.is_entry())
-	for stop: DeckStops.Stop in entries + stops:
+	var is_question := _jump_target == windows.question()
+	var first := stops.filter(func(stop: DeckStops.Stop) -> bool:
+		return stop.control.has_focus() if is_question else stop.is_entry()
+	)
+	for stop: DeckStops.Stop in first + stops:
 		if _screen().has_point(stop.point) and _reaches(stop):
 			return
 	if _jump_target is Control:
