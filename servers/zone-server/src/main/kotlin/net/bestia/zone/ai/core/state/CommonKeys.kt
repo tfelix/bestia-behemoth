@@ -27,7 +27,6 @@ object CommonKeys {
 
   val ENEMY_IN_SIGHT = StateKey<Boolean>("enemyInSight", observed = true)
   val TARGET_ID = StateKey<Long>("targetId", observed = true)
-  val TARGET_ARCHETYPE = StateKey<String>("targetArchetype", observed = true)
   val TARGET_POSITION = StateKey<Vec3L>("targetPosition", observed = true)
 
   /** How many levels the target stands above this agent, below zero when beneath it. Absent where either has none. */

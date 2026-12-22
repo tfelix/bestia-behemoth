@@ -84,7 +84,6 @@ data class AiProfileDto(
   data class AttackDto(
     val id: String,
     val range: Long,
-    val baseCost: Float = 5f,
 
     /**
      * The `skills.yml` row the creature casts; it must know that skill. A plain swing or shot is not listed:

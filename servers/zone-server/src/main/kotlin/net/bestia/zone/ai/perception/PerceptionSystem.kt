@@ -124,8 +124,9 @@ class PerceptionSystem(
       // wear it down from beyond the edge; ReturnToMiddle brings it back afterwards.
       val guardArea = memory.get(BestiaDomain.GUARD_AREA)
       val sightRadius = sightRadiusOf(world, id, selfPos, profile.perception.sightRadius)
-      val nearestHostile = nearestHostile(world, id, selfPos, sightRadius, guardArea)
-      val attacker = recentAttacker(world, id, profile.perception.aggroMemoryMs)
+      val lastTarget = memory.get(CommonKeys.TARGET_ID)
+      val nearestHostile = nearestHostile(world, id, selfPos, sightRadius, guardArea, lastTarget)
+      val attacker = recentAttacker(world, id, selfPos, profile.perception.aggroMemoryMs, lastTarget)
 
       // Retaliation outranks opportunistic aggression: whoever is actually hitting us is the target,
       // even if something else is closer. `TakenDamage` already records this for experience attribution,
@@ -134,7 +135,7 @@ class PerceptionSystem(
       // A taunt outranks both: a provoked creature fights the one who provoked it.
       val taunter = world.get(id, Taunted::class)?.byEntityId?.takeIf { world.isAlive(it) }
       val allyAttacker = if (taunter == null && attacker == null && memory.get(BestiaDomain.HELPS_ALLIES) == true) {
-        allyAttacker(world, id, selfPos, sightRadius, profile.perception.aggroMemoryMs)
+        allyAttacker(world, id, selfPos, sightRadius, profile.perception.aggroMemoryMs, lastTarget)
       } else {
         null
       }
@@ -159,7 +160,6 @@ class PerceptionSystem(
       } else {
         memory.remove(CommonKeys.TARGET_ID)
         memory.remove(CommonKeys.TARGET_POSITION)
-        memory.remove(CommonKeys.TARGET_ARCHETYPE)
         memory.remove(CommonKeys.TARGET_LEVEL_LEAD)
       }
 
@@ -194,7 +194,14 @@ class PerceptionSystem(
   }
 
   /** Nearest [Hostility.isHostile] candidate within [sightRadius], or for a guard the nearest intruder in its area. */
-  private fun nearestHostile(world: World, self: Long, selfPos: Vec3L, sightRadius: Int, guardArea: WorkArea?): Long? {
+  private fun nearestHostile(
+    world: World,
+    self: Long,
+    selfPos: Vec3L,
+    sightRadius: Int,
+    guardArea: WorkArea?,
+    lastTarget: Long?,
+  ): Long? {
     val isFoe: (World, Long, Long) -> Boolean = if (guardArea == null) {
       Hostility::isHostile
     } else {
@@ -203,8 +210,7 @@ class PerceptionSystem(
     // Dynamic only: a mob in a dense wood is inside the sight radius of hundreds of trees and has
     // nothing to think about any of them.
     val sightSize = sightRadius.toLong() * 2
-    var nearest: Long? = null
-    var nearestDistance = Long.MAX_VALUE
+    val choice = TargetChoice(lastTarget)
 
     aoiService.forEachInCube(selfPos, sightSize, AoiLayer.DYNAMIC_ONLY) { candidate, _, _, _ ->
       if (candidate == self || !isFoe(world, self, candidate) || isOutOfReach(world, self, candidate)) {
@@ -214,36 +220,27 @@ class PerceptionSystem(
       val pos = world.get(candidate, Position::class)?.toVec3L() ?: return@forEachInCube
       if (guardArea != null && !guardArea.contains(pos)) return@forEachInCube
       if (!NoticeRange.notices(world, self, candidate, selfPos, pos, sightRadius)) return@forEachInCube
-      val distance = selfPos.distance(pos)
-      if (distance < nearestDistance) {
-        nearest = candidate
-        nearestDistance = distance
-      }
+      choice.offer(candidate, selfPos.distance(pos))
     }
+    // A guard keeps to its area, whatever it smells.
+    if (guardArea == null) offerFarNoticed(world, self, selfPos, sightRadius, choice)
 
-    return nearestFarNoticed(world, self, selfPos, sightRadius, guardArea)
-      ?.takeIf { (_, distance) -> distance < nearestDistance }?.first ?: nearest
+    return choice.pick()
   }
 
-  /** A wearer of Stench the wild smell from twice as far as they see, with its distance. Guards keep to their area. */
-  private fun nearestFarNoticed(
-    world: World,
-    self: Long,
-    selfPos: Vec3L,
-    sightRadius: Int,
-    guardArea: WorkArea?,
-  ): Pair<Long, Long>? {
-    if (guardArea != null || !Hostility.isUntamed(world, self)) return null
+  /** The wearers of Stench, whom the wild smell from twice as far as they see. */
+  private fun offerFarNoticed(world: World, self: Long, selfPos: Vec3L, sightRadius: Int, choice: TargetChoice) {
+    if (!Hostility.isUntamed(world, self)) return
 
-    return farNoticed.wearers.mapNotNull { wearer ->
-      val pos = world.get(wearer, Position::class)?.toVec3L() ?: return@mapNotNull null
+    farNoticed.wearers.forEach { wearer ->
+      val pos = world.get(wearer, Position::class)?.toVec3L() ?: return@forEach
       val axisDistance = maxOf(abs(pos.x - selfPos.x), abs(pos.y - selfPos.y), abs(pos.z - selfPos.z))
       val reach = sightRadius * STENCH_REACH_FACTOR
       val smelled = axisDistance <= reach && Hostility.isHostile(world, self, wearer) &&
         !isOutOfReach(world, self, wearer) && NoticeRange.notices(world, self, wearer, selfPos, pos, reach)
 
-      (wearer to selfPos.distance(pos)).takeIf { smelled }
-    }.minByOrNull { (_, distance) -> distance }
+      if (smelled) choice.offer(wearer, selfPos.distance(pos))
+    }
   }
 
   /**
@@ -252,21 +249,38 @@ class PerceptionSystem(
    * The window is the archetype's rather than a constant: it is far shorter than `TakenDamage`'s own
    * five-minute retention, which exists for loot attribution rather than for holding a grudge, and how long
    * a grudge lasts is exactly the difference between a creature that snaps back and one that hunts you down.
+   *
+   * Of several attackers it stays on [lastTarget] rather than turning to each new blow, see [TargetChoice].
    */
-  private fun recentAttacker(world: World, self: Long, aggroMemoryMs: Long): Long? =
-    world.get(self, TakenDamage::class)
-      ?.mostRecentAttacker(aggroMemoryMs)
-      ?.takeIf { world.isAlive(it) && !isOutOfReach(world, self, it) }
+  private fun recentAttacker(world: World, self: Long, selfPos: Vec3L, aggroMemoryMs: Long, lastTarget: Long?): Long? {
+    val taken = world.get(self, TakenDamage::class) ?: return null
+    val latest = taken.mostRecentAttacker(aggroMemoryMs) ?: return null
+    val choice = TargetChoice(lastTarget)
+
+    setOfNotNull(latest, lastTarget?.takeIf { it in taken.attackersWithin(aggroMemoryMs) }).forEach { attacker ->
+      if (!world.isAlive(attacker) || isOutOfReach(world, self, attacker)) return@forEach
+      val distance = world.get(attacker, Position::class)?.toVec3L()?.distance(selfPos) ?: Long.MAX_VALUE
+      choice.offer(attacker, distance)
+    }
+
+    return choice.pick()
+  }
 
   /**
    * The nearest of those hurting this owned bestia's master or its master's other bestias in sight. The fight is in
    * sight, so the attacker may stand as far again: an archer shooting at its master is not out of the fight.
    */
-  private fun allyAttacker(world: World, self: Long, selfPos: Vec3L, sightRadius: Int, aggroMemoryMs: Long): Long? {
+  private fun allyAttacker(
+    world: World,
+    self: Long,
+    selfPos: Vec3L,
+    sightRadius: Int,
+    aggroMemoryMs: Long,
+    lastTarget: Long?,
+  ): Long? {
     val masterId = world.get(self, OwnedBestia::class)?.masterId ?: return null
     val reach = sightRadius * 2L
-    var nearest: Long? = null
-    var nearestDistance = Long.MAX_VALUE
+    val choice = TargetChoice(lastTarget)
 
     aoiService.forEachInCube(selfPos, sightRadius * 2L, AoiLayer.DYNAMIC_ONLY) { ally, _, _, _ ->
       if (ally == self || !isOnSideOf(world, masterId, ally)) return@forEachInCube
@@ -276,13 +290,10 @@ class PerceptionSystem(
       }
 
       val distance = world.get(attacker, Position::class)?.toVec3L()?.distance(selfPos) ?: return@forEachInCube
-      if (distance <= reach && distance < nearestDistance) {
-        nearest = attacker
-        nearestDistance = distance
-      }
+      if (distance <= reach) choice.offer(attacker, distance)
     }
 
-    return nearest
+    return choice.pick()
   }
 
   private fun isOnSideOf(world: World, masterId: Long, id: Long): Boolean {
@@ -321,7 +332,34 @@ class PerceptionSystem(
     return (health.current * 100 / health.max).coerceIn(0, 100)
   }
 
+  /**
+   * The nearest of those offered, but [lastTarget] while nobody is clearly nearer: a creature between two foes would
+   * otherwise turn from one to the other, and plan anew, with every step they take.
+   */
+  private class TargetChoice(private val lastTarget: Long?) {
+    private var nearest: Long? = null
+    private var nearestDistance = Long.MAX_VALUE
+    private var lastTargetDistance: Long? = null
+
+    fun offer(candidate: Long, distance: Long) {
+      if (candidate == lastTarget) lastTargetDistance = distance
+      if (nearest == null || distance < nearestDistance) {
+        nearest = candidate
+        nearestDistance = distance
+      }
+    }
+
+    fun pick(): Long? {
+      val lastDistance = lastTargetDistance ?: return nearest
+
+      return if (lastDistance - nearestDistance <= SWITCH_LEAD) lastTarget else nearest
+    }
+  }
+
   private companion object {
+    /** How many tiles nearer than its target another foe has to be before a creature turns on it. */
+    const val SWITCH_LEAD = 2L
+
     /** How much farther than it sees a wild creature smells a Stench. */
     const val STENCH_REACH_FACTOR = 2
   }

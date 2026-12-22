@@ -11,8 +11,7 @@ import net.bestia.zone.ai.core.state.WorldState
  * additionally to its pack/faction board for [MemoryScope.TEAM] and up, and additionally to the
  * world-wide board for [MemoryScope.WORLD].
  *
- * This is what makes "the species learns which attacks work" fall out of an ordinary effect instead of
- * needing bespoke broadcast code.
+ * So a pack can share what one member learned through an ordinary effect, without broadcast code of its own.
  *
  * It is a standalone helper rather than a [PlanExecutor] private because the two callers need it at
  * different granularities: [PlanExecutor] simulates a whole plan at once, while the live act system

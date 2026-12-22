@@ -2,6 +2,7 @@ package net.bestia.zone.ai.ecs
 
 import net.bestia.zone.prop.station.WorkAssignment
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.ai.core.goal.Goal
 import net.bestia.zone.ai.core.planner.Planner
 import net.bestia.zone.ai.core.planner.PlanningBudget
 import net.bestia.zone.entity.ecs.Dead
@@ -24,8 +25,8 @@ import org.springframework.stereotype.Component as SpringComponent
  *
  * *Replan only when it matters.* Selecting a goal is a handful of predicate evaluations; searching for a
  * plan is A* over a grounded action space. So the goal is selected every time this runs, but the search
- * happens only if the winning goal has changed or the current plan has run out. Without that guard a mob
- * re-plans an identical plan several times a second.
+ * happens only if the winning goal has changed, the current plan has run out, or a fact the goal ties its plans to
+ * has changed ([Goal.replanOn]). Without that guard a mob re-plans an identical plan several times a second.
  *
  * *Spread the agents out.* This runs [Schedule.EveryTick] but each agent only thinks every
  * [THINK_PERIOD_TICKS] (times its tier's factor, see [AiThrottle]), on a tick bucket of its own. That matters
@@ -116,7 +117,7 @@ class AiThinkSystem(
         }
 
         val goalUnchanged = agent.currentGoal?.name == goal.name
-        if (goalUnchanged && agent.hasActivePlan()) {
+        if (goalUnchanged && agent.hasActivePlan() && !goal.isOutdated(agent.planState, state)) {
           metrics.think(AiMetrics.Think.PLAN_KEPT)
           return@each
         }
