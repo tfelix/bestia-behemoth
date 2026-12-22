@@ -23,6 +23,21 @@ uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 // Texels less opaque than this are cut out, for hair cards and the like. 0 keeps everything.
 uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.0;
 
+group_uniforms look;
+// The skin and hair colours a player picked, for a body painted in one skin tone. The masks say where they go:
+// red takes the skin colour, green the hair colour.
+uniform bool has_look = false;
+uniform sampler2D look_mask : filter_linear_mipmap, hint_default_black;
+uniform vec4 painted_skin_colour : source_color = vec4(1.0);
+uniform vec4 skin_colour : source_color = vec4(1.0);
+uniform vec4 hair_colour : source_color = vec4(1.0);
+// A hair colour is meant for lit strands, and brows are darker than those.
+uniform float brow_darkening : hint_range(0.0, 1.0) = 0.7;
+// Eye states across, faces down. UV2 is the place inside one cell on the eye band and 0 everywhere else.
+uniform sampler2D eye_texture : source_color, filter_linear_mipmap;
+uniform sampler2D eye_mask : filter_linear_mipmap, hint_default_black;
+uniform vec2 eye_grid = vec2(1.0);
+
 group_uniforms weather;
 // Things that move through snow only frost over, so they keep less of it than a roof does.
 uniform float snow_share : hint_range(0.0, 1.0) = 0.3;
@@ -56,9 +71,12 @@ instance uniform float fx_dissolve = 0.0;
 instance uniform vec3 fx_dissolve_dir = vec3(0.0, 1.0, 0.0);
 instance uniform vec3 fx_origin = vec3(0.0);
 instance uniform float fx_extent = 2.0;
+// Which cell of `eye_texture` the eyes show: the state and the face.
+instance uniform vec2 eye_cell = vec2(0.0);
 
 varying vec3 v_world_pos;
 varying vec3 v_local_pos;
+varying flat float v_is_eye_band;
 
 float hash(vec3 p) {
 	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -85,7 +103,21 @@ float dissolve_position() {
 	return mix(clamp(along, 0.0, 1.0), noise, dissolve_noise_share);
 }
 
+vec3 look_colour(vec3 painted, vec2 uv, vec2 band_uv) {
+	vec2 mask;
+	if (v_is_eye_band > 0.5) {
+		vec2 eye_uv = (eye_cell + band_uv) / eye_grid;
+		painted = texture(eye_texture, eye_uv).rgb;
+		mask = texture(eye_mask, eye_uv).rg;
+	} else {
+		mask = texture(look_mask, uv).rg;
+	}
+	vec3 tinted = mix(painted, painted * skin_colour.rgb / painted_skin_colour.rgb, mask.r);
+	return mix(tinted, hair_colour.rgb * brow_darkening, mask.g);
+}
+
 void vertex() {
+	v_is_eye_band = step(0.001, UV2.x + UV2.y);
 	v_local_pos = VERTEX;
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -105,6 +137,9 @@ void fragment() {
 	float edge = fx_dissolve > 0.0 ? 1.0 - smoothstep(sweep - dissolve_edge, sweep, position) : 0.0;
 
 	vec3 albedo = texel.rgb;
+	if (has_look) {
+		albedo = look_colour(albedo, UV, UV2);
+	}
 	float rough = roughness;
 
 	float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz).y;

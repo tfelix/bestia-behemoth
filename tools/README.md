@@ -58,8 +58,8 @@ cd tools/client && python3 -m unittest
 
 ## client/build_master_parts.py
 
-Builds the swappable master parts (bald head, masculine and feminine faces, hairstyles, and the male and
-female base body in underwear) from the free
+Builds the swappable parts of the female master (bald head, faces, hairstyles, and the base body in underwear)
+from the free
 [KayKit Adventurers 2.0](https://kaylousberg.itch.io/kaykit-adventurers) pack. Runs inside Blender:
 
 ```bash
@@ -68,7 +68,8 @@ blender -b --factory-startup --python tools/client/build_master_parts.py -- ~/Do
 
 It writes `clients/godot/src/Game/Master/Parts/master_parts.glb`. Open the Godot editor once (or run
 `godot --headless --import`) so it re-imports the file. New faces and hairstyles go at the end of
-`FACE_SOURCES` and `HAIR_SOURCES`, so stored masters keep theirs.
+`FACE_SOURCES` and `HAIR_SOURCES`, so stored masters keep theirs. The male master does not use these parts: his model
+is `clients/godot/src/Game/Master/MaleBody/male_body.glb`.
 
 ## client/build_tree_stumps.py
 

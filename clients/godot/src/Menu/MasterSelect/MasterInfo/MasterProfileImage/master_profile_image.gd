@@ -4,8 +4,8 @@ extends TextureRect
 @onready var _master_visual: MasterVisual = $PortraitViewport/MasterProfile/MasterVisual
 
 
-## Dresses the visual as the master looks in the world. The Mage's own meshes are hidden in its scene, so a
-## visual nobody dressed shows nothing but the backdrop.
+## Dresses the visual as the master looks in the world. A visual nobody dressed has no body and shows nothing but
+## the backdrop.
 func load_master(master: MasterInfo) -> void:
 	var look := MasterVisualComponentSMSG.new()
 	look.Body = master.BodyType

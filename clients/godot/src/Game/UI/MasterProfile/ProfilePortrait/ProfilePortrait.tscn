@@ -17,6 +17,11 @@ size = Vector2(10, 10)
 subdivide_width = 5
 subdivide_depth = 5
 
+[sub_resource type="Environment" id="Environment_portrait"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.35
+
 [node name="ProfilePortrait" type="TextureRect" unique_id=196212172]
 offset_right = 100.0
 offset_bottom = 100.0
@@ -34,6 +39,7 @@ render_target_update_mode = 1
 
 [node name="Camera3D" type="Camera3D" parent="PortraitViewport/PortraitScene" unique_id=111437483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.39)
+environment = SubResource("Environment_portrait")
 fov = 50.0
 
 [node name="Background" type="MeshInstance3D" parent="PortraitViewport/PortraitScene" unique_id=1187175508]
@@ -50,4 +56,5 @@ spot_range = 4.0
 spot_angle = 33.32798
 
 [node name="MasterVisual" parent="PortraitViewport/PortraitScene" unique_id=336713815 instance=ExtResource("2_pp01")]
+blinks = false
 unique_name_in_owner = true

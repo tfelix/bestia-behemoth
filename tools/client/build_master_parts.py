@@ -5,10 +5,11 @@
 Writes clients/godot/src/Game/Master/Parts/master_parts.glb: the pack's rig, which matches the client's Mage rig
 bone for bone, with one skinned mesh per part:
 - Head (the bald base), Face_1..Face_10 (6 to 10 are feminine) with FacialHair_<n> where a face has a beard,
-  and Hair_1..Hair_4 (bald has no Hair part)
+  and Hair_1..Hair_4 for the proto's HAIR_2..HAIR_5 (HAIR_1 is bald and has no part)
 - worn gear, named Gear_<Item>, such as Gear_IronHelmet; Gear_NoviceArmor and Gear_NoviceBoots have an _F twin.
   Held gear such as weapons is not built here: each is its own scene, fixed to a hand by HeldGear.
-- the base body in underwear: Body, ArmLeft, ArmRight, LegLeft, LegRight, and the same with _F for the female
+- the base body in underwear: Body, ArmLeft, ArmRight, LegLeft, LegRight, and the same with _F for the female.
+  The client draws only the female one, the male master has a model of his own.
 """
 import math
 import sys
@@ -24,7 +25,7 @@ OUTPUT = REPO_ROOT / "clients" / "godot" / "src" / "Game" / "Master" / "Parts" /
 # Holds the rig and the Mannequin, the plain body every KayKit outfit is modelled over.
 RIG_SOURCE = Path("Animations") / "gltf" / "Rig_Medium" / "Rig_Medium_General.glb"
 
-# Proto enum order: FACE_1 is index 0 and so on. Appending keeps stored masters on their part.
+# Proto enum order: FACE_1 and HAIR_2 are index 0 and so on. Appending keeps stored masters on their part.
 FACE_SOURCES = ["Knight", "Mage", "Ranger", "Barbarian", "Rogue"]
 HAIR_SOURCES = ["Knight", "Ranger", "Mage", "Rogue"]
 

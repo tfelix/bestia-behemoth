@@ -247,8 +247,8 @@ func _fall_and_dissolve() -> void:
 	ConnectionManager.session.disconnect_to_main_menu()
 
 
-## Behind the black: the camera looks down on the body diagonally, and the body lies feet first towards it. Death_A
-## lays a master on its back with its feet where it faced, so facing the camera is enough.
+## Behind the black: the camera looks down on the body diagonally, and the body lies feet first towards it. The
+## death clip lays a master on its back with its feet where it faced, so facing the camera is enough.
 func _frame_the_body(master: Entity) -> void:
 	if master == null:
 		return

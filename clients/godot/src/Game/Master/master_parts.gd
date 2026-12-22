@@ -1,19 +1,17 @@
 class_name MasterParts extends Node3D
-## A master's swappable parts, which tools/client/build_master_parts.py exports. They are skinned to a rig
-## with the Mage's bone names, so they work on the skeleton this node is added to.
+## The swappable parts of the female body, which tools/client/build_master_parts.py exports. They are skinned to a
+## rig with the Mage's bone names, so they work on the skeleton this node is added to.
 
 const _PARTS := preload("res://Game/Master/Parts/master_parts.glb")
 const _HAIR_MATERIAL := "master_hair"
 const _SKIN_MATERIAL := "master_skin"
 const _BODY_PARTS := ["Body", "ArmLeft", "ArmRight", "LegLeft", "LegRight"]
-## Part name suffix per proto BodyType.
-const _BODY_SUFFIXES := ["", "_F"]
+const _BODY_SUFFIX := "_F"
 
 ## Shared by every master with the same colour, so a crowd of masters costs a few materials, not one each.
 static var _tinted_materials: Dictionary = {}
 
 var _look_parts: Array[String] = []
-var _body_suffix := ""
 ## The hair and any beard: what a helmet hides.
 var _hair_parts: Array[String] = []
 var _hair_color := Color.WHITE
@@ -33,21 +31,16 @@ func _init() -> void:
 	source.free()
 
 
-## [param body], [param face] and [param hair] are proto BodyType, Face and Hairstyle values. A hairstyle
-## without a part is bald.
-func show_look(body: int, face: int, hair: int, hair_color: Color, skin_color: Color) -> void:
-	if body < 0 or body >= _BODY_SUFFIXES.size():
-		printerr("MasterParts: unknown body %s, showing the first" % body)
-		body = 0
+## [param face] and [param hair] are proto Face and Hairstyle values. Bald is the first hairstyle and has no part.
+func show_look(face: int, hair: int, hair_color: Color, skin_color: Color) -> void:
 	var face_number := face + 1
 	if not has_node("Face_%d" % face_number):
 		printerr("MasterParts: unknown face %s, showing the first" % face)
 		face_number = 1
-	_body_suffix = _BODY_SUFFIXES[body]
 	_look_parts = ["Head", "Face_%d" % face_number]
 	for part in _BODY_PARTS:
-		_look_parts.append(part + _body_suffix)
-	_hair_parts = ["Hair_%d" % (hair + 1), "FacialHair_%d" % face_number]
+		_look_parts.append(part + _BODY_SUFFIX)
+	_hair_parts = ["Hair_%d" % hair, "FacialHair_%d" % face_number]
 	_hair_color = hair_color
 	_skin_color = skin_color
 	_refresh()
@@ -74,9 +67,9 @@ func _refresh() -> void:
 			_tint(part, _hair_color, _skin_color)
 
 
-## Body armor comes in one part per body; the female body's has the body's suffix.
+## Body armor comes in one part per body.
 func _fitted(part: String) -> String:
-	var for_this_body := part + _body_suffix
+	var for_this_body := part + _BODY_SUFFIX
 	return for_this_body if has_node(for_this_body) else part
 
 

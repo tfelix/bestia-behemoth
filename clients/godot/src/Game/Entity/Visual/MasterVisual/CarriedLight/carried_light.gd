@@ -5,8 +5,8 @@ class_name CarriedLight
 ## it casts around them.
 ##
 ## Presentation only. Whether it burns comes from the server ([member WornGearComponentSMSG.LightLit]), which
-## is also what burns the torch down, so a light is seen exactly while it costs something. Top level, so the
-## Mage's 0.7 scale does not shrink the light's range. It takes the hand's position but the wearer's facing:
+## is also what burns the torch down, so a light is seen exactly while it costs something. Top level, so a
+## scaled body does not shrink the light's range. It takes the hand's position but the wearer's facing:
 ## the hand bone points down, and a torch is held flame up.
 ##
 ## The light itself hangs well above the flame. At hand height it lit a small hot spot; from up there it lights
