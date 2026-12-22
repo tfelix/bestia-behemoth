@@ -36,6 +36,10 @@ const _OFFER_RECHECK_SECONDS := 2.0
 ## Above the placeholder board, clear of a player's name tag.
 const _OFFER_MARKER_HEIGHT := 3.0
 
+## What a designer's scene takes clicks on, standing on the ground. Zero measures the art, which is wrong for one
+## that glows far past what it is.
+@export var pick_size := Vector3.ZERO
+
 var _formatter := QuestFormatter.new()
 var _offer_marker: Label3D
 var _offer_low: int = 0
@@ -83,8 +87,10 @@ func _ready() -> void:
 		art.name = _ART_NODE_NAME
 		add_child(art)
 
-	# A designer's scene is measured, so it needs no collision of its own.
-	var size: Vector3 = builder.PickSizeOf(art) if is_designed or builder.HasScene(_kind) else builder.PickSize(_kind)
+	# A designer's scene is measured unless it says better, so it needs no collision of its own.
+	var size := pick_size
+	if size == Vector3.ZERO:
+		size = builder.PickSizeOf(art) if is_designed or builder.HasScene(_kind) else builder.PickSize(_kind)
 	var box := BoxShape3D.new()
 	box.size = size
 	_pick_shape.shape = box

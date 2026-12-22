@@ -103,6 +103,8 @@ namespace BestiaBehemothClient.Intro
 
     public void Start()
     {
+      _world.SendBatch(_herald.Id, new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = HeraldSpeed } });
+
       for (var i = 0; i < FirstCrawlers; i++)
       {
         SpawnCrawler();

@@ -31,7 +31,7 @@ point_count = 2
 curve = SubResource("Curve_swell")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mist"]
-render_priority = 1
+render_priority = -3
 shader = ExtResource("4_mist")
 shader_parameter/noise = SubResource("NoiseTexture_mist")
 shader_parameter/dark = Color(0.06, 0.005, 0.07, 1)
@@ -68,7 +68,7 @@ scale_curve = SubResource("CurveTexture_swell")
 color_ramp = SubResource("GradientTexture_seep")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wisp"]
-render_priority = 2
+render_priority = -2
 shader = ExtResource("4_mist")
 shader_parameter/noise = SubResource("NoiseTexture_mist")
 shader_parameter/dark = Color(0.02, 0, 0.03, 1)
@@ -152,7 +152,7 @@ turbulence_influence_min = 0.04
 turbulence_influence_max = 0.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial_ember"]
-render_priority = 3
+render_priority = -1
 transparency = 1
 blend_mode = 1
 shading_mode = 0

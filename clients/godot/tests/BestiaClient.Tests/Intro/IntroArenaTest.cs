@@ -82,6 +82,23 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void The_Herald_walks_out_of_the_great_rift_and_stands_in_his_place_before_he_speaks()
+    {
+      WalkTo(PastTheRing, seconds: 12);
+      _driver.Run(IntroStory.RiftToHeraldSeconds + IntroStory.HeraldToSpeechSeconds + 0.2);
+
+      var herald = _driver.ComponentsOf(IntroHerald.EntityId).ToList();
+      var first = herald.First(c => c.Position != null).Position.Position;
+      Assert.Equal(IntroHerald.RiftTile, ((int)first.X, (int)first.Y));
+      var stop = herald.Last(c => c.Path?.StopPosition != null).Path.StopPosition;
+      Assert.Equal(IntroHerald.Tile, ((int)stop.X, (int)stop.Y));
+      var arrived = _driver.Replies.FindIndex(r => r.StateBatch?.Updates.Any(u =>
+        u.EntityId == IntroHerald.EntityId && u.Components.Any(c => c.Path?.StopPosition != null)) == true);
+      var spoke = _driver.Replies.FindIndex(r => r.Conversation?.SpeakerEntityId == IntroHerald.EntityId);
+      Assert.InRange(arrived, 0, spoke);
+    }
+
+    [Fact]
     public void The_Herald_steps_out_speaks_and_the_question_for_Doerthe_begins_the_fight()
     {
       WalkTo(PastTheRing, seconds: 12);

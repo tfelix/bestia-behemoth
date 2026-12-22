@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://codcc6v3ghm3f" path="res://Game/Entity/Visual/StructureVisual/StructureVisual.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://Game/VFX/RiftPortal/RiftPortal.tscn" id="2_portal"]
+
+[node name="RiftGate" instance=ExtResource("1_base")]
+pick_size = Vector3(5, 7, 5)
+
+[node name="Art" parent="." instance=ExtResource("2_portal")]

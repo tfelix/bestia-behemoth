@@ -121,7 +121,7 @@ namespace BestiaBehemothClient.Intro
     public const double CircleStopRadius = IntroLayout.SummoningRingRadius + 1.0;
 
     public const double RiftToHeraldSeconds = 2.0;
-    public const double HeraldToSpeechSeconds = 1.5;
+    public const double HeraldToSpeechSeconds = 2.5;
 
     /// <summary>
     /// The intro scene is black this long after the master falls (<c>intro_stage.gd</c>, <c>_FALL_TO_BLACK_SEC</c>); the

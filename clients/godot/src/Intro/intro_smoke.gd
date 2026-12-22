@@ -58,7 +58,7 @@ const _CIRCLE_MIDDLE := Vector2i(127, 103)
 const _AT_THE_RING := Vector2i(127, 116)
 const _AT_THE_RING_STRAY := 2
 ## IntroStory.RiftToHeraldSeconds + HeraldToSpeechSeconds, and a little.
-const _UNTIL_THE_HERALD_SPEAKS_SEC := 4.0
+const _UNTIL_THE_HERALD_SPEAKS_SEC := 5.0
 ## IntroHerald: who he is, then where Dörthe is.
 const _HERALD_ANSWERS := [11, 12]
 const _HERALD := 900010

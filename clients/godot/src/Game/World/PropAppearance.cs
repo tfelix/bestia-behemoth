@@ -893,12 +893,7 @@ namespace BestiaBehemothClient.Game.World
         PlaceholderGlow = 0.45f
       }, // OMEN_FUNGUS_RING
 
-      // The gate of an open rift: a tall violet crystal of light until it has a model.
-      new Kind
-      {
-        PlaceholderWidth = 3.0f, PlaceholderColour = new Color(0.55f, 0.35f, 1.0f), StructureHeight = 8f,
-        Shape = PlaceholderShape.Crystal, PlaceholderGlow = 1.2f
-      }, // RIFT_GATE
+      new Kind { VisualScene = "res://Game/World/Rift/RiftGate.tscn" }, // RIFT_GATE
 
       // An inn players built in their town. A plain civic box until it has a model, like the post office.
       new Kind
