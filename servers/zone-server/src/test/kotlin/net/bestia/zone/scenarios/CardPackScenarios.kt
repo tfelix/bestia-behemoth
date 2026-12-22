@@ -102,12 +102,12 @@ class CardPackScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Test
   @Order(1)
-  fun `a booster opens into fifteen fresh cards found by the master`() {
+  fun `a booster opens into nine fresh cards found by the master`() {
     use(BOOSTER)
 
     await {
       assertEquals(0, held(BOOSTER))
-      assertEquals(15, cards().size)
+      assertEquals(9, cards().size)
     }
     cards().forEach { card ->
       assertEquals(null, items.templateOf(card.itemId)?.cardSpecies)
@@ -122,7 +122,7 @@ class CardPackScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
     await {
       assertEquals(1, held(FIRE_STARTER))
-      assertEquals(75, cards().size)
+      assertEquals(69, cards().size)
     }
     await {
       client.sendMessage(GetCardDecksCMSG(client.connectedPlayerId))
@@ -143,7 +143,7 @@ class CardPackScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
     await { assertTrue(client.receivedAny(OperationErrorSMSG::class) { it.code == OpError.CARD_PACK_TOO_HEAVY }) }
     await { assertEquals(1, held(FIRE_STARTER)) }
-    assertEquals(75, cards().size)
+    assertEquals(69, cards().size)
   }
 
   private fun use(itemId: Long) {

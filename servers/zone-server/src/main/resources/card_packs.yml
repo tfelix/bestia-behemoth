@@ -14,8 +14,8 @@ booster:
   wellsprings: [1, 2, 3, 4, 5, 6]
   slots:
     - { pool: WELLSPRING, cards: 1 }
-    - { pool: COMMON, cards: 10 }
-    - { pool: UNCOMMON, cards: 3 }
+    - { pool: COMMON, cards: 5 }
+    - { pool: UNCOMMON, cards: 2 }
     - { pool: RARE, cards: 1 }
   ultra-rare-chance: 0.125
 starters:

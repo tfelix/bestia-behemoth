@@ -7,7 +7,7 @@ import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.util.EntityId
 import java.util.Random
 
-/** Opening a First Hunt booster: fifteen cards drawn fresh, see [CardPacks.drawBooster]. */
+/** Opening a First Hunt booster: nine cards drawn fresh, see [CardPacks.drawBooster]. */
 class CardBoosterScript(
   private val packs: CardPacks,
   private val opening: CardPackOpening,
