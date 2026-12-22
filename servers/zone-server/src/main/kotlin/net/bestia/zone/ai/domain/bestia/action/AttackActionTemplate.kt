@@ -24,6 +24,7 @@ import net.bestia.zone.battle.attack.BasicAttackResolver
 import net.bestia.zone.battle.status.AttackSpeed
 import net.bestia.zone.casting.AiSkillCaster
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.skill.SkillArchetype
 import net.bestia.zone.util.EntityId
 
 /**
@@ -82,7 +83,7 @@ class AttackActionTemplate(
       condition("target is dead") { ctx -> !ctx.world.isAlive(targetId) }
       if (skillAttacks.isNotEmpty()) {
         sequence {
-          node(SkillRotation(targetId, skillAttacks, skills, locomotion))
+          node(SkillByNeed(targetId, skillAttacks, skills, locomotion))
           run("still fighting") { Status.RUNNING }
         }
       }
@@ -131,18 +132,19 @@ class AttackActionTemplate(
   }
 
   /**
-   * Uses the skills in reach in turn, with a pause between two of them. SUCCESS once one has landed, RUNNING while
-   * one is cast, FAILURE otherwise, so the bestia strikes instead. Tries one skill per tick, as a refused cast is
-   * not free.
+   * Uses the skill the bestia needs most, with a pause between two of them: a heal when it is hurt, else a buff or
+   * debuff that is not up, else whatever hits hardest. SUCCESS once one has landed, RUNNING while one is cast, FAILURE
+   * otherwise, so the bestia strikes instead. Tries one skill per tick, as a refused cast is not free.
    */
-  private class SkillRotation(
+  private class SkillByNeed(
     private val targetId: EntityId,
-    skillAttacks: List<SkillAttack>,
+    private val skillAttacks: List<SkillAttack>,
     private val caster: AiSkillCaster,
     private val locomotion: Locomotion,
   ) : BtNode {
 
-    private val leastRecentFirst = ArrayDeque(skillAttacks)
+    /** Null until the first tick, as how hard a skill hits depends on who uses it. */
+    private var mostNeededFirst: List<Option>? = null
 
     /** A lone skill is paced by its own cooldown. */
     private val pausesBetweenSkills = skillAttacks.size > 1
@@ -159,20 +161,66 @@ class AttackActionTemplate(
 
       val target = context.world.get(targetId, Position::class)?.toVec3L() ?: return Status.FAILURE
       val distance = locomotion.distanceTo(context.world, context.entityId, target)
-      val skill = leastRecentFirst.firstOrNull { distance <= it.range } ?: return Status.FAILURE
-      leastRecentFirst.remove(skill)
-      leastRecentFirst.addLast(skill)
+      val options = mostNeededFirst ?: optionsOf(context).also { mostNeededFirst = it }
+      val option = options.firstOrNull { isNeeded(context, it, distance) } ?: return Status.FAILURE
 
-      val status = UseSkill(targetId, skill.skillId, caster).tick(context)
-      hasJustUsedOne = pausesBetweenSkills && status != Status.FAILURE
+      val status = UseSkill(targetId, option.skill.skillId, caster).tick(context)
+      if (status == Status.FAILURE) {
+        option.nextTryTick = context.currentTick + context.ticksFor(SECONDS_UNTIL_RETRY)
+      } else {
+        hasJustUsedOne = pausesBetweenSkills
+      }
       return status
     }
 
-    override fun toString(): String = "SkillRotation(target=$targetId, skills=${leastRecentFirst.map { it.id }})"
+    private fun optionsOf(context: BtContext): List<Option> {
+      return skillAttacks
+        .map { skill ->
+          val strength = caster.strengthOf(context.world, context.entityId, skill.skillId, targetId)
+          Option(skill, caster.archetypeOf(skill.skillId), strength)
+        }
+        .sortedWith(compareBy<Option> { it.rank }.thenByDescending { it.strength })
+    }
+
+    private fun isNeeded(context: BtContext, option: Option, distance: Long): Boolean {
+      if (context.currentTick < option.nextTryTick) return false
+      if (!option.isForItself && distance > option.skill.range) return false
+      if (option.archetype == SkillArchetype.HEAL && !isHurt(context)) return false
+
+      return caster.isWorthCasting(context.world, context.entityId, option.skill.skillId, targetId)
+    }
+
+    private fun isHurt(context: BtContext): Boolean {
+      val healthPct = context.memory.get(BestiaDomain.HEALTH_PCT) ?: return false
+
+      return healthPct < HEAL_BELOW_HEALTH_PCT
+    }
+
+    override fun toString(): String = "SkillByNeed(target=$targetId, skills=${skillAttacks.map { it.id }})"
+
+    private class Option(val skill: SkillAttack, val archetype: SkillArchetype?, val strength: Float) {
+      /** A refused skill waits until then, so it does not keep the others from being tried. */
+      var nextTryTick = 0L
+
+      /** Lands on the bestia itself, however far away its target is. */
+      val isForItself = archetype?.helpsOwnSide == true
+
+      val rank = when (archetype) {
+        SkillArchetype.HEAL -> 0
+        SkillArchetype.BUFF -> 1
+        SkillArchetype.DEBUFF -> 2
+        else -> 3
+      }
+    }
   }
 
   private companion object {
     /** Keeps a boss from opening with all its skills at once. */
     const val SECONDS_BETWEEN_SKILLS = 2f
+
+    const val SECONDS_UNTIL_RETRY = 1f
+
+    /** The simulated fight in the docs' bestia calculator heals at the same line. */
+    const val HEAL_BELOW_HEALTH_PCT = 50
   }
 }

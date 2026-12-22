@@ -328,11 +328,15 @@ against `Flee` on the same threshold — leaving that gate in place would have g
 goal at all), and `KillAttacker`'s base of 95 is what keeps a creature under attack from wandering off to
 graze (80) or sleep (90), so do not tune it down per-profile.
 
-A fight is one `attack` action for one target: `AttackActionTemplate`'s tree runs until the target is dead, takes the
-attack skills in turn (`SkillRotation`, 2 s between two of them) and strikes with the default attack in between. The
-kill goals name `TARGET_ID` in `replanOn`, so a taunt or another change of target makes a new plan. `PerceptionSystem`
-keeps the target it has until another foe of the same rank is clearly nearer (`TargetChoice`), or it would replan with
-every step of two players.
+A fight is one `attack` action for one target: `AttackActionTemplate`'s tree runs until the target is dead, uses the
+skill it needs most (`SkillByNeed`, 2 s between two of them) and strikes with the default attack in between. A heal
+comes first when it is below 50 % health, then a buff or debuff that is not up, then the hardest hit. The kind of a
+skill is its `archetype` in the catalogue; its `SkillStrategy` says whether a cast would change anything (`isUseful`)
+and how hard it hits (`strengthOf`). Heals and buffs are cast on the creature itself.
+
+The kill goals name `TARGET_ID` in `replanOn`, so a taunt or another change of target makes a new plan.
+`PerceptionSystem` keeps the target it has until another foe of the same rank is clearly nearer (`TargetChoice`), or it
+would replan with every step of two players.
 
 Who is an enemy is `ai/perception/Hostility`, filtered by `DamageGate`. A guard (`GUARD_AREA`) asks
 `Hostility.isIntruder` instead: wild creatures whose profile has `KillEnemy`, and other players' masters and bestias

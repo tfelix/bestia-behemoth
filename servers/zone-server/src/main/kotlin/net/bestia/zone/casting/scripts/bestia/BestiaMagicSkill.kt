@@ -35,8 +35,7 @@ open class BestiaMagicSkill(
     val target = ctx.targetEntityId ?: return null
     val mechanics = ctx.skill.mechanics
 
-    val raw = BestiaSpellPower.of(ctx) * ctx.attackCoefficient
-    val landed = ElementalSpell.land(raw, battle, ignoreDefense = mechanics.ignoreDefense)
+    val landed = ElementalSpell.land(rawDamageOf(ctx), battle, ignoreDefense = mechanics.ignoreDefense)
     // A bolt the target's element drinks heals it once, carrying nothing a hit would.
     if (landed is Heal) {
       return landed
@@ -48,6 +47,14 @@ open class BestiaMagicSkill(
     chain(ctx, target, damage)
 
     return damage
+  }
+
+  override fun strengthOf(ctx: SkillContext): Float {
+    return rawDamageOf(ctx) * BestiaSkillMechanics.averageHits(ctx.skill.mechanics)
+  }
+
+  private fun rawDamageOf(ctx: SkillContext): Float {
+    return BestiaSpellPower.of(ctx) * ctx.attackCoefficient
   }
 
   /**

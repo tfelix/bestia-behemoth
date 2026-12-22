@@ -4,7 +4,9 @@ import java.util.Random
 import kotlin.math.sqrt
 import net.bestia.zone.battle.EntityBattleContext
 import net.bestia.zone.battle.attack.AttackStrategyFactory
+import net.bestia.zone.battle.attack.AttackType
 import net.bestia.zone.battle.attack.ThreadLocalRandomSource
+import net.bestia.zone.battle.damage.BaseDamageCalculator
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
@@ -46,6 +48,15 @@ class BestiaPhysicalSkill(
     BestiaSkillMechanics.afterHit(ctx, target, damage, random)
 
     return damage
+  }
+
+  override fun strengthOf(ctx: SkillContext): Float {
+    val mechanics = ctx.skill.mechanics
+    val attacker = ctx.battle.attacker.derivedStatusValues
+    val attack = if (ctx.battle.usedAttack.attackType == AttackType.RANGED_PHYSICAL) attacker.rangedAtk else attacker.atk
+
+    return BaseDamageCalculator.STATUS_ATTACK_WEIGHT * attack * ctx.attackCoefficient * weightFactor(ctx, mechanics) *
+        BestiaSkillMechanics.averageHits(mechanics)
   }
 
   /** Rushes or jumps up to the target, stopping next to it. Returns the tiles covered. */

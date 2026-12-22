@@ -6,6 +6,9 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
@@ -19,6 +22,12 @@ class BestiaDebuffSkill(
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return ctx.battle is EntityBattleContext && super.isCastPossible(ctx)
+  }
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    val statuses = skill.mechanics.onHit.map { StatusEffectId.valueOf(it.status) }.ifEmpty { listOf(StatusEffectId.WEAKENED) }
+
+    return statuses.any { !BestiaSkillMechanics.isUp(world, targetId, it) }
   }
 
   override fun execute(ctx: SkillContext): Damage? {

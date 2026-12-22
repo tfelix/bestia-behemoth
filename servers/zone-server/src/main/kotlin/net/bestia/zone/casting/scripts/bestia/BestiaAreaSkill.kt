@@ -8,6 +8,7 @@ import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.skill.persistence.SkillMechanics
 import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
@@ -42,6 +43,22 @@ class BestiaAreaSkill(
     }
 
     return null
+  }
+
+  override fun strengthOf(ctx: SkillContext): Float {
+    val hits = 1 + laterHitsOf(ctx.skill.mechanics) * BestiaSkillMechanics.SHARE_OF_LASTING_HITS
+
+    return BestiaSpellPower.of(ctx) * ctx.attackCoefficient * hits
+  }
+
+  /** The hits after the first burst that may meet the same target. A pillar rarely falls on the same tile twice. */
+  private fun laterHitsOf(mechanics: SkillMechanics): Float {
+    return when {
+      mechanics.pillars -> 0f
+      mechanics.channelInterval > 0f -> mechanics.channelSeconds / mechanics.channelInterval
+      mechanics.areaSeconds > TICK_SECONDS -> mechanics.areaSeconds / TICK_SECONDS - 1
+      else -> 0f
+    }
   }
 
   override fun onChannelTick(ctx: SkillContext, tick: Int) {

@@ -215,7 +215,7 @@ abstract class BaseDamageCalculator(
      * Doubles the attribute-derived term. Without it an unarmed level-10 fighter (ATK 17) would be fully
      * absorbed by an equally-levelled target's soft defence (16) and every swing would land for the minimum.
      */
-    private const val STATUS_ATTACK_WEIGHT = 2f
+    const val STATUS_ATTACK_WEIGHT = 2f
 
     /** RO's wide roll on the attack itself: a swing lands for 85%-100% of its ceiling. */
     private const val ATTACK_VARIANCE = 0.15f

@@ -5,6 +5,8 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -17,11 +19,15 @@ class BestiaBuffSkill : SkillStrategy {
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     // A rage is paid for with fatigue, and no fresh rage until that is over.
-    return !(statusOf(ctx) == StatusEffectId.ENRAGED && ctx.world.hasEffect(ctx.casterId, StatusEffectId.FATIGUE.id))
+    return !(statusOf(ctx.skill) == StatusEffectId.ENRAGED && ctx.world.hasEffect(ctx.casterId, StatusEffectId.FATIGUE.id))
+  }
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    return !BestiaSkillMechanics.isUp(world, casterId, statusOf(skill))
   }
 
   override fun execute(ctx: SkillContext): Damage? {
-    val status = statusOf(ctx)
+    val status = statusOf(ctx.skill)
     val amount = if (status in ENDOWMENTS) Element.valueOf(ctx.skill.element).ordinal else 0
 
     recipientsOf(ctx).forEach { ctx.world.applyStatusEffect(it, status.id, ctx.skillLevel, amount) }
@@ -32,7 +38,7 @@ class BestiaBuffSkill : SkillStrategy {
   override fun landsOn(ctx: SkillContext): EntityId {
     if (reachesAllAround(ctx)) return ctx.casterId
 
-    // The AI casts every skill at its enemy, so a buff aimed at a foe lands on the caster instead.
+    // A buff aimed at a foe lands on the caster instead.
     return ctx.targetEntityId?.takeUnless { ctx.world.isFoe(it) } ?: ctx.casterId
   }
 
@@ -49,8 +55,8 @@ class BestiaBuffSkill : SkillStrategy {
     return ctx.skill.mechanics.selfCentred && ctx.skill.mechanics.reach > 0
   }
 
-  private fun statusOf(ctx: SkillContext): StatusEffectId {
-    return ctx.skill.statusEffect?.let { StatusEffectId.valueOf(it) } ?: StatusEffectId.EMPOWERED
+  private fun statusOf(skill: Skill): StatusEffectId {
+    return skill.statusEffect?.let { StatusEffectId.valueOf(it) } ?: StatusEffectId.EMPOWERED
   }
 
   private companion object {

@@ -6,6 +6,9 @@ import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.skill.persistence.Skill
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
@@ -24,6 +27,10 @@ class ControlUndead(
     return Undeath.isUndead(nature) && !nature.boss &&
         battle.defender.level <= battle.attacker.level + MAX_LEVEL_LEAD &&
         super.isCastPossible(ctx)
+  }
+
+  override fun isUseful(world: World, skill: Skill, casterId: EntityId, targetId: EntityId): Boolean {
+    return !BestiaSkillMechanics.isUp(world, targetId, StatusEffectId.CONTROLLED)
   }
 
   override fun execute(ctx: SkillContext): Damage? {

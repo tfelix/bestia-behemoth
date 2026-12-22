@@ -26,9 +26,11 @@ data class LearnedSkill(
   val mechanics: SkillMechanics = SkillMechanics.NONE,
 ) {
 
-  /** How near a target has to be. A burst around the caster hits nobody further off than its own radius. */
+  /** How near a target has to be. A burst or a shout around the caster hits nobody further off than its own radius. */
   val reach: Long
     get() {
-      return if (mechanics.selfCentred && aoeRadius != null) aoeRadius.toLong() else (range ?: 1).toLong()
+      val ownRadius = aoeRadius?.toLong() ?: mechanics.reach.toLong()
+
+      return if (mechanics.selfCentred && ownRadius > 0) ownRadius else (range ?: 1).toLong()
     }
 }
