@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import java.time.Duration
 
 /**
@@ -28,8 +29,7 @@ import java.time.Duration
  * world and the master's charts. A 404 means nothing of this tile is charted; a fully charted tile is the same
  * bytes for everyone and immutable; a partly charted one revalidates against its ETag.
  *
- * Tiles and places end in `.png` and `.json` because the game client stores them as files; services and markers
- * have no extension, because they are live answers kept in memory and revalidated.
+ * A place's and a service's id is text here: it uses all 64 bits, more than a JSON number keeps in a browser.
  */
 @RestController
 @RequestMapping("/v1/web-client/masters/{masterId}/map")
@@ -54,7 +54,7 @@ class MapController(
 
   /** [openFrom] and [openTo] are game hours, null for something with no hours. */
   data class Service(
-    val id: Long,
+    val id: String,
     val kind: String,
     val business: String?,
     val x: Double,
@@ -64,16 +64,42 @@ class MapController(
     val openTo: Int?,
   )
 
-  data class Services(val services: List<Service>)
-
   data class Place(
-    val id: Long,
+    val id: String,
     val kind: String,
     val x: Double,
     val y: Double,
     val name: String?,
     val tier: String?,
     val poi: String?,
+  )
+
+  data class MapLayers(val tiles: List<TileLayers>)
+
+  /** Not [charted]: nothing of the tile is. [shared]: all of it is. */
+  data class TileLayers(
+    val x: Long,
+    val y: Long,
+    val charted: Boolean,
+    val shared: Boolean,
+    val places: List<Place>,
+    val services: List<Service>,
+    val markers: List<MarkerTiles.Marker>,
+  )
+
+  data class MapRegions(val regions: List<MapRegion>)
+
+  /**
+   * [x] and [y] are a spot deep inside the part the master has charted, [spanMetres] the side of a square of that
+   * part's area.
+   */
+  data class MapRegion(
+    val id: Int,
+    val name: String,
+    val x: Double,
+    val y: Double,
+    val water: Boolean,
+    val spanMetres: Double,
   )
 
   @GetMapping("/meta")
@@ -93,56 +119,68 @@ class MapController(
     )
   }
 
-  /** Always `private, no-cache`: a service can be knocked down, and the ETag names the world's state. */
-  @GetMapping("/s/{level}/{x}/{y}")
-  fun services(
+  /**
+   * What lies over the pictures of [tiles] (`x.y,x.y,...`): places and services from the zone, markers from this
+   * service's own copy. [rev] is the marker revision the game last heard of; a copy behind it is brought up to date
+   * first. Always revalidated: a service can be knocked down and a marker can move.
+   */
+  @GetMapping("/layers/{level}")
+  fun layers(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
     @PathVariable level: Int,
-    @PathVariable x: Long,
-    @PathVariable y: Long,
+    @RequestParam tiles: String,
+    @RequestParam(required = false) rev: Long?,
     @RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?,
-  ): ResponseEntity<Services> {
-    val reply = zone.ask(accountId, ZoneQuery.MapServices(masterId, level, x, y, ifNoneMatch))
-    val services = reply.answerOrThrow<ZoneAnswer.Services>()
+  ): ResponseEntity<MapLayers> {
+    val asked = tilesOf(tiles)
+    // Before the markers are read: a tag older than its body costs one more download, a newer one pins a stale body.
+    val markerEtag = markers.etag(accountId, masterId, level, rev ?: 0)
+
+    val reply = zone.ask(accountId, ZoneQuery.MapLayers(masterId, level, asked, zonePartOf(ifNoneMatch, markerEtag)))
+    val layers = reply.answerOrThrow<ZoneAnswer.MapLayers>()
+    val etag = layersEtag(layers.etag, markerEtag)
     val revalidate = CacheControl.noCache().cachePrivate()
 
     if (reply.status == BusReply.Status.NOT_MODIFIED) {
-      metrics.outcome(ApiRoute.MAP_SERVICES, EndpointMetrics.Outcome.CLIENT_304)
-      return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(services.etag).cacheControl(revalidate).build()
-    }
-
-    metrics.outcome(ApiRoute.MAP_SERVICES, EndpointMetrics.Outcome.SERVED_FROM_ZONE)
-    val listed = services.services.map {
-      Service(it.id, it.kind, it.business, it.x, it.y, it.settlement, it.openFrom, it.openTo)
-    }
-    return ResponseEntity.ok().eTag(services.etag).cacheControl(revalidate).body(Services(listed))
-  }
-
-  /**
-   * The markers on a tile: zones, borders, fields. Answered from this service's own copy, without the zone. [rev]
-   * is the revision the game last heard of; a copy behind it is brought up to date first.
-   */
-  @GetMapping("/m/{level}/{x}/{y}")
-  fun markers(
-    @RequestAttribute(ACCOUNT_ID) accountId: Long,
-    @PathVariable masterId: Long,
-    @PathVariable level: Int,
-    @PathVariable x: Long,
-    @PathVariable y: Long,
-    @RequestParam(required = false) rev: Long?,
-    @RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?,
-  ): ResponseEntity<List<MarkerTiles.Marker>> {
-    val revalidate = CacheControl.noCache().cachePrivate()
-    val etag = markers.etag(accountId, masterId, level, rev ?: 0)
-    if (ifNoneMatch == etag) {
-      metrics.outcome(ApiRoute.MAP_MARKERS, EndpointMetrics.Outcome.CLIENT_304)
+      metrics.outcome(ApiRoute.MAP_LAYERS, EndpointMetrics.Outcome.CLIENT_304)
       return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(revalidate).build()
     }
 
-    val tile = markers.tile(accountId, masterId, level, x, y, rev ?: 0)
-    metrics.outcome(ApiRoute.MAP_MARKERS, EndpointMetrics.Outcome.CACHE_HIT)
-    return ResponseEntity.ok().eTag(tile.etag).cacheControl(revalidate).contentType(MediaType.APPLICATION_JSON).body(tile.markers)
+    metrics.outcome(ApiRoute.MAP_LAYERS, EndpointMetrics.Outcome.SERVED_FROM_ZONE)
+    val listed = layers.tiles.map {
+      TileLayers(
+        x = it.x,
+        y = it.y,
+        charted = it.charted,
+        shared = it.shared,
+        places = it.places.map(::placeOf),
+        services = it.services.map(::serviceOf),
+        markers = markers.on(accountId, masterId, level, it.x, it.y),
+      )
+    }
+    return ResponseEntity.ok().eTag(etag).cacheControl(revalidate).body(MapLayers(listed))
+  }
+
+  /** The named regions the master has charted some of. Changes only with their charts. */
+  @GetMapping("/regions")
+  fun regions(
+    @RequestAttribute(ACCOUNT_ID) accountId: Long,
+    @PathVariable masterId: Long,
+    @RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?,
+  ): ResponseEntity<MapRegions> {
+    val reply = zone.ask(accountId, ZoneQuery.MapRegions(masterId, ifNoneMatch))
+    val answer = reply.answerOrThrow<ZoneAnswer.MapRegions>()
+    val revalidate = CacheControl.noCache().cachePrivate()
+
+    if (reply.status == BusReply.Status.NOT_MODIFIED) {
+      metrics.outcome(ApiRoute.MAP_REGIONS, EndpointMetrics.Outcome.CLIENT_304)
+      return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(answer.etag).cacheControl(revalidate).build()
+    }
+
+    metrics.outcome(ApiRoute.MAP_REGIONS, EndpointMetrics.Outcome.SERVED_FROM_ZONE)
+    val regions = answer.regions.map { MapRegion(it.id, it.name, it.x, it.y, it.water, it.spanMetres) }
+    return ResponseEntity.ok().eTag(answer.etag).cacheControl(revalidate).body(MapRegions(regions))
   }
 
   @GetMapping("/t/{level}/{x}/{y}.png")
@@ -174,12 +212,20 @@ class MapController(
     // Not modified against the copy this service holds, so the bytes are here - unless the cache let them go
     // between the check above and now, in which case the zone is asked once more, unconditionally.
     val cached = tiles.bytes(tile.etag)
-    val bytes = cached
-      ?: zone.ask(accountId, ZoneQuery.MapTile(masterId, level, x, y, null)).also { it.answerOrThrow<ZoneAnswer.Tile>() }.body
-    metrics.outcome(ApiRoute.MAP_TILE, if (cached != null) EndpointMetrics.Outcome.CACHE_REVALIDATED else EndpointMetrics.Outcome.EVICTED_REFETCH)
-    metrics.bodySent(ApiRoute.MAP_TILE, bytes.size)
-    tiles.remember(masterId, path, tile.etag, bytes)
-    return png(tile, bytes)
+    if (cached != null) {
+      metrics.outcome(ApiRoute.MAP_TILE, EndpointMetrics.Outcome.CACHE_REVALIDATED)
+      metrics.bodySent(ApiRoute.MAP_TILE, cached.size)
+      tiles.remember(masterId, path, tile.etag, cached)
+      return png(tile, cached)
+    }
+
+    // Under its own tag: the master's charts may have changed since the first answer.
+    val again = zone.ask(accountId, ZoneQuery.MapTile(masterId, level, x, y, null))
+    val fresh = again.answerOrThrow<ZoneAnswer.Tile>()
+    metrics.outcome(ApiRoute.MAP_TILE, EndpointMetrics.Outcome.EVICTED_REFETCH)
+    metrics.bodySent(ApiRoute.MAP_TILE, again.body.size)
+    tiles.remember(masterId, path, fresh.etag, again.body)
+    return png(fresh, again.body)
   }
 
   /**
@@ -210,31 +256,6 @@ class MapController(
     return ResponseEntity.ok().eTag(tile.etag).cacheControl(revalidate).contentType(MediaType.IMAGE_PNG).body(reply.body)
   }
 
-  @GetMapping("/p/{level}/{x}/{y}.json")
-  fun places(
-    @RequestAttribute(ACCOUNT_ID) accountId: Long,
-    @PathVariable masterId: Long,
-    @PathVariable level: Int,
-    @PathVariable x: Long,
-    @PathVariable y: Long,
-    @RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?,
-  ): ResponseEntity<List<Place>> {
-    val reply = zone.ask(accountId, ZoneQuery.MapPlaces(masterId, level, x, y, ifNoneMatch))
-    val places = reply.answerOrThrow<ZoneAnswer.Places>()
-
-    if (reply.status == BusReply.Status.NOT_MODIFIED) {
-      metrics.outcome(ApiRoute.MAP_PLACES, EndpointMetrics.Outcome.CLIENT_304)
-      return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(places.etag).cacheControl(cacheControl(places.shared)).build()
-    }
-
-    metrics.outcome(ApiRoute.MAP_PLACES, EndpointMetrics.Outcome.SERVED_FROM_ZONE)
-    return ResponseEntity.ok()
-      .eTag(places.etag)
-      .cacheControl(cacheControl(places.shared))
-      .contentType(MediaType.APPLICATION_JSON)
-      .body(places.places.map { Place(it.id, it.kind, it.x, it.y, it.name, it.tier, it.poi) })
-  }
-
   /** A place, the region it lies in and its standing services, all as charted; what a tap on a town shows. */
   data class PlaceDetail(val place: Place, val region: String?, val services: List<Service>)
 
@@ -242,14 +263,14 @@ class MapController(
   fun place(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
-    @PathVariable placeId: Long,
+    @PathVariable placeId: String,
   ): PlaceDetail {
-    val detail = zone.ask(accountId, ZoneQuery.MapPlace(masterId, placeId)).answerOrThrow<ZoneAnswer.PlaceDetail>()
-    val place = detail.place
+    val id = placeId.toLongOrNull() ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No place id: $placeId")
+    val detail = zone.ask(accountId, ZoneQuery.MapPlace(masterId, id)).answerOrThrow<ZoneAnswer.PlaceDetail>()
     return PlaceDetail(
-      Place(place.id, place.kind, place.x, place.y, place.name, place.tier, place.poi),
+      placeOf(detail.place),
       detail.region,
-      detail.services.map { Service(it.id, it.kind, it.business, it.x, it.y, it.settlement, it.openFrom, it.openTo) },
+      detail.services.map(::serviceOf),
     )
   }
 
@@ -261,7 +282,52 @@ class MapController(
     @RequestParam q: String,
   ): List<Place> {
     val found = zone.ask(accountId, ZoneQuery.MapFind(masterId, q)).answerOrThrow<ZoneAnswer.Found>()
-    return found.places.map { Place(it.id, it.kind, it.x, it.y, it.name, it.tier, it.poi) }
+    return found.places.map(::placeOf)
+  }
+
+  private fun placeOf(place: ZoneAnswer.MapPlace): Place {
+    return Place(place.id.toString(), place.kind, place.x, place.y, place.name, place.tier, place.poi)
+  }
+
+  private fun serviceOf(service: ZoneAnswer.MapService): Service {
+    return Service(
+      service.id.toString(),
+      service.kind,
+      service.business,
+      service.x,
+      service.y,
+      service.settlement,
+      service.openFrom,
+      service.openTo,
+    )
+  }
+
+  /** Reads `x.y,x.y,...`. */
+  private fun tilesOf(text: String): List<ZoneQuery.MapLayers.TileAt> {
+    val tiles = text.split(',')
+    if (tiles.size > MAX_LAYER_TILES) {
+      throw ResponseStatusException(HttpStatus.BAD_REQUEST, "At most $MAX_LAYER_TILES tiles at once")
+    }
+
+    return tiles.map { tile ->
+      val parts = tile.split('.')
+      val x = parts.first().toLongOrNull()
+      val y = parts.last().toLongOrNull()
+      if (parts.size != 2 || x == null || y == null) {
+        throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a tile: '$tile'")
+      }
+      ZoneQuery.MapLayers.TileAt(x, y)
+    }
+  }
+
+  /** The zone's half of a [layersEtag] whose markers are still current, else null: then the body is needed anyway. */
+  private fun zonePartOf(etag: String?, markerEtag: String): String? {
+    val markerPart = "+${markerEtag.trim('"')}\""
+    return etag?.takeIf { it.endsWith(markerPart) }?.let { it.removeSuffix(markerPart) + '"' }
+  }
+
+  private fun layersEtag(zoneEtag: String, markerEtag: String): String {
+    return "\"${zoneEtag.trim('"')}+${markerEtag.trim('"')}\""
   }
 
   private fun png(tile: ZoneAnswer.Tile, bytes: ByteArray): ResponseEntity<ByteArray> {
@@ -282,5 +348,8 @@ class MapController(
 
   private companion object {
     const val IMMUTABLE_DAYS = 365L
+
+    /** More than a screen shows. Keeps the address short and one answer small. */
+    const val MAX_LAYER_TILES = 64
   }
 }

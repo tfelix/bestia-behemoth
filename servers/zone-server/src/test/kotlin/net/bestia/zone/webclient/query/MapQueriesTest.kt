@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import java.awt.Color
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
@@ -253,9 +254,11 @@ class MapQueriesTest {
     // 200 m buries the shop's own 64 m cell and little else, so its neighbours in a 2 km tile stay in the fog.
     chartedAt(shop.x, shop.y, radiusMetres = 200.0)
 
-    val listed = servicesIn(TileId.of(3, shop.x, shop.y))
+    val tile = TileId.of(3, shop.x, shop.y)
+    val listed = layersOn(tile).services
 
     assertTrue(listed.any { it.id == shop.id }, "the charted service is not listed")
+    assertTrue(abs(shop.id) > LARGEST_EXACT_NUMBER, "a building's id fits a JSON number after all")
     for (service in listed) {
       val distance = hypot(service.x - shop.x, service.y - shop.y)
       assertTrue(distance < 200.0 + CELL_DIAGONAL, "$service is listed from uncharted ground ($distance m out)")
@@ -263,32 +266,55 @@ class MapQueriesTest {
   }
 
   @Test
-  fun `uncharted services are not found and too coarse a zoom lists none`() {
-    assertEquals(Status.NOT_FOUND, ask(servicesQuery(TileId.of(3, 110_000.0, 110_000.0))).status)
+  fun `uncharted tiles are listed empty and too coarse a zoom lists no shops`() {
+    val uncharted = layersOn(TileId.of(3, 110_000.0, 110_000.0))
+    assertTrue(!uncharted.charted && uncharted.services.isEmpty() && uncharted.places.isEmpty())
 
     val shop = someService(1)
     chartedAt(shop.x, shop.y, radiusMetres = 1_000.0)
 
-    assertEquals(emptyList(), servicesIn(TileId.of(4, shop.x, shop.y)), "L4 has no room for a glyph per shop")
+    assertEquals(emptyList(), layersOn(TileId.of(4, shop.x, shop.y)).services, "L4 has no room for a glyph per shop")
   }
 
   @Test
-  fun `services revalidate until something in the world changes`() {
+  fun `layers revalidate until something in the world changes`() {
     val shop = someService(2)
     chartedAt(shop.x, shop.y, radiusMetres = 1_000.0)
     val tile = TileId.of(2, shop.x, shop.y)
 
-    val etag = assertIs<ZoneAnswer.Services>(ask(servicesQuery(tile)).answer).etag
-    assertEquals(Status.NOT_MODIFIED, ask(servicesQuery(tile, ifNoneMatch = etag)).status)
+    val etag = assertIs<ZoneAnswer.MapLayers>(ask(layersQuery(tile)).answer).etag
+    assertEquals(Status.NOT_MODIFIED, ask(layersQuery(tile, ifNoneMatch = etag)).status)
 
     // A ward stone raised inside the tile and then broken: each is a change every map covering it must see.
     val stone = Long.MAX_VALUE - 7
     pois.onWardStoneRaised(stone, shop.x, shop.y)
-    assertEquals(Status.OK, ask(servicesQuery(tile, ifNoneMatch = etag)).status, "a stone was raised, the ETag held")
-    assertTrue(servicesIn(tile).any { it.id == stone && it.kind == "WARD_STONE" })
+    assertEquals(Status.OK, ask(layersQuery(tile, ifNoneMatch = etag)).status, "a stone was raised, the ETag held")
+    assertTrue(layersOn(tile).services.any { it.id == stone && it.kind == "WARD_STONE" })
 
     pois.onWardStoneDestroyed(stone)
-    assertTrue(servicesIn(tile).none { it.id == stone }, "a broken stone is still listed")
+    assertTrue(layersOn(tile).services.none { it.id == stone }, "a broken stone is still listed")
+  }
+
+  @Test
+  fun `the regions of a master are named from what it charted, and revalidate`() {
+    charted(radiusMetres = 1_000.0)
+
+    val reply = ask(ZoneQuery.MapRegions(masterId, ifNoneMatch = null))
+
+    val answer = assertIs<ZoneAnswer.MapRegions>(reply.answer)
+    assertEquals(Status.OK, reply.status)
+    assertTrue(answer.regions.isNotEmpty() && answer.regions.all { it.name.isNotBlank() && it.spanMetres > 0 })
+    assertEquals(Status.NOT_MODIFIED, ask(ZoneQuery.MapRegions(masterId, answer.etag)).status)
+    charted(radiusMetres = 1_000.0)
+    assertEquals(Status.OK, ask(ZoneQuery.MapRegions(masterId, answer.etag)).status, "new charts left the ETag as it was")
+  }
+
+  @Test
+  fun `another account's master shows neither layers nor regions`() {
+    val stranger = testFixture.account2.account.id
+
+    assertEquals(Status.NOT_FOUND, ask(layersQuery(TileId(3, 0, 0)), stranger).status)
+    assertEquals(Status.NOT_FOUND, ask(ZoneQuery.MapRegions(masterId, ifNoneMatch = null), stranger).status)
   }
 
   @Test
@@ -342,6 +368,7 @@ class MapQueriesTest {
   @Test
   fun `a level above the pyramid is invalid rather than a rendered void`() {
     assertEquals(Status.INVALID, ask(tileQuery(TileId(20, 0, 0))).status)
+    assertEquals(Status.INVALID, ask(layersQuery(TileId(20, 0, 0))).status)
   }
 
   /** Charts a disc on ground nothing else has charted, 20 km east of the last, and answers its centre. */
@@ -377,16 +404,16 @@ class MapQueriesTest {
     return towns.getOrNull(nth) ?: error("the test world has fewer than ${nth + 1} towns with a service")
   }
 
-  private fun found(text: String): List<ZoneAnswer.Places.Place> {
+  private fun found(text: String): List<ZoneAnswer.MapPlace> {
     val reply = ask(ZoneQuery.MapFind(masterId, text))
     assertEquals(Status.OK, reply.status, "find '$text'")
     return assertIs<ZoneAnswer.Found>(reply.answer).places
   }
 
-  private fun servicesIn(tile: TileId): List<ZoneAnswer.Services.Service> {
-    val reply = ask(servicesQuery(tile))
-    assertEquals(Status.OK, reply.status, "services of $tile")
-    return assertIs<ZoneAnswer.Services>(reply.answer).services
+  private fun layersOn(tile: TileId): ZoneAnswer.MapLayers.TileLayers {
+    val reply = ask(layersQuery(tile))
+    assertEquals(Status.OK, reply.status, "layers of $tile")
+    return assertIs<ZoneAnswer.MapLayers>(reply.answer).tiles.single()
   }
 
   private fun meta(): ZoneAnswer.MapInfo {
@@ -401,8 +428,8 @@ class MapQueriesTest {
     return ZoneQuery.HabitatTile(masterId, BLOB, tile.level, tile.tx, tile.ty, ifNoneMatch)
   }
 
-  private fun servicesQuery(tile: TileId, ifNoneMatch: String? = null): ZoneQuery {
-    return ZoneQuery.MapServices(masterId, tile.level, tile.tx, tile.ty, ifNoneMatch)
+  private fun layersQuery(tile: TileId, ifNoneMatch: String? = null): ZoneQuery {
+    return ZoneQuery.MapLayers(masterId, tile.level, listOf(ZoneQuery.MapLayers.TileAt(tile.tx, tile.ty)), ifNoneMatch)
   }
 
   private fun ask(query: ZoneQuery, asker: Long = accountId): BusReply {
@@ -420,6 +447,9 @@ class MapQueriesTest {
     const val SPOTS_PER_ROW = 6
 
     const val MASTER_NAME = "cartographer"
+
+    /** 2^53, up to where a JSON number keeps every digit in a browser. */
+    const val LARGEST_EXACT_NUMBER = 1L shl 53
     const val BLOB = 1L
 
     /** The fixture master holds slot 0; ChartServiceTest uses slot 1 too, one master at a time. */

@@ -2,6 +2,7 @@ package net.bestia.api.map
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
+import java.util.UUID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.rest.answerOrThrow
 import net.bestia.bus.contract.MapBounds
@@ -27,9 +28,6 @@ class MarkerTiles(
   private val zone: ZoneClient,
 ) {
 
-  /** An ETag names the marker revision and the master's charts, so a 304 needs neither markers nor shapes. */
-  data class Tile(val etag: String, val markers: List<Marker>)
-
   /** A marker as the clients draw it: a circle, or a polygon as `[east0, north0, east1, north1, ...]`. */
   data class Marker(
     val id: String,
@@ -49,23 +47,29 @@ class MarkerTiles(
     .maximumSize(MAX_SIMPLIFIED)
     .build()
 
+  /**
+   * Names the marker revision and the master's charts, so a 304 needs neither markers nor shapes. Brings the markers
+   * up to [atLeastRevision] first.
+   */
   fun etag(accountId: Long, masterId: Long, level: Int, atLeastRevision: Long): String {
     val revision = store.revision(atLeastRevision)
     val charted = charts.of(accountId, masterId)
 
-    return "\"m-$revision-${charted.blocks.hashCode()}-$level\""
+    return "\"m-$revision-${digestOf(charted.blocks)}-$level\""
   }
 
-  fun tile(accountId: Long, masterId: Long, level: Int, x: Long, y: Long, atLeastRevision: Long): Tile {
-    val etag = etag(accountId, masterId, level, atLeastRevision)
+  /** The same for the same blocks in any order. A set's own hash is not enough: (12, 12) and (7, 7) both add zero. */
+  private fun digestOf(blocks: Set<Long>): String {
+    return UUID.nameUUIDFromBytes(blocks.sorted().joinToString().toByteArray()).toString()
+  }
+
+  fun on(accountId: Long, masterId: Long, level: Int, x: Long, y: Long): List<Marker> {
     val charted = charts.of(accountId, masterId)
     val bounds = boundsOf(level, x, y)
 
-    val markers = store.within(bounds, masterId)
+    return store.within(bounds, masterId)
       .filter { !it.fogged || isCharted(it, bounds, charted) }
       .map { toMarker(it, level) }
-
-    return Tile(etag, markers)
   }
 
   /** Only the part of the marker on this tile counts, so a province is not shown for land charted far away. */

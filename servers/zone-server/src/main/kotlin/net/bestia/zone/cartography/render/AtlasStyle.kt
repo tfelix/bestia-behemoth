@@ -26,7 +26,7 @@ import kotlin.math.pow
  * 4  glyphs      ranges, woods, wetlands, dunes                    vector, world-seeded
  * 5  water       rivers                                            vector
  * 6  routes      roads, bridges, sea lanes                         vector
- * 7  places      settlements and sites, then names                 vector
+ * 7  places      settlements, then names                           vector
  * 8  regions      the names of the country itself                   vector
  * ```
  *
@@ -194,7 +194,7 @@ class AtlasStyle(
      * Part of the tile cache key. Without it a change in here serves whatever was baked under the previous
      * look, and a half-restyled map is indistinguishable from a rendering bug.
      */
-    const val VERSION = 7
+    const val VERSION = 8
 
     /**
      * Lattice pitch and symbol size in pixels, per family.

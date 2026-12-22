@@ -10,8 +10,9 @@ class ApiRouteTest {
     val routes = mapOf(
       "/v1/web-client/masters/5/map/t/3/1/2.png" to ApiRoute.MAP_TILE,
       "/v1/web-client/masters/5/map/h/1/2/3/-4.png" to ApiRoute.MAP_HABITAT,
-      "/v1/web-client/masters/5/map/p/3/-1/2.json" to ApiRoute.MAP_PLACES,
-      "/v1/web-client/masters/5/map/s/2/1/1" to ApiRoute.MAP_SERVICES,
+      "/v1/web-client/masters/5/map/layers/3" to ApiRoute.MAP_LAYERS,
+      "/v1/web-client/masters/5/map/regions" to ApiRoute.MAP_REGIONS,
+      "/v1/web-client/masters/5/map/places/-7" to ApiRoute.MAP_PLACE,
       "/v1/web-client/masters/5/map/meta" to ApiRoute.MAP_META,
       "/v1/web-client/emblems/${"ab".repeat(32)}.png" to ApiRoute.EMBLEM,
       "/v1/web-client/texts/${"ab".repeat(16)}/en" to ApiRoute.TEXT,

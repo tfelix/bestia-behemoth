@@ -45,6 +45,8 @@ dependencies {
 	implementation libs.jackson.module.kotlin
 	implementation libs.jackson.dataformat.yaml
 	implementation libs.jjwt.api
+	// Bounded caches of what the map serves (cartography).
+	implementation 'com.github.ben-manes.caffeine:caffeine'
 
     runtimeOnly libs.jjwt.impl
 	runtimeOnly libs.jjwt.jackson
@@ -410,7 +412,7 @@ tasks.register('mapRender', JavaExec) {
 tasks.register('mapLegend', JavaExec) {
     description = 'Draws every place symbol on one sheet, at map size'
     mainClass = 'net.bestia.zone.cartography.tools.MapLegendMain'
-    cartographyTool(it, [scale: '--scale', palette: '--palette', out: '--out'], [:])
+    cartographyTool(it, [scale: '--scale', palette: '--palette', out: '--out', icons: '--icons'], [:])
 }
 
 /**

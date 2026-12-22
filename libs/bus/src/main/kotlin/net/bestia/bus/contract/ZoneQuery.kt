@@ -36,9 +36,13 @@ sealed interface ZoneQuery {
 
   data class MapTile(val masterId: Long, val level: Int, val x: Long, val y: Long, val ifNoneMatch: String?) : ZoneQuery
 
-  data class MapPlaces(val masterId: Long, val level: Int, val x: Long, val y: Long, val ifNoneMatch: String?) : ZoneQuery
+  /** The places and services on [tiles], which are all of [level]. Answered with [ZoneAnswer.MapLayers]. */
+  data class MapLayers(val masterId: Long, val level: Int, val tiles: List<TileAt>, val ifNoneMatch: String?) : ZoneQuery {
+    data class TileAt(val x: Long, val y: Long)
+  }
 
-  data class MapServices(val masterId: Long, val level: Int, val x: Long, val y: Long, val ifNoneMatch: String?) : ZoneQuery
+  /** The named regions [masterId] has charted some of. Answered with [ZoneAnswer.MapRegions]. */
+  data class MapRegions(val masterId: Long, val ifNoneMatch: String?) : ZoneQuery
 
   /**
    * Every marker of the world map, of every master, for the api-server to keep and filter itself. Not checked

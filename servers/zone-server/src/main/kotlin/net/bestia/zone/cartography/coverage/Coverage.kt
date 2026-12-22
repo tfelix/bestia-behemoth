@@ -116,6 +116,23 @@ class Coverage(val grid: SurveyGrid) {
     for ((key, rows) in blocks) clone.blocks[key] = rows.copyOf()
   }
 
+  /** Calls [visit] with the centre of every charted cell, in world metres. */
+  internal inline fun forEachCell(visit: (x: Double, y: Double) -> Unit) {
+    for ((key, rows) in blocks) {
+      for (row in rows.indices) {
+        var bits = rows[row]
+        while (bits != 0L) {
+          val column = numberOfTrailingZeros(bits)
+          bits = bits and (bits - 1)
+          visit(
+            grid.cellCentreX(blockX(key) * BLOCK_CELLS + column),
+            grid.cellCentreY(blockY(key) * BLOCK_CELLS + row),
+          )
+        }
+      }
+    }
+  }
+
   fun cellCount(): Long {
     var count = 0L
     for (rows in blocks.values) for (bits in rows) count += bitCount(bits)

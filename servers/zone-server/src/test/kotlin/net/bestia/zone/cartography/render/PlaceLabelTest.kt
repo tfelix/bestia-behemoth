@@ -62,13 +62,13 @@ class PlaceLabelTest {
       val inputs = TileInputs.of(GeneratedWorlds.of(seed))
 
       for (feature in inputs.featuresIn(WHOLE_WORLD)) {
-        // The gates `MapTileService.placesIn` applies, at a zoom where both place bands draw.
+        // The gates `WorldPlaces` applies, at a zoom where both place bands draw.
         if (feature !is PointMarker) continue
         if (!MapVisibility.draws(feature.kind, METRES_PER_PIXEL)) continue
         if (!MapVisibility.of(feature.kind).isPlace) continue
         if (feature.kind == FeatureKind.SETTLEMENT) {
           if (PlaceNames.tierOf(feature) == null) continue
-          if (!PlaceNames.wasFounded(inputs.chronicle, feature)) continue
+          if (!PlaceNames.isStanding(inputs.chronicle, feature)) continue
         }
 
         seen += feature.kind
@@ -94,7 +94,7 @@ class PlaceLabelTest {
     /**
      * Ground the map fills rather than a thing it marks.
      *
-     * Both are `AreaFeature`s, so neither reaches [PlaceInk] or `MapTileService.places` - both of which take
+     * Both are `AreaFeature`s, so neither reaches [PlaceInk] or `WorldPlaces` - both of which take
      * point markers only - and a word for them would be a line nothing can print. If either ever becomes a
      * marker, the sweep is what says so.
      */

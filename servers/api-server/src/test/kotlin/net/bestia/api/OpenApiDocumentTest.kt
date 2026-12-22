@@ -41,6 +41,7 @@ class OpenApiDocumentTest : ApiScenarioTestBase() {
     /** The names clients/web/src/lib/api/model.ts refers to. */
     val APP_SCHEMAS = listOf(
       "MasterSummary", "MasterSheet", "Bestia", "Holder", "Slot", "PartyView", "Catalog", "MapMeta", "Place",
+      "MapLayers", "MapRegions",
       "BestiaOrders", "ChatOrder", "WhisperOrder", "Preferences", "CompendiumEntry", "Letter", "LetterOrder", "Parcel",
       "Theodolite", "SurveyOrder", "SurveyGame", "SurveyStops", "SurveyResult", "CovenantWatch", "CovenantBar",
       "DeviceProgress",

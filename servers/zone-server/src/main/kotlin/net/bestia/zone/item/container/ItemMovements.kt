@@ -6,9 +6,10 @@ import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.persistence.afterCommit
+import org.springframework.context.ApplicationEventPublisher
 
-/** Logs what one change of the inventory moved to or away from masters, in the transaction of the change. */
-class ItemMovements(private val gameLog: GameLog) {
+/** Logs and announces what one change of the inventory moved to or away from masters, in the transaction of the change. */
+class ItemMovements(private val gameLog: GameLog, private val events: ApplicationEventPublisher) {
 
   /** One pile, or one copy when [instanceId] is set. */
   data class Goods(val itemId: Long, val amount: Int, val instanceId: Long? = null, val provenance: ItemProvenance? = null) {
@@ -25,6 +26,8 @@ class ItemMovements(private val gameLog: GameLog) {
 
   fun gained(masterId: Long, goods: List<Goods>, from: Long? = null, note: String? = null) {
     log(masterId, goods, sign = 1, other = from, note = note)
+    announce(masterId, goods)
+
     val crafters = goods.mapNotNull { it.provenance?.crafterName }.distinct()
     if (crafters.isEmpty()) return
 
@@ -35,6 +38,17 @@ class ItemMovements(private val gameLog: GameLog) {
 
   fun lost(masterId: Long, goods: List<Goods>, to: Long? = null, note: String? = null) {
     log(masterId, goods, sign = -1, other = to, note = note)
+    announce(masterId, goods)
+  }
+
+  /** From one bag of the master to another: nothing gained or lost, so nothing to log. */
+  fun movedBetweenBags(masterId: Long, goods: Goods) {
+    announce(masterId, listOf(goods))
+  }
+
+  private fun announce(masterId: Long, goods: List<Goods>) {
+    val copies = goods.filter { it.instanceId != null }.map { it.itemId }.toSet()
+    if (copies.isNotEmpty()) events.publishEvent(ItemCopiesMovedEvent(this, masterId, copies))
   }
 
   private fun log(masterId: Long, goods: List<Goods>, sign: Int, other: Long?, note: String?) {

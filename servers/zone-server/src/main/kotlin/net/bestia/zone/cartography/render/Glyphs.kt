@@ -4,40 +4,34 @@ import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.render.Colors
 import java.awt.BasicStroke
 import java.awt.Color
+import java.awt.GradientPaint
 import java.awt.Graphics2D
-import java.awt.geom.AffineTransform
+import java.awt.Paint
+import java.awt.Shape
+import java.awt.geom.Ellipse2D
 import java.awt.geom.Line2D
 import java.awt.geom.Path2D
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.pow
 
 /**
- * The symbols themselves: what a mountain, a wood or a marsh actually looks like on the paper.
+ * The symbols themselves: what a mountain, a wood or a marsh looks like on the paper.
  *
- * Every glyph is drawn in a local frame - origin at the symbol's *foot*, x to the right, y up the page -
- * and the caller's transform places it. Anchoring at the foot rather than the centre is what makes a row of
- * peaks of different heights stand on the same ground instead of floating at a common midline.
+ * Every glyph is drawn in a local frame with its origin at the symbol's *foot*, x to the right and negative y up
+ * the page. Anchored at the foot, peaks of different heights stand on the same ground.
  *
- * ### Two marks and nothing else
- *
- * A stroked outline and a hatched flank. No gradients, no soft shadows, no alpha ramps beyond what a fading
- * line needs, because the whole point of the atlas style is that every mark on it is one a nib could make.
- * It is also why the shapes are built from a handful of line segments: a glyph that needs a bezier mesh to
- * read has stopped being a symbol.
- *
- * Since the hillshade was removed these symbols are the *only* thing carrying the shape of the land, which is
- * why they are drawn at the weight they are - see [AtlasStyle].
+ * The light comes from the upper left on every one of them, which is what makes a sheet of small marks read as
+ * one landscape. Bodies are opaque, so a nearer symbol covers the one behind it instead of both showing through.
  */
 object Glyphs {
 
   fun draw(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val saved = g.transform
 
-    g.transform(AffineTransform.getTranslateInstance(glyph.x, glyph.y))
+    g.translate(glyph.x, glyph.y)
     if (glyph.lean != 0.0) g.rotate(glyph.lean)
 
     when (glyph.kind) {
-      GlyphKind.MOUNTAIN -> peak(g, glyph, palette, MOUNTAIN_ASPECT)
+      GlyphKind.MOUNTAIN -> peak(g, glyph, palette)
       GlyphKind.HILL -> hill(g, glyph, palette)
       GlyphKind.CONIFER -> conifer(g, glyph, palette)
       GlyphKind.BROADLEAF -> broadleaf(g, glyph, palette)
@@ -55,293 +49,325 @@ object Glyphs {
   }
 
   /**
-   * A peak: two flanks meeting at a summit, the right one hatched.
+   * A peak: a jagged skyline, a lit and a shaded face meeting along a crooked spine, and strokes down the shade.
    *
-   * The summit is pushed off centre by the glyph's own variant so a range does not read as a row of identical
-   * triangles, and the flanks are broken by a shoulder partway down - a straight-sided triangle reads as a
-   * pyramid, and one kink is enough to read as rock.
+   * Both faces fade out at the foot. A range stands on ground of every colour, and a closed base line under each
+   * peak makes it a tent pitched there.
    */
-  private fun peak(g: Graphics2D, glyph: Glyph, palette: AtlasPalette, aspect: Double) {
+  private fun peak(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val w = glyph.size
-    val h = w * aspect
-    val skew = (unit(glyph.variant, 1) - 0.5) * SUMMIT_SKEW * w
-    val shoulder = SHOULDER_MIN + (SHOULDER_MAX - SHOULDER_MIN) * unit(glyph.variant, 2)
+    val h = w * GlyphKind.MOUNTAIN.aspect
+    val summit = Point(centred(glyph, 1) * SUMMIT_SKEW * w, -h)
 
-    val left = Path2D.Double()
-    left.moveTo(-w, 0.0)
-    left.lineTo(-w * shoulder + skew * 0.4, -h * shoulder)
-    left.lineTo(skew, -h)
+    val left = flank(glyph, Point(-w, 0.0), summit, 10)
+    val right = flank(glyph, Point(w, 0.0), summit, 20)
+    val spine = spine(glyph, summit, w, h)
 
-    val right = Path2D.Double()
-    right.moveTo(skew, -h)
-    right.lineTo(w * shoulder + skew * 0.4, -h * shoulder * SHOULDER_DROP)
-    right.lineTo(w, 0.0)
+    val lit = Colors.mix(palette.paper, palette.land, LIT_ROCK_TINT)
+    val shade = Colors.mix(palette.ink, palette.land, SHADED_ROCK_LIFT)
+    g.paint = fadingAtFoot(lit, h)
+    g.fill(between(left, spine))
+    g.paint = fadingAtFoot(shade, h)
+    g.fill(between(right, spine))
 
-    // The lit face first, so the peak sits on the paper as a shape rather than as two strokes over the ground
-    // behind it, and the shaded face over it. Filled before either outline, so a stroke covers the seam
-    // between them instead of running beside it.
-    val lit = Path2D.Double(left)
-    lit.lineTo(skew, 0.0)
-    lit.closePath()
-    g.color = Color(Colors.mix(palette.paper, palette.land, LIT_FACE_TINT))
-    g.fill(lit)
+    if (glyph.snow) snowCap(g, palette, left, right, spine)
 
-    val flank = Path2D.Double(right)
-    flank.lineTo(skew, 0.0)
-    flank.closePath()
-    g.color = Color(Colors.mix(palette.ink, palette.land, SHADED_FACE_LIFT))
-    g.fill(flank)
+    g.stroke = pen(w * FACE_LINE_WEIGHT)
+    g.paint = fadingAtFoot(palette.ink, h, FACE_LINE_ALPHA)
+    for (i in 1..SHADE_STROKES) {
+      val from = along(right, 1.0 - i.toDouble() / (SHADE_STROKES + 1))
+      val fall = h * (0.20 + 0.16 * unit(glyph, 30 + i))
+      g.draw(Line2D.Double(from.x, from.y, from.x - w * 0.05, minOf(from.y + fall, 0.0)))
+    }
+    for (i in 1..LIT_CREASES) {
+      val from = along(spine, i * 0.27)
+      val run = w * (0.13 + 0.12 * unit(glyph, 40 + i))
+      g.draw(Line2D.Double(from.x, from.y, from.x - run, from.y + run * 1.25))
+    }
 
-    g.color = color(palette.ink, OUTLINE_ALPHA)
-    g.stroke = pen(w * OUTLINE_WEIGHT)
-    g.draw(left)
-    g.draw(right)
-
-    hatchFlank(g, palette, skew, h, w, shoulder)
+    g.stroke = pen((w * SKYLINE_WEIGHT).coerceAtMost(MAX_SKYLINE_PEN))
+    g.paint = fadingAtFoot(palette.ink, h, OUTLINE_ALPHA)
+    g.draw(line(left))
+    g.draw(line(right))
   }
 
-  /** Strokes down the shaded flank, following its fall rather than the page. */
-  private fun hatchFlank(
-    g: Graphics2D,
-    palette: AtlasPalette,
-    skew: Double,
-    h: Double,
-    w: Double,
-    shoulder: Double
-  ) {
-    g.color = color(palette.ink, HATCH_ALPHA)
-    g.stroke = pen(w * HATCH_WEIGHT)
+  /** From [foot] up to [summit]: steeper towards the top, and jagged, as bare rock is. */
+  private fun flank(glyph: Glyph, foot: Point, summit: Point, salt: Int): List<Point> {
+    val points = ArrayList<Point>(FLANK_STEPS + 1)
+    for (step in 0..FLANK_STEPS) {
+      val t = step.toDouble() / FLANK_STEPS
+      val jag = if (step == 0 || step == FLANK_STEPS) 0.0 else centred(glyph, salt + step) * FLANK_JAG * glyph.size
+      points += Point(
+        foot.x + (summit.x - foot.x) * t.pow(FLANK_HOLLOW),
+        foot.y + (summit.y - foot.y) * t + jag
+      )
+    }
+    return points
+  }
 
-    for (i in 1..FLANK_HATCHES) {
-      val t = i.toDouble() / (FLANK_HATCHES + 1)
-      val fromX = skew + (w * shoulder + skew * 0.4 - skew) * t
-      val fromY = -h + (-h * shoulder * SHOULDER_DROP + h) * t
-      g.draw(Line2D.Double(fromX, fromY, fromX + w * HATCH_RUN * (1.0 - t), 0.0))
+  /** The line between light and shade, from the summit down to the foot, swinging from side to side. */
+  private fun spine(glyph: Glyph, summit: Point, w: Double, h: Double): List<Point> {
+    val points = arrayListOf(summit)
+    for (step in 1..SPINE_STEPS) {
+      val t = step.toDouble() / SPINE_STEPS
+      val swing = if (step % 2 == 0) -1.0 else 1.0
+      val x = summit.x + swing * w * SPINE_SWING * (0.5 + unit(glyph, 50 + step)) * (0.4 + t)
+      points += Point(x, -h * (1.0 - t))
+    }
+    return points
+  }
+
+  /** Snow over the upper part of both faces, its lower edge ragged where it runs down the gullies. */
+  private fun snowCap(
+    g: Graphics2D, palette: AtlasPalette, left: List<Point>, right: List<Point>, spine: List<Point>
+  ) {
+    val summit = spine.first()
+    val middle = along(spine, SNOW_DEPTH * 1.25)
+
+    for ((face, tone) in listOf(left to palette.ice, right to Colors.mix(palette.ice, palette.waterInk, SNOW_SHADE))) {
+      val edge = along(face, 1.0 - SNOW_DEPTH)
+      val gully = Point((edge.x + middle.x) / 2.0, minOf(edge.y, middle.y) + (summit.y - middle.y) * 0.22)
+      val cap = Path2D.Double()
+      cap.moveTo(summit.x, summit.y)
+      for (t in listOf(1.0 - SNOW_DEPTH / 2.0, 1.0 - SNOW_DEPTH)) along(face, t).let { cap.lineTo(it.x, it.y) }
+      cap.lineTo(gully.x, gully.y)
+      cap.lineTo(middle.x, middle.y)
+      cap.closePath()
+      g.color = Color(tone)
+      g.fill(cap)
     }
   }
 
-  /** A rounded rise, drawn as a single arc with one hatch under its right shoulder. */
+  /** A rounded rise, or two behind each other: strokes down the shaded side, and no line where it meets the ground. */
   private fun hill(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val w = glyph.size
-    val h = w * HILL_ASPECT
+    val h = w * GlyphKind.HILL.aspect
 
-    val arc = Path2D.Double()
-    arc.moveTo(-w, 0.0)
-    arc.curveTo(-w * 0.55, -h * 1.15, w * 0.55, -h * 1.15, w, 0.0)
-
-    g.color = color(palette.ink, OUTLINE_ALPHA * 0.9)
-    g.stroke = pen(w * OUTLINE_WEIGHT)
-    g.draw(arc)
-
-    g.color = color(palette.ink, HATCH_ALPHA * 0.8)
-    g.stroke = pen(w * HATCH_WEIGHT)
-    g.draw(Line2D.Double(w * 0.42, -h * 0.52, w * 0.72, 0.0))
+    if (glyph.twin) {
+      val side = if (unit(glyph, 2) < 0.5) -1.0 else 1.0
+      hump(g, palette, side * w * TWIN_HILL_OFFSET, w * TWIN_HILL_WIDTH, h * 0.95)
+    }
+    hump(g, palette, 0.0, w, h)
   }
 
-  /**
-   * A fir: a filled, slightly notched triangle on a trunk.
-   *
-   * Filled rather than drawn as branch strokes, and that is a size decision rather than a taste one. A tree at
-   * world zoom is three pixels of half-width, and six antialiased hairlines inside three pixels resolve to a
-   * grey scribble - the shape is carried entirely by the silhouette at that size. The notches give it back the
-   * fir profile as soon as there are enough pixels to show them, so the same glyph serves both ends of the
-   * ladder.
-   */
-  private fun conifer(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
-    val h = w * CONIFER_ASPECT
+  private fun hump(g: Graphics2D, palette: AtlasPalette, x: Double, w: Double, h: Double) {
+    val body = Path2D.Double()
+    body.moveTo(x - w, 0.0)
+    body.curveTo(x - w * 0.60, -h * 0.95, x + w * 0.10, -h * 1.60, x + w, 0.0)
 
-    g.color = color(palette.ink, TRUNK_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
-    g.draw(Line2D.Double(0.0, 0.0, 0.0, -h * 0.32))
+    g.paint = fadingAtFoot(Colors.mix(palette.land, palette.forest, HILL_GREEN), h)
+    g.fill(body)
+    g.paint = fadingAtFoot(palette.ink, h, OUTLINE_ALPHA * 0.85)
+    g.stroke = pen(w * HILL_LINE_WEIGHT)
+    g.draw(body)
+
+    g.paint = fadingAtFoot(palette.ink, h, HILL_SHADE_ALPHA)
+    g.stroke = pen(w * HILL_LINE_WEIGHT * 0.7)
+    for (i in 0 until HILL_STROKES) {
+      val from = x + w * (0.16 + 0.20 * i)
+      g.draw(Line2D.Double(from, -h * (0.86 - 0.19 * i), from + w * 0.10, -h * (0.42 - 0.12 * i)))
+    }
+  }
+
+  /** A fir: three skirts of needles, the right half in shade. */
+  private fun conifer(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
+    val w = glyph.size * CONIFER_WIDTH
+    val h = glyph.size * GlyphKind.CONIFER.aspect
+    val tone = varied(glyph, palette.needles, palette)
+
+    g.color = color(palette.ink, SHADOW_ALPHA)
+    g.fill(oval(w * 0.25, -h * 0.02, w * 0.95, w * 0.30))
+
+    g.color = Color(Colors.mix(tone, palette.ink, CROWN_RIM))
+    g.fill(fir(w, h, -w, w))
+    g.color = Color(tone)
+    g.fill(fir(w * 0.72, h * 0.90, -w, w * 0.12))
+  }
+
+  /** The outline of a fir of half-width [w] and height [h], cut off left of [fromX] and right of [toX]. */
+  private fun fir(w: Double, h: Double, fromX: Double, toX: Double): Path2D {
+    val skirts = ArrayList<Point>()
+    for (tier in 1..CONIFER_TIERS) {
+      val low = -h * (1.0 - tier.toDouble() / CONIFER_TIERS * 0.90)
+      val reach = w * (0.35 + 0.65 * tier / CONIFER_TIERS)
+      skirts += Point(reach, low)
+      if (tier < CONIFER_TIERS) skirts += Point(reach * CONIFER_NOTCH, low)
+    }
 
     val crown = Path2D.Double()
-    crown.moveTo(0.0, -h)
-    for (i in CONIFER_TIERS downTo 1) {
-      val t = i.toDouble() / CONIFER_TIERS
-      val y = -h * t * 0.86
-      val reach = w * (1.0 - t * 0.72)
-      crown.lineTo(reach, y)
-      crown.lineTo(reach * CONIFER_NOTCH, y + h * 0.10)
-    }
-    crown.lineTo(w * 0.20, -h * 0.22)
-    crown.lineTo(-w * 0.20, -h * 0.22)
-    for (i in 1..CONIFER_TIERS) {
-      val t = i.toDouble() / CONIFER_TIERS
-      val y = -h * t * 0.86
-      val reach = w * (1.0 - t * 0.72)
-      crown.lineTo(-reach * CONIFER_NOTCH, y + h * 0.10)
-      crown.lineTo(-reach, y)
-    }
+    crown.moveTo(0.0.coerceIn(fromX, toX), -h)
+    for (point in skirts) crown.lineTo(point.x.coerceIn(fromX, toX), point.y)
+    for (point in skirts.asReversed()) crown.lineTo((-point.x).coerceIn(fromX, toX), point.y)
     crown.closePath()
-
-    g.color = color(palette.ink, TREE_FILL_ALPHA)
-    g.fill(crown)
+    return crown
   }
 
   /**
-   * A round wood: a lobed crown on a short trunk.
+   * A leafy tree: a dark crown of three lobes on a stub of trunk, and the same crown again, smaller and lit, set
+   * into it towards the light.
    *
-   * Outlined and filled pale once there are pixels for it, solid below that. The outlined form is what makes a
-   * wood read as a wood on the reference plates: packed tightly, a field of ringed crowns reads as canopy seen
-   * from above, where the same shapes filled solid read as a dark stain with no texture in it. Below
-   * [BUBBLE_MIN_PIXELS] the ring and its interior are the same pixel, so the silhouette has to carry it - the
-   * argument [conifer] gives at length.
+   * Fills only. A crown is about seven pixels across, where a stroked ring takes as much room as what it rings.
    */
   private fun broadleaf(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
-    val crown = w * BROADLEAF_CROWN
-    val trunk = w * BROADLEAF_TRUNK
+    val r = glyph.size
+    val tone = varied(glyph, palette.crown, palette)
+    val top = centred(glyph, 3) * r * 0.5
+    val lift = r * (1.0 + 0.3 * unit(glyph, 4))
 
-    g.color = color(palette.ink, TRUNK_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
-    g.draw(Line2D.Double(0.0, 0.0, 0.0, -trunk))
+    g.color = color(palette.ink, SHADOW_ALPHA)
+    g.fill(oval(r * 0.35, r * 0.02, r * 0.95, r * 0.34))
 
-    val phase = unit(glyph.variant, 3) * Math.PI * 2.0
-    val lobes = Path2D.Double()
-    for (i in 0 until BROADLEAF_LOBES) {
-      val a = phase + i.toDouble() / BROADLEAF_LOBES * Math.PI * 2.0
-      val r = crown * (0.80 + 0.30 * unit(glyph.variant, 4 + i))
-      val x = cos(a) * r
-      val y = -trunk - crown * 0.72 + sin(a) * r * 0.82
-      if (i == 0) lobes.moveTo(x, y) else lobes.lineTo(x, y)
-    }
-    lobes.closePath()
+    g.color = Color(Colors.mix(tone, palette.ink, CROWN_RIM))
+    g.fill(
+      clump(
+        oval(0.0, -r * 0.15, r * 0.15, r * 0.36),
+        oval(-r * 0.44, -r * 0.66, r * 0.60, r * 0.54),
+        oval(r * 0.44, -r * 0.66, r * 0.60, r * 0.54),
+        oval(top, -r * 0.15 - lift, r * 0.68, r * 0.62)
+      )
+    )
 
-    if (w < BUBBLE_MIN_PIXELS) {
-      g.color = color(palette.ink, TREE_FILL_ALPHA)
-      g.fill(lobes)
-      return
-    }
+    g.color = Color(tone)
+    g.fill(
+      clump(
+        oval(-r * 0.50, -r * 0.76, r * 0.44, r * 0.36),
+        oval(r * 0.34, -r * 0.76, r * 0.44, r * 0.34),
+        oval(top - r * 0.08, -r * 0.24 - lift, r * 0.50, r * 0.44)
+      )
+    )
 
-    // Opaque, for the reason [LIT_FACE_TINT] gives: packed this tightly, crowns overlap constantly, and a
-    // translucent crown shows every ring behind it as a mesh instead of a canopy.
-    g.color = Color(palette.crown)
-    g.fill(lobes)
-    g.color = color(palette.ink, OUTLINE_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT * BUBBLE_OUTLINE_GAIN)
-    g.draw(lobes)
+    g.color = Color(Colors.mix(tone, palette.paper, CROWN_GLINT))
+    g.fill(oval(top - r * 0.22, -r * 0.40 - lift, r * 0.24, r * 0.19))
   }
 
   private fun palm(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val w = glyph.size
-    val h = w * PALM_ASPECT
-    val bend = (unit(glyph.variant, 5) - 0.5) * w * PALM_BEND
-
-    g.color = color(palette.ink, OUTLINE_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
+    val h = w * GlyphKind.PALM.aspect
+    val bend = centred(glyph, 5) * w * PALM_BEND
 
     val trunk = Path2D.Double()
     trunk.moveTo(0.0, 0.0)
     trunk.quadTo(bend * 0.5, -h * 0.55, bend, -h)
+    g.color = Color(Colors.mix(palette.roadInk, palette.ink, 0.3))
+    g.stroke = pen(w * 0.22)
     g.draw(trunk)
 
+    g.color = Color(Colors.mix(varied(glyph, palette.crown, palette), palette.ink, 0.25))
+    g.stroke = pen(w * 0.30)
     for (i in 0 until PALM_FRONDS) {
       val spread = (i.toDouble() / (PALM_FRONDS - 1) - 0.5) * 2.0
       val frond = Path2D.Double()
       frond.moveTo(bend, -h)
-      frond.quadTo(
-        bend + spread * w * 0.8, -h - w * 0.34,
-        bend + spread * w * 1.25, -h + w * 0.22
-      )
+      val droop = w * (0.10 + 0.25 * spread * spread)
+      frond.quadTo(bend + spread * w * 0.7, -h - w * 0.45, bend + spread * w * 1.15, -h + droop)
       g.draw(frond)
     }
   }
 
+  /** Reeds fanning out of a strip of open water. */
   private fun marsh(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val w = glyph.size
 
-    g.color = color(palette.waterInk, MARSH_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
+    g.stroke = pen(w * 0.17)
+    g.color = color(palette.waterInk, MARSH_WATER_ALPHA)
+    g.draw(Line2D.Double(-w, w * 0.10, w * 0.25, w * 0.10))
+    g.draw(Line2D.Double(-w * 0.15, w * 0.42, w * 0.95, w * 0.42))
 
-    // The water line first, then tufts standing in it.
-    g.draw(Line2D.Double(-w, 0.0, w, 0.0))
-    for (i in 0 until MARSH_TUFTS) {
-      val x = (i.toDouble() / (MARSH_TUFTS - 1) - 0.5) * 1.5 * w
-      val tall = w * (0.5 + 0.5 * unit(glyph.variant, 7 + i))
-      g.draw(Line2D.Double(x, 0.0, x - w * 0.12, -tall))
-      g.draw(Line2D.Double(x, 0.0, x + w * 0.18, -tall * 0.7))
+    g.color = Color(Colors.mix(palette.crown, palette.ink, REED_INK))
+    for (i in 0 until REEDS) {
+      val fan = (i.toDouble() / (REEDS - 1) - 0.5) * 2.0
+      val tall = w * (1.0 - 0.35 * fan * fan + 0.3 * centred(glyph, 7 + i))
+      val reed = Path2D.Double()
+      reed.moveTo(fan * w * 0.20, 0.0)
+      reed.quadTo(fan * w * 0.25, -tall * 0.6, fan * w * 0.75, -tall)
+      g.draw(reed)
     }
   }
 
+  /** A crescent of sand: a sunlit back, and the slip face behind its crest in shade. */
   private fun dune(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
+    val w = glyph.size * DUNE_WIDTH
+    val h = w * GlyphKind.DUNE.aspect * 1.7
+
+    val lee = Path2D.Double()
+    lee.moveTo(-w * 0.10, -h)
+    lee.quadTo(w * 0.55, -h * 0.75, w, 0.0)
+    lee.quadTo(w * 0.35, -h * 0.10, -w * 0.10, -h)
+    g.color = color(palette.roadInk, DUNE_SHADE_ALPHA)
+    g.fill(lee)
 
     val crest = Path2D.Double()
     crest.moveTo(-w, 0.0)
-    crest.quadTo(-w * 0.2, -w * DUNE_ASPECT * 2.0, w * 0.55, -w * DUNE_ASPECT * 0.35)
-    crest.quadTo(w * 0.8, 0.0, w, w * DUNE_ASPECT * 0.2)
-
-    g.color = color(palette.ink, DUNE_ALPHA)
-    g.stroke = pen(w * HATCH_WEIGHT * 1.4)
+    crest.quadTo(-w * 0.55, -h * 0.85, -w * 0.10, -h)
+    crest.quadTo(w * 0.55, -h * 0.75, w, 0.0)
+    g.color = color(palette.roadInk, DUNE_LINE_ALPHA)
+    g.stroke = pen(w * 0.15)
     g.draw(crest)
   }
 
+  /** A block of broken ice, its right side in blue shade. */
   private fun ice(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
+    val w = glyph.size * ICE_WIDTH
+    val h = w * (0.55 + 0.45 * unit(glyph, 12))
+    val ridge = centred(glyph, 13) * w * 0.6
 
-    g.color = color(palette.waterInk, ICE_ALPHA)
-    g.stroke = pen(w * HATCH_WEIGHT)
-    g.draw(Line2D.Double(-w, 0.0, -w * 0.15, 0.0))
-    g.draw(Line2D.Double(w * 0.2, -w * 0.3, w, -w * 0.3))
+    g.color = Color(palette.ice)
+    g.fill(shape(-w * 0.8, 0.0, -w * 0.4, -h * 0.7, ridge, -h, ridge + w * 0.12, 0.0))
+    g.color = Color(Colors.mix(palette.ice, palette.waterInk, ICE_SHADE))
+    g.fill(shape(ridge, -h, w * 0.8, -h * 0.25, w * 0.65, 0.0, ridge + w * 0.12, 0.0))
   }
 
-  /** A tussock: three blades springing from one root, the shortest mark that reads as grass. */
+  /** A tussock: a few blades springing from one root. */
   private fun grass(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
     val w = glyph.size
     val h = w * GlyphKind.GRASS.aspect
 
-    g.color = color(palette.ink, OPEN_GROUND_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
-
+    g.color = color(Colors.mix(palette.crown, palette.ink, GRASS_INK), OPEN_GROUND_ALPHA)
+    g.stroke = pen(w * 0.14)
     for (i in 0 until GRASS_BLADES) {
-      val lean = (i.toDouble() / (GRASS_BLADES - 1) - 0.5) * 2.0
-      val tall = h * (0.7 + 0.3 * unit(glyph.variant, 10 + i))
-
+      val fan = (i.toDouble() / (GRASS_BLADES - 1) - 0.5) * 2.0
+      val tall = h * (0.7 + 0.3 * unit(glyph, 10 + i))
       val blade = Path2D.Double()
-      blade.moveTo(0.0, 0.0)
-      blade.quadTo(lean * w * 0.3, -tall * 0.6, lean * w * 0.9, -tall)
+      blade.moveTo(fan * w * 0.10, 0.0)
+      blade.quadTo(fan * w * 0.25, -tall * 0.7, fan * w * 0.85, -tall)
       g.draw(blade)
     }
   }
 
-  /** A low bush: a lobed clump with no trunk, so it is not read as a small tree. */
+  /** A low bush: drawn like a tree's crown, but resting on the ground and wider than it is high. */
   private fun scrub(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
-    val h = w * GlyphKind.SCRUB.aspect
+    val w = glyph.size * SCRUB_WIDTH
+    val h = w * GlyphKind.SCRUB.aspect * 1.25
+    val top = centred(glyph, 3) * w * 0.4
+    val tone = varied(glyph, Colors.mix(palette.crown, palette.land, SCRUB_DRYNESS), palette)
 
-    val clump = Path2D.Double()
-    clump.moveTo(-w, 0.0)
-    clump.quadTo(-w * 0.8, -h * 1.3, -w * 0.25, -h * 0.9)
-    clump.quadTo(0.0, -h * 1.6, w * 0.3, -h * 0.9)
-    clump.quadTo(w * 0.85, -h * 1.25, w, 0.0)
-    clump.closePath()
-
-    g.color = color(palette.crown, SCRUB_FILL_ALPHA)
-    g.fill(clump)
-    g.color = color(palette.ink, OPEN_GROUND_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
-    g.draw(clump)
+    g.color = Color(Colors.mix(tone, palette.ink, CROWN_RIM))
+    g.fill(
+      clump(
+        oval(-w * 0.52, -h * 0.36, w * 0.48, h * 0.44),
+        oval(top, -h * 0.60, w * 0.52, h * 0.60),
+        oval(w * 0.54, -h * 0.30, w * 0.46, h * 0.38)
+      )
+    )
+    g.color = Color(tone)
+    g.fill(
+      clump(
+        oval(-w * 0.56, -h * 0.46, w * 0.30, h * 0.26),
+        oval(top - w * 0.06, -h * 0.74, w * 0.36, h * 0.38)
+      )
+    )
   }
 
-  /** A boulder: an angular silhouette, which is what tells scree from a bush at this size. */
+  /** A boulder: angular where a bush is round, with one lit and one shaded face. */
   private fun rock(g: Graphics2D, glyph: Glyph, palette: AtlasPalette) {
-    val w = glyph.size
-    val h = w * GlyphKind.ROCK.aspect
+    val w = glyph.size * ROCK_WIDTH
+    val h = w * (0.75 + 0.35 * unit(glyph, 12))
+    val top = centred(glyph, 13) * w * 0.4
 
-    val stone = Path2D.Double()
-    stone.moveTo(-w, 0.0)
-    stone.lineTo(-w * 0.62, -h * 1.25)
-    stone.lineTo(w * 0.1 + (unit(glyph.variant, 13) - 0.5) * w * 0.4, -h * 1.6)
-    stone.lineTo(w * 0.75, -h * 0.9)
-    stone.lineTo(w, 0.0)
-    stone.closePath()
-
-    g.color = Color(Colors.mix(palette.paper, palette.land, ROCK_FACE_TINT))
-    g.fill(stone)
-    g.color = color(palette.ink, OPEN_GROUND_ALPHA)
-    g.stroke = pen(w * TREE_WEIGHT)
-    g.draw(stone)
+    g.color = Color(Colors.mix(palette.ink, palette.land, STONE_SHADE_LIFT))
+    g.fill(shape(-w, 0.0, -w * 0.68, -h * 0.75, top, -h, w * 0.75, -h * 0.6, w, 0.0))
+    g.color = Color(Colors.mix(palette.paper, palette.land, STONE_TINT))
+    g.fill(shape(-w * 0.80, -h * 0.10, -w * 0.55, -h * 0.68, top - w * 0.05, -h * 0.88, top + w * 0.15, -h * 0.10))
   }
 
   /** Two low mounds: the ground itself, where nothing grows tall enough to draw. */
@@ -349,119 +375,167 @@ object Glyphs {
     val w = glyph.size
     val h = w * GlyphKind.HUMMOCK.aspect
 
-    g.color = color(palette.ink, OPEN_GROUND_ALPHA * 0.85)
-    g.stroke = pen(w * HATCH_WEIGHT * 1.3)
-
-    val left = Path2D.Double()
-    left.moveTo(-w, 0.0)
-    left.quadTo(-w * 0.5, -h * 2.0, 0.0, 0.0)
-    g.draw(left)
-
-    val right = Path2D.Double()
-    right.moveTo(w * 0.15, 0.0)
-    right.quadTo(w * 0.6, -h * 1.5, w, 0.0)
-    g.draw(right)
+    for ((x, half) in listOf(-w * 0.45 to w * 0.55, w * 0.52 to w * 0.42)) {
+      val mound = Path2D.Double()
+      mound.moveTo(x - half, 0.0)
+      mound.quadTo(x - half * 0.1, -h * 2.1 * half / (w * 0.55), x + half, 0.0)
+      g.color = color(palette.paper, 0.35)
+      g.fill(mound)
+      g.color = color(palette.ink, OPEN_GROUND_ALPHA * 0.8)
+      g.stroke = pen(w * 0.14)
+      g.draw(mound)
+    }
   }
 
-  private fun pen(width: Double) =
-    BasicStroke(width.toFloat().coerceAtLeast(MIN_PEN), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+  private data class Point(val x: Double, val y: Double)
 
-  private fun color(rgb: Int, alpha: Double) = Color(
-    (rgb ushr 16) and 0xFF,
-    (rgb ushr 8) and 0xFF,
-    rgb and 0xFF,
-    (alpha * 255).toInt().coerceIn(0, 255)
-  )
+  /** The point a share [t] of the way along [points], counted in points and not in length. */
+  private fun along(points: List<Point>, t: Double): Point {
+    val at = t.coerceIn(0.0, 1.0) * (points.size - 1)
+    val from = points[at.toInt()]
+    val to = points[minOf(at.toInt() + 1, points.size - 1)]
+    val rest = at - at.toInt()
+    return Point(from.x + (to.x - from.x) * rest, from.y + (to.y - from.y) * rest)
+  }
+
+  private fun line(points: List<Point>): Path2D {
+    val path = Path2D.Double()
+    for ((i, point) in points.withIndex()) {
+      if (i == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    }
+    return path
+  }
+
+  /** The face between a [flank], which climbs to the summit, and the [spine], which comes down from it. */
+  private fun between(flank: List<Point>, spine: List<Point>): Path2D {
+    val face = line(flank + spine)
+    face.closePath()
+    return face
+  }
+
+  private fun shape(vararg coordinates: Double): Path2D {
+    val path = line(coordinates.toList().chunked(2) { (x, y) -> Point(x, y) })
+    path.closePath()
+    return path
+  }
+
+  private fun oval(x: Double, y: Double, halfWidth: Double, halfHeight: Double): Ellipse2D {
+    return Ellipse2D.Double(x - halfWidth, y - halfHeight, halfWidth * 2.0, halfHeight * 2.0)
+  }
+
+  /** Overlapping [parts] as one shape, which is filled in one go and shows no edges inside. */
+  private fun clump(vararg parts: Shape): Path2D {
+    val whole = Path2D.Double(Path2D.WIND_NON_ZERO)
+    for (part in parts) whole.append(part, false)
+    return whole
+  }
+
+  /** [rgb] over the symbol, running out to nothing over its lowest part. */
+  private fun fadingAtFoot(rgb: Int, height: Double, alpha: Double = 1.0): Paint {
+    return GradientPaint(
+      0f, (-height * FOOT_FADE).toFloat(), color(rgb, alpha),
+      0f, 0f, color(rgb, 0.0)
+    )
+  }
+
+  /** Each plant a little lighter or darker than the next, so a wood is many trees and not one pattern. */
+  private fun varied(glyph: Glyph, tone: Int, palette: AtlasPalette): Int {
+    val shift = centred(glyph, 60) * 2.0
+    return if (shift > 0.0) {
+      Colors.mix(tone, palette.forest, shift * TONE_VARIETY * 1.6)
+    } else {
+      Colors.mix(tone, palette.ink, -shift * TONE_VARIETY)
+    }
+  }
+
+  private fun pen(width: Double): BasicStroke {
+    return BasicStroke(width.toFloat().coerceAtLeast(MIN_PEN), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+  }
+
+  private fun color(rgb: Int, alpha: Double): Color {
+    return Color(Colors.red(rgb), Colors.green(rgb), Colors.blue(rgb), (alpha * 255).toInt().coerceIn(0, 255))
+  }
 
   /** A stable `[0,1)` draw from a glyph's variant, so shape choices are reproducible per position. */
-  private fun unit(variant: Long, index: Int): Double = GenRng.hashUnit(variant, index.toLong())
+  private fun unit(glyph: Glyph, index: Int): Double {
+    return GenRng.hashUnit(glyph.variant, index.toLong())
+  }
+
+  private fun centred(glyph: Glyph, index: Int): Double {
+    return unit(glyph, index) - 0.5
+  }
 
   private const val MIN_PEN = 0.55f
+  private const val OUTLINE_ALPHA = 0.85
 
-  private const val MOUNTAIN_ASPECT = 1.15
+  /** Share of a symbol's height over which it fades into the ground. */
+  private const val FOOT_FADE = 0.34
 
-  /**
-   * How far the summit may sit off centre, and where the flanks kink.
-   *
-   * The skew was nearly half the half-width, which gave one flank a long shallow tail and made a peak read as
-   * a tick rather than as a mountain. Kept small, and with the kink higher up, the silhouette stays a triangle
-   * while still differing from its neighbour.
-   */
-  private const val SUMMIT_SKEW = 0.26
-  private const val SHOULDER_MIN = 0.38
-  private const val SHOULDER_MAX = 0.58
+  private const val SUMMIT_SKEW = 0.40
+  private const val FLANK_STEPS = 5
 
-  /** The lit flank's shoulder sits lower than the shaded one's, which is what gives a peak a facing. */
-  private const val SHOULDER_DROP = 0.72
+  /** Under one, a flank is hollow: shallow at the foot and steep at the summit. */
+  private const val FLANK_HOLLOW = 0.82
+  private const val FLANK_JAG = 0.17
+  private const val SPINE_STEPS = 5
+  private const val SPINE_SWING = 0.13
 
-  private const val OUTLINE_WEIGHT = 0.20
-  private const val OUTLINE_ALPHA = 0.90
-  private const val HATCH_WEIGHT = 0.11
-  private const val HATCH_ALPHA = 0.50
+  /** The two faces: warm paper in the light, brown rock in the shade. Black there reads as a hole in the map. */
+  private const val LIT_ROCK_TINT = 0.45
+  private const val SHADED_ROCK_LIFT = 0.48
 
-  /**
-   * The two faces of a peak, and why they are **opaque**.
-   *
-   * The faces began as tints over the ground, which left a peak as an open caret reading more like a bird mark
-   * than a mountain, and left overlapping peaks drawn *through* each other: two transparent triangles show
-   * both sets of edges, so a close-packed range came out as a tangle of crossing lines rather than as a row of
-   * summits. Opaque fills plus the north-to-south draw order give the range its depth instead - the nearer
-   * peak simply covers the shoulder of the one behind it, which is what the reference plates do and what no
-   * amount of alpha can imitate.
-   *
-   * Neither face is pure paper or pure ink. A little of the land tone in each keeps the symbol part of the
-   * sheet rather than a sticker on it.
-   */
-  private const val LIT_FACE_TINT = 0.35
-  private const val SHADED_FACE_LIFT = 0.12
-  private const val FLANK_HATCHES = 4
-  private const val HATCH_RUN = 0.55
+  private const val SKYLINE_WEIGHT = 0.11
+  private const val MAX_SKYLINE_PEN = 1.7
+  private const val FACE_LINE_WEIGHT = 0.05
+  private const val FACE_LINE_ALPHA = 0.55
+  private const val SHADE_STROKES = 5
+  private const val LIT_CREASES = 2
 
-  private const val HILL_ASPECT = 0.52
+  /** Share of a peak's height that is under snow. */
+  private const val SNOW_DEPTH = 0.36
+  private const val SNOW_SHADE = 0.32
 
-  private const val TREE_WEIGHT = 0.13
-  private const val CONIFER_ASPECT = 1.55
+  private const val TWIN_HILL_OFFSET = 0.85
+  private const val TWIN_HILL_WIDTH = 0.80
+
+  /** How far a hill with a twin reaches from its middle, in half-widths. */
+  const val TWIN_HILL_REACH = TWIN_HILL_OFFSET + TWIN_HILL_WIDTH
+  private const val HILL_GREEN = 0.30
+  private const val HILL_SHADE_ALPHA = 0.60
+  private const val HILL_STROKES = 3
+  private const val HILL_LINE_WEIGHT = 0.12
+
+  /** How far a crown's rim and shade go towards ink, and its glint towards paper. */
+  private const val CROWN_RIM = 0.52
+  private const val CROWN_GLINT = 0.30
+  private const val SHADOW_ALPHA = 0.20
+  private const val TONE_VARIETY = 0.22
+
+  private const val CONIFER_WIDTH = 0.92
   private const val CONIFER_TIERS = 3
+  private const val CONIFER_NOTCH = 0.55
 
-  /** How far a tier steps back in before the next one flares out. Under one, or the profile is convex. */
-  private const val CONIFER_NOTCH = 0.62
-  private const val BROADLEAF_CROWN = 0.82
-  private const val BROADLEAF_TRUNK = 0.34
-  private const val BROADLEAF_LOBES = 8
-
-  /** Half-width below which a crown is drawn solid, because its outline would be its interior. */
-  private const val BUBBLE_MIN_PIXELS = 2.6
-
-  /** Crowns are packed close, so their rings have to be heavier than a trunk tick to stay separate. */
-  private const val BUBBLE_OUTLINE_GAIN = 1.5
-  /** Trees are silhouettes, so the fill carries the shape; the trunk tick is fainter than the crown. */
-  private const val TREE_FILL_ALPHA = 0.55
-  private const val TRUNK_ALPHA = 0.5
-
-  private const val PALM_ASPECT = 1.45
   private const val PALM_BEND = 0.55
-  private const val PALM_FRONDS = 4
+  private const val PALM_FRONDS = 5
 
-  private const val MARSH_ALPHA = 0.62
-  private const val MARSH_TUFTS = 3
+  private const val REEDS = 4
+  private const val REED_INK = 0.38
+  private const val MARSH_WATER_ALPHA = 0.55
 
-  private const val DUNE_ASPECT = 0.34
-  private const val DUNE_ALPHA = 0.45
+  private const val DUNE_WIDTH = 1.35
+  private const val DUNE_SHADE_ALPHA = 0.42
+  private const val DUNE_LINE_ALPHA = 0.60
 
-  private const val ICE_ALPHA = 0.5
+  private const val ICE_WIDTH = 1.3
+  private const val ICE_SHADE = 0.45
 
-  /**
-   * How dark the open-ground marks are drawn.
-   *
-   * Lighter than a tree, and deliberately. There are far more of these - grassland is the commonest cover a
-   * temperate world has - so at a tree's weight they would out-ink the woods and the ranges together, and the
-   * map would say "grass" louder than it says anything else.
-   */
-  private const val OPEN_GROUND_ALPHA = 0.55
-
-  private const val GRASS_BLADES = 3
-  private const val SCRUB_FILL_ALPHA = 0.7
-
-  /** A stone face is paper pulled towards the land tone: lit, but not as white as a peak's lit flank. */
-  private const val ROCK_FACE_TINT = 0.45
+  /** Open ground is the commonest cover there is: at a tree's weight its marks would drown the woods and ranges. */
+  private const val OPEN_GROUND_ALPHA = 0.60
+  private const val GRASS_BLADES = 4
+  private const val GRASS_INK = 0.45
+  private const val SCRUB_WIDTH = 0.98
+  private const val SCRUB_DRYNESS = 0.30
+  private const val ROCK_WIDTH = 0.95
+  private const val STONE_TINT = 0.55
+  private const val STONE_SHADE_LIFT = 0.45
 }

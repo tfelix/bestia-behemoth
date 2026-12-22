@@ -23,8 +23,8 @@ enum class ZoneQueryKind {
   COVENANT,
   MAP_META,
   MAP_TILE,
-  MAP_PLACES,
-  MAP_SERVICES,
+  MAP_LAYERS,
+  MAP_REGIONS,
   MAP_MARKERS,
   MAP_COVERAGE,
   MAP_FIND,
@@ -95,8 +95,8 @@ enum class ZoneQueryKind {
         is ZoneQuery.Covenant -> COVENANT
         is ZoneQuery.MapMeta -> MAP_META
         is ZoneQuery.MapTile -> MAP_TILE
-        is ZoneQuery.MapPlaces -> MAP_PLACES
-        is ZoneQuery.MapServices -> MAP_SERVICES
+        is ZoneQuery.MapLayers -> MAP_LAYERS
+        is ZoneQuery.MapRegions -> MAP_REGIONS
         is ZoneQuery.MapMarkers -> MAP_MARKERS
         is ZoneQuery.MapCoverage -> MAP_COVERAGE
         is ZoneQuery.MapFind -> MAP_FIND

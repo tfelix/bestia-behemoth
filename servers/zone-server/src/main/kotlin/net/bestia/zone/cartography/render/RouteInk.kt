@@ -42,17 +42,23 @@ object RouteInk {
     roads(g, view, features, palette)
 
     for (feature in features) {
-      when (feature) {
-        // Two arms because a bridge is the one route that is not a centreline: the generator stores a
-        // deck as a centre, a bearing and a span, so it arrives as a point marker. Drawn after the ways,
-        // because a deck is a structure carrying one rather than a length of it.
-        is PointMarker -> if (feature.kind == FeatureKind.BRIDGE) bridge(g, view, feature, palette)
-
-        is PolylineFeature -> if (feature.kind == FeatureKind.SEA_LANE) seaLane(g, view, feature, palette)
-
-        else -> Unit
-      }
+      if (feature is PolylineFeature && feature.kind == FeatureKind.SEA_LANE) seaLane(g, view, feature, palette)
     }
+
+    // After the ways, because a deck is a structure carrying one rather than a length of it.
+    val bridges = features.filterIsInstance<PointMarker>().filter { it.kind == FeatureKind.BRIDGE }
+    for ((index, bridge) in bridges.withIndex()) {
+      if (!isCrowded(bridge, bridges.subList(0, index), view)) bridge(g, view, bridge, palette)
+    }
+  }
+
+  /**
+   * Whether [bridge] would run into one of the [earlier] ones: a way winding along a river crosses it again and
+   * again, and the bars would clot. Tested against every earlier one, drawn or not, so all tiles agree.
+   */
+  private fun isCrowded(bridge: PointMarker, earlier: List<PointMarker>, view: Viewport): Boolean {
+    val reach = MIN_BRIDGE_PIXELS * view.metresPerPixel
+    return earlier.any { it.position.distanceTo(bridge.position) < reach }
   }
 
   /**
@@ -279,7 +285,8 @@ object RouteInk {
     return path
   }
 
-  private const val MARGIN_PIXELS = 8.0
+  /** A long bridge reaches in from outside the tile, and [isCrowded] looks a short one further. */
+  private const val MARGIN_PIXELS = 20.0
 
   /**
    * How coarsely the ground is claimed: in pixels, with a floor in metres for the closest zooms.
@@ -293,24 +300,23 @@ object RouteInk {
   /** How far apart a segment is sampled when claiming, in cells. Under one, or it claims a dotted line. */
   private const val CLAIM_STEP = 0.5
 
-  /** A dirt road: the dashed line every class used to get. */
-  private const val ROAD_PIXELS = 1.0f
-  private const val ROAD_ALPHA = 0.8
-  private val ROAD_DASH = floatArrayOf(3.4f, 2.2f)
+  /** A dirt road. */
+  private const val ROAD_PIXELS = 1.7f
+  private const val ROAD_ALPHA = 0.95
+  private val ROAD_DASH = floatArrayOf(4.6f, 2.4f)
 
   /**
-   * A trail: dots, from a dash far shorter than the round cap the pen puts on each end. A full pixel wide
-   * rather than the 0.7 a track used to get, because a dot that thin antialiases away to nothing.
+   * A trail: dots, from a dash far shorter than the round cap the pen puts on each end.
    */
-  private const val TRAIL_PIXELS = 1.0f
-  private val TRAIL_DASH = floatArrayOf(0.2f, 2.4f)
+  private const val TRAIL_PIXELS = 1.5f
+  private val TRAIL_DASH = floatArrayOf(0.2f, 3.2f)
 
   /** A cobbled road: the dark casing, and the paper stroke inside it that makes it a double line. */
-  private const val COBBLED_CASING_PIXELS = 2.4f
-  private const val COBBLED_INNER_PIXELS = 1.0f
+  private const val COBBLED_CASING_PIXELS = 3.6f
+  private const val COBBLED_INNER_PIXELS = 1.6f
   private const val CASING_ALPHA = 0.9
 
-  private const val BRIDGE_PIXELS = 2.6f
+  private const val BRIDGE_PIXELS = 3.6f
   private const val BRIDGE_ALPHA = 0.9
 
   /** Shortest a deck may be drawn, so a real span of 30 m is still a bar and not a dot. */

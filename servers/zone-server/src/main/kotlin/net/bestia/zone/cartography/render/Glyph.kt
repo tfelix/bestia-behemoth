@@ -33,5 +33,11 @@ data class Glyph(
   val lean: Double,
 
   /** Per-glyph randomness for the drawing to vary shape with, derived from world position. */
-  val variant: Long
+  val variant: Long,
+
+  /** Whether snow lies on it all year. Only a peak shows it. */
+  val snow: Boolean = false,
+
+  /** Whether a second rise stands behind it. Only a hill shows it. */
+  val twin: Boolean = false
 )

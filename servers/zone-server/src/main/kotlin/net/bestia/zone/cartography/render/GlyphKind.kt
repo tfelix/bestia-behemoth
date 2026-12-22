@@ -12,16 +12,15 @@ enum class GlyphKind(
   val family: Family,
 
   /**
-   * How tall the symbol stands as a multiple of its own half-width.
+   * About how tall the symbol stands as a multiple of its own half-width.
    *
    * Here rather than in [Glyphs] because placement needs it too: deciding whether one peak buries another
-   * means knowing the shape each of them will occupy, and a scatter that guessed at it would drop the wrong
-   * one. [Glyphs] remains the only thing that knows what goes *inside* that shape.
+   * means knowing about how much room each of them takes.
    */
   val aspect: Double
 ) {
 
-  /** A peak: caret outline, lit flank left, hatched flank right. Drawn largest and first. */
+  /** A peak: a lit face left, a shaded one right. Drawn largest and first. */
   MOUNTAIN(Family.RELIEF, aspect = 1.15),
 
   /** A rounded rise. What most land that is not flat gets. */
@@ -42,7 +41,7 @@ enum class GlyphKind(
   /** A low crescent, drawn in loose rows. Sand, and only where the ground is flat enough to hold it. */
   DUNE(Family.COVER, aspect = 0.34),
 
-  /** Short broken horizontals, the convention for permanent ice. */
+  /** A block of ice standing out of the sheet, lit on one side. */
   ICE(Family.COVER, aspect = 0.3),
 
   /** A tussock: what open grassland gets, where a tree would be a lie and bare paper says nothing. */

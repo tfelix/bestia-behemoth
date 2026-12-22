@@ -12,29 +12,28 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Which points a player can use stand in the world *right now*, readable from the map's HTTP threads.
+ * Which points a player can use stand in the world *right now*, readable from the bus's worker threads.
  *
  * ### Two layers, because only one of them moves
  *
- * The **candidates** are the generator's - see [ServiceCandidates] - and are recomputed per request from the
- * frozen feature store, exactly as `MapTileService.placesIn` recomputes its places.
+ * The **candidates** are the generator's - see [ServiceCandidates] - and are listed once per world.
  *
  * The **overlay** is what play has done since: buildings knocked down, and the ward stones still standing. A
  * service whose host building is destroyed is gone from every map at once - the map shows the world as it is,
- * not as it was when somebody charted it - and that is why these are not baked into tiles or into the places
- * list, both of which are cached `immutable`.
+ * not as it was when somebody charted it - and that is why these are not baked into tiles, which are cached
+ * `immutable`.
  *
  * ### Mirrors, not reads
  *
- * [WorldObjectDivergenceRegistry] and the ECS are tick-thread only, and this is read from servlet threads. So
+ * [WorldObjectDivergenceRegistry] and the ECS are tick-thread only, and this is read from the bus's worker threads. So
  * nothing here reads either of them after boot: [onDepleted] and [onWardStoneDestroyed] are called on the tick
  * and *copy* the fact into concurrent collections, which is the "mark and return" the registry's listener
  * contract asks for.
  *
  * ### One revision for the whole world
  *
- * [revision] moves whenever the overlay does, and the services ETag carries it. A building falling therefore
- * makes every client re-download the services of every tile it is looking at, rather than of the one tile the
+ * [revision] moves whenever the overlay does, and the ETag of the map's layers carries it. A building falling
+ * therefore makes every client re-download the layers of every tile it is looking at, rather than of the one tile the
  * building stood on. That is deliberate: a building's prop id does not carry its position in any form this
  * side can decode without restating `PropId`'s packing, buildings fall rarely, and the cost of a world-wide
  * revalidation is a few small JSON bodies per player. Per-area revisions are the fix if that ever stops being
@@ -48,8 +47,11 @@ class MapPoiIndex(
 ) {
 
   /** Built on first use: the world is not generated until `WorldService.load`. */
-  private val candidates: ServiceCandidates by lazy {
-    ServiceCandidates(worldService.generated.world, staffed.hoursByTrade())
+  private val candidates: List<MapPoi> by lazy {
+    val world = worldService.generated.world
+    val everywhere = Aabb(0.0, 0.0, world.config.widthMetres, world.config.heightMetres)
+
+    ServiceCandidates(world, staffed.hoursByTrade()).within(everywhere)
   }
 
   private val destroyedBuildings: MutableSet<Long> = ConcurrentHashMap.newKeySet()
@@ -65,7 +67,8 @@ class MapPoiIndex(
   @Volatile
   private var worldEvents: List<MapPoi> = emptyList()
 
-  private val changes = AtomicLong()
+  /** From the clock, so a number from before a restart or from another node never names a different state here. */
+  private val changes = AtomicLong(System.currentTimeMillis())
 
   init {
     divergence.onDepleted(::onDepleted)
@@ -77,7 +80,9 @@ class MapPoiIndex(
 
   /** Every point standing inside [bounds]. Any thread. */
   fun liveIn(bounds: Aabb): List<MapPoi> {
-    val live = candidates.within(bounds).filterTo(ArrayList()) { it.id !in destroyedBuildings }
+    val live = candidates.filterTo(ArrayList()) {
+      ServiceCandidates.inside(bounds, it.x, it.y) && it.id !in destroyedBuildings
+    }
 
     for (stone in wardStones.values) {
       if (ServiceCandidates.inside(bounds, stone.x, stone.y)) live.add(stone)

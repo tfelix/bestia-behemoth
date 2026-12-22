@@ -2,14 +2,12 @@ package net.bestia.zone.cartography.render
 
 import net.bestia.worldgen.render.Viewport
 import net.bestia.worldgen.vector.FeatureKind
-import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.PolylineFeature
 import net.bestia.worldgen.vector.Profiles
 import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
-import kotlin.math.sqrt
 
 /**
  * Rivers, from their own geometry.
@@ -44,14 +42,15 @@ object WaterInk {
    *
    * Drawn as a run of segments each with its own stroke weight rather than as one path, because a river
    * widens by an order of magnitude between its head and its mouth and a single stroke can only have one
-   * width. Round caps make the joins between weights invisible.
+   * width. Round caps hide the joins between weights, as long as the ink is opaque: see-through caps would lie
+   * over each other and string the river with darker beads.
    */
   private fun river(g: Graphics2D, view: Viewport, feature: PolylineFeature, ink: Int) {
     val line = feature.centerline
     if (line.vertexCount < 2) return
 
     val widthChannel = feature.stations.channel(Profiles.CHANNEL_WIDTH)
-    g.color = rgba(ink, RIVER_ALPHA)
+    g.color = rgba(ink, 1.0)
 
     for (i in 0 until line.segmentCount) {
       val a = line.points[i]
@@ -68,19 +67,6 @@ object WaterInk {
         )
       )
     }
-  }
-
-  /** Screen length of a polyline, for callers deciding whether a feature is worth drawing at all. */
-  fun screenLength(view: Viewport, line: Polyline): Double {
-    var total = 0.0
-    for (i in 0 until line.segmentCount) {
-      val a = line.points[i]
-      val b = line.points[i + 1]
-      val dx = (a.x - b.x) / view.metresPerPixel
-      val dy = (a.y - b.y) / view.metresPerPixel
-      total += sqrt(dx * dx + dy * dy)
-    }
-    return total
   }
 
   internal fun rgba(rgb: Int, alpha: Double) = Color(
@@ -100,6 +86,4 @@ object WaterInk {
 
   /** Floor on a river's drawn width. Below about a pixel a stroke stops being a continuous line. */
   private const val MIN_RIVER_PIXELS = 1.15
-  private const val RIVER_ALPHA = 0.88
-
 }

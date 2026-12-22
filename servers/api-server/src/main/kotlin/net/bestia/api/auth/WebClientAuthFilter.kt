@@ -92,7 +92,7 @@ class WebClientAuthFilter(
     private val PUBLIC_PATHS = setOf("/v1/web-client/ws", "/v1/web-client/openapi.json", "/v1/web-client/push/key")
 
     /** The map routes of `MapController`; with [EMBLEM_ROUTE], [TEXT_ROUTE] and [BUG_REPORT_PATH], the only routes a game client's ticket opens. */
-    internal val MAP_ROUTE =Regex("""^/v1/web-client/masters/\d+/map/(meta|find|places/\d+|[tpsm]/\d+/-?\d+/-?\d+(\.png|\.json)?|h/\d+/\d+/-?\d+/-?\d+\.png)$""")
+    internal val MAP_ROUTE = Regex("""^/v1/web-client/masters/\d+/map/(meta|find|regions|layers/\d+|places/-?\d+|t/\d+/-?\d+/-?\d+\.png|h/\d+/\d+/-?\d+/-?\d+\.png)$""")
 
     private val EMBLEM_ROUTE = Regex("""^/v1/web-client/emblems/[0-9a-f]{64}\.png$""")
 

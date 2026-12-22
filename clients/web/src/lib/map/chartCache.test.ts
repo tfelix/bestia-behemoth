@@ -44,17 +44,15 @@ describe('TtlMap', () => {
 });
 
 describe('ChartCache', () => {
-	it('forgets tiles and places on clear and tells the subscribers', () => {
+	it('forgets the tiles on clear and tells the subscribers', () => {
 		const cache = new ChartCache();
 		const listener = vi.fn();
 		cache.onClear(listener);
 		cache.tiles.set('t/3/1/1', null);
-		cache.places.set('3/1/1', []);
 
 		cache.clear();
 
 		expect(cache.tiles.get('t/3/1/1')).toBeUndefined();
-		expect(cache.places.get('3/1/1')).toBeUndefined();
 		expect(listener).toHaveBeenCalledTimes(1);
 	});
 

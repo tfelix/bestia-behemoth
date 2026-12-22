@@ -29,6 +29,7 @@ class CartographyRendererRulesTest {
       .should().onlyDependOnClassesThat().resideInAnyPackage(
         *renderer,
         "net.bestia.worldgen..",
+        "com.github.benmanes.caffeine..",
         "java..",
         "javax.imageio..",
         "kotlin..",

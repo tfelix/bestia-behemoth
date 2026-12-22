@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * `SECRET` fails here, which is the moment to argue about it rather than months later when a client is
  * quietly shipping ore positions.
  *
- * This matters more now than when only tiles existed: `MapTileService.places` sends structured coordinates
+ * This matters more now than when only tiles existed: `MapLayerService.layers` sends structured coordinates
  * over HTTP, so a leak here is not a symbol somebody has to interpret off an image - it is a list of exact
  * positions.
  */

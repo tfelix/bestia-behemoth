@@ -70,10 +70,10 @@ func set_marks(marks: MapMarks) -> void:
 	_view.marks = marks
 
 
-## The service kinds switched off in the overlay's legend. The minimap has no legend of its own; it follows
-## that one, because "my map" is one map however many windows show it.
-func set_hidden_services(kinds: Array[String]) -> void:
-	_view.hidden_services = kinds.duplicate()
+## What is switched off in the overlay's legend. The minimap has no legend of its own; it follows that one, because
+## "my map" is one map however many windows show it.
+func set_hidden_kinds(kinds: Array[String]) -> void:
+	_view.hidden_kinds = kinds.duplicate()
 
 
 ## The player's position in world metres, or null. Forwarded so callers that need it - the compass, which

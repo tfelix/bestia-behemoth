@@ -37,9 +37,9 @@ data class MapPoi(
 /**
  * What the generator put in a world that a player could use, before anything was knocked down.
  *
- * A pure function of the frozen feature store and the occupations, so it is recomputed per area rather than
- * stored, and it is safe on any thread. Separate from [MapPoiIndex] - which lays what play has destroyed over
- * it - so the offline `mapServe` tool and the tests can ask the same question without a database or an ECS.
+ * A pure function of the frozen feature store and the occupations, so it is safe on any thread. Separate from
+ * [MapPoiIndex] - which lays what play has destroyed over it - so the offline `mapServe` tool and the tests can ask
+ * the same question without a database or an ECS.
  *
  * Three gates, every one of them needed:
  *  - **Standing.** The settlement was founded and history did not leave it a ruin. A ruin's businesses are

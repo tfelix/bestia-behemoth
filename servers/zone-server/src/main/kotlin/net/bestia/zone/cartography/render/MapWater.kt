@@ -8,6 +8,7 @@ import net.bestia.worldgen.vector.VectorFeature
 import net.bestia.worldgen.voxel.ColumnWater
 import net.bestia.worldgen.voxel.PondWaterSampler
 import net.bestia.worldgen.voxel.SurfaceSampler
+import kotlin.math.floor
 import kotlin.math.hypot
 
 /**
@@ -28,8 +29,8 @@ internal class MapWater(private val inputs: TileInputs, bounds: Aabb) {
   private val carved = FeatureEvaluator(features)
   private val ponds = PondWaterSampler(features)
 
-  fun groundAt(worldX: Double, worldY: Double): Double {
-    val base = inputs.baseHeight.heightAt(worldX, worldY)
+  /** @param base the base height there, for a caller that has it already */
+  fun groundAt(worldX: Double, worldY: Double, base: Double = inputs.baseHeight.heightAt(worldX, worldY)): Double {
     return if (carved.isEmpty) base else carved.heightAt(worldX, worldY, base)
   }
 
@@ -56,10 +57,31 @@ internal class MapWater(private val inputs: TileInputs, bounds: Aabb) {
       return feature.centerline.project(middle).distance <= halfDiagonal + feature.corridorWidthMax
     }
 
-    /** Whether a single point is under water, for a pass that asks about a few points rather than a raster. */
-    fun isWetAt(inputs: TileInputs, worldX: Double, worldY: Double): Boolean {
-      val water = MapWater(inputs, Aabb(worldX, worldY, worldX, worldY))
+  }
+
+  /**
+   * Whether single points are under water, for a pass that asks about scattered points rather than a raster.
+   *
+   * Gathers the features for a square of [blockMetres] at a time and keeps them, because the points of such a pass
+   * stand close together. Which square a point falls in never changes its answer.
+   */
+  class Probe(private val inputs: TileInputs, private val blockMetres: Double) {
+
+    private val blocks = HashMap<Pair<Long, Long>, MapWater>()
+
+    fun isWetAt(worldX: Double, worldY: Double): Boolean {
+      val x = floor(worldX / blockMetres).toLong()
+      val y = floor(worldY / blockMetres).toLong()
+      val water = blocks.getOrPut(x to y) {
+        // The far edges belong to the next block, but rounding can put a point just past them.
+        val bounds = Aabb(x * blockMetres, y * blockMetres, (x + 1) * blockMetres, (y + 1) * blockMetres)
+        MapWater(inputs, bounds.expanded(EDGE_METRES))
+      }
       return water.levelAt(worldX, worldY) > water.groundAt(worldX, worldY)
+    }
+
+    private companion object {
+      const val EDGE_METRES = 0.01
     }
   }
 }

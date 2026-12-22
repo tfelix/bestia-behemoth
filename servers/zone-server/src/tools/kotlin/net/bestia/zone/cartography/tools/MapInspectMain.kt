@@ -163,8 +163,8 @@ object MapInspectMain {
       val visibility = MapVisibility.of(kind)
       val reach = when {
         visibility == MapVisibility.SECRET || visibility == MapVisibility.OMITTED -> "never"
-        visibility.minMetresPerPixel == Double.MAX_VALUE -> "every zoom"
-        else -> "%.0f m/px".format(Locale.ROOT, visibility.minMetresPerPixel)
+        visibility.coarsestMetresPerPixel == Double.MAX_VALUE -> "every zoom"
+        else -> "%.0f m/px".format(Locale.ROOT, visibility.coarsestMetresPerPixel)
       }
 
       println("%-22s %8d  %-12s %s".format(Locale.ROOT, kind.name, count, visibility.name, reach))

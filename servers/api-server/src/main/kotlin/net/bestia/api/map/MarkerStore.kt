@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component
 @Component
 class MarkerStore(
   private val zone: ZoneClient,
+  private val nanoTime: () -> Long = System::nanoTime,
 ) {
 
   private var markers: Map<String, MapMarker> = emptyMap()
@@ -24,13 +25,18 @@ class MarkerStore(
   /** [NOT_LOADED] until the first pull, and again once an event went missing. */
   private var revision = NOT_LOADED
 
+  /** No pull before then for a revision the zone does not have: only a made-up one is ahead of it. */
+  private var noPullUntil = nanoTime()
+
   /** The revision now held, pulling all markers first when the copy is stale or behind [atLeast]. */
   @Synchronized
   fun revision(atLeast: Long = 0): Long {
-    if (revision == NOT_LOADED || revision < atLeast) {
+    val isBehind = revision < atLeast && nanoTime() - noPullUntil >= 0
+    if (revision == NOT_LOADED || isBehind) {
       val answer = zone.ask(ZoneEvent.EVERYBODY, ZoneQuery.MapMarkers).answerOrThrow<ZoneAnswer.Markers>()
       markers = answer.markers.associateBy { it.id }
       revision = answer.revision
+      if (revision < atLeast) noPullUntil = nanoTime() + PAUSE_NANOS
     }
 
     return revision
@@ -58,5 +64,6 @@ class MarkerStore(
 
   private companion object {
     const val NOT_LOADED = -1L
+    const val PAUSE_NANOS = 1_000_000_000L
   }
 }

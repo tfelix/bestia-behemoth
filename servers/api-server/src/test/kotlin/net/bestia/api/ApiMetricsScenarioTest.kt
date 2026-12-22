@@ -215,32 +215,32 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
-  fun `services and emblems are counted by route`() {
+  fun `regions and emblems are counted by route`() {
     val png = byteArrayOf(1, 2, 3, 4, 5)
     val hash = "cd".repeat(32)
-    val services = outcome("map_services", "served_from_zone")
-    val servicesClient = outcome("map_services", "client_304")
+    val regions = outcome("map_regions", "served_from_zone")
+    val regionsClient = outcome("map_regions", "client_304")
     val emblemZone = outcome("emblem", "served_from_zone")
     val emblemMemory = outcome("emblem", "cache_hit")
     val emblemBytes = value("api.endpoint.body", "route", "emblem")
     val emblemHits = value("cache.gets", "cache", "emblems", "result", "hit")
     answer = { request ->
       when (val query = request.query) {
-        is ZoneQuery.MapServices ->
-          if (query.ifNoneMatch == "\"s2\"") BusReply(request.correlationId, BusReply.Status.NOT_MODIFIED, ZoneAnswer.Services("\"s2\"", emptyList()))
-          else BusReply.ok(request.correlationId, ZoneAnswer.Services("\"s2\"", emptyList()))
+        is ZoneQuery.MapRegions ->
+          if (query.ifNoneMatch == "\"r2\"") BusReply(request.correlationId, BusReply.Status.NOT_MODIFIED, ZoneAnswer.MapRegions("\"r2\"", emptyList()))
+          else BusReply.ok(request.correlationId, ZoneAnswer.MapRegions("\"r2\"", emptyList()))
         is ZoneQuery.GuildEmblem -> BusReply.ok(request.correlationId, ZoneAnswer.Emblem(query.hash), png)
         else -> BusReply.of(request.correlationId, BusReply.Status.NOT_FOUND)
       }
     }
 
-    assertEquals(200, rest.exchange("/v1/web-client/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76), String::class.java).statusCode.value())
-    assertEquals(304, rest.exchange("/v1/web-client/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s2\"")), String::class.java).statusCode.value())
+    assertEquals(200, rest.exchange("/v1/web-client/masters/5/map/regions", HttpMethod.GET, entity(76), String::class.java).statusCode.value())
+    assertEquals(304, rest.exchange("/v1/web-client/masters/5/map/regions", HttpMethod.GET, entity(76, mapOf(HttpHeaders.IF_NONE_MATCH to "\"r2\"")), String::class.java).statusCode.value())
     assertEquals(200, rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
     assertEquals(200, rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
 
-    assertEquals(services + 1, outcome("map_services", "served_from_zone"))
-    assertEquals(servicesClient + 1, outcome("map_services", "client_304"))
+    assertEquals(regions + 1, outcome("map_regions", "served_from_zone"))
+    assertEquals(regionsClient + 1, outcome("map_regions", "client_304"))
     assertEquals(emblemZone + 1, outcome("emblem", "served_from_zone"))
     assertEquals(emblemMemory + 1, outcome("emblem", "cache_hit"))
     assertEquals(emblemBytes + 2 * png.size, value("api.endpoint.body", "route", "emblem"))
