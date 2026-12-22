@@ -197,7 +197,7 @@ class AlluviumStage(
     val seaLevel = ctx.config.seaLevel
 
     val nextId = FeatureIds.allocator(id)
-    val out = ArrayList<VectorFeature>()
+    val out = ArrayList<AreaFeature>()
 
     for (river in rivers.sortedBy { it.id.value }) {
       val line = river.centerline
@@ -217,7 +217,7 @@ class AlluviumStage(
       // also reached a flat and would otherwise be read as a fan as well - and the sea is the better
       // explanation of the two.
       val mouthBed = stations.sample(bed, line.stationParamAt(line.length))
-      if (mouthBed <= seaLevel + DELTA_TOLERANCE) {
+      if (mouthBed <= seaLevel + DELTA_TOLERANCE && !meetsAnother(river, rivers)) {
         out += deltaAt(
           mouth = mouth,
           bearing = line.tangentAt(line.length),
@@ -252,7 +252,30 @@ class AlluviumStage(
       }
     }
 
-    return StageResult(features = out)
+    // Lobes are laid river by river, and one can reach over the mouth of the next.
+    val runOuts = rivers.filterNot { meetsAnother(it, rivers) }.flatMap(::runOutOf)
+    return StageResult(features = out.filterNot { lobe -> runOuts.any { covers(lobe, it) } })
+  }
+
+  /** Points along the straight way on from the end of [river], which has to stay open for it to reach the sea. */
+  private fun runOutOf(river: PolylineFeature): List<Vec2d> {
+    val line = river.centerline
+    val onward = line.tangentAt(line.length)
+    return (0..RUN_OUT_STEPS).map { line.points.last() + onward * (it * RUN_OUT_STEP) }
+  }
+
+  private fun covers(lobe: AreaFeature, at: Vec2d): Boolean {
+    return lobe.bbox.contains(at.x, at.y) &&
+        (lobe.ring.contains(at) || lobe.ring.project(at).distance < lobe.skirt)
+  }
+
+  /** Whether [river] ends where another one starts or ends: a confluence, whose lobes would bury the river below. */
+  private fun meetsAnother(river: PolylineFeature, rivers: List<PolylineFeature>): Boolean {
+    val end = river.centerline.points.last()
+    return rivers.any {
+      it !== river &&
+          (it.centerline.points.first().distanceTo(end) < 1.0 || it.centerline.points.last().distanceTo(end) < 1.0)
+    }
   }
 
   /** Fall per metre over [FAN_STEP] on one side of [s]; positive downhill. */
@@ -371,6 +394,10 @@ class AlluviumStage(
 
     /** Metres between gradient samples along a channel. Two chunks; finer reads the smoothing, not the river. */
     private const val FAN_STEP = 60.0
+
+    /** Reach and sampling of [runOutOf]: a hundred metres on from the mouth. */
+    private const val RUN_OUT_STEP = 20.0
+    private const val RUN_OUT_STEPS = 5
 
     /** Radians each delta lobe turns away from the channel beyond its own half-angle, so its edge opens off it. */
     private const val DELTA_CLEARANCE = 0.06

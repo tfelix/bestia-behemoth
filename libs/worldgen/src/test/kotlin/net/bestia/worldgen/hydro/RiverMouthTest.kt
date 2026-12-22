@@ -11,6 +11,7 @@ import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PolylineFeature
 import net.bestia.worldgen.vector.Profiles
 import net.bestia.worldgen.vector.Vec2d
+import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -67,7 +68,10 @@ class RiverMouthTest {
     return FeatureEvaluator(nearby).heightAt(at.x, at.y, world.base.heightAt(at.x, at.y))
   }
 
-  /** Metres from the mouth of [river], straight on, to the first ground under the sea; null if none within reach. */
+  /**
+   * Metres from the mouth of [river] to the first ground under the sea, in any direction ahead of it; null if none
+   * within reach. Not only straight on: a winding river can meet the shore in a bend.
+   */
   private fun gapToTheSea(river: PolylineFeature): Double? {
     val points = river.centerline.points
     val mouth = points.last()
@@ -75,7 +79,7 @@ class RiverMouthTest {
 
     var s = 0.0
     while (s <= MAX_GAP_SEARCHED) {
-      if (groundWithout(river.id, mouth + heading * s) < seaLevel) return s
+      if (AHEAD.any { groundWithout(river.id, mouth + heading.rotated(it) * s) < seaLevel }) return s
       s += GAP_STEP
     }
     return null
@@ -135,11 +139,14 @@ class RiverMouthTest {
     /**
      * Metres of dry ground a mouth may leave before the sea.
      *
-     * Not zero: the walk is straight on from the last station, and the cut was made along the channel's own
-     * line, which a resample shortens by a chord. Every mouth on this world measures 5 m or less.
+     * Not zero: the cut was made along the channel's own line, which a resample shortens by a chord. Every mouth
+     * on this world measures 5 m or less.
      */
     private const val MAX_GAP = 25.0
     private const val GAP_STEP = 5.0
+
+    /** Directions searched, in radians from the way the river was going. */
+    private val AHEAD = (-6..6).map { it * PI / 12.0 }
     private const val MAX_GAP_SEARCHED = 2_000.0
 
     /**

@@ -94,7 +94,7 @@ class AreaFeature(
    * pad is meant to have an edge and a pond is not: a lake that ends in a one-voxel step reads as a
    * swimming pool.
    */
-  private val skirt: Double = 12.0,
+  val skirt: Double = 12.0,
   override val priority: Int = kind.defaultPriority,
   override val blend: BlendMode = BlendMode.MIN
 ) : VectorFeature {

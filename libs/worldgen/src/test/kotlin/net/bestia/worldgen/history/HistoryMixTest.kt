@@ -26,7 +26,7 @@ class HistoryMixTest {
 
   @Test
   fun `most worlds have cults and family strife`() {
-    val worlds = small.values
+    val worlds = many
     assertShare(worlds, "a cult") { it.cults > 0 }
     assertShare(worlds, "a persecuted cult") { it.persecutions > 0 }
     assertShare(worlds, "a feud") { it.feuds > 0 }
@@ -80,6 +80,12 @@ class HistoryMixTest {
       .associate { (seed, world) -> seed to Mix.of(world.world.chronicle) }
   }
 
+  /** Many worlds, for what only most of them have. Built up to their history. */
+  private val many by lazy {
+    val configs = MANY_SEEDS.map { WorldConfig(seed = it, widthCells = 128, heightCells = 128) }
+    TestWorlds.sweepUpTo(HistoryStage.ID, configs) { Mix.of(it.chronicle) }
+  }
+
   /** Four times the land of [small]. Reduced as they are built: only the census is needed. */
   private val large by lazy {
     val configs = LARGE_SEEDS.map { StandardWorld.demoConfig(it).copy(widthCells = 256, heightCells = 256) }
@@ -88,6 +94,13 @@ class HistoryMixTest {
 
   private companion object {
     val SMALL_SEEDS = listOf(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L)
+
+    /**
+     * Two worlds in three have a marriage between peoples, the rarest of the things counted. Eight worlds would put
+     * that under [MIN_SHARE] about once in ten redraws of the land, forty-eight about once in two hundred.
+     */
+    val MANY_SEEDS = (1L..48L).toList()
+
     /**
      * As many as [SMALL_SEEDS]: wars per world range from 1 to 24 between seeds, so four large worlds measured
      * x1.29 where sixteen small and ten large measured x1.72 on the same code.

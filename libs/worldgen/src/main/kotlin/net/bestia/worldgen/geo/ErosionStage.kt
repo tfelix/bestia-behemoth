@@ -4,6 +4,7 @@ import net.bestia.worldgen.climate.ClimateStage
 import net.bestia.worldgen.core.CellRegion
 import net.bestia.worldgen.core.FeatureIds
 import net.bestia.worldgen.core.GenContext
+import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.Parallel
 import net.bestia.worldgen.core.Params
@@ -18,6 +19,7 @@ import net.bestia.worldgen.core.StageScale
 import net.bestia.worldgen.core.Timings
 import net.bestia.worldgen.fields.D8
 import net.bestia.worldgen.fields.Grid
+import net.bestia.worldgen.fields.Noise
 import net.bestia.worldgen.hydro.DrainageNetwork
 import net.bestia.worldgen.hydro.FlowRouting
 import net.bestia.worldgen.vector.FeatureKind
@@ -130,6 +132,19 @@ data class ErosionParams(
   val marineDeposition: Double = 3.0,
 
   /**
+   * Metres the finished surface is bent sideways, and the wavelength it is bent over.
+   *
+   * Water on a square grid runs in eight directions, and forty-five timesteps of it cut valleys in eight
+   * directions. Bending the whole surface near the end of the loop turns those straight valleys into winding ones, with
+   * the ridges between them, so the rivers traced later wind because their valleys do. Zero leaves it straight.
+   */
+  val valleyBend: Double = 1_100.0,
+  val valleyBendWavelength: Double = 7_000.0,
+
+  /** Timesteps left after the bend, in which the water cuts the bent valleys back to an even fall. */
+  val valleyRegradeSteps: Int = 8,
+
+  /**
    * Where the world's closed basins go, and how deep.
    *
    * Nested here rather than given a stage of its own because it is a *pass* over this stage's output surface,
@@ -154,6 +169,9 @@ data class ErosionParams(
     }
     require(thermalRate in 0.0..0.5) { "thermalRate above 0.5 oscillates, was $thermalRate" }
     require(depositionG >= 0.0) { "depositionG must not be negative" }
+    require(valleyBend >= 0.0) { "valleyBend must not be negative, was $valleyBend" }
+    require(valleyRegradeSteps >= 0) { "valleyRegradeSteps must not be negative, was $valleyRegradeSteps" }
+    require(valleyBendWavelength > 0.0) { "valleyBendWavelength must be positive, was $valleyBendWavelength" }
     require(marineDeposition >= 0.0) { "marineDeposition must not be negative, was $marineDeposition" }
   }
 
@@ -177,6 +195,9 @@ data class ErosionParams(
     thermalRate = source.double("thermalRate", thermalRate),
     depositionG = source.double("depositionG", depositionG),
     marineDeposition = source.double("marineDeposition", marineDeposition),
+    valleyBend = source.double("valleyBend", valleyBend),
+    valleyBendWavelength = source.double("valleyBendWavelength", valleyBendWavelength),
+    valleyRegradeSteps = source.int("valleyRegradeSteps", valleyRegradeSteps),
     basins = basins.overriddenBy(source.scope("basins"))
   )
 
@@ -194,6 +215,9 @@ data class ErosionParams(
     .put("thermalRate", thermalRate)
     .put("depositionG", depositionG)
     .put("marineDeposition", marineDeposition)
+    .put("valleyBend", valleyBend)
+    .put("valleyBendWavelength", valleyBendWavelength)
+    .put("valleyRegradeSteps", valleyRegradeSteps)
     .nested("basins", basins.digest().value)
 }
 
@@ -269,7 +293,15 @@ class ErosionStage(
       cellArea * (precipitation.data[it] / meanPrecipitation).coerceIn(0.05, 6.0)
     }
 
-    repeat(params.timesteps) {
+    repeat(params.timesteps) { step ->
+      if (params.valleyBend > 0.0 && step == params.timesteps - params.valleyRegradeSteps) {
+        Timings.measure("erosion.bend") {
+          bend(elevation, region, LayerId.ERODED_ELEVATION, ctx.seed)
+          bend(sediment, region, LayerId.SEDIMENT, ctx.seed)
+          for (i in sediment.data.indices) sediment.data[i] = sediment.data[i].coerceAtLeast(0.0)
+        }
+      }
+
       val network = FlowRouting.solve(elevation, seaLevel, metres)
       val drainage = network.accumulate { source[it] }
 
@@ -328,6 +360,28 @@ class ErosionStage(
       ),
       features = basinMarkers(basins)
     )
+  }
+
+  /** Resamples [grid] through a sideways displacement field. See [ErosionParams.valleyBend]. */
+  private fun bend(grid: Grid, region: CellRegion, layer: LayerId, seed: Long) {
+    val metres = region.resolution.metresPerCell
+    val source = grid.toLayer(layer, region)
+    val salt = GenRng.hash(seed, id.hash, BEND_SALT)
+
+    fun shift(axis: Long, x: Double, y: Double): Double {
+      val wide = Noise.gradient2d(salt + axis, x / params.valleyBendWavelength, y / params.valleyBendWavelength)
+      val tight = Noise.gradient2d(
+        salt + axis + 2, x / params.valleyBendWavelength * 2.1, y / params.valleyBendWavelength * 2.1
+      )
+      return (wide * GRADIENT_GAIN + tight * GRADIENT_GAIN * 0.45) * params.valleyBend
+    }
+
+    val bent = Grid.parallel(region.width, region.height) { cx, cy ->
+      val x = (region.minX + cx + 0.5) * metres
+      val y = (region.minY + cy + 0.5) * metres
+      source.sampleBicubic(x + shift(0, x, y), y + shift(1, x, y))
+    }
+    bent.data.copyInto(grid.data)
   }
 
   /**
@@ -613,6 +667,11 @@ class ErosionStage(
 
   companion object {
     val ID = StageId("erosion")
+
+    private const val BEND_SALT = 0x42454e44L
+
+    /** Gradient noise seldom passes half its bound; this brings its usual swing to about one. */
+    private const val GRADIENT_GAIN = 2.0
 
     /** Depth in metres over which marine conditions take over from terrestrial ones. */
     private const val MARINE_RAMP = 80.0

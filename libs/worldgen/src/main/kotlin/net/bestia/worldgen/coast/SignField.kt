@@ -1,6 +1,7 @@
 package net.bestia.worldgen.coast
 
 import net.bestia.worldgen.core.CellRegion
+import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.fields.ContourTrace
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.Vec2d
@@ -51,11 +52,14 @@ class SignField private constructor(
      * Builds the field, or null where the coastal band came out empty.
      *
      * @param ocean the kilometre-resolution ocean mask, as `FlowRouting.oceanMask` produces it
+     * @param lakeId hydrology's lakes. A valley floor below sea level can hold one and still touch the sea by a
+     *   corner, where the finer flood here would get through; a lake cell is never sea and gets no line.
      * @param ground the finished surface: base heightfield plus every feature that touches height
      */
     fun build(
       region: CellRegion,
       ocean: BooleanArray,
+      lakeId: IntLayer,
       cellSize: Double,
       seaLevel: Double,
       ground: (Double, Double) -> Double
@@ -88,6 +92,8 @@ class SignField private constructor(
             val isOcean = ocean[cy * region.width + cx]
             values[i] = if (isOcean) -1.0 else 1.0
             sea[i] = isOcean
+          } else if (lakeId[cx, cy] != 0) {
+            values[i] = 1.0
           } else {
             values[i] = ground(x, y) - seaLevel
             valid[i] = true

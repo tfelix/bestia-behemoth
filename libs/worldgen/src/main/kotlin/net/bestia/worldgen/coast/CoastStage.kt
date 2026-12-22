@@ -128,7 +128,8 @@ class CoastStage(
 
     fun groundAt(x: Double, y: Double) = evaluator.heightAt(x, y, base.heightAt(x, y))
 
-    val field = SignField.build(region, ocean, params.cellSize, seaLevel, ::groundAt)
+    val lakeId = ctx.layers.int(LayerId.LAKE_ID)
+    val field = SignField.build(region, ocean, lakeId, params.cellSize, seaLevel, ::groundAt)
     if (field == null) return StageResult.EMPTY
 
     val contours = ContourTrace.trace(field.width, field.height, field.sea, field.values, field.valid)
@@ -141,7 +142,7 @@ class CoastStage(
       sediment = ctx.layers.float(LayerId.SEDIMENT),
       temperature = ctx.layers.float(LayerId.TEMPERATURE),
       precipitation = ctx.layers.float(LayerId.PRECIPITATION),
-      lakeId = ctx.layers.int(LayerId.LAKE_ID),
+      lakeId = lakeId,
       deltas = visible.filter { it.kind == FeatureKind.DELTA || it.kind == FeatureKind.ALLUVIAL_FAN },
       fetch = fetch,
       windAt = { y -> Winds.directionAt(ClimateStage.latitudeOf(y / ctx.config.heightMetres)) },

@@ -41,12 +41,12 @@ import kotlin.math.pow
  *
  * Measured after flooring: the depth floor binds at *every* station in every world tested, because the physical
  * depth never reaches two metres anywhere. So depth is now effectively a constant and it is **width** that
- * expresses how big a river is - 3 m to 9 m on a 128 km world, 3 m to 13 m on a 512 km one.
+ * expresses how big a river is, from the 3 m floor to 20 m and more on a trunk.
  *
  * That is the honest outcome rather than a shortfall. Real channels run 0.1 m to 0.9 m deep across the entire
  * size range this pipeline produces, which is *less than one voxel of spread* - the grid has no room to express
  * river size vertically, whatever formula is used. Manufacturing a gradient by adding an invented term above the
- * floor would produce variation the hydraulics do not support, and 13 voxels of real spread in width is already
+ * floor would produce variation the hydraulics do not support, and the spread in width is already
  * the axis a player reads a river's size from.
  *
  * Two consequences worth stating rather than leaving to be discovered:
@@ -60,7 +60,10 @@ import kotlin.math.pow
  */
 class ChannelGauge(
   private val params: HydrologyParams,
-  private val voxelSize: Double
+  private val voxelSize: Double,
+
+  /** Multiplier on the hydraulic width, for a small world. See [HydrologyParams.widthScaleExponent]. */
+  private val widthScale: Double = 1.0
 ) {
 
   /** Narrowest channel worth cutting, in metres. Three voxels, so the wetted width covers three columns. */
@@ -71,7 +74,12 @@ class ChannelGauge(
 
   /** Wetted width in metres from discharge in cubic metres per second. */
   fun widthOf(discharge: Double): Double =
-    max(minWidth, params.widthCoefficient * discharge.coerceAtLeast(0.0).pow(0.5))
+    max(minWidth, widthScale * params.widthCoefficient * discharge.coerceAtLeast(0.0).pow(0.5))
+
+  /** Discharge at which the hydraulic width reaches [width]; the inverse of [widthOf] above its floor. */
+  fun dischargeFor(width: Double): Double {
+    return (width / (widthScale * params.widthCoefficient)).pow(2.0)
+  }
 
   fun depthOf(discharge: Double): Double =
     max(minDepth, params.depthCoefficient * discharge.coerceAtLeast(0.0).pow(0.4))
