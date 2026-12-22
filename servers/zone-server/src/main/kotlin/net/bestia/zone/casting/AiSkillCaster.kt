@@ -1,6 +1,7 @@
 package net.bestia.zone.casting
 
 import net.bestia.zone.battle.Sides
+import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.battle.ecs.status.CombatStats
@@ -70,7 +71,8 @@ class AiSkillCaster(
     }
 
     val seconds = castSeconds(world, casterId, cost.castTimeSeconds)
-    world.add(
+    Casting.begin(
+      world,
       casterId,
       Casting(
         skillId = skill.id,
@@ -99,16 +101,16 @@ class AiSkillCaster(
 
   companion object {
     /**
-     * A creature fights on without a cast for this long after one. Every hit breaks a cast off, so without a pause
-     * one under attack would only ever start casts.
+     * A creature fights on without a cast for this long after one. A hit breaks a cast off unless a boss casts it, so
+     * without a pause one under attack would only ever start casts.
      */
     const val PAUSE_AFTER_CAST_SECONDS = 4f
 
     val READS: ComponentClassSet = setOf(
       Position::class, KnownSkills::class, StatusEffects::class, CombatStats::class, Mana::class, Stamina::class,
-      Dead::class,
+      Dead::class, Speed::class,
     ) + Sides.READS
 
-    val WRITES: ComponentClassSet = setOf(Casting::class, SkillCooldowns::class)
+    val WRITES: ComponentClassSet = Casting.WRITES + SkillCooldowns::class
   }
 }

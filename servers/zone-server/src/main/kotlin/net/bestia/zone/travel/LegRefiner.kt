@@ -2,12 +2,12 @@ package net.bestia.zone.travel
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.movement.ClientLead
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.navigation.NavigationService
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
-import kotlin.math.ceil
 
 /**
  * Turns the next stretch towards an aim into steps over the ground as it is now.
@@ -69,8 +69,7 @@ class LegRefiner(
     if (journey.click == 0 || steps.isEmpty()) return 0
 
     val speed = world.get(entity, Speed::class)?.speed ?: return 0
-    val lead = ceil(speed * CLIENT_LEAD_SECONDS).toInt()
-    return lead.coerceAtMost(steps.lastIndex)
+    return ClientLead.tilesAt(speed).coerceAtMost(steps.lastIndex)
   }
 
   private fun legFrom(from: Vec3L, aim: Vec3L): List<Vec3L> {
@@ -83,8 +82,5 @@ class LegRefiner(
   private companion object {
     /** Refined this many steps before the leg runs out, so the walk never pauses between legs. */
     const val LOOKAHEAD_STEPS = 6
-
-    /** Covers a slow round trip and the tick that answers it. */
-    const val CLIENT_LEAD_SECONDS = 0.4f
   }
 }

@@ -39,4 +39,7 @@ message CombatStatsSMSG {
 
   int32 soft_magic_defense = 13;
   int32 hard_magic_defense = 14;
+
+  // Percent of the walking speed kept while casting. 0 holds the caster in place until the cast ends.
+  int32 cast_move_percent = 15;
 }

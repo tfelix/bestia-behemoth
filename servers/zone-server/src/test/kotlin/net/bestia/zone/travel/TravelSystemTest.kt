@@ -1,6 +1,7 @@
 package net.bestia.zone.travel
 
 import net.bestia.worldgen.vector.Aabb
+import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.navigation.region.WaterSource
 import net.bestia.zone.navigation.region.WaterSurvey
@@ -11,6 +12,7 @@ import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Test
 import java.time.Duration
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -86,6 +88,39 @@ class TravelSystemTest {
 
     assertNull(end.failure)
     assertTrue(furthestEastOnTheRoad < 60, "it went towards the bridge, to x=$furthestEastOnTheRoad")
+  }
+
+  @Test
+  fun `a cast on the way ends the journey on the next tile, and nobody is told it failed`() {
+    val h = onOpenGround()
+    val bestia = h.bestiaAt(MASTER_ID, Vec3L(0, 0, 0))
+    h.journeys.start(h.world, bestia, listOf(Vec3L(30, 0, 0)), JourneyOrder.PLAYER)
+    repeat(20) { h.tick() }
+    val castAt = h.positionOf(bestia)
+
+    Casting.begin(h.world, bestia, castBy(bestia))
+    repeat(40) { h.tick() }
+
+    assertEquals(castAt + Vec3L(1, 0, 0), h.positionOf(bestia))
+    assertFalse(h.world.has(bestia, Journey::class))
+    assertFalse(h.world.has(bestia, Path::class))
+    assertTrue(ended.isEmpty())
+  }
+
+  @Test
+  fun `a journey ordered during a cast is refused`() {
+    val h = onOpenGround()
+    val bestia = h.bestiaAt(MASTER_ID, Vec3L(0, 0, 0))
+    Casting.begin(h.world, bestia, castBy(bestia))
+
+    val refusal = h.journeys.start(h.world, bestia, listOf(Vec3L(30, 0, 0)), JourneyOrder.PLAYER)
+
+    assertEquals(JourneyRefusal.CASTING, refusal)
+    assertFalse(h.world.has(bestia, Journey::class))
+  }
+
+  private fun castBy(caster: EntityId): Casting {
+    return Casting(skillId = 1L, skillLevel = 1, targetEntityId = caster, targetPosition = null, totalSeconds = 60f)
   }
 
   @Test

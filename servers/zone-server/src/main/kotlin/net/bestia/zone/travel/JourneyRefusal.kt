@@ -8,5 +8,8 @@ enum class JourneyRefusal {
   DEAD,
 
   /** A waypoint stands in water too deep to wade. */
-  IN_WATER
+  IN_WATER,
+
+  /** It holds still for the cast it is in. */
+  CASTING
 }

@@ -37,6 +37,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export] public int SoftMagicDefense { get; set; }
     [Export] public int HardMagicDefense { get; set; }
 
+    /// <summary>Percent of the walking speed kept while casting. 0 holds the caster in place.</summary>
+    [Export] public int CastMovePercent { get; set; }
+
     public CombatStatsComponentSMSG()
     {
     }
@@ -63,7 +66,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         Aspd = protoCombatStats.Aspd,
         AttackRange = protoCombatStats.AttackRange,
         SoftMagicDefense = protoCombatStats.SoftMagicDefense,
-        HardMagicDefense = protoCombatStats.HardMagicDefense
+        HardMagicDefense = protoCombatStats.HardMagicDefense,
+        CastMovePercent = protoCombatStats.CastMovePercent
       };
     }
 

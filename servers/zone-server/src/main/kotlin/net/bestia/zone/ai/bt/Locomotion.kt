@@ -94,8 +94,7 @@ class Locomotion(
 
   /** Ends the walk on the tile being stepped onto, rather than putting the entity back on the one it is leaving. */
   fun stopAfterStep(world: World, entityId: EntityId) {
-    val path = world.get(entityId, Path::class) ?: return
-    if (path.remainingSteps > 1) path.rerouteAfter(0, emptyList())
+    world.get(entityId, Path::class)?.endAfterStep()
   }
 
   private fun legTo(from: Vec3L, target: Vec3L, arrivalRadius: Long, isChase: Boolean = false): List<Vec3L> {

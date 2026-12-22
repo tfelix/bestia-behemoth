@@ -1,6 +1,5 @@
 package net.bestia.zone.ai.bt.leaves
 
-import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.behavior.BtContext
 import net.bestia.zone.ai.core.behavior.BtNode
 import net.bestia.zone.ai.core.behavior.Status
@@ -23,7 +22,6 @@ class UseSkill(
   private val targetId: EntityId,
   private val skillId: Long,
   private val skills: AiSkillCaster,
-  private val locomotion: Locomotion,
 ) : BtNode {
 
   override fun tick(context: BtContext): Status {
@@ -33,10 +31,7 @@ class UseSkill(
     return when (skills.cast(world, context.entityId, skillId, targetId)) {
       AiSkillCaster.Result.REFUSED -> Status.FAILURE
       AiSkillCaster.Result.LANDED -> Status.SUCCESS
-      AiSkillCaster.Result.CASTING -> {
-        locomotion.stopAfterStep(world, context.entityId)
-        Status.RUNNING
-      }
+      AiSkillCaster.Result.CASTING -> Status.RUNNING
     }
   }
 

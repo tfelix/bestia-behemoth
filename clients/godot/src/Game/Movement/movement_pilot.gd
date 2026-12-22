@@ -199,6 +199,16 @@ func let_go() -> void:
 		_finish_step(entity)
 
 
+## Stands the body still for a cast, on the tile being stepped onto. A goal is only held up: the walk to it goes on
+## once the cast is over.
+func stand_still() -> void:
+	_steer_line = null
+	walk_order = null
+	var entity := _owned_entity()
+	if entity != null and entity.is_moving():
+		_finish_step(entity)
+
+
 ## Calls off whatever the controlled entity is doing: its walk, its swings or its cast.
 func halt() -> void:
 	_steer_line = null
@@ -278,7 +288,7 @@ func _process(delta: float) -> void:
 		gap = _horizontal(entity.get_server_position()).distance_to(_goal.destination())
 
 	# Tested before the cast hold below, so a prop already in reach is collected while channelling
-	# rather than waiting out a cast that walking would only have cancelled.
+	# rather than waiting out the cast.
 	if gap <= _goal.arrival_tiles():
 		var cut_short := _is_catching_up and _is_close_enough(entity) and _finish_step(entity)
 		if cut_short or not _has_arrived:
@@ -286,10 +296,10 @@ func _process(delta: float) -> void:
 		return
 	_has_arrived = false
 
-	# Moving cancels a cast server-side, so _walk is swallowed while channelling.
+	# The server lets no caster walk, so _walk is swallowed for as long as the bar runs.
 	# Holding is the difference between a walk that waits the cast out and one that counts its own
 	# swallowed walks as walking into a wall.
-	if entity.is_casting():
+	if entity.is_held_by_cast():
 		return
 
 	var has_moved_off := _aimed_for.distance_to(_goal.destination()) >= _RETARGET_TILES
@@ -401,9 +411,9 @@ func _walker() -> Entity:
 		printerr("MovementPilot: cannot move, no owned entity yet")
 		return null
 
-	# Moving cancels a cast server-side, so movement clicks are swallowed while channelling rather than silently
-	# throwing the cast away. MoveRequests.stop, which cancelling a logout sends, is deliberately unaffected.
-	if entity.is_casting():
+	# A cast holds its caster in place, and a craft would break off. MoveRequests.stop, which cancelling a logout
+	# sends, is deliberately unaffected.
+	if entity.is_held_by_cast():
 		return null
 
 	# Rooted: the server refuses the walk, so a predicted one would only snap back.

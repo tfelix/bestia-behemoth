@@ -3,6 +3,7 @@ package net.bestia.zone.ai.ecs
 import io.mockk.every
 import io.mockk.verify
 import net.bestia.zone.ai.domain.bestia.SkillAttack
+import net.bestia.zone.battle.ecs.skill.Channel
 import net.bestia.zone.battle.attack.AttackOutcome
 import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.casting.AiSkillCaster
@@ -47,6 +48,22 @@ class CastingMobTest {
     assertEquals(castFrom, positionOf(mob))
     assertEquals(swingsBefore, swings)
     verify(exactly = 1) { ai.skills.cast(any(), mob, SKILL, player) }
+  }
+
+  @Test
+  fun `a mob holding a channel stands still until it runs out`() {
+    val player = ai.spawnPlayer(Vec3L(1, 0, 0))
+    val mob = castingMob(at = Vec3L(0, 0, 0))
+    val castFrom = positionOf(mob)
+    ai.world.remove(mob, Casting::class)
+    ai.world.add(mob, Channel(SKILL, 1, null, Vec3L(1, 0, 0), intervalSeconds = 1f, totalSeconds = 60f))
+    val swingsBefore = swings
+
+    ai.teleport(player, Vec3L(4, 0, 0))
+    ai.tick(times = 40)
+
+    assertEquals(castFrom, positionOf(mob))
+    assertEquals(swingsBefore, swings)
   }
 
   @Test

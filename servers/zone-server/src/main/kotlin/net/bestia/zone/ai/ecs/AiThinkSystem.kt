@@ -6,6 +6,7 @@ import net.bestia.zone.ai.core.planner.Planner
 import net.bestia.zone.ai.core.planner.PlanningBudget
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.skill.Casting
+import net.bestia.zone.battle.ecs.skill.Channel
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
@@ -51,6 +52,7 @@ class AiThinkSystem(
     Dead::class,
     WorkAssignment::class,
     Casting::class,
+    Channel::class,
   ) + PlayerHold.READS
 
   /** Written: the goal/plan/behaviour-tree fields and the agent's memory snapshot. */
@@ -85,7 +87,7 @@ class AiThinkSystem(
       }
 
       // A new plan would have it fight on in the middle of its cast.
-      if (world.has(id, Casting::class)) return@each
+      if (world.has(id, Casting::class) || world.has(id, Channel::class)) return@each
 
       if (agent.wasLeftToPlayer) {
         agent.wasLeftToPlayer = false

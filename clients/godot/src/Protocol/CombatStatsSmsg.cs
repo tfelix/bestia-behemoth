@@ -25,18 +25,18 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiptZXNzYWdlcy9jb21wb25lbnQvY29tYmF0X3N0YXRzX3Ntc2cucHJvdG8S",
-            "CHByb3RvY29sIowCCg9Db21iYXRTdGF0c1NNU0cSCwoDYXRrGAIgASgFEhIK",
+            "CHByb3RvY29sIqcCCg9Db21iYXRTdGF0c1NNU0cSCwoDYXRrGAIgASgFEhIK",
             "CndlYXBvbl9hdGsYAyABKAUSDAoEbWF0axgEIAEoBRITCgt3ZWFwb25fbWF0",
             "axgFIAEoBRILCgNoaXQYBiABKAUSDAoEZmxlZRgHIAEoBRIMCgRjcml0GAgg",
             "ASgFEhQKDHNvZnRfZGVmZW5zZRgJIAEoBRIUCgxoYXJkX2RlZmVuc2UYCiAB",
             "KAUSDAoEYXNwZBgLIAEoBRIUCgxhdHRhY2tfcmFuZ2UYDCABKAUSGgoSc29m",
             "dF9tYWdpY19kZWZlbnNlGA0gASgFEhoKEmhhcmRfbWFnaWNfZGVmZW5zZRgO",
-            "IAEoBUoECAEQAkIrChNuZXQuYmVzdGlhLnByb3RvY29sQhRDb21iYXRTdGF0",
-            "c1NNU0dQcm90b2IGcHJvdG8z"));
+            "IAEoBRIZChFjYXN0X21vdmVfcGVyY2VudBgPIAEoBUoECAEQAkIrChNuZXQu",
+            "YmVzdGlhLnByb3RvY29sQhRDb21iYXRTdGF0c1NNU0dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CombatStatsSMSG), global::Protocol.CombatStatsSMSG.Parser, new[]{ "Atk", "WeaponAtk", "Matk", "WeaponMatk", "Hit", "Flee", "Crit", "SoftDefense", "HardDefense", "Aspd", "AttackRange", "SoftMagicDefense", "HardMagicDefense" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CombatStatsSMSG), global::Protocol.CombatStatsSMSG.Parser, new[]{ "Atk", "WeaponAtk", "Matk", "WeaponMatk", "Hit", "Flee", "Crit", "SoftDefense", "HardDefense", "Aspd", "AttackRange", "SoftMagicDefense", "HardMagicDefense", "CastMovePercent" }, null, null, null, null)
           }));
     }
     #endregion
@@ -102,6 +102,7 @@ namespace Protocol {
       attackRange_ = other.attackRange_;
       softMagicDefense_ = other.softMagicDefense_;
       hardMagicDefense_ = other.hardMagicDefense_;
+      castMovePercent_ = other.castMovePercent_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -276,6 +277,21 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "cast_move_percent" field.</summary>
+    public const int CastMovePercentFieldNumber = 15;
+    private int castMovePercent_;
+    /// <summary>
+    /// Percent of the walking speed kept while casting. 0 holds the caster in place until the cast ends.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CastMovePercent {
+      get { return castMovePercent_; }
+      set {
+        castMovePercent_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -304,6 +320,7 @@ namespace Protocol {
       if (AttackRange != other.AttackRange) return false;
       if (SoftMagicDefense != other.SoftMagicDefense) return false;
       if (HardMagicDefense != other.HardMagicDefense) return false;
+      if (CastMovePercent != other.CastMovePercent) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -324,6 +341,7 @@ namespace Protocol {
       if (AttackRange != 0) hash ^= AttackRange.GetHashCode();
       if (SoftMagicDefense != 0) hash ^= SoftMagicDefense.GetHashCode();
       if (HardMagicDefense != 0) hash ^= HardMagicDefense.GetHashCode();
+      if (CastMovePercent != 0) hash ^= CastMovePercent.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -394,6 +412,10 @@ namespace Protocol {
         output.WriteRawTag(112);
         output.WriteInt32(HardMagicDefense);
       }
+      if (CastMovePercent != 0) {
+        output.WriteRawTag(120);
+        output.WriteInt32(CastMovePercent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -456,6 +478,10 @@ namespace Protocol {
         output.WriteRawTag(112);
         output.WriteInt32(HardMagicDefense);
       }
+      if (CastMovePercent != 0) {
+        output.WriteRawTag(120);
+        output.WriteInt32(CastMovePercent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -504,6 +530,9 @@ namespace Protocol {
       }
       if (HardMagicDefense != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(HardMagicDefense);
+      }
+      if (CastMovePercent != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(CastMovePercent);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -555,6 +584,9 @@ namespace Protocol {
       }
       if (other.HardMagicDefense != 0) {
         HardMagicDefense = other.HardMagicDefense;
+      }
+      if (other.CastMovePercent != 0) {
+        CastMovePercent = other.CastMovePercent;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -627,6 +659,10 @@ namespace Protocol {
             HardMagicDefense = input.ReadInt32();
             break;
           }
+          case 120: {
+            CastMovePercent = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -696,6 +732,10 @@ namespace Protocol {
           }
           case 112: {
             HardMagicDefense = input.ReadInt32();
+            break;
+          }
+          case 120: {
+            CastMovePercent = input.ReadInt32();
             break;
           }
         }

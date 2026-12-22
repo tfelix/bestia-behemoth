@@ -1,5 +1,7 @@
 package net.bestia.zone.travel
 
+import net.bestia.zone.battle.ecs.skill.Casting
+import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
@@ -36,7 +38,9 @@ class TravelSystem(
   /** A leg laid this tick is walked this tick, and signed before it is walked. */
   override val before = setOf(ActorSignatureSystem::class, MoveSystem::class)
 
-  override val reads: ComponentClassSet = setOf(Position::class, Speed::class, Dead::class, Account::class) + Knower.READS
+  override val reads: ComponentClassSet = setOf(
+    Position::class, Speed::class, Dead::class, Account::class, Casting::class, CombatStats::class
+  ) + Knower.READS
 
   override val writes: ComponentClassSet = setOf(Journey::class, Path::class, SimulationAnchor::class)
 
@@ -52,6 +56,7 @@ class TravelSystem(
   private fun travel(world: World, id: EntityId, journey: Journey, deltaTime: Float) {
     if (journey.isAbandonedAt(world.tickCount)) return abandon(world, id)
     if (world.has(id, Dead::class)) return end(world, id, journey, JourneyFailure.DIED)
+    if (Casting.holdsInPlace(world, id)) return standStill(world, id)
 
     val position = world.getOrThrow(id, Position::class).toVec3L()
 
@@ -93,6 +98,12 @@ class TravelSystem(
   private fun abandon(world: World, id: EntityId) {
     world.remove(id, Journey::class)
     world.remove(id, Path::class)
+  }
+
+  /** Whoever starts a cast on the way has stopped by choice, so nobody is told. The step under way is still walked. */
+  private fun standStill(world: World, id: EntityId) {
+    world.remove(id, Journey::class)
+    world.get(id, SimulationAnchor::class)?.let { it.priority = it.atRest }
   }
 
   private fun end(world: World, id: EntityId, journey: Journey, failure: JourneyFailure?) {

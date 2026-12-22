@@ -7,9 +7,13 @@ import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.sync.Removable
 import net.bestia.zone.sync.SyncTargets
 import net.bestia.zone.sync.Countdown
+import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.EntitySMSG
+import net.bestia.zone.movement.ClientLead
+import net.bestia.zone.movement.ecs.Path
+import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.util.EntityId
 
 /**
@@ -66,6 +70,27 @@ class Casting(
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets = SyncTargets.PublicInRange
 
   companion object {
+    /** What [begin] touches, for a system that calls it from inside the tick. */
+    val WRITES: ComponentClassSet = setOf(Casting::class, Path::class, IsStatusValueDirty::class)
+
+    /** Puts up the bar of [casting], in place of a cast already running, and stops the caster it holds in place. */
+    fun begin(world: World, entityId: EntityId, casting: Casting) {
+      world.add(entityId, casting)
+      if (movesWhileCasting(world, entityId)) {
+        world.add(entityId, IsStatusValueDirty)
+      } else {
+        stopWalking(world, entityId)
+      }
+    }
+
+    /** A player's client has walked on meanwhile, and is not pulled back for it. */
+    private fun stopWalking(world: World, entityId: EntityId) {
+      val path = world.get(entityId, Path::class) ?: return
+      val speed = world.get(entityId, Speed::class)?.speed ?: 0f
+
+      path.endAfterStep(further = if (path.click == 0) 0 else ClientLead.tilesAt(speed))
+    }
+
     /**
      * Ends [entityId]'s cast. A caster who walks while casting walks slower only for as long as the bar runs, so
      * its speed is recalculated as the cast ends.
@@ -74,6 +99,11 @@ class Casting(
       if (!world.has(entityId, Casting::class)) return
       world.remove(entityId, Casting::class)
       if (movesWhileCasting(world, entityId)) world.add(entityId, IsStatusValueDirty)
+    }
+
+    /** Whether a running cast keeps [entityId] from walking. Free Cast lets its bearer walk on. */
+    fun holdsInPlace(world: World, entityId: EntityId): Boolean {
+      return world.has(entityId, Casting::class) && !movesWhileCasting(world, entityId)
     }
 
     fun movesWhileCasting(world: World, entityId: EntityId): Boolean {

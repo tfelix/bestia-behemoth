@@ -15,6 +15,7 @@ import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.battle.ecs.skill.InterruptibleWork
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Mana
+import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.battle.damage.DamageGate
 import net.bestia.zone.battle.ecs.effects.AreaEffect
@@ -50,7 +51,8 @@ class ReceivedDamageSystem(
 
   // A lifesteal heals the dealer, weighing its heal-received modifier. Devotion holds only while its Knight is near.
   // OwnedBestia: the last stand of Ashen Rebirth holds for a Bestia only.
-  override val reads: ComponentClassSet = DamageGate.READS + CombatStats::class + Position::class + OwnedBestia::class
+  override val reads: ComponentClassSet = DamageGate.READS + CombatStats::class + Position::class + OwnedBestia::class +
+    Nature::class
   override val writes: ComponentClassSet =
     setOf(
       Health::class, TakenDamage::class, Dead::class, LogoutIntent::class, Casting::class, Crafting::class, Channel::class,
@@ -107,10 +109,14 @@ class ReceivedDamageSystem(
         if (world.has(id, LogoutIntent::class)) {
           world.remove(id, LogoutIntent::class)
         }
-        if (world.has(id, Casting::class) && !resistsInterrupt(world, id)) {
+        // The dead cast nothing, however well they held their ground.
+        val isAlive = health.current > 0
+        val isUnshaken = isAlive && isBoss(world, id)
+        val keepsCast = isUnshaken || (isAlive && resistsInterrupt(world, id))
+        if (world.has(id, Casting::class) && !keepsCast) {
           Casting.end(world, id)
         }
-        if (world.has(id, Channel::class) || world.has(id, RitualParticipant::class)) {
+        if (!isUnshaken && (world.has(id, Channel::class) || world.has(id, RitualParticipant::class))) {
           world.remove(id, Channel::class)
           world.remove(id, RitualParticipant::class)
           world.get(id, StatusEffects::class)?.removeEffect(StatusEffectId.CHANNELING.id)
@@ -142,6 +148,11 @@ class ReceivedDamageSystem(
     val isLethal = health in 1..total
 
     return if (isLethal && reactions.survivesLethalDamage(world, id)) health - 1 else total
+  }
+
+  /** A wild boss casts on through every blow. A skill made to break a cast off, like Suppress Magic, still does. */
+  private fun isBoss(world: World, id: EntityId): Boolean {
+    return world.get(id, Nature::class)?.boss == true
   }
 
   /** A focused caster may keep casting through a blow, see `CombatValues.castInterruptResistance`. */
