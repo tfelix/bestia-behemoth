@@ -2,30 +2,15 @@ package net.bestia.zone.ai.perception
 
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.domain.bestia.VegetationMemory
+import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.geometry.Vec3L
 import org.springframework.stereotype.Component
 
 /**
- * Notices grazeable ground under a creature's feet and remembers it, which is the writer
- * `BestiaDomain.KNOWN_VEGETATION` never had.
+ * Remembers the grazeable ground a creature walks over, so that it has somewhere to eat once it is hungry.
  *
- * Without this the whole foraging half of the domain was inert. `WalkToVegetation` and `EatVegetation` both
- * ground against remembered spots, nothing ever put a spot in, so both always grounded to nothing — a hungry
- * creature selected `EatVegetation`, failed to plan, and went back to ambling. The behaviour existed on paper
- * and could not run.
- *
- * ### Why discovery is walking over it, rather than seeing it
- *
- * A sight-radius sweep would mean sampling the biome across a disc of tiles per creature per sweep, and the
- * answer would be "grass" for nearly every tile of it — [BiomeForageGround] describes country, not clumps.
- * One sample under the feet costs a single lookup, spreads discovery over the ground a creature actually
- * covers, and produces the behaviour that reads correctly anyway: an animal wanders, finds it is standing on
- * grass, and remembers the spot.
- *
- * Spots land on the *team* board, because the key is `MemoryScope.TEAM` and [SenseContext.remember] routes by
- * scope — so one animal's find is its pack's, and eating one already cascades the removal back out the same
- * way. [MIN_SPACING] and [MAX_REMEMBERED] are what keep that from turning into a faction-wide list of every
- * tile anything ever stood on.
+ * Only the tile under its feet is sampled: [BiomeForageGround] describes whole country rather than clumps of grass,
+ * so a sweep over everything in sight would find food on nearly every tile.
  */
 @Component
 class ForageSense(
@@ -34,47 +19,36 @@ class ForageSense(
 
   override val name = "forage"
 
-  /**
-   * Slower than sight on purpose. Where the grass is changes on the timescale of a world, not of a creature's
-   * glance, and a creature cannot cross [MIN_SPACING] tiles in less than this anyway — so a faster cadence
-   * would buy nothing but biome lookups.
-   */
+  /** Slower than sight, because what the ground is made of does not change. */
   override val intervalSeconds = 2f
 
   override fun sense(context: SenseContext) {
+    if (!grazes(context.agent)) return
+
     val here = context.position
     val known = context.recall(BestiaDomain.KNOWN_VEGETATION).orEmpty()
 
-    if (!worthRemembering(known, here)) return
+    // Before the biome lookup, so an animal on ground it already knows costs only a few distance comparisons.
+    if (known.any { it.position.distance(here) <= MIN_SPACING }) return
     if (!ground.isGrazeable(here)) return
 
-    context.remember(BestiaDomain.KNOWN_VEGETATION, known + VegetationMemory(here, System.currentTimeMillis()))
+    val nearest = known.sortedBy { it.position.distance(here) }.take(MAX_REMEMBERED - 1)
+    context.remember(BestiaDomain.KNOWN_VEGETATION, nearest + VegetationMemory(here, System.currentTimeMillis()))
   }
 
-  /**
-   * The cheap tests, run before the biome lookup so the common case — an animal that has been standing on
-   * ground it already knows about — costs a couple of distance comparisons and no sampling at all.
-   */
-  private fun worthRemembering(known: List<VegetationMemory>, here: Vec3L): Boolean =
-    known.size < MAX_REMEMBERED && known.none { it.position.distance(here) <= MIN_SPACING }
+  /** Townsfolk and bestias at work never graze, and a list for each of them would only cost memory. */
+  private fun grazes(agent: AiAgent): Boolean {
+    return agent.goals.any { it.name == BestiaDomain.Goals.EAT_VEGETATION.name }
+  }
 
   companion object {
-    /**
-     * How far apart remembered spots are kept, in tiles.
-     *
-     * Comfortably wider than `BestiaDomain.ARRIVAL_RADIUS`, so a creature standing on a spot it just grazed
-     * out does not immediately rediscover the same patch under a new position — the eating effect drops the
-     * spot to model it being fed off for a while, and re-adding it a tick later would undo that.
-     */
+    /** How far apart remembered spots are kept, in tiles, so that they are different places to walk to. */
     private const val MIN_SPACING = 6L
 
     /**
-     * Cap on the shared map, per pack.
-     *
-     * It is a cap on *memory*, not on how much grass exists: entries fall out on the blackboard's ordinary
-     * TTL as well, so a pack that moves on forgets the meadow it left behind rather than holding a growing
-     * list of everywhere it has ever been.
+     * Spots one creature remembers. Every grazer in the world holds its own list, so it is short. Nothing expires:
+     * a new spot takes the place of the farthest one.
      */
-    private const val MAX_REMEMBERED = 48
+    const val MAX_REMEMBERED = 4
   }
 }

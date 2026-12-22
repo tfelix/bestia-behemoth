@@ -9,11 +9,8 @@ import net.bestia.zone.ai.domain.bestia.BestiaDomain
 
 /**
  * Only grounds while standing on the nearest known vegetation spot (see [WalkToVegetationActionTemplate]
- * for closing that distance first), and removes that spot from memory once eaten to model it being
- * foraged out for a while.
- *
- * Because [BestiaDomain.KNOWN_VEGETATION] is team-scoped, forgetting the spot propagates to the whole
- * pack — one wolf grazing it out stops its packmates walking there next.
+ * for closing that distance first), and removes that spot from memory once eaten. The ground does not wear out:
+ * `ForageSense` remembers it again as long as the creature stays on it.
  */
 class EatVegetationActionTemplate : ActionTemplate {
   override val id = "eatVegetation"

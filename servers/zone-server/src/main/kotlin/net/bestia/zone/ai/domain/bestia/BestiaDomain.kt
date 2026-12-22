@@ -381,9 +381,8 @@ object BestiaDomain : AiDomainCatalogue {
   val ACTIVITY_CYCLE = StateKey<ActivityCycle>("activityCycle", retain = Blackboard.PERMANENT)
 
 
-  /** Shared pack-wide: one bestia's foraging discovery becomes every packmate's knowledge. */
-  val KNOWN_VEGETATION =
-    StateKey<List<VegetationMemory>>("knownVegetation", MemoryScope.TEAM, retain = Blackboard.PERMANENT)
+  /** The nearest grazeable spots this creature itself walked over; see `ForageSense`. */
+  val KNOWN_VEGETATION = StateKey<List<VegetationMemory>>("knownVegetation", retain = Blackboard.PERMANENT)
 
   /** Shared world-wide: "fire hurts golems" is knowledge the whole species can learn once. */
   val ATTACK_EFFECTIVENESS =
