@@ -5,6 +5,7 @@ import net.bestia.zone.account.Face
 import net.bestia.zone.account.Hairstyle
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.battle.persistence.PersistedStatusEffect
 import net.bestia.zone.battle.persistence.PersistedStatusEffectRepository
@@ -26,8 +27,10 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 import java.awt.Color
 import java.time.Instant
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -48,6 +51,9 @@ class RebirthCarryOverTest {
 
   @Autowired
   private lateinit var masters: MasterRepository
+
+  @Autowired
+  private lateinit var playerBestias: PlayerBestiaRepository
 
   @Autowired
   private lateinit var instances: ItemInstanceRepository
@@ -133,6 +139,23 @@ class RebirthCarryOverTest {
       assertEquals(1, charts.size, "one chart, not the old one beside a new one")
       assertFalse(instances.existsById(oldChart), "the old chart is gone")
       assertTrue(chartService.inventoryCoverage(master.id).cellCount() > 0, "the new chart covers ground")
+    }
+  }
+
+  @Test
+  fun `a rebuilt world puts every master and bestia beside the ward stone of their home`() {
+    events.publishEvent(WorldRecreatedEvent(worldService.record, WorldRecreatedEvent.Cause.MISMATCH))
+
+    val homes = spawnPoints.ensureComputed().map { it.position }.toSet()
+    val bodies = masters.findAll().map { it.spawnPosition to it.currentPosition } +
+      playerBestias.findAll().map { it.spawnPosition to it.position }
+
+    assertTrue(playerBestias.count() > 0, "no bestia in the fixture - only masters were checked")
+    for ((stone, spot) in bodies) {
+      assertTrue(stone in homes, "the save point $stone is not on a ward stone")
+      assertNotEquals(stone.x to stone.y, spot.x to spot.y, "stands inside the ward stone")
+      assertTrue(abs(spot.x - stone.x) <= ArrivalScatter.RADIUS_TILES, "$spot is too far from the stone at $stone")
+      assertTrue(abs(spot.y - stone.y) <= ArrivalScatter.RADIUS_TILES, "$spot is too far from the stone at $stone")
     }
   }
 
