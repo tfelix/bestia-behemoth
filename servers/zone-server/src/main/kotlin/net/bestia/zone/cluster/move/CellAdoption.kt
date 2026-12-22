@@ -19,12 +19,13 @@ import org.springframework.stereotype.Component
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Loads the cells another node gave to this one while it runs. The cell table in the database is the truth: the
  * giving node calls here so it goes fast, but a node that missed the call finds its new cells at its next
- * heartbeat, see [adoptGained].
+ * heartbeat, see [lookForGained].
  */
 @Component
 class CellAdoption(
@@ -47,6 +48,8 @@ class CellAdoption(
 
   /** Counted from the call on, so the giving node does not take a table this node has not read yet for "loaded". */
   private val givenAndNotLoaded = AtomicInteger()
+
+  private val isLooking = AtomicBoolean()
 
   /** Cells on their way to another node. The table names this node for them until they are saved. */
   @Volatile
@@ -106,13 +109,25 @@ class CellAdoption(
 
   private fun startLoading() {
     givenAndNotLoaded.incrementAndGet()
+    adoptOnLoader { givenAndNotLoaded.decrementAndGet() }
+  }
+
+  /**
+   * For the heartbeat, which must not wait for a load: without a fresh heartbeat the tick stands still, and a load
+   * waits for the tick. One look at a time, so a long load does not leave a queue of them behind.
+   */
+  fun lookForGained() {
+    if (isLooking.compareAndSet(false, true)) adoptOnLoader { isLooking.set(false) }
+  }
+
+  private fun adoptOnLoader(whenDone: () -> Unit) {
     loader.execute {
       try {
         adoptGained()
       } catch (e: Exception) {
         LOG.error(e) { "Zone node ${self.nodeId} could not load the cells it was given. The next heartbeat tries again." }
       } finally {
-        givenAndNotLoaded.decrementAndGet()
+        whenDone()
       }
     }
   }
@@ -124,7 +139,7 @@ class CellAdoption(
     return held.containsAll(table.cellsOf(self.nodeId) - leaving)
   }
 
-  /** Off the tick. @return false when this node cannot take cells now */
+  /** Off the tick and off the heartbeat, see [lookForGained]. @return false when this node cannot take cells now */
   @Synchronized
   fun adoptGained(): Boolean {
     if (!takesCells()) return false
