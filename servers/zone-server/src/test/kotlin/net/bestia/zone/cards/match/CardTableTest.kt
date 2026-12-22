@@ -31,7 +31,7 @@ class CardTableTest {
     val rules = table.rules()
 
     assertEquals("First Hunt", rules.name)
-    assertEquals(377, rules.cardIds.size)
+    assertEquals(382, rules.cardIds.size)
   }
 
   @Test
