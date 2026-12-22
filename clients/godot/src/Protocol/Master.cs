@@ -49,10 +49,12 @@ namespace Protocol {
             "KAkqJgoIQm9keVR5cGUSDAoIQk9EWV9NXzEQABIMCghCT0RZX0ZfMRABKn8K",
             "BEZhY2USCgoGRkFDRV8xEAASCgoGRkFDRV8yEAESCgoGRkFDRV8zEAISCgoG",
             "RkFDRV80EAMSCgoGRkFDRV81EAQSCgoGRkFDRV82EAUSCgoGRkFDRV83EAYS",
-            "CgoGRkFDRV84EAcSCgoGRkFDRV85EAgSCwoHRkFDRV8xMBAJKkcKCUhhaXJz",
-            "dHlsZRIKCgZIQUlSXzEQABIKCgZIQUlSXzIQARIKCgZIQUlSXzMQAhIKCgZI",
-            "QUlSXzQQAxIKCgZIQUlSXzUQBEIiChNuZXQuYmVzdGlhLnByb3RvY29sQgtN",
-            "YXN0ZXJQcm90b2IGcHJvdG8z"));
+            "CgoGRkFDRV84EAcSCgoGRkFDRV85EAgSCwoHRkFDRV8xMBAJKp4BCglIYWly",
+            "c3R5bGUSCgoGSEFJUl8xEAASCgoGSEFJUl8yEAESCgoGSEFJUl8zEAISCgoG",
+            "SEFJUl80EAMSCgoGSEFJUl81EAQSCgoGSEFJUl82EAUSCgoGSEFJUl83EAYS",
+            "CgoGSEFJUl84EAcSCgoGSEFJUl85EAgSCwoHSEFJUl8xMBAJEgsKB0hBSVJf",
+            "MTEQChILCgdIQUlSXzEyEAtCIgoTbmV0LmJlc3RpYS5wcm90b2NvbEILTWFz",
+            "dGVyUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Protocol.Vec3Reflection.Descriptor, global::Protocol.BestiaInfoReflection.Descriptor, global::Protocol.TextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.BodyType), typeof(global::Protocol.Face), typeof(global::Protocol.Hairstyle), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -97,9 +99,46 @@ namespace Protocol {
     /// undercut
     /// </summary>
     [pbr::OriginalName("HAIR_2")] Hair2 = 1,
+    /// <summary>
+    /// mohawk
+    /// </summary>
     [pbr::OriginalName("HAIR_3")] Hair3 = 2,
+    /// <summary>
+    /// slicked back
+    /// </summary>
     [pbr::OriginalName("HAIR_4")] Hair4 = 3,
+    /// <summary>
+    /// spikes
+    /// </summary>
     [pbr::OriginalName("HAIR_5")] Hair5 = 4,
+    /// <summary>
+    /// topknot
+    /// </summary>
+    [pbr::OriginalName("HAIR_6")] Hair6 = 5,
+    /// <summary>
+    /// bob
+    /// </summary>
+    [pbr::OriginalName("HAIR_7")] Hair7 = 6,
+    /// <summary>
+    /// ponytail
+    /// </summary>
+    [pbr::OriginalName("HAIR_8")] Hair8 = 7,
+    /// <summary>
+    /// pigtails
+    /// </summary>
+    [pbr::OriginalName("HAIR_9")] Hair9 = 8,
+    /// <summary>
+    /// braid
+    /// </summary>
+    [pbr::OriginalName("HAIR_10")] Hair10 = 9,
+    /// <summary>
+    /// dreadlocks
+    /// </summary>
+    [pbr::OriginalName("HAIR_11")] Hair11 = 10,
+    /// <summary>
+    /// long
+    /// </summary>
+    [pbr::OriginalName("HAIR_12")] Hair12 = 11,
   }
 
   #endregion

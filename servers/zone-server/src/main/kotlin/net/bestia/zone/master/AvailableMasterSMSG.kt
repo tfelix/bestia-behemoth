@@ -159,6 +159,13 @@ data class AvailableMasterSMSG(
       Hairstyle.HAIR_3 -> MasterProto.Hairstyle.HAIR_3
       Hairstyle.HAIR_4 -> MasterProto.Hairstyle.HAIR_4
       Hairstyle.HAIR_5 -> MasterProto.Hairstyle.HAIR_5
+      Hairstyle.HAIR_6 -> MasterProto.Hairstyle.HAIR_6
+      Hairstyle.HAIR_7 -> MasterProto.Hairstyle.HAIR_7
+      Hairstyle.HAIR_8 -> MasterProto.Hairstyle.HAIR_8
+      Hairstyle.HAIR_9 -> MasterProto.Hairstyle.HAIR_9
+      Hairstyle.HAIR_10 -> MasterProto.Hairstyle.HAIR_10
+      Hairstyle.HAIR_11 -> MasterProto.Hairstyle.HAIR_11
+      Hairstyle.HAIR_12 -> MasterProto.Hairstyle.HAIR_12
     }
   }
 }

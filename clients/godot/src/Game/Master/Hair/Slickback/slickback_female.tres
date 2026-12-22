@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HairstyleModel" format=3]
+
+[ext_resource type="Script" path="res://Game/Master/Hair/hairstyle_model.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Game/Master/Hair/Slickback/slickback_female.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://Game/Master/Hair/Slickback/slickback_shave_mask.png" id="3_shave"]
+
+[resource]
+script = ExtResource("1_script")
+model = ExtResource("2_model")
+shave_mask = ExtResource("3_shave")

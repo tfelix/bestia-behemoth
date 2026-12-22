@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HairstyleModel" format=3]
+
+[ext_resource type="Script" path="res://Game/Master/Hair/hairstyle_model.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Game/Master/Hair/Braid/braid_female.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_script")
+model = ExtResource("2_model")
