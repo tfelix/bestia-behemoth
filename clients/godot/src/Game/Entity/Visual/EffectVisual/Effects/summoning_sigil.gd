@@ -2,6 +2,7 @@ extends Visual
 
 ## The blood-red sigil carved into the intro's stone circle. A decal, so it lies on the stones like paint. Only its
 ## lines glow, with a slow double beat, while the sigil turns; no light, so the glow stays on the lines.
+## Mist, black wisps, shafts of light and embers rise from it, as if the ground had been torn open.
 
 @export var beat_seconds := 1.8
 @export var beat_depth := 0.9

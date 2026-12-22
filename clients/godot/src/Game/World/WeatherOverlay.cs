@@ -40,11 +40,15 @@ namespace BestiaBehemothClient.Game.World
     /// tree shader cuts out in a shader of its own, which no material flag shows, so it is named; it draws
     /// its own weather instead.
     /// </para>
+    ///
+    /// <para>Particles are skipped too: on wet ground each one would show the film as a dark rectangle.</para>
     /// </remarks>
     /// <param name="moving">For what walks through the snow: it gets a frost rather than a cap.</param>
     public static void Register(Node root, bool moving)
     {
-      if (root is GeometryInstance3D geometry && !DrawsOwnWeather(geometry) && !HasCutout(geometry))
+      if (root is GeometryInstance3D geometry and not (GpuParticles3D or CpuParticles3D) &&
+          !DrawsOwnWeather(geometry) &&
+          !HasCutout(geometry))
       {
         geometry.AddToGroup(Group);
         geometry.SetMeta(MovingMeta, moving);
