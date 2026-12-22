@@ -12,14 +12,15 @@ using Godot;
 namespace BestiaBehemothClient.Dev
 {
   /// <summary>
-  /// A stage for judging the move marker on every kind of ground it has to stand out from: meadow, sand, snow, stone,
-  /// a slope and a pond, drawn by the game's own terrain and grass renderers.
+  /// A stage for judging the move marker, or the marker of a skill's area, on every kind of ground it has to stand out
+  /// from: meadow, sand, snow, stone, a slope and a pond, drawn by the game's own terrain and grass renderers.
   /// </summary>
   /// <remarks>
   /// Interactive, with a click standing in for a walk order:
   /// <c>godot --path clients/godot/src res://Dev/MoveMarkerHarness/MoveMarkerHarness.tscn -- [--at=sand] [--hour=13]
   /// [--color=gold] [--distance=14] [--pitch=-45]</c>. With <c>--out=DIR</c> it saves the brackets, the click and the
   /// goal on every ground as <c>ground_moment.png</c> and quits; add <c>--fixed-fps 60</c> before the scene for that.
+  /// <c>--area=TILES[+STRAY]</c> lays an area marker there instead, the red one with <c>--harmful</c>.
   /// </remarks>
   public partial class MoveMarkerHarness : Node3D
   {
@@ -61,6 +62,7 @@ namespace BestiaBehemothClient.Dev
     private TerrainGrass _grass;
     private Camera3D _camera;
     private Node3D _marker;
+    private Node3D _areaMarker;
 
     public override void _Ready()
     {
@@ -83,6 +85,15 @@ namespace BestiaBehemothClient.Dev
       _marker = GetNode<Node3D>("MoveMarker");
       _marker.Set("water_level", (float)PondTop);
       _marker.Connect("ordered", Callable.From<Vector3>(at => _grass.Brush(at, at, 0.8f)));
+
+      _areaMarker = GetNode<Node3D>("AreaMarker");
+      _areaMarker.Visible = _args.ContainsKey("area");
+      if (_areaMarker.Visible)
+      {
+        _marker.QueueFree();
+        _areaMarker.Set("water_level", (float)PondTop);
+        _areaMarker.Call("show_area", _args["area"], _args.ContainsKey("harmful"));
+      }
 
       if (_args.TryGetValue("color", out var color))
       {
@@ -107,13 +118,25 @@ namespace BestiaBehemothClient.Dev
       foreach (var (ground, tile) in Grounds)
       {
         LookAt(ground);
-        _marker.Set("pointed_at", TileOf(tile));
+        if (!_areaMarker.Visible)
+        {
+          _marker.Set("pointed_at", TileOf(tile));
+        }
+
         do
         {
           await Frames(1);
         }
         while (!_terrain.IsIdle || _grass.PendingChunks > 0);
         await Frames(WarmupFrames);
+        if (_areaMarker.Visible)
+        {
+          _areaMarker.Call("lay_again");
+          await Frames(2);
+          Save(outDir, ground, "area");
+          continue;
+        }
+
         Save(outDir, ground, "point");
 
         // The mouse has usually moved on by the time the body arrives.
@@ -149,6 +172,7 @@ namespace BestiaBehemothClient.Dev
 
       // Standing half in front of the mark, which has to pass behind it and not over it.
       GetNode<Node3D>("Body").Position = focus + new Vector3(0.45f, 0.9f, 0.7f);
+      _areaMarker.Position = focus;
     }
 
     private static Vector3 TileOf(Vector2I at) => new(at.X, (float)ElevationAt(at.X, at.Y), at.Y);

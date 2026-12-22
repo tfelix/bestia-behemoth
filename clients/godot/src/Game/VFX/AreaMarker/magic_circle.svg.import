@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3tigrp5sjsk5"
-path="res://.godot/imported/cast_indicator.png-c1fca7a6abf56f0affa8e45225a97549.ctex"
+uid="uid://d2th1dv6by0a2"
+path="res://.godot/imported/magic_circle.svg-df0cf6d320929d39d9c51510c7bbd075.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Game/VFX/AOECastIndicator/cast_indicator.png"
-dest_files=["res://.godot/imported/cast_indicator.png-c1fca7a6abf56f0affa8e45225a97549.ctex"]
+source_file="res://Game/VFX/AreaMarker/magic_circle.svg"
+dest_files=["res://.godot/imported/magic_circle.svg-df0cf6d320929d39d9c51510c7bbd075.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

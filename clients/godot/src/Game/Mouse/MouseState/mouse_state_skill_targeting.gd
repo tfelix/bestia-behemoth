@@ -5,17 +5,19 @@ class_name MouseStateSkillTargeting
 ## (physics-picking signals only fire on discrete events, not continuously, so this
 ## needs its own per-frame raycast - see MouseManager.get_floor_hit_at_mouse) and
 ## branches on skill.target_type:
-## - GROUND / AOE_GROUND: a ground-position marker (AOE_GROUND additionally sized to
-##   skill.aoe_radius) that confirms at the raycast hit point.
+## - GROUND / AOE_GROUND: a marker on the tiles it will hit at the level chosen, that confirms at the raycast hit
+##   point.
 ## - ENEMY / FRIENDLY: snaps onto the closest matching entity within
 ##   SettingsManager.skill_target_snap_distance of the mouse's floor position (Shift
 ##   inverts the enemy/friendly filter) and only confirms while snapped. A skill that
 ##   targets enchanted items, like Dispel, also snaps onto a sealed item on the ground.
 ##
+## A skill that hits the ground around its caster, whatever it is aimed at, shows the marker there.
+##
 ## The mouse wheel picks the level of this one cast, between 1 and [member max_skill_level], and a small tag beside
 ## the marker shows it. The slot the skill came from keeps its own level for the next cast.
 
-const _DEFAULT_GROUND_INDICATOR_SCENE := preload("res://Game/VFX/AOECastIndicator/AOECastIndicator.tscn")
+const _AREA_MARKER_SCENE := preload("res://Game/VFX/AreaMarker/AreaMarker.tscn")
 const _ENTITY_SNAP_INDICATOR_SCENE := preload("res://Game/VFX/EntitySnapIndicator/EntitySnapIndicator.tscn")
 
 ## How far the level tag sits off an entity's feet: right of it and lifted to about its waist.
@@ -30,12 +32,15 @@ var skill_level: int = 1
 var max_skill_level: int = 1
 ## The choice a picker made before targeting began, sent along with the target; empty for most skills.
 var args: PackedInt64Array = PackedInt64Array()
-var indicator_scene: PackedScene = null
 ## Called with the target position and entity id (0 for ground) instead of casting, for something aimed like a
 ## skill that is not one, such as reading a spell scroll. Casts the skill when unset.
 var on_confirm := Callable()
 
-var _indicator: Node3D = null
+## The ground hit at the level chosen, null for a skill that hits no area.
+var _area: SkillArea = null
+var _marker: AreaMarker = null
+## Lies under the entity aimed at; null for a skill aimed at the ground.
+var _snap_indicator: Node3D = null
 var _level_tag: Label3D = null
 var _last_ground_hit = null
 var _snap_target: Entity = null
@@ -51,13 +56,13 @@ func enter(mgr: MouseManager) -> void:
 	mgr.set_cursor_for_action(DefaultAction.Kind.NONE)
 
 	if _is_entity_target():
-		_indicator = _ENTITY_SNAP_INDICATOR_SCENE.instantiate()
-	else:
-		_indicator = (indicator_scene if indicator_scene else _DEFAULT_GROUND_INDICATOR_SCENE).instantiate()
-		if _indicator.has_method("set_radius"):
-			_indicator.set_radius(_aoe_radius())
-	mgr.add_child(_indicator)
-	_indicator.visible = false
+		_snap_indicator = _ENTITY_SNAP_INDICATOR_SCENE.instantiate()
+		_snap_indicator.visible = false
+		mgr.add_child(_snap_indicator)
+	_marker = _AREA_MARKER_SCENE.instantiate()
+	_marker.color = GamePalette.current().harmless_cast
+	_marker.visible = false
+	mgr.add_child(_marker)
 
 	_level_tag = Label3D.new()
 	_level_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -75,9 +80,12 @@ func enter(mgr: MouseManager) -> void:
 
 
 func exit(_mgr: MouseManager) -> void:
-	if _indicator:
-		_indicator.queue_free()
-		_indicator = null
+	if _snap_indicator:
+		_snap_indicator.queue_free()
+		_snap_indicator = null
+	if _marker:
+		_marker.queue_free()
+		_marker = null
 	if _level_tag:
 		_level_tag.queue_free()
 		_level_tag = null
@@ -100,40 +108,43 @@ func handle_input(mgr: MouseManager, event: InputEvent) -> void:
 
 
 func _show_level() -> void:
+	_area = SkillAreas.area_of(skill, skill_level)
+	if _marker:
+		_marker.mark_area(_area)
 	if _level_tag:
 		_level_tag.text = TranslationServer.translate("SKILL_TARGET_LEVEL") % skill_level
 
 
-## Tiles the cast reaches from its centre: none past it for a plain ground skill.
-func _aoe_radius() -> float:
-	return skill.aoe_radius if skill.target_type == AttackResource.TARGET_TYPE_AOE_GROUND else 0.0
-
-
 func process_state(mgr: MouseManager, _delta: float) -> void:
 	_last_ground_hit = mgr.get_floor_hit_at_mouse()
+	_update_marker()
 	if _is_entity_target():
 		_update_entity_snap(mgr)
-	else:
-		_update_ground_indicator()
 
 
-func _update_ground_indicator() -> void:
-	if _indicator == null:
+func _update_marker() -> void:
+	var spot: Variant = _marked_spot()
+	_marker.visible = spot != null
+	if spot != null:
+		_marker.global_position = TileSpace.tile_centre(TileSpace.world_to_tile(spot))
+
+	if _is_entity_target():
 		return
-	if _last_ground_hit == null:
-		_indicator.visible = false
+	if spot == null:
 		_place_tag(null)
 	else:
-		_indicator.visible = true
-		# Snapped to the tile that will actually be hit rather than sliding with the mouse. The
-		# footprint is an odd number of tiles centred on the target one (see AOECastIndicator.set_radius),
-		# so centring the decal on that tile's centre makes it cover exactly the cells that will burn -
-		# drawn at the raw hit it was up to half a tile out from them on each axis.
-		var centre := TileSpace.tile_centre(TileSpace.world_to_tile(_last_ground_hit))
-		_indicator.global_position = Vector3(centre.x, _last_ground_hit.y, centre.z)
-		# Just outside the footprint's corner, so the number never covers a cell that will be hit.
-		var corner := _aoe_radius() + 0.5
-		_place_tag(_indicator.global_position + Vector3(corner, _TAG_LIFT, corner))
+		# Just outside the area's corner, so the number never covers a tile that will be hit.
+		var corner := (_area.Tiles if _area != null else 0) + 0.5
+		_place_tag(_marker.global_position + Vector3(corner, _TAG_LIFT, corner))
+
+
+## Where the middle of the marker belongs, or null for nowhere.
+func _marked_spot() -> Variant:
+	if _area != null and _area.AroundCaster:
+		var entities := EntityManager.get_instance()
+		var caster: Entity = entities.get_controlled_entity() if entities != null else null
+		return caster.global_position if caster != null else null
+	return null if _is_entity_target() else _last_ground_hit
 
 
 func _place_tag(at) -> void:
@@ -146,8 +157,8 @@ func _place_tag(at) -> void:
 
 func _update_entity_snap(_mgr: MouseManager) -> void:
 	_snap_target = null
-	if _indicator:
-		_indicator.visible = false
+	if _snap_indicator:
+		_snap_indicator.visible = false
 	_place_tag(null)
 	if _last_ground_hit == null:
 		return
@@ -169,9 +180,9 @@ func _update_entity_snap(_mgr: MouseManager) -> void:
 	# TODO this is a very inefficient way to do this. It would be far better if every entity just has some sort of "influence sphere" and then you
 	# just select this entity. The clickable collision box could be used.
 	_snap_target = entity_manager.get_closest_entity(_last_ground_hit, SettingsManager.get_instance().skill_target_snap_distance, effective_filter)
-	if _snap_target and _indicator:
-		_indicator.visible = true
-		_indicator.global_position = _snap_target.global_position
+	if _snap_target and _snap_indicator:
+		_snap_indicator.visible = true
+		_snap_indicator.global_position = _snap_target.global_position
 		_place_tag(_snap_target.global_position + _ENTITY_TAG_OFFSET)
 
 

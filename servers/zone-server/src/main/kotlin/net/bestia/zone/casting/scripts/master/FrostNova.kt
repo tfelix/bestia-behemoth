@@ -6,7 +6,10 @@ import net.bestia.zone.battle.ecs.effects.AreaMechanics
 import net.bestia.zone.battle.ecs.effects.AreaStatus
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.casting.SkillStrategy
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
@@ -15,6 +18,10 @@ import org.springframework.stereotype.Component
  */
 @Component
 class FrostNova : SkillStrategy {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = radiusOf(level).toInt(), aroundCaster = true))
+  }
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return true
@@ -37,7 +44,7 @@ class FrostNova : SkillStrategy {
         casterId = ctx.casterId,
         skillId = ctx.skillId,
         skillLevel = level,
-        radiusTiles = RADIUS_TILES_PER_LEVEL * level,
+        radiusTiles = radiusOf(level),
         damagePerTick = 0,
         tickIntervalSeconds = BURST_SECONDS,
         remainingTicks = 1,
@@ -60,5 +67,9 @@ class FrostNova : SkillStrategy {
 
     /** `12_frost_nova_1.tres` in the client's `EffectVisual/DB`; Lv.2 and Lv.3 follow it. */
     const val FIRST_VISUAL_ID = 12L
+
+    fun radiusOf(level: Int): Long {
+      return RADIUS_TILES_PER_LEVEL * level.coerceIn(1, MAX_LEVEL)
+    }
   }
 }

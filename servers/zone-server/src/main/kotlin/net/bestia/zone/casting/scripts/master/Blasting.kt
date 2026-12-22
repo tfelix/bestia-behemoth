@@ -5,7 +5,10 @@ import net.bestia.zone.battle.GroundBattleContext
 import net.bestia.zone.battle.damage.Damage
 import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.casting.SkillStrategy
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
@@ -15,6 +18,10 @@ import org.springframework.stereotype.Component
  */
 @Component
 class Blasting : SkillStrategy {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = radiusOf(level), harmsPlayers = true))
+  }
 
   /** Refused before the charge is spent, so ore too hard for the caster's Mining stays in the rock. */
   override fun isCastPossible(ctx: SkillContext): Boolean {

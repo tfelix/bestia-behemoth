@@ -25,17 +25,20 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9tZXNzYWdlcy9jb21wb25lbnQvY2FzdGluZ19jb21wb25lbnRfc21zZy5w",
-            "cm90bxIIcHJvdG9jb2wimQEKFENhc3RpbmdDb21wb25lbnRTTVNHEhkKEXJl",
-            "bWFpbmluZ19zZWNvbmRzGAIgASgCEhUKDXRvdGFsX3NlY29uZHMYAyABKAIS",
-            "DwoHcmVtb3ZlZBgEIAEoCBIQCghza2lsbF9pZBgFIAEoDRImCgdvdXRjb21l",
-            "GAYgASgOMhUucHJvdG9jb2wuQ2FzdE91dGNvbWVKBAgBEAIqNwoLQ2FzdE91",
-            "dGNvbWUSFAoQQ0FTVF9JTlRFUlJVUFRFRBAAEhIKDkNBU1RfQ09NUExFVEVE",
-            "EAFCMAoTbmV0LmJlc3RpYS5wcm90b2NvbEIZQ2FzdGluZ0NvbXBvbmVudFNt",
-            "c2dQcm90b2IGcHJvdG8z"));
+            "cm90bxIIcHJvdG9jb2waI21lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9hcmVh",
+            "LnByb3RvGhNtZXNzYWdlcy92ZWMzLnByb3RvIuUBChRDYXN0aW5nQ29tcG9u",
+            "ZW50U01TRxIZChFyZW1haW5pbmdfc2Vjb25kcxgCIAEoAhIVCg10b3RhbF9z",
+            "ZWNvbmRzGAMgASgCEg8KB3JlbW92ZWQYBCABKAgSEAoIc2tpbGxfaWQYBSAB",
+            "KA0SJgoHb3V0Y29tZRgGIAEoDjIVLnByb3RvY29sLkNhc3RPdXRjb21lEiEK",
+            "BGFyZWEYByABKAsyEy5wcm90b2NvbC5Ta2lsbEFyZWESJwoPdGFyZ2V0X3Bv",
+            "c2l0aW9uGAggASgLMg4ucHJvdG9jb2wuVmVjM0oECAEQAio3CgtDYXN0T3V0",
+            "Y29tZRIUChBDQVNUX0lOVEVSUlVQVEVEEAASEgoOQ0FTVF9DT01QTEVURUQQ",
+            "AUIwChNuZXQuYmVzdGlhLnByb3RvY29sQhlDYXN0aW5nQ29tcG9uZW50U21z",
+            "Z1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
+          new pbr::FileDescriptor[] { global::Protocol.SkillAreaReflection.Descriptor, global::Protocol.Vec3Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.CastOutcome), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed", "SkillId", "Outcome" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed", "SkillId", "Outcome", "Area", "TargetPosition" }, null, null, null, null)
           }));
     }
     #endregion
@@ -96,6 +99,8 @@ namespace Protocol {
       removed_ = other.removed_;
       skillId_ = other.skillId_;
       outcome_ = other.outcome_;
+      area_ = other.area_ != null ? other.area_.Clone() : null;
+      targetPosition_ = other.targetPosition_ != null ? other.targetPosition_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -171,6 +176,36 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "area" field.</summary>
+    public const int AreaFieldNumber = 7;
+    private global::Protocol.SkillArea area_;
+    /// <summary>
+    /// The ground the cast is about to hit, so everyone in range sees it coming. Unset for a cast that hits no area.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Protocol.SkillArea Area {
+      get { return area_; }
+      set {
+        area_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "target_position" field.</summary>
+    public const int TargetPositionFieldNumber = 8;
+    private global::Protocol.Vec3 targetPosition_;
+    /// <summary>
+    /// The tile the area is aimed at, unset when it is centred on the caster.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Protocol.Vec3 TargetPosition {
+      get { return targetPosition_; }
+      set {
+        targetPosition_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -191,6 +226,8 @@ namespace Protocol {
       if (Removed != other.Removed) return false;
       if (SkillId != other.SkillId) return false;
       if (Outcome != other.Outcome) return false;
+      if (!object.Equals(Area, other.Area)) return false;
+      if (!object.Equals(TargetPosition, other.TargetPosition)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -203,6 +240,8 @@ namespace Protocol {
       if (Removed != false) hash ^= Removed.GetHashCode();
       if (SkillId != 0) hash ^= SkillId.GetHashCode();
       if (Outcome != global::Protocol.CastOutcome.CastInterrupted) hash ^= Outcome.GetHashCode();
+      if (area_ != null) hash ^= Area.GetHashCode();
+      if (targetPosition_ != null) hash ^= TargetPosition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -241,6 +280,14 @@ namespace Protocol {
         output.WriteRawTag(48);
         output.WriteEnum((int) Outcome);
       }
+      if (area_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Area);
+      }
+      if (targetPosition_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(TargetPosition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -271,6 +318,14 @@ namespace Protocol {
         output.WriteRawTag(48);
         output.WriteEnum((int) Outcome);
       }
+      if (area_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Area);
+      }
+      if (targetPosition_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(TargetPosition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -295,6 +350,12 @@ namespace Protocol {
       }
       if (Outcome != global::Protocol.CastOutcome.CastInterrupted) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Outcome);
+      }
+      if (area_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Area);
+      }
+      if (targetPosition_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TargetPosition);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -322,6 +383,18 @@ namespace Protocol {
       }
       if (other.Outcome != global::Protocol.CastOutcome.CastInterrupted) {
         Outcome = other.Outcome;
+      }
+      if (other.area_ != null) {
+        if (area_ == null) {
+          Area = new global::Protocol.SkillArea();
+        }
+        Area.MergeFrom(other.Area);
+      }
+      if (other.targetPosition_ != null) {
+        if (targetPosition_ == null) {
+          TargetPosition = new global::Protocol.Vec3();
+        }
+        TargetPosition.MergeFrom(other.TargetPosition);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -362,6 +435,20 @@ namespace Protocol {
             Outcome = (global::Protocol.CastOutcome) input.ReadEnum();
             break;
           }
+          case 58: {
+            if (area_ == null) {
+              Area = new global::Protocol.SkillArea();
+            }
+            input.ReadMessage(Area);
+            break;
+          }
+          case 66: {
+            if (targetPosition_ == null) {
+              TargetPosition = new global::Protocol.Vec3();
+            }
+            input.ReadMessage(TargetPosition);
+            break;
+          }
         }
       }
     #endif
@@ -399,6 +486,20 @@ namespace Protocol {
           }
           case 48: {
             Outcome = (global::Protocol.CastOutcome) input.ReadEnum();
+            break;
+          }
+          case 58: {
+            if (area_ == null) {
+              Area = new global::Protocol.SkillArea();
+            }
+            input.ReadMessage(Area);
+            break;
+          }
+          case 66: {
+            if (targetPosition_ == null) {
+              TargetPosition = new global::Protocol.Vec3();
+            }
+            input.ReadMessage(TargetPosition);
             break;
           }
         }

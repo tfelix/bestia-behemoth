@@ -7,9 +7,11 @@ import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.battle.ActionGuard
 import net.bestia.zone.battle.damage.ownByPlayer
 import net.bestia.zone.battle.damage.wardPlayer
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.battle.damage.Damage
+import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.skill.SkillTargetType
 import net.bestia.zone.battle.ecs.skill.Casting
 import net.bestia.zone.battle.ecs.status.CombatStats
@@ -51,6 +53,15 @@ class ActivateSkillHandlerTest {
 
   /** Castable, and does nothing: what the handler does with a strategy is all these tests are about. */
   private class TestScript : SkillStrategy {
+    override fun isCastPossible(ctx: SkillContext) = true
+    override fun execute(ctx: SkillContext): Damage? = null
+  }
+
+  private class AreaScript : SkillStrategy {
+    override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+      return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = level))
+    }
+
     override fun isCastPossible(ctx: SkillContext) = true
     override fun execute(ctx: SkillContext): Damage? = null
   }
@@ -117,6 +128,16 @@ class ActivateSkillHandlerTest {
 
     assertTrue(world.has(caster, Casting::class), "a skill with a cast time is resolved by CastingSystem later")
     verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
+  }
+
+  @Test
+  fun `a cast carries the ground its script hits at the level cast`() {
+    val caster = world.spawnCaster(knownLevel = 3)
+    val skill = skill(castTime = 2f, targetType = SkillTargetType.GROUND, script = "AreaScript")
+
+    handlerFor(caster, skill, AreaScript()).handle(world, activate(NO_TARGET, skillLevel = 3))
+
+    assertEquals(SkillArea(tiles = 3), world.get(caster, Casting::class)?.area)
   }
 
   @Test

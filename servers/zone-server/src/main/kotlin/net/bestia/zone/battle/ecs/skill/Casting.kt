@@ -3,6 +3,7 @@ package net.bestia.zone.battle.ecs.skill
 import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.skill.SkillArea
 import net.bestia.zone.sync.Removable
 import net.bestia.zone.sync.SyncTargets
 import net.bestia.zone.sync.Countdown
@@ -35,6 +36,8 @@ class Casting(
   remainingSeconds: Float = totalSeconds,
   /** The choice sent with the activation, kept for when the cast resolves. */
   val args: List<Long> = emptyList(),
+  /** The ground the cast is about to hit, or null for one that hits no area. */
+  val area: SkillArea? = null,
 ) : Countdown(remainingSeconds), Removable {
 
   /** How the cast ended, once it is removed: whoever removes it early leaves this as it is. */
@@ -55,6 +58,8 @@ class Casting(
       removed = removed,
       skillId = skillId,
       outcome = outcome,
+      area = area,
+      targetPosition = targetPosition.takeIf { area != null && !area.aroundCaster },
     )
 
   // Bystanders see the cast bar as well, so this is a public broadcast rather than owner-only.

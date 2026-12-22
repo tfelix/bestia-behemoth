@@ -115,7 +115,7 @@ func use_skill(level: int, max_wheel_level: int = 0) -> void:
 		else:
 			printerr("AttackResource: Failed to load or instantiate attack script for skill: %s" % [skill_id])
 	else:
-		MouseManager.get_instance().enter_skill_targeting(self, level, null, PackedInt64Array(), Callable(), max_wheel_level)
+		MouseManager.get_instance().enter_skill_targeting(self, level, PackedInt64Array(), Callable(), max_wheel_level)
 
 
 func _get_or_create_attack_use_instance() -> AttackUse:

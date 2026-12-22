@@ -6,7 +6,7 @@ class_name WarBannerUse
 ## The GDScript half of net.bestia.zone.guild.skill.WarBannerScript, which checks the reach and whether the guild
 ## may plant one; a refusal comes back as an OperationError and is shown in the chat.
 
-const _MARKER_SCENE := preload("res://Game/VFX/AOECastIndicator/AOECastIndicator.tscn")
+const _MARKER_SCENE := preload("res://Game/VFX/AreaMarker/AreaMarker.tscn")
 
 
 func on_item_used(item: ItemResource) -> void:
@@ -15,8 +15,8 @@ func on_item_used(item: ItemResource) -> void:
 		printerr("WarBannerUse: no MouseManager to place %s with" % [item.name_key])
 		return
 
-	var marker = _MARKER_SCENE.instantiate()
-	marker.set_radius(0)
+	var marker: AreaMarker = _MARKER_SCENE.instantiate()
+	marker.mark_tiles(0)
 	mouse.enter_item_targeting(item, self, null, marker)
 
 

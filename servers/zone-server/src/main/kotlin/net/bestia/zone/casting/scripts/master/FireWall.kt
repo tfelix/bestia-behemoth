@@ -7,8 +7,11 @@ import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.battle.ecs.effects.LineFootprint
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.casting.SkillLevelCost
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Facing
+import net.bestia.zone.skill.SkillArea
+import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
@@ -20,6 +23,10 @@ import org.springframework.stereotype.Component
  */
 @Component
 class FireWall(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
+
+  override fun costOf(skill: Skill, level: Int): SkillLevelCost {
+    return SkillLevelCost.of(skill).copy(area = SkillArea(tiles = LENGTH_TILES / 2))
+  }
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
     return ctx.battle is GroundBattleContext && super.isCastPossible(ctx)

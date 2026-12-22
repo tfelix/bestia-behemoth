@@ -6,10 +6,10 @@ class_name DigToolUse
 ## The GDScript half of net.bestia.zone.treasure.DigService, which digs with whatever the right hand holds. A
 ## tool still in the bag goes into the hand first, in the same breath. A refusal comes back as an OperationError.
 
-const _MARKER_SCENE := preload("res://Game/VFX/AOECastIndicator/AOECastIndicator.tscn")
+const _MARKER_SCENE := preload("res://Game/VFX/AreaMarker/AreaMarker.tscn")
 
 ## How far the trench reaches around the spot, in tiles. The server's carve is this wide.
-const _TRENCH_RADIUS := 2.0
+const _TRENCH_RADIUS := 2
 
 
 func on_item_used(item: ItemResource) -> void:
@@ -18,8 +18,8 @@ func on_item_used(item: ItemResource) -> void:
 		printerr("DigToolUse: no MouseManager to dig with %s" % [item.name_key])
 		return
 
-	var marker = _MARKER_SCENE.instantiate()
-	marker.set_radius(_TRENCH_RADIUS)
+	var marker: AreaMarker = _MARKER_SCENE.instantiate()
+	marker.mark_tiles(_TRENCH_RADIUS)
 	mouse.enter_item_targeting(item, self, null, marker)
 
 

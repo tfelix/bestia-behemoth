@@ -13,6 +13,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export] public float CastTimeSeconds { get; set; }
     [Export] public int RangeTiles { get; set; }
 
+    /// <summary>Null for a skill that hits no area.</summary>
+    public SkillArea Area { get; set; }
+
     public static SkillLevelCost FromProto(global::Protocol.SkillLevelCost proto)
     {
       return new SkillLevelCost
@@ -21,7 +24,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         StaminaCost = (int)proto.StaminaCost,
         CooldownSeconds = proto.CooldownSeconds,
         CastTimeSeconds = proto.CastTimeSeconds,
-        RangeTiles = (int)proto.RangeTiles
+        RangeTiles = (int)proto.RangeTiles,
+        Area = SkillArea.FromProto(proto.Area)
       };
     }
   }

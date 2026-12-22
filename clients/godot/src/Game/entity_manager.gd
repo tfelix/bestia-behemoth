@@ -470,9 +470,8 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		# directly in the inventory node. On an per entity level it is not handled.
 		pass
 	elif msg is SkillListSMSG:
-		# no handling so far. The skill list is handled via a own handler
-		# directly in the skills node. On an per entity level it is not handled.
-		pass
+		# The entity itself keeps none of it, and the Skills window listens on its own.
+		SkillAreas.learn(msg)
 	elif msg is SkillCooldownSMSG:
 		# Counted down by SkillCooldowns, which the hotbar reads; nothing on the entity shows it.
 		SkillCooldowns.start(msg.SkillId, msg.RemainingMs, msg.EntityId)

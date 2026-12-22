@@ -5,6 +5,7 @@ import net.bestia.zone.battle.BattleContextFixture
 import net.bestia.zone.casting.RecordingSkillWorld
 import net.bestia.zone.casting.SkillContextFixture
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.skill.SkillArea
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -53,6 +54,11 @@ class BlastingTest {
 
     assertTrue(Blasting().isCastPossible(ctx(world, level = 1)))
     assertFalse(Blasting().isCastPossible(SkillContextFixture.skillCtx(BattleContextFixture.entityCtx(), world)))
+  }
+
+  @Test
+  fun `a blast is the one player area that warns other players off`() {
+    assertEquals(SkillArea(tiles = 4, harmsPlayers = true), Blasting().costOf(SkillContextFixture.skill(), 3).area)
   }
 
   private fun ctx(world: RecordingSkillWorld, level: Int) =

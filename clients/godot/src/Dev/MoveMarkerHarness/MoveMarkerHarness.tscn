@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
 [ext_resource type="PackedScene" path="res://Game/Mouse/MoveMarker/MoveMarker.tscn" id="3_marker"]
 [ext_resource type="Script" path="res://Dev/MoveMarkerHarness/stage_marker.gd" id="4_stage"]
+[ext_resource type="PackedScene" path="res://Game/VFX/AreaMarker/AreaMarker.tscn" id="5_area"]
+[ext_resource type="Script" path="res://Dev/MoveMarkerHarness/stage_area_marker.gd" id="6_stage"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.3
@@ -24,3 +26,6 @@ mesh = SubResource("CapsuleMesh_body")
 
 [node name="MoveMarker" parent="." instance=ExtResource("3_marker")]
 script = ExtResource("4_stage")
+
+[node name="AreaMarker" parent="." instance=ExtResource("5_area")]
+script = ExtResource("6_stage")

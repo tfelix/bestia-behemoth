@@ -38,6 +38,11 @@ static var _current: GamePalette
 ## marks.
 @export var bestia_slots: Array[Color] = []
 
+@export_group("Cast areas")
+## The ground a cast is about to hit: one that cannot hurt the player, and one to step out of.
+@export var harmless_cast := Color.WHITE
+@export var harmful_cast := Color(1.0, 0.32, 0.24)
+
 @export_group("Move marker")
 ## What the player may choose for the marker of a click on the ground, by the name kept in the settings. Each needs a
 ## text [code]SETTINGS_MARKER_<NAME>[/code].

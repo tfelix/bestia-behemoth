@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package protocol;
 
+import "messages/component/skill_area.proto";
+
 option java_package = "net.bestia.protocol";
 option java_outer_classname = "SkillListSMSGProto";
 
@@ -30,8 +32,7 @@ message SkillListEntry {
   bool from_essence = 5;
   // Held by the master's Order, like Kindle, for as long as it stays sworn, rather than learned.
   bool from_order = 6;
-  // What a cast costs at each level, Lv. 1 first, for a skill whose script prices its levels differently from
-  // skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
+  // What a cast costs and reaches at each level, Lv. 1 first, for a skill whose levels differ from skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
   repeated SkillLevelCost level_costs = 7;
 }
 
@@ -42,4 +43,6 @@ message SkillLevelCost {
   float cooldown_seconds = 3;
   float cast_time_seconds = 4;
   uint32 range_tiles = 5;
+  // Unset for a skill that hits no area.
+  SkillArea area = 6;
 }

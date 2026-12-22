@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SkillAreaProto";
+
+// The ground a cast touches: a square of tiles around where it is aimed.
+message SkillArea {
+  // Tiles reached in every direction from the centre one: 0 is that tile alone, 1 the 3x3 around it.
+  uint32 tiles = 1;
+  // How many tiles past those a stray strike, like a meteor's, may still reach.
+  uint32 stray_tiles = 2;
+  // Centred on the caster rather than on the aimed tile.
+  bool around_caster = 3;
+  // Hurts players and their bestias. A player's area usually spares every one of them.
+  bool harms_players = 4;
+}
