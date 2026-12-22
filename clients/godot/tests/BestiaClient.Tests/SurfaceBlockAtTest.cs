@@ -85,5 +85,24 @@ namespace BestiaBehemothClient.Tests
 
       Assert.Equal(TerrainFixtures.Water, BlockAt(source, 5, 6, 36));
     }
+
+    /// <summary>A body in a cave, whose tracks the meadow over it must not show.</summary>
+    [Theory]
+    [InlineData(11, true)]
+    [InlineData(40, false)]
+    [InlineData(41, false)]
+    public void KnowsABodyInACaveFromOneOnTheMeadowOverIt(int feetZ, bool expected)
+    {
+      var source = new FakeChunkSource();
+      source.Put(TerrainFixtures.WithCave(0, 0, 40.3, 10, 20));
+
+      Assert.Equal(expected, SurfaceProbe.IsCovered(source, 5, 6, feetZ, Size, Height, ChunkWrap.None));
+    }
+
+    [Fact]
+    public void GroundThatIsNotHeldCoversNothing()
+    {
+      Assert.False(SurfaceProbe.IsCovered(Meadow(), 40, 6, 20, Size, Height, ChunkWrap.None));
+    }
   }
 }

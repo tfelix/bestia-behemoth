@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BloodLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/World/Blood/BloodLook.cs" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+Masks = 2
+Size = 2.0
+Spread = 0.55
+Spray = 0.1
+Layers = 3
+Drops = 34
+Soft = 0.25
+Fresh = Color(0.7608, 0.1294, 0.1176, 1)
+Dry = Color(0.2392, 0.0745, 0.051, 1)
+Core = 0.7
+Rim = 0.65
+Opacity = 0.97
+Gloss = 0.4
+Blades = 0.45
+Flat = 0.7

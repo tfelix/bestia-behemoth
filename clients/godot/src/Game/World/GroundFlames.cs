@@ -21,19 +21,16 @@ namespace BestiaBehemothClient.Game.World
     private const float MaxHeight = 1.9f;
 
     private readonly Dictionary<ChunkKey, MultiMeshInstance3D> _drawn = new();
-    private readonly List<int> _slabsTopDown = new();
     private readonly List<(Vector3 Base, FireCell Cell)> _bases = new();
     private readonly List<Vector3> _burning = new();
 
-    private ClientChunkStore _store;
-    private ChunkWrap _wrap = ChunkWrap.None;
+    private TopSurface _surface;
     private Godot.Mesh _mesh;
     private GroundSmoke _smoke;
 
     public void Configure(ClientChunkStore store, ChunkWrap wrap)
     {
-      _store = store;
-      _wrap = wrap;
+      _surface = new TopSurface(store, wrap);
       _mesh ??= new QuadMesh { Material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) } };
       _smoke ??= new GroundSmoke(this);
       Clear();
@@ -134,66 +131,22 @@ namespace BestiaBehemothClient.Game.World
     {
       _bases.Clear();
 
-      if (_store == null || cells.Count == 0)
+      if (_surface == null || cells.Count == 0)
       {
         return;
       }
 
-      CollectSlabsTopDown(column);
+      // The top surface is the only ground the server burns.
+      _surface.Enter(column);
 
       const int size = WorldLayout.ChunkSize;
       foreach (var cell in cells)
       {
-        var voxelX = (long)column.X * size + cell.Index % size;
-        var voxelY = (long)column.Y * size + cell.Index / size;
-        var z = SurfaceZ(column, cell.Index % size, cell.Index / size, voxelX, voxelY);
-
-        if (!double.IsNaN(z))
+        if (_surface.TryCentreOf(cell.Index % size, cell.Index / size, out var centre))
         {
-          var metres = (float)WorldLayout.VoxelSizeMetres;
-          _bases.Add((new Vector3((voxelX + 0.5f) * metres, (float)z * metres, (voxelY + 0.5f) * metres), cell));
+          _bases.Add((centre, cell));
         }
       }
-    }
-
-    private void CollectSlabsTopDown(ChunkKey column)
-    {
-      _slabsTopDown.Clear();
-
-      foreach (var key in _store.HeldKeys())
-      {
-        if (key.X == column.X && key.Y == column.Y)
-        {
-          _slabsTopDown.Add(key.Z);
-        }
-      }
-
-      _slabsTopDown.Sort((a, b) => b.CompareTo(a));
-    }
-
-    /// <summary>
-    /// The drawn height of the column's top surface, which is the only ground the server burns. NaN when no
-    /// slab of it is held.
-    /// </summary>
-    private double SurfaceZ(ChunkKey column, int localX, int localY, long voxelX, long voxelY)
-    {
-      foreach (var slab in _slabsTopDown)
-      {
-        var top = _store.Get(new ChunkKey(column.X, column.Y, slab))?.SurfaceHeightAt(localX, localY) ?? -1.0;
-        if (top < 0.0)
-        {
-          continue;
-        }
-
-        var coarse = slab * (double)WorldLayout.ChunkHeight + top;
-        var drawn = SurfaceProbe.ShapedSurfaceAt(
-          _store, BlockAppearance.Current, _store.Shores, voxelX + 0.5, voxelY + 0.5, coarse,
-          WorldLayout.ChunkSize, WorldLayout.ChunkHeight, _wrap);
-
-        return double.IsNaN(drawn) ? coarse : drawn;
-      }
-
-      return double.NaN;
     }
 
     /// <summary>The same flame on every client and after every rebuild, so a step does not reshuffle the fire.</summary>

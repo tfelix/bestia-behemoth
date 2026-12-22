@@ -153,6 +153,10 @@ func _scale_body(factor: float) -> void:
 		anchor.position *= factor
 
 
+func ground_radius() -> float:
+	return 0.5 * body.scale.x if body != null else super()
+
+
 func _write_to_body(knob: StringName, value: Variant) -> void:
 	if body == null:
 		return

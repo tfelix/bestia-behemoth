@@ -110,6 +110,11 @@ func set_pickable(_pickable: bool) -> void:
 	pass
 
 
+## How far the body reaches out over the ground it stands on, in metres.
+func ground_radius() -> float:
+	return 0.4
+
+
 ## Holds the body still while an [EntityFx] effect plays, so it dissolves in one pose.
 func set_frozen(frozen: bool) -> void:
 	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):

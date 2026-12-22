@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using BestiaBehemothClient.Game.World.Blood;
 using BestiaBehemothClient.Game.World.Mesh;
 using Godot;
 
@@ -791,6 +792,8 @@ namespace BestiaBehemothClient.Game.World
     private static readonly StringName GroundMarks2Parameter = "ground_marks_2";
     private static readonly StringName GroundFireParameter = "ground_fire";
     private static readonly StringName GroundMarksExtentParameter = "ground_marks_extent";
+    private static readonly StringName GroundMarksSoftParameter = "ground_marks_soft";
+    private static readonly StringName BloodFlattenParameter = "blood_flatten";
 
     /// <summary>What the field burns and withers from. Kept here because the material loads lazily, on the first build.</summary>
     private GroundMarkTexture _groundMarks;
@@ -818,7 +821,9 @@ namespace BestiaBehemothClient.Game.World
     {
       material.SetShaderParameter(BurnsWithGroundParameter, _groundMarks != null && _groundFire != null);
       material.SetShaderParameter(GroundMarksParameter, _groundMarks?.Texture);
+      material.SetShaderParameter(GroundMarksSoftParameter, _groundMarks?.Texture);
       material.SetShaderParameter(GroundMarks2Parameter, _groundMarks?.SecondTexture);
+      material.SetShaderParameter(BloodFlattenParameter, BloodLook.Load().Flat);
       material.SetShaderParameter(GroundFireParameter, _groundFire);
       material.SetShaderParameter(GroundMarksExtentParameter, GroundMarkTexture.ExtentMetres);
     }
@@ -846,6 +851,28 @@ namespace BestiaBehemothClient.Game.World
     /// </para>
     /// </remarks>
     public void SetFocusAt(Vector3 position) => _focus = position;
+
+    private GrassBendTexture _bend;
+
+    public override void _EnterTree() => _bend = new GrassBendTexture();
+
+    public override void _ExitTree() => GrassBendTexture.Unpublish();
+
+    /// <summary>Whether a body here stands close enough to the player for the grass it moves to be drawn.</summary>
+    public bool IsWithinBrushReach(Vector3 position) =>
+      Flat(position).DistanceTo(_bend.Field.Centre) <= GrassBendField.RadiusMetres;
+
+    /// <summary>Pushes the grass aside for a body that moved between two points since the last frame.</summary>
+    public void Brush(Vector3 from, Vector3 to, float radius) => _bend.Field.Press(Flat(from), Flat(to), radius);
+
+    private void SwayBrushedGrass(Vector3 around, float seconds)
+    {
+      _bend.Field.MoveTo(Flat(around));
+      _bend.Field.Step(seconds);
+      _bend.Publish();
+    }
+
+    private static Vector2 Flat(Vector3 position) => new(position.X, position.Z);
 
     /// <summary>
     /// Replaces this chunk's grass from the terrain surface that was just drawn for it.
@@ -1045,6 +1072,7 @@ namespace BestiaBehemothClient.Game.World
         Multimesh = multi,
         MaterialOverride = _material,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        Layers = RenderLayers.Everything | RenderLayers.Grass,
 
         // The wind's margin, plus however far the coverage compensation can grow a plant past the transforms
         // Godot measured the bounds from. Without the second term a compensated cell pops out of view while its
@@ -1315,6 +1343,8 @@ namespace BestiaBehemothClient.Game.World
       // Falling back to the old behaviour draws the field slightly wrong for a frame; refusing to draw it does
       // not.
       var focus = _focus ?? eye.Value;
+
+      SwayBrushedGrass(focus, (float)delta);
 
       var zoom = focus.DistanceTo(eye.Value);
       var band = GrassLod.BandScale(zoom, ReferenceZoomMetres, ZoomResponse, MaxZoomScale);
