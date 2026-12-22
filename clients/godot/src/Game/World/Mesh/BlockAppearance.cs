@@ -139,11 +139,10 @@ namespace BestiaBehemothClient.Game.World.Mesh
       /// Ash and charred stubble: ground a fire has been through.
       /// </summary>
       /// <remarks>
-      /// The material that took this enum to sixteen, and it could not have been a tint over <see cref="Soil"/>
-      /// for <see cref="Wetland"/>'s reason: burnt ground is its own grain, not a darker version of somebody
-      /// else's. It is also not a <c>BlockType</c>, which is where a reader will expect to find it: scorch lies
-      /// on top of whatever material is there and heals on its own clock, so it arrives as its own per-chunk
-      /// mask and is substituted into the weights by the mesher.
+      /// The slot has no art of its own: the shader draws the ground layer as sooty <see cref="Soil"/>, see
+      /// <c>terrain_sample_burnt</c>. It is not a <c>BlockType</c>, which is where a reader will expect to find
+      /// it: scorch lies on top of whatever material is there and heals on its own clock, so it arrives as its
+      /// own per-chunk mask and is substituted into the weights by the mesher.
       /// </remarks>
       Scorched = 8,
 
