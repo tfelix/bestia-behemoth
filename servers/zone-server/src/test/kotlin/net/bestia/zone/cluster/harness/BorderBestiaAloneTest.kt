@@ -52,6 +52,7 @@ class BorderBestiaAloneTest {
   @Test
   @Order(1)
   fun `the bestia lives on the east node and the master is still played in the west`() {
+    player.holdStill(bestia)
     player.putAcrossTheBorder(bestia)
 
     await().atMost(WAIT).until { world.onTick(world.east) { isAlive(bestia) && !isGhost(bestia) } }
