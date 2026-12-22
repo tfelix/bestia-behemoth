@@ -2,25 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be55ieb0tlily"
-path.s3tc="res://.godot/imported/Mage_mage_texture.png-4317e5feb6fa6ccc97d38ad1493434aa.s3tc.ctex"
+uid="uid://dfk58maiymsnr"
+path.bptc="res://.godot/imported/female_body_albedo.png-6287a86fcabafc6ee429151ba50b600d.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "4929e1d8419d602df7a7be89ce778863"
-}
 
 [deps]
 
-source_file="res://Game/Master/Mage_mage_texture.png"
-dest_files=["res://.godot/imported/Mage_mage_texture.png-4317e5feb6fa6ccc97d38ad1493434aa.s3tc.ctex"]
+source_file="res://Game/Master/FemaleBody/female_body_albedo.png"
+dest_files=["res://.godot/imported/female_body_albedo.png-6287a86fcabafc6ee429151ba50b600d.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

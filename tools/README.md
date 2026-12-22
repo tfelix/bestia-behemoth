@@ -56,21 +56,6 @@ A round of 2 candidates costs about $0.05. Keep it at 2: a larger round needs th
 cd tools/client && python3 -m unittest
 ```
 
-## client/build_master_parts.py
-
-Builds the swappable parts of the female master (bald head, faces, hairstyles, and the base body in underwear)
-from the free
-[KayKit Adventurers 2.0](https://kaylousberg.itch.io/kaykit-adventurers) pack. Runs inside Blender:
-
-```bash
-blender -b --factory-startup --python tools/client/build_master_parts.py -- ~/Downloads/KayKit_Adventurers_2.0_FREE
-```
-
-It writes `clients/godot/src/Game/Master/Parts/master_parts.glb`. Open the Godot editor once (or run
-`godot --headless --import`) so it re-imports the file. New faces and hairstyles go at the end of
-`FACE_SOURCES` and `HAIR_SOURCES`, so stored masters keep theirs. The male master does not use these parts: his model
-is `clients/godot/src/Game/Master/MaleBody/male_body.glb`.
-
 ## client/build_tree_stumps.py
 
 Cuts each tree model in `clients/godot/src/Game/Terrain/Trees/` down to the stump a removed tree leaves

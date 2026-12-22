@@ -74,8 +74,8 @@ const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual
 ## './gradlew syncItemDb'.
 @export var attack_range: int = 0
 
-## The part of master_parts.glb a master shows while wearing this item: skinned gear that bends with the body.
-## Empty for held gear and for gear not drawn yet.
+## The name of the part a master shows while wearing this item: skinned gear that bends with the body, see
+## [method MasterBody.wear]. Empty for held gear and for gear not drawn yet.
 @export var worn_part: String = ""
 
 ## The scene a hand shows while holding this item, see [HeldGear]. A path rather than a scene, so the item

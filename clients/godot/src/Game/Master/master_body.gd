@@ -46,7 +46,7 @@ func show_look(face: int, _hair: int, hair_color: Color, skin_color: Color) -> v
 	_show_eyes(Eyes.CLOSED if _eyes_closed else Eyes.OPEN)
 
 
-## [param _parts] are the parts of the worn items. No armour is modelled for this body yet.
+## [param _parts] are the parts of the worn items. No armour is modelled for the bodies yet.
 func wear(_parts: Array[String], _hide_hair: bool) -> void:
 	pass
 

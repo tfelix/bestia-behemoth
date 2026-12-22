@@ -124,11 +124,13 @@ class MasterFactoryTest {
   fun `a face or hairstyle the body has no model of is refused`() {
     val evenly = MasterFactory.evenlySpreadEffortValues()
 
-    assertThrows<GeneralMasterException> {
-      factory.create(ACCOUNT_ID, createData(evenly, face = Face.FACE_2))
-    }
-    assertThrows<GeneralMasterException> {
-      factory.create(ACCOUNT_ID, createData(evenly, hair = Hairstyle.HAIR_2))
+    BodyType.entries.forEach { body ->
+      assertThrows<GeneralMasterException> {
+        factory.create(ACCOUNT_ID, createData(evenly, body = body, face = Face.FACE_2))
+      }
+      assertThrows<GeneralMasterException> {
+        factory.create(ACCOUNT_ID, createData(evenly, body = body, hair = Hairstyle.HAIR_2))
+      }
     }
 
     verify(exactly = 0) { spawnPoints.offered() }

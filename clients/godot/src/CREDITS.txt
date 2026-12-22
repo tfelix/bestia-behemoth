@@ -13,22 +13,17 @@ Author: codecalm
 Source: https://tabler.io/icons
 License: MIT
 
-Title: KayKit Adventurers Character Pack (2.0)
-Author: Kay Lousberg
-Source: https://kaylousberg.itch.io/kaykit-adventurers
-License: CC0 1.0
-
-Title: KayKit Character Animations (1.1) (67 clips in Game/Master/MaleBody/male_body.glb, fitted to that body)
+Title: KayKit Character Animations (1.1) (67 clips in Game/Master/MaleBody/male_body.glb and Game/Master/FemaleBody/female_body.glb, fitted to those bodies)
 Author: Kay Lousberg
 Source: https://kaylousberg.itch.io/kaykit-character-animations
 License: CC0 1.0
 
-Title: Universal Animation Library (clips in Game/Master/MaleBody/male_body.glb, fitted to that body)
+Title: Universal Animation Library (clips in Game/Master/MaleBody/male_body.glb and Game/Master/FemaleBody/female_body.glb, fitted to those bodies)
 Author: Quaternius
 Source: https://quaternius.itch.io/universal-animation-library
 License: CC0 1.0
 
-Title: Universal Animation Library 2 (clips in Game/Master/MaleBody/male_body.glb, fitted to that body)
+Title: Universal Animation Library 2 (clips in Game/Master/MaleBody/male_body.glb and Game/Master/FemaleBody/female_body.glb, fitted to those bodies)
 Author: Quaternius
 Source: https://quaternius.itch.io/universal-animation-library-2
 License: CC0 1.0

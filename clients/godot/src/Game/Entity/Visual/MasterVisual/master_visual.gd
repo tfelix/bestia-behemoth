@@ -4,7 +4,7 @@ const CarriedLightScn := preload("res://Game/Entity/Visual/MasterVisual/CarriedL
 ## One [MasterBody] scene per proto BodyType.
 const _BODY_SCENES: Array[PackedScene] = [
 	preload("res://Game/Master/MaleBody/MaleBody.tscn"),
-	preload("res://Game/Master/MageBody.tscn"),
+	preload("res://Game/Master/FemaleBody/FemaleBody.tscn"),
 ]
 
 # TODO implement a failsafe where the client sends out a sync request

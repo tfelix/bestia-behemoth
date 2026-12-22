@@ -2,25 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ny8ihkdvgdvn"
-path.s3tc="res://.godot/imported/master_parts_master_parts.png-dae392c91c88b43fdeb183fe1e7bc75c.s3tc.ctex"
+uid="uid://bdibp1m0uj5ml"
+path.bptc="res://.godot/imported/female_body_tint_mask.png-31c358967a493e3bcb0388e6e1a4a530.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "a8cd65ba8d1f2ddbfb2166a21277901b"
-}
 
 [deps]
 
-source_file="res://Game/Master/Parts/master_parts_master_parts.png"
-dest_files=["res://.godot/imported/master_parts_master_parts.png-dae392c91c88b43fdeb183fe1e7bc75c.s3tc.ctex"]
+source_file="res://Game/Master/FemaleBody/female_body_tint_mask.png"
+dest_files=["res://.godot/imported/female_body_tint_mask.png-31c358967a493e3bcb0388e6e1a4a530.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
