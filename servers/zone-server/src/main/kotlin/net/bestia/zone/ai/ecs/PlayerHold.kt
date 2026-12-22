@@ -2,6 +2,7 @@ package net.bestia.zone.ai.ecs
 
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.core.state.CommonKeys
+import net.bestia.zone.ai.domain.bestia.HomeGround
 import net.bestia.zone.battle.UnrulyGuard
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -25,8 +26,15 @@ object PlayerHold {
     return driven || world.get(id, Journey::class)?.order == JourneyOrder.PLAYER
   }
 
-  /** Home becomes where the player left it, so it does not walk back to where it used to live. */
-  fun settleHome(agent: AiAgent, position: Vec3L) {
-    agent.memory.set(CommonKeys.HOME_POSITION, position, Blackboard.PERMANENT)
+  /**
+   * Home becomes where the player left it, so it does not walk back to where it used to live, and it works there.
+   * One that still has a [workplace] goes back to it and keeps its areas.
+   */
+  fun settleHome(agent: AiAgent, position: Vec3L, workplace: Vec3L?) {
+    if (workplace != null) {
+      agent.memory.set(CommonKeys.HOME_POSITION, workplace, Blackboard.PERMANENT)
+    } else {
+      HomeGround.settle(agent.memory, position)
+    }
   }
 }

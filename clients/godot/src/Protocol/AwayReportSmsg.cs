@@ -481,7 +481,8 @@ namespace Protocol {
     public const int BlockerFieldNumber = 11;
     private string blocker_ = "";
     /// <summary>
-    /// Why it stopped, if it still has: CHEST_FULL, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED; empty if not.
+    /// Why it stopped, if it still has: CHEST_FULL, NO_CHEST, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED;
+    /// empty if not.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -496,7 +497,7 @@ namespace Protocol {
     public const int HintFieldNumber = 12;
     private string hint_ = "";
     /// <summary>
-    /// What gets it going again: EMPTY_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.
+    /// What gets it going again: EMPTY_CHEST, BUILD_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

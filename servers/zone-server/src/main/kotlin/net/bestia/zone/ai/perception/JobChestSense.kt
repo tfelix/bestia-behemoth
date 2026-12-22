@@ -6,6 +6,7 @@ import net.bestia.zone.bestia.diary.BestiaHappened
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.domain.bestia.JobChest
 import net.bestia.zone.ai.domain.bestia.NamedPlace
+import net.bestia.zone.ai.domain.bestia.WorkStop
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
@@ -52,8 +53,15 @@ class JobChestSense(
     val workplace = context.world.get(context.entityId, WorkAssignment::class)?.position
     val named = namedChest(context, masterId)
     val chest = named ?: nearestChest(masterId, workplace ?: area.center)
+    val items = context.recall(BestiaDomain.CARE_ITEMS) ?: CareItems()
+    val goods = context.world.get(context.entityId, Inventory::class)?.let { care.spareGoods(it, items) }.orEmpty()
 
     if (chest == null) {
+      val gathers = context.recall(BestiaDomain.GATHER_AREA) != null
+      val bagFull = goods.isNotEmpty() && BestiaDomain.bagFull(context.agent.memory.snapshot())
+      tellWhenStopped(context, WorkStop.NO_CHEST.takeIf { gathers && bagFull })
+
+      context.remember(BestiaDomain.NO_CHEST_NEAR, true)
       context.forget(BestiaDomain.JOB_CHEST)
       context.forget(BestiaDomain.CHEST_HAS_ROOM)
       context.forget(BestiaDomain.GOODS_TO_HAUL)
@@ -63,12 +71,11 @@ class JobChestSense(
     }
 
     val contents = chests.contentsOf(chest.id)
-    val items = context.recall(BestiaDomain.CARE_ITEMS) ?: CareItems()
-    val goods = context.world.get(context.entityId, Inventory::class)?.let { care.spareGoods(it, items) }.orEmpty()
     val goodsThatFit = ChestStorage.whatFits(contents, goods)
 
-    tellWhenFull(context, goods.isNotEmpty() && goodsThatFit.isEmpty())
+    tellWhenStopped(context, WorkStop.CHEST_FULL.takeIf { goods.isNotEmpty() && goodsThatFit.isEmpty() })
 
+    context.forget(BestiaDomain.NO_CHEST_NEAR)
     context.remember(BestiaDomain.JOB_CHEST, JobChest(chest.id, chest.position, named?.let { chestPlaceOf(context)?.name }))
     context.remember(BestiaDomain.CHEST_HAS_ROOM, contents.size() < ChestStorage.SLOTS || goodsThatFit.isNotEmpty())
     context.remember(BestiaDomain.GOODS_TO_HAUL, goodsThatFit.isNotEmpty())
@@ -76,16 +83,18 @@ class JobChestSense(
     context.remember(BestiaDomain.FOOD_STOCK_IN_CHEST, care.staminaStockOf(contents, items))
   }
 
-  /** Once per stretch of being full: a bestia whose chest takes nothing more has stopped working. */
-  private fun tellWhenFull(context: SenseContext, full: Boolean) {
-    val told = context.recall(BestiaDomain.CHEST_FULL_TOLD) == true
-    if (full == told) return
+  /** Once per stop: until its master acts, a bestia that can put nothing more away does no work. */
+  private fun tellWhenStopped(context: SenseContext, stop: WorkStop?) {
+    if (stop == context.recall(BestiaDomain.STOPPED_FOR)) return
+    if (stop == null) {
+      context.forget(BestiaDomain.STOPPED_FOR)
+      return
+    }
 
-    context.remember(BestiaDomain.CHEST_FULL_TOLD, full)
-    if (!full) return
+    context.remember(BestiaDomain.STOPPED_FOR, stop)
     val owned = context.world.get(context.entityId, OwnedBestia::class) ?: return
     news.tell(
-      BestiaHappened(this, owned.masterId, owned.playerBestiaId, BestiaHappened.Kind.WORK_PAUSED, reason = CHEST_FULL)
+      BestiaHappened(this, owned.masterId, owned.playerBestiaId, BestiaHappened.Kind.WORK_PAUSED, reason = stop.name)
     )
   }
 
@@ -108,9 +117,6 @@ class JobChestSense(
   }
 
   private companion object {
-    /** Why a worker stopped, in its diary. */
-    const val CHEST_FULL = "CHEST_FULL"
-
     /**
      * Tiles from the area's centre or the station. Far enough for a camp beside a wood, near enough that hauling is
      * not a trek.

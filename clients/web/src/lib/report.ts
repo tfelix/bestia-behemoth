@@ -123,6 +123,7 @@ function toGoOn(report: BestiaReport): string | null {
 	const chest = chestOf(report);
 	const HINTS: Record<string, string> = {
 		EMPTY_CHEST: `make room in ${chest}`,
+		BUILD_CHEST: 'build a chest near its area',
 		BUILD_SHAFT: 'build a new mining shaft in its area',
 		FEED_FIRE: 'put fuel in the fire',
 		ADD_INGREDIENTS: 'put what the next item needs in the chest by its station',

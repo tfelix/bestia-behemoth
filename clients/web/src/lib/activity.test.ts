@@ -10,6 +10,7 @@ describe('activity', () => {
 
 	it('puts a pause first', () => {
 		expect(activityText({ kind: 'CRAFTING', station: 'WORKBENCH', pause: 'BAG_FULL' })).toBe('Paused: bag full');
+		expect(activityText({ kind: 'IDLE', pause: 'NO_CHEST' })).toBe('Paused: bag full, no chest near');
 	});
 
 	it('names a miner at its shaft and a resting bestia plainly', () => {

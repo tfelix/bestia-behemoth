@@ -89,7 +89,7 @@ class AiThinkSystem(
 
       if (agent.wasLeftToPlayer) {
         agent.wasLeftToPlayer = false
-        PlayerHold.settleHome(agent, world.get(id, WorkAssignment::class)?.position ?: get<Position>().toVec3L())
+        PlayerHold.settleHome(agent, get<Position>().toVec3L(), world.get(id, WorkAssignment::class)?.position)
       }
 
       // Never reason from a memory nothing has been observed into — see AiAgent.hasPerceived. The think tick

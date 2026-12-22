@@ -10,6 +10,8 @@ description: >-
 kind: DRAGON
 gore: FLESH
 move-speed: 4.0
+# It hunts what comes near, so the GUARD job works on it; no order works without a profile.
+ai: aggressive_melee
 # Every job, so a GM can try any orders on it.
 jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 # An owned bestia's pools come from its level, VITALITY and INTELLIGENCE, so these two only count when a GM

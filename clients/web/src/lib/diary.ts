@@ -9,6 +9,7 @@ export const STOPPED: Record<string, string> = {
 	STATION_OUT: 'its fire went out',
 	CANNOT_CRAFT: 'it could not make the next one',
 	CHEST_FULL: 'the chest is full',
+	NO_CHEST: 'its bag is full and there is no chest near',
 	NO_ORE: 'there is no ore left in reach',
 	TO_FULL: 'the end of its route takes nothing more',
 	NO_ROUTE: 'a chest of its route is gone',

@@ -30,7 +30,7 @@ class OwnedBestiaStates(
     if (workplace != null) {
       return if (pauses.waitsForMaster(workplace.structureId)) BestiaState.PAUSED else BestiaState.WORKING
     }
-    if (agent.memory.get(BestiaDomain.CHEST_FULL_TOLD) == true) return BestiaState.PAUSED
+    if (agent.memory.contains(BestiaDomain.STOPPED_FOR)) return BestiaState.PAUSED
 
     return when (agent.memory.get(BestiaDomain.MAIN_JOB)) {
       BestiaJob.GUARD -> BestiaState.WORKING

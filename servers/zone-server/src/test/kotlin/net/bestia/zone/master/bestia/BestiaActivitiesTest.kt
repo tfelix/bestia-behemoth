@@ -3,6 +3,7 @@ package net.bestia.zone.master.bestia
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.ai.ecs.AiPipelineFixture
+import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.crafting.Recipe
@@ -13,6 +14,8 @@ import net.bestia.zone.crafting.station.StationWork
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.item.ecs.CarryCapacity
+import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.QueueEntry
@@ -68,6 +71,33 @@ class BestiaActivitiesTest {
   fun `a guard with nothing to do is guarding, anyone else idle`() {
     assertEquals("GUARDING", activities.of(ai.world, owned(BestiaJob.GUARD), BestiaJob.GUARD)?.kind)
     assertEquals("IDLE", activities.of(ai.world, owned(BestiaJob.REST), BestiaJob.REST)?.kind)
+  }
+
+  @Test
+  fun `a gatherer tells why it does nothing`() {
+    val gatherer = owned(BestiaJob.GATHER)
+    ai.tickUntil { activities.of(ai.world, gatherer, BestiaJob.GATHER)?.kind == "NOTHING_TO_GATHER" }
+
+    ai.spawnProp(StaticEntityKind.STICK, Vec3L(5, 0, 0), propId = 1L)
+    ai.world.add(gatherer, Inventory(mutableListOf(Inventory.Item(PLANK, 8, weight = 1))))
+    ai.world.add(gatherer, CarryCapacity(8, 10))
+
+    ai.tickUntil(describe = { "${activities.of(ai.world, gatherer, BestiaJob.GATHER)}" }) {
+      activities.of(ai.world, gatherer, BestiaJob.GATHER)?.pause == "NO_CHEST"
+    }
+  }
+
+  @Test
+  fun `a bestia its player drives says that its orders wait`() {
+    val gatherer = owned(BestiaJob.GATHER)
+    ai.spawnProp(StaticEntityKind.STICK, Vec3L(20, 0, 0), propId = 1L)
+    ai.tickUntil { activities.of(ai.world, gatherer, BestiaJob.GATHER)?.kind == "GATHERING" }
+
+    ai.world.add(gatherer, PlayerControlled)
+
+    ai.tickUntil(describe = { "${activities.of(ai.world, gatherer, BestiaJob.GATHER)}" }) {
+      activities.of(ai.world, gatherer, BestiaJob.GATHER)?.kind == "CONTROLLED"
+    }
   }
 
   private companion object {

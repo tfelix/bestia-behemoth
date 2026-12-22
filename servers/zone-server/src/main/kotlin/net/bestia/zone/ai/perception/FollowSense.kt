@@ -1,8 +1,7 @@
 package net.bestia.zone.ai.perception
 
-import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
-import net.bestia.zone.ai.domain.bestia.WorkArea
+import net.bestia.zone.ai.domain.bestia.HomeGround
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.bestia.diary.BestiaHappened
 import net.bestia.zone.bestia.diary.BestiaNews
@@ -49,10 +48,7 @@ class FollowSense(
 
   /** With no area to go to, where its master left it becomes its home, and its fallback job works around it. */
   private fun stayPut(context: SenseContext, owned: OwnedBestia) {
-    context.remember(BestiaDomain.HOME_POSITION, context.position, Blackboard.PERMANENT)
-    BestiaDomain.WORK_AREAS.forEach { key ->
-      context.recall(key)?.let { context.remember(key, WorkArea(context.position, it.radius), Blackboard.PERMANENT) }
-    }
+    HomeGround.settle(context.agent.memory, context.position)
     news.tell(BestiaHappened(this, owned.masterId, owned.playerBestiaId, BestiaHappened.Kind.FOLLOW_NO_HOME))
   }
 }

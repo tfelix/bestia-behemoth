@@ -35,10 +35,10 @@ namespace BestiaBehemothClient.Bnet.Message.Master
 
     [Export] public string NowAt { get; set; } = "";
 
-    /// <summary>CHEST_FULL, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED.</summary>
+    /// <summary>CHEST_FULL, NO_CHEST, NO_ORE, STATION_OUT, CANNOT_CRAFT, OUT_OF_FOOD or DIED.</summary>
     [Export] public string Blocker { get; set; } = "";
 
-    /// <summary>EMPTY_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.</summary>
+    /// <summary>EMPTY_CHEST, BUILD_CHEST, BUILD_SHAFT, FEED_FIRE, ADD_INGREDIENTS, BRING_FOOD or REVIVE.</summary>
     [Export] public string Hint { get; set; } = "";
 
     public static BestiaAwayReport FromProto(global::Protocol.BestiaAwayReport proto)

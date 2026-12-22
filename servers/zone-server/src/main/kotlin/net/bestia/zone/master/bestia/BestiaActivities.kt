@@ -3,6 +3,7 @@ package net.bestia.zone.master.bestia
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ai.ecs.GoalActivity
+import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.crafting.RecipeRegistry
 import net.bestia.zone.crafting.station.StationPause
@@ -38,7 +39,9 @@ class BestiaActivities(
     GoalActivity.ofGoal(goal)?.let { return BestiaActivity(it.name) }
     if (workplace != null) return atWorkplace(workplace)
 
-    return BestiaActivity(idleKindOf(job, agent))
+    val isDriven = world.has(entityId, PlayerControlled::class)
+    val idleKind = if (isDriven) "CONTROLLED" else idleKindOf(job, agent)
+    return BestiaActivity(idleKind, pause = agent.memory.get(BestiaDomain.STOPPED_FOR)?.name)
   }
 
   /** Standing by is a guard's work, and a follower's while its master plays. */
@@ -46,6 +49,7 @@ class BestiaActivities(
     return when {
       job == BestiaJob.GUARD -> "GUARDING"
       job == BestiaJob.FOLLOW && agent.memory.get(BestiaDomain.MASTER_AT_PLAY) == true -> GoalActivity.FOLLOWING.name
+      job == BestiaJob.GATHER && agent.memory.get(BestiaDomain.GATHERABLES)?.isEmpty() == true -> "NOTHING_TO_GATHER"
       else -> "IDLE"
     }
   }
@@ -68,6 +72,6 @@ class BestiaActivities(
   }
 
   companion object {
-    val READS: ComponentClassSet = setOf(AiAgent::class, WorkAssignment::class)
+    val READS: ComponentClassSet = setOf(AiAgent::class, WorkAssignment::class, PlayerControlled::class)
   }
 }

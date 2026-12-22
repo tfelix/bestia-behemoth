@@ -15,8 +15,8 @@ message BestiaNewsSMSG {
   map<string, uint32> items = 3;
   // A station's kind or, for a haul, the chest's name; empty if none.
   string place = 4;
-  // Why work stopped (a station pause, CHEST_FULL or NO_ORE), the job for NEW_ORDERS and FALLBACK_STARTED, or the
-  // kind of event for EVENT_SENSED; empty if none.
+  // Why work stopped (a station pause, CHEST_FULL, NO_CHEST or NO_ORE), the job for NEW_ORDERS and FALLBACK_STARTED, or
+  // the kind of event for EVENT_SENSED; empty if none.
   string reason = 5;
   int64 at_epoch_ms = 6;
 }

@@ -34,6 +34,9 @@ describe('diary', () => {
 			'Stopped working at Campfire: its fire went out'
 		);
 		expect(diaryText({ ...line, kind: 'WORK_PAUSED', reason: 'CHEST_FULL' })).toBe('Stopped working: the chest is full');
+		expect(diaryText({ ...line, kind: 'WORK_PAUSED', reason: 'NO_CHEST' })).toBe(
+			'Stopped working: its bag is full and there is no chest near'
+		);
 	});
 
 	it('names new orders by their job', () => {
