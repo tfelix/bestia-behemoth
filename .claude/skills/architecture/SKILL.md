@@ -471,6 +471,11 @@ Design and reasons: bestia-docs `server/api-server.md`. Where things are:
   `PartyAudience`/`GuildAudience` return all members (`identity.GroupMember`, kept below both for the tier rule);
   `ofMaster` reads the DB for a master nobody plays, and `ChatCommand` reads that master's stored Basic Skill rank
   (`skill` sits below `account`, so `BasicSkillGate` cannot). Chat is never pushed and never evicts the answer cache.
+- **Game log and recap.** `gamelog/GameLog` is where a slice reports what happened (`record`: queued, safe on the tick;
+  `recordWithin`: in the caller's transaction, used by `InventoryService` for every item). `gamelog/Derivation` says
+  what counts for which tally or highlight, `recap/WorldRecap` turns those into `ZoneAnswer.Fact`s, and the web client
+  words them (`src/lib/tales.ts`). Never log chat, addresses or anything about the player as a person: the privacy
+  notice promises it. Design: bestia-docs `server/services/game-log.md`.
 - **Tests without Docker.** zone tests run with `bus.enabled: false` (`NoBusConfiguration`: no-op directory and
   publisher, no request server); `WebClientRequestDispatcherTest` drives the dispatcher directly.
 - **Jackson trap on the bus.** A Kotlin property like `xMetres` serializes as `xmetres` and silently read back as

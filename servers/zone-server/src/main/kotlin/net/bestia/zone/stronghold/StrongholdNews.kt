@@ -2,6 +2,9 @@ package net.bestia.zone.stronghold
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.guild.GuildException
 import net.bestia.zone.guild.GuildNoticeSMSG
 import net.bestia.zone.guild.GuildNoticeSMSG.Notice
@@ -27,6 +30,7 @@ class StrongholdNews(
   private val guilds: GuildService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /** When each Stronghold last said it was under attack. */
@@ -38,6 +42,7 @@ class StrongholdNews(
   }
 
   fun stands(world: World, guildId: Long, rank: Int) {
+    record(GameEventKind.STRONGHOLD_FOUNDED, guildId, rank)
     tell(world, guildId, Notice.STRONGHOLD_STANDS, rank)
     log(guildId, GuildLogKind.STRONGHOLD_STANDS, "", rank)
   }
@@ -56,10 +61,18 @@ class StrongholdNews(
     tell(world, newGuildId, Notice.STRONGHOLD_CAPTURED, rank)
     log(newGuildId, GuildLogKind.STRONGHOLD_CAPTURED, "", rank)
     lost(world, oldGuildId, rank)
+    record(GameEventKind.STRONGHOLD_CAPTURED, newGuildId, rank)
+  }
+
+  private fun record(kind: GameEventKind, guildId: Long, rank: Int) {
+    if (guildId == Stronghold.UNHELD) return
+
+    gameLog.record(GameEvent(kind, null, subject = "$guildId", detail = "$rank/${nameOf(rank)}"))
   }
 
   /** Captured, broken, or its site left too long. */
   fun lost(world: World, guildId: Long, rank: Int) {
+    record(GameEventKind.STRONGHOLD_LOST, guildId, rank)
     tell(world, guildId, Notice.STRONGHOLD_LOST, rank)
     log(guildId, GuildLogKind.STRONGHOLD_LOST, "", rank)
   }

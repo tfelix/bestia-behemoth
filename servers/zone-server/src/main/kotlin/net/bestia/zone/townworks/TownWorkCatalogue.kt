@@ -40,6 +40,11 @@ class TownWorkCatalogue(
     return TownWork.entries.filter { isPossibleIn(it, settlement) }
   }
 
+  /** The name of the player town that is [settlement], or null for a generated one. */
+  fun playerTownNameOf(settlement: Int): String? {
+    return Town.idOf(settlement)?.let(towns::of)?.name
+  }
+
   private fun levelWorksOf(townId: Long, settlement: Int): List<TownWork> {
     if (towns.of(townId)?.isStanding != true) return emptyList()
     if (!works.isBuilt(settlement, TownWork.TOWN_LEVEL)) return listOf(TownWork.TOWN_LEVEL)

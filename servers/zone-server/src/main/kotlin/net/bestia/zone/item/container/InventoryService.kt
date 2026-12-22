@@ -1,5 +1,7 @@
 package net.bestia.zone.item.container
 
+import net.bestia.zone.gamelog.GameLog
+import net.bestia.zone.item.container.ItemMovements.Goods
 import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.item.stat.ItemRoll
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -43,7 +45,9 @@ class InventoryService(
   private val itemStats: ItemStatCatalog,
   // A provider, because some slices that keep such rows sit above `item` and use this service themselves.
   private val dependents: ObjectProvider<ItemInstanceDependents>,
+  gameLog: GameLog = GameLog.SILENT,
 ) {
+  private val movements = ItemMovements(gameLog)
 
   /**
    * Adds an item directly to a master's container (e.g. during DB seeding). Does not touch any ECS
@@ -59,8 +63,9 @@ class InventoryService(
   fun addItem(masterId: Long, itemIdentifier: String, amount: Int) {
     val master = owners.lockedMaster(masterId)
     val item = itemRepository.findByIdentifierOrThrow(itemIdentifier)
-    grant(master.container, item, amount, uniqueId = 0L)
+    val granted = grant(master.container, item, amount, uniqueId = 0L)
     owners.save(master)
+    movements.gained(masterId, granted.goods)
   }
 
   /**
@@ -99,10 +104,13 @@ class InventoryService(
     provenance: ItemProvenance? = null,
     freshInstanceIds: List<Long> = emptyList()
   ): ItemInstance? {
-    return withOwnerContainer(masterId, playerBestiaId) { container ->
+    val granted = withOwnerContainer(masterId, playerBestiaId) { container ->
       val item = itemRepository.findByIdOrNull(itemId) ?: throw ItemNotFoundException(itemId.toString())
       grant(container, item, amount, uniqueId, roll, provenance, freshInstanceIds)
     }
+    movements.gained(masterId, granted.goods)
+
+    return granted.reattached
   }
 
   /** The enchantments still on the copy [instanceId]. A detached instance cannot read its lazy rows itself. */
@@ -132,6 +140,7 @@ class InventoryService(
   fun mintInstanceForOwner(masterId: Long, playerBestiaId: PlayerBestiaId?, item: Item): ItemInstance {
     val instance = itemInstanceRepository.save(ItemInstance(item = item))
     withOwnerContainer(masterId, playerBestiaId) { it.addInstance(instance) }
+    movements.gained(masterId, listOf(Goods(item.id, 1, instance.id)))
 
     return instance
   }
@@ -179,6 +188,12 @@ class InventoryService(
     uniqueId: Long = 0L
   ): ItemContainer.RemovedItem? {
     return withOwnerContainer(masterId, playerBestiaId) { container -> container.removeOne(itemId, amount, uniqueId) }
+      ?.also { logRemoved(masterId, itemId, amount, it) }
+  }
+
+  private fun logRemoved(masterId: Long, itemId: Long, amount: Int, removed: ItemContainer.RemovedItem) {
+    val instance = removed.instance
+    movements.lost(masterId, listOf(if (instance == null) Goods(itemId, amount) else Goods(itemId, 1, instance.id)))
   }
 
   /**
@@ -195,6 +210,7 @@ class InventoryService(
     provenance: ItemProvenance?
   ): ItemContainer.RemovedItem? {
     return withOwnerContainer(masterId, playerBestiaId) { it.removeNamed(itemId, amount, uniqueId, provenance) }
+      ?.also { logRemoved(masterId, itemId, amount, it) }
   }
 
   /**
@@ -207,6 +223,7 @@ class InventoryService(
       val held = piles.all { container.pileAmount(it.itemId, it.provenance) >= it.amount }
       if (held) {
         piles.forEach { container.removeNamed(it.itemId, it.amount, uniqueId = 0L, provenance = it.provenance) }
+        movements.lost(masterId, piles.map { Goods(it.itemId, it.amount) })
       }
       held
     }
@@ -217,7 +234,10 @@ class InventoryService(
   /** Empties an owner's bag of everything not worn or promised, and answers what left. See [ItemContainer.removeAllFree]. */
   @Transactional
   fun removeAllFreeFromOwner(masterId: Long, playerBestiaId: PlayerBestiaId?): List<ItemContainer.DetachedItem> {
-    return withOwnerContainer(masterId, playerBestiaId) { container -> container.removeAllFree() }
+    val removed = withOwnerContainer(masterId, playerBestiaId) { container -> container.removeAllFree() }
+    movements.lost(masterId, removed.map(Goods::of))
+
+    return removed
   }
 
   /**
@@ -312,6 +332,7 @@ class InventoryService(
 
     dependents.forEach { it.deleteFor(listOf(burnt.id)) }
     itemInstanceRepository.delete(burnt)
+    movements.lost(masterId, listOf(Goods(burnt.item.id, 1, burnt.id)), note = DESTROYED)
 
     return true
   }
@@ -357,6 +378,7 @@ class InventoryService(
       if (!holdsAll(container, required)) return@withOwnerContainer false
 
       removeAll(masterId, container, required)
+      movements.lost(masterId, required.map { (itemId, amount) -> Goods(itemId, amount) })
       true
     }
   }
@@ -365,11 +387,12 @@ class InventoryService(
   @Transactional
   fun grantStacksTo(masterId: Long, holder: ItemHolder, items: Map<Long, Int>): Boolean {
     val owner = lock(masterId, holder) ?: return false
-    items.forEach { (itemId, amount) ->
+    val granted = items.flatMap { (itemId, amount) ->
       val item = itemRepository.findByIdOrNull(itemId) ?: throw ItemNotFoundException(itemId.toString())
-      grant(owner.container, item, amount, uniqueId = 0L)
+      grant(owner.container, item, amount, uniqueId = 0L).goods
     }
     owners.save(owner)
+    movements.gained(masterId, granted, note = "into $holder")
     return true
   }
 
@@ -384,7 +407,10 @@ class InventoryService(
     val locked = inputs.keys.sortedWith(LOCK_ORDER).associateWith { holder -> lock(masterId, holder) ?: return false }
     if (inputs.any { (holder, required) -> !holdsAll(locked.getValue(holder).container, required) }) return false
 
-    inputs.forEach { (holder, required) -> removeAll(masterId, locked.getValue(holder).container, required) }
+    inputs.forEach { (holder, required) ->
+      removeAll(masterId, locked.getValue(holder).container, required)
+      movements.lost(masterId, required.map { (itemId, amount) -> Goods(itemId, amount) }, note = "from $holder")
+    }
     locked.values.forEach(owners::save)
     return true
   }
@@ -508,6 +534,7 @@ class InventoryService(
 
     dependents.forEach { it.deleteFor(listOf(taken.id)) }
     itemInstanceRepository.delete(taken)
+    movements.lost(masterId, listOf(Goods(taken.item.id, 1, taken.id)), note = DESTROYED)
 
     return true
   }
@@ -659,8 +686,15 @@ class InventoryService(
 
     owners.save(masterA)
     owners.save(masterB)
+    logHandedOver(tradeId, giver = masterAId, receiver = masterBId, goods = toB.map(Goods::of))
+    logHandedOver(tradeId, giver = masterBId, receiver = masterAId, goods = toA.map(Goods::of))
 
     return Settlement(toMasterA = toA, toMasterB = toB)
+  }
+
+  private fun logHandedOver(tradeId: Long, giver: Long, receiver: Long, goods: List<Goods>) {
+    movements.lost(giver, goods, to = receiver, note = "trade $tradeId")
+    movements.gained(receiver, goods, from = giver, note = "trade $tradeId")
   }
 
   /**
@@ -686,7 +720,7 @@ class InventoryService(
     return withOwnerContainer(masterId, playerBestiaId) { container ->
       val reserved = reserveInTransaction(container, itemId, uniqueId, amount, provenance) ?: return@withOwnerContainer null
       move(IN_TX_MARKER, setOf(reserved.id), from = container, to = escrow).single()
-    }
+    }?.also { movements.lost(masterId, listOf(Goods.of(it)), note = "into ${escrow.type} ${escrow.id}") }
   }
 
   /**
@@ -726,9 +760,21 @@ class InventoryService(
 
     owners.save(giver)
     owners.save(receiver)
+    logBetweenOwnHolders(masterId, from, to, Goods.of(moved))
 
     return moved
   }
+
+  /** From a storage counts as gained and into one as lost: others may reach a chest or a guild's storage too. */
+  private fun logBetweenOwnHolders(masterId: Long, from: ItemHolder, to: ItemHolder, goods: Goods) {
+    if (from.isStorage) movements.gained(masterId, listOf(goods), note = "from $from")
+    if (to.isStorage) movements.lost(masterId, listOf(goods), note = "into $to")
+  }
+
+  private val ItemHolder.isStorage: Boolean
+    get() {
+      return this is ItemHolder.Chest || this is ItemHolder.GuildStorage
+    }
 
   private fun lock(masterId: Long, holder: ItemHolder): ContainerOwner? {
     return when (holder) {
@@ -781,6 +827,7 @@ class InventoryService(
     val owner = owners.lockedMaster(masterId)
     owner.container.addInstance(instance)
     owners.save(owner)
+    logFromEscrow(escrow, masterId, listOf(Goods(instance.item.id, 1, instance.id, instance.provenance)))
 
     return arrivedAs(slotId = 0L, ItemContainer.DetachedItem(instance.item, amount = 1, instance))
   }
@@ -809,6 +856,7 @@ class InventoryService(
       arrivedAs(slotId = 0L, detached)
     }
     owners.save(owner)
+    logFromEscrow(escrow, masterId, arrived.map(Goods::of))
 
     return arrived
   }
@@ -828,8 +876,13 @@ class InventoryService(
     }
 
     owners.save(owner)
+    logFromEscrow(escrow, masterId, arrived.map(Goods::of))
 
     return arrived
+  }
+
+  private fun logFromEscrow(escrow: ItemContainer, masterId: Long, goods: List<Goods>) {
+    movements.gained(masterId, goods, note = "from ${escrow.type} ${escrow.id}")
   }
 
   private fun move(
@@ -923,7 +976,12 @@ class InventoryService(
      * ids count up from 1.
      */
     const val IN_TX_MARKER = Long.MIN_VALUE
+
+    const val DESTROYED = "destroyed"
   }
+
+  /** @param reattached the instance that existed before, when one came back */
+  private class Granted(val goods: List<Goods>, val reattached: ItemInstance? = null)
 
   private fun grant(
     container: ItemContainer,
@@ -933,7 +991,7 @@ class InventoryService(
     roll: ItemRoll? = null,
     provenance: ItemProvenance? = null,
     freshInstanceIds: List<Long> = emptyList()
-  ): ItemInstance? {
+  ): Granted {
     require(amount > 0) { "amount > 0 required, was $amount" }
     require(freshInstanceIds.isEmpty() || freshInstanceIds.size == amount) {
       "${freshInstanceIds.size} instance ids for $amount copies of item ${item.id}"
@@ -944,12 +1002,15 @@ class InventoryService(
         // Re-attach an instance that already exists (e.g. it was lying on the ground).
         val reattached = itemInstanceRepository.findByIdOrThrow(uniqueId)
         container.addInstance(reattached)
-        return reattached
+        return Granted(listOf(Goods(item.id, 1, uniqueId, reattached.provenance)), reattached)
       }
 
-      item.stackable -> container.addStackable(item, amount, provenance)
+      item.stackable -> {
+        container.addStackable(item, amount, provenance)
+        return Granted(listOf(Goods(item.id, amount, provenance = provenance)))
+      }
 
-      else -> freshInstanceIds.ifEmpty { List(amount) { PlayerItemIds.next() } }.forEach { instanceId ->
+      else -> return Granted(freshInstanceIds.ifEmpty { List(amount) { PlayerItemIds.next() } }.map { instanceId ->
         val instance = ItemInstance(
           item = item,
           provenance = provenance,
@@ -960,9 +1021,8 @@ class InventoryService(
         )
         roll?.let { instance.assignRolledStats(it.stats) }
         container.addInstance(itemInstanceRepository.save(instance))
-      }
+        Goods(item.id, 1, instanceId, provenance)
+      })
     }
-
-    return null
   }
 }

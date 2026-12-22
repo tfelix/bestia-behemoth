@@ -11,7 +11,12 @@ import net.bestia.zone.battle.GearWear
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.gear.ToolTerm
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemIntent
@@ -60,6 +65,7 @@ class DigService(
   private val pickaxeMining: PickaxeMining,
   private val deeds: Deeds = Deeds.NONE,
   private val claims: List<GroundClaims> = emptyList(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   private val shovelId by lazy { items.idOf(SHOVEL) }
@@ -145,7 +151,9 @@ class DigService(
     deeds.report(world, dugUp)
 
     val relic = if (cache.artifact >= 0) relics.unearth(cache.artifact) else null
-    val rolled = if (registry.wasEmptied(cache.id)) emptyList() else {
+    val wasEmptied = registry.wasEmptied(cache.id)
+    logOpened(world, entityId, cache, wasEmptied)
+    val rolled = if (wasEmptied) emptyList() else {
       loot.roll(richness.of(cache), excavationLevelOf(world, entityId), cache.battlefieldAge)
     }
     val contents = rolled.map { bountiful(world, entityId, it) } + listOfNotNull(relic)
@@ -158,6 +166,22 @@ class DigService(
     if (grant.roll != null || chance <= 0 || ThreadLocalRandom.current().nextInt(100) >= chance) return grant
 
     return CreateItemIntent(grant.itemId, grant.amount * 2, provenance = grant.provenance)
+  }
+
+  private fun logOpened(world: World, entityId: EntityId, cache: TreasureCache, wasEmptied: Boolean) {
+    val masterId = world.get(entityId, Master::class)?.masterId ?: world.get(entityId, OwnedBestia::class)?.masterId ?: return
+    if (!wasEmptied) {
+      gameLog.record(
+        GameEvent(GameEventKind.CACHE_DUG, masterId, subject = "${cache.id}", cause = richness.of(cache).name)
+      )
+    }
+    if (cache.artifact >= 0) {
+      gameLog.record(
+        GameEvent(
+          GameEventKind.RELIC_FOUND, masterId, subject = "${cache.artifact}", detail = relics.nameOf(cache.artifact),
+        )
+      )
+    }
   }
 
   /** Added to whatever the entity is already due this tick, because a second intent would replace the first. */

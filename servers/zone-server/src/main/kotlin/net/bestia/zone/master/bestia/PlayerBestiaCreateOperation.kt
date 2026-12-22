@@ -2,9 +2,15 @@ package net.bestia.zone.master.bestia
 
 import net.bestia.zone.account.persistence.PlayerBestia
 import net.bestia.zone.battle.status.IndividualValues
+import net.bestia.zone.battle.status.IvStat
 import net.bestia.zone.bestia.BestiaOrigin
+import net.bestia.zone.bestia.IvGrade
 import net.bestia.zone.bestia.Sex
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.persistence.afterCommit
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -14,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class PlayerBestiaCreateOperation(
   private val playerBestiaFactory: PlayerBestiaFactory,
-  private val playerBestiaEntitySpawner: PlayerBestiaEntitySpawner
+  private val playerBestiaEntitySpawner: PlayerBestiaEntitySpawner,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   class PlayerBestiaCreateData(
@@ -55,6 +62,10 @@ class PlayerBestiaCreateOperation(
 
     if (!pb.isStored) {
       playerBestiaEntitySpawner.spawnPlayerBestia(pb)
+    }
+    if (IvStat.entries.all { IvGrade.of(pb.individualValues[it]) == IvGrade.PERFECT }) {
+      val perfect = GameEvent(GameEventKind.PERFECT_BESTIA, masterId, subject = "${pb.bestia.id}")
+      afterCommit { gameLog.record(perfect) }
     }
 
     return pb

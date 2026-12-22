@@ -11,6 +11,9 @@ import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.observe.OutlawKillObserver
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
 import net.bestia.zone.identity.MasterEntityResolver
@@ -41,6 +44,7 @@ class PlayerKillHonorSystem(
   private val warZones: WarZoneMap,
   private val outlawKills: List<OutlawKillObserver> = emptyList(),
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : System {
   override val phase = Phase.DEATH
   override val after = setOf(PlayerDeathSystem::class, BestiaBagDropSystem::class)
@@ -70,6 +74,7 @@ class PlayerKillHonorSystem(
       val killer = masters.masterEntityOrGhostOf(world, killerAccount) ?: return@each
       val at = world.get(killer, Position::class)?.toVec3L() ?: return@each
       reportRivalKill(world, killer, victim)
+      logKill(world, killer, victim, at)
 
       if (aggression.isAggressor(world, victim)) {
         rewardDefense(world, killer, victim, at)
@@ -80,6 +85,12 @@ class PlayerKillHonorSystem(
         actFor(world, killer, victim)?.let { honor.record(world, it, killer, at) }
       }
     }
+  }
+
+  private fun logKill(world: World, killer: EntityId, victim: EntityId, at: Vec3L) {
+    val killerId = world.get(killer, Master::class)?.masterId ?: return
+    val victimId = world.get(victim, Master::class)?.masterId ?: return
+    gameLog.record(GameEvent(GameEventKind.PLAYER_KILL, killerId, otherMasterId = victimId, at = at))
   }
 
   /** Only for somebody else: fighting back for oneself is free, and earns nothing. */

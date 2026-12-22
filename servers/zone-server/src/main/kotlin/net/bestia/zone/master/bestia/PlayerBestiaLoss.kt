@@ -3,10 +3,14 @@ package net.bestia.zone.master.bestia
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
@@ -30,6 +34,7 @@ class PlayerBestiaLoss(
   private val ownedBestias: OwnedBestiasPublisher,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val transactions: TransactionTemplate,
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   /** Call it on the tick or inside a world scope. */
@@ -69,5 +74,11 @@ class PlayerBestiaLoss(
 
     statusEffects.deleteFor(listOf(entityId))
     playerBestiaRepository.delete(bestia)
+
+    val lost = GameEvent(
+      GameEventKind.BESTIA_LOST, bestia.master.id, subject = "${bestia.bestia.id}", amount = bestia.level.toLong(),
+      detail = bestia.name,
+    )
+    afterCommit { gameLog.record(lost) }
   }
 }

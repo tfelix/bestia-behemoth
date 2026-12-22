@@ -14,6 +14,9 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.VisualKind
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
@@ -61,6 +64,7 @@ class TownService(
   private val levels: TownLevels,
   private val ownedCells: OwnedCells,
   private val clock: Clock = Clock.systemUTC(),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) : SiteCompletion {
 
   override val kind = StaticEntityKind.CITY_SIGN
@@ -151,6 +155,9 @@ class TownService(
     towns.update(standing)
     raiseSign(world, standing)
     tell(standing.founderAccountId, Notice.FOUNDED, standing.name)
+    gameLog.record(
+      GameEvent(GameEventKind.TOWN_FOUNDED, standing.founderMasterId, subject = "${town.id}", detail = town.name, at = at)
+    )
   }
 
   /** Puts the sign of a standing town into the world. At boot, and when its site finishes. */
@@ -209,6 +216,9 @@ class TownService(
     towns.update(town.copy(state = State.FALLEN, signHp = 0, fellAt = clock.instant()))
     events.publishEvent(TownFellEvent(this, town.id, town.name, town.sign))
     tell(town.founderAccountId, Notice.FELL, town.name)
+    gameLog.record(
+      GameEvent(GameEventKind.TOWN_FELL, town.founderMasterId, subject = "$townId", detail = town.name, at = town.sign)
+    )
     LOG.info { "The sign of ${town.name} (town $townId) was destroyed" }
   }
 

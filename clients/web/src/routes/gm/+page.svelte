@@ -3,7 +3,7 @@
 	import { age } from '#lib/age.ts';
 	import type { BugReportSummary, GmAccess } from '#lib/api/model.ts';
 	import { guarded } from '#lib/guard.ts';
-	import { actOnAccount, banHours, bugReports, gmAccess, kindLabel, refusal, statusLabel } from '#lib/gm.ts';
+	import { actOnAccount, banHours, bugReports, gmAccess, isAnyGm, kindLabel, refusal, statusLabel } from '#lib/gm.ts';
 	import { ApiError } from '#lib/api/client.ts';
 
 	let access = $state<GmAccess | null>(null);
@@ -71,9 +71,20 @@
 		<p class="alert">{failure}</p>
 	{:else if access === null}
 		<p class="muted">Asking the login server…</p>
-	{:else if !access.kick && !access.ban && !access.bugReports}
+	{:else if !isAnyGm(access)}
 		<p class="muted">This account is not a game master.</p>
 	{:else}
+		{#if access.gameLog}
+			<section class="panel rise">
+				<h2>The running world</h2>
+				<p class="muted">Follow what became of a master's things, or see who leads in what right now.</p>
+				<div class="row">
+					<a class="btn" href="/gm/log">Search the game log</a>
+					<a class="btn" href="/gm/world">Current numbers</a>
+				</div>
+			</section>
+		{/if}
+
 		{#if access.bugReports}
 			<section class="panel rise">
 				<h2>Bug reports</h2>

@@ -22,7 +22,7 @@ class TestCluster(name: String) {
     val overrides = listOf(
       "zone.shard-id=$nodeId",
       "zone.cluster.node-registration=true",
-      "spring.datasource.url=jdbc:h2:mem:$database",
+      "spring.datasource.url=jdbc:h2:mem:$database;MODE=MariaDB",
       // Micrometer's Logback binder leaves a listener on the JVM's one logger context, which would hold a
       // closed node and its whole world until the suite ends.
       "spring.autoconfigure.exclude=$LOGBACK_METRICS",

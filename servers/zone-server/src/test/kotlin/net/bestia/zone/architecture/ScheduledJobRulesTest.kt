@@ -39,6 +39,7 @@ class ScheduledJobRulesTest {
     "doomsday/withering/WitheringUpkeep.kt#run" to "it exchanges the corruption and keeps the Withering on this node's ground",
     "faction/advantage/FactionAdvantages.kt#refreshScheduled" to "it reads the database into this node's memory",
     "faction/influence/FactionInfluence.kt#refreshScheduled" to "it reads the database into this node's memory",
+    "gamelog/GameLogWriter.kt#flushSoon" to "it writes the events that happened on this node",
     "guild/GuildExpLedger.kt#flush" to "it adds the EXP gathered on this node to the guild's row, under a row lock",
     "trade/TradeService.kt#expireUnanswered" to "it ends trade requests held in this node's memory",
     "worldevent/alpha/DenHunting.kt#flush" to "it writes the dens this node saw hunted",

@@ -75,6 +75,9 @@ enum class ZoneQueryKind {
   SURVEY_STOPS,
   MERGE_CHARTS,
   COPY_CHART,
+  RECAP,
+  WORLD_RECORDS,
+  GAME_LOG,
   ;
 
   companion object {
@@ -144,6 +147,9 @@ enum class ZoneQueryKind {
         is ZoneQuery.SurveyStops -> SURVEY_STOPS
         is ZoneQuery.MergeCharts -> MERGE_CHARTS
         is ZoneQuery.CopyChart -> COPY_CHART
+        is ZoneQuery.Recap -> RECAP
+        is ZoneQuery.WorldRecords -> WORLD_RECORDS
+        is ZoneQuery.GameLog -> GAME_LOG
       }
     }
   }

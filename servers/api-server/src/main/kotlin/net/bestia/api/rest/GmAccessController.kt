@@ -18,7 +18,7 @@ class GmAccessController(
   private val login: LoginClient,
 ) {
 
-  data class GmAccess(val kick: Boolean, val ban: Boolean, val bugReports: Boolean)
+  data class GmAccess(val kick: Boolean, val ban: Boolean, val bugReports: Boolean, val gameLog: Boolean)
 
   @GetMapping
   fun access(@RequestAttribute(ACCOUNT_ID) accountId: Long): GmAccess {
@@ -26,6 +26,7 @@ class GmAccessController(
       kick = login.holds(accountId, Authority.KICK),
       ban = login.holds(accountId, Authority.BAN),
       bugReports = login.holds(accountId, Authority.BUG_REPORTS),
+      gameLog = login.holds(accountId, Authority.GAME_LOG),
     )
   }
 }

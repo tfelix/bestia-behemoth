@@ -1,5 +1,6 @@
 <script lang="ts">
-	// Every sentence here is a promise. Before changing one, check it against the login server and this site.
+	// Every sentence here is a promise. Before changing one, check it against the login server, this site and, for what
+	// happens in the game, `game-log` in the zone server's application.yml.
 	const facts = [
 		{
 			title: 'A name and a passkey',
@@ -14,6 +15,14 @@
 			text: 'We use IP addresses only to stop abuse. We keep them in memory for a short time. We do not store them with your account.'
 		},
 		{
+			title: 'What happens in the game',
+			text: 'The game writes down what your hero does in its world: items gained and lost, fights, buildings, and when the hero entered and left. It is stored under the number of your hero, not under anything that says who you are, and we delete it after 90 days. It helps us when an account was hacked. What you write in chat is not part of this log.'
+		},
+		{
+			title: 'Heroes are remembered',
+			text: 'Great deeds stay. When a world ends, we tell its tales, and we name heroes and guilds by the names their players chose. We may publish them. So do not use your real name for a hero. The tales use only the calendar of the game world, never real dates or how long you played.'
+		},
+		{
 			title: 'This website',
 			text: 'This website sets no cookies. It loads nothing from other servers.'
 		}
@@ -25,9 +34,9 @@
 		<p class="eyebrow">Made in the EU</p>
 		<h2>Built in the EU, privacy first</h2>
 		<p class="lead">
-			Bestia is developed in the European Union. We build it with very strict privacy in mind. There is no
-			user tracking, no analytics and no ads. There are no third-party trackers. We collect no information that
-			identifies you.
+			Bestia is developed in the European Union. We build it with very strict privacy in mind. We keep apart what
+			happens in the game and what happens in the real world. We do not track you as a person. There are no
+			analytics, no ads and no third-party trackers. We collect no information that identifies you.
 		</p>
 	</div>
 	<ul class="facts">

@@ -5,8 +5,12 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.fact.persistence.MasterFact
 import net.bestia.zone.fact.persistence.MasterFactRepository
+import net.bestia.zone.gamelog.GameEvent
+import net.bestia.zone.gamelog.GameEventKind
+import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.AccountId
 import org.springframework.stereotype.Service
@@ -21,6 +25,7 @@ class FactService(
   private val sessions: ConnectionInfoService,
   private val jobs: AsyncJobExecutor,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
+  private val gameLog: GameLog = GameLog.SILENT,
 ) {
 
   @Transactional(readOnly = true)
@@ -38,6 +43,7 @@ class FactService(
 
     facts.save(MasterFact(key, source, learnedAt = Instant.now()))
     tellPlayedMaster(masterId, fact)
+    afterCommit { gameLog.record(GameEvent(GameEventKind.FACT_LEARNED, masterId)) }
 
     return true
   }
