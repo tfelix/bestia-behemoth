@@ -25,6 +25,8 @@ const _AGGRESSIVE_NAME_COLOUR := Color(1.0, 0.36, 0.32)
 ## and hides with it. A townsperson's scene leaves it out: somebody to talk to, whose level would only read as
 ## how hard they are to fight.
 @export var level_line: Label3D
+## Plays the poses. Empty for a body whose poses are in the scene's own player, beside the fades.
+@export var clip_player: AnimationPlayer
 
 ## How far the body is faded out, 0 to 1. The appear and death clips animate this rather than a material,
 ## so a body made of several meshes fades as one and a species' colour is never overwritten.
@@ -73,6 +75,8 @@ var _glow: LuminanceGlow = null
 
 
 func _ready() -> void:
+	if clip_player == null:
+		clip_player = _anim_player
 	_apply_name_tag()
 	_anim_player.play(_APPEAR_ANIM)
 
@@ -302,7 +306,7 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 		return
 
 	if _emote_clips != null:
-		_emote_clips.end_on(_anim_player, _IDLE_ANIM)
+		_emote_clips.end_on(clip_player, _IDLE_ANIM)
 		_emote_clips = null
 		return
 
@@ -312,13 +316,13 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 func _start_emote(clips: EmoteClips) -> void:
 	_emote_clips = clips
 	# Like _play_clip, the fade-in is let finish: a body that comes into view mid-emote takes it up after.
-	if _anim_player.current_animation == _APPEAR_ANIM and _anim_player.is_playing():
-		_anim_player.clear_queue()
-		_anim_player.queue(clips.enter)
+	if clip_player.current_animation == _APPEAR_ANIM and clip_player.is_playing():
+		clip_player.clear_queue()
+		clip_player.queue(clips.enter)
 		if not clips.loop.is_empty():
-			_anim_player.queue(clips.loop)
+			clip_player.queue(clips.loop)
 		return
-	clips.start_on(_anim_player)
+	clips.start_on(clip_player)
 
 
 ## [Entity] drives walk and idle off its own movement state instead of waiting for the server, and says so
@@ -338,18 +342,23 @@ func _play_clip(kind: String) -> void:
 	# unknown kind falls back to Idle rather than leaving whatever was playing to run on. Without that a
 	# creature that fell asleep and then got up and walked away would keep playing its sleep loop the whole
 	# way, because nothing else would ever interrupt it.
-	var clip := kind if _anim_player.has_animation(kind) else _IDLE_ANIM
-	if _anim_player.current_animation == clip:
+	var clip := kind if clip_player.has_animation(kind) else _IDLE_ANIM
+	if clip_player.current_animation == clip:
 		return
 
 	# Don't cut the fade-in short. An entity's first component sync lands within a frame or two of it being
 	# spawned, which is well inside the appear animation, so playing over it would mean nothing ever faded in.
-	if _anim_player.current_animation == _APPEAR_ANIM and _anim_player.is_playing():
-		_anim_player.clear_queue()
-		_anim_player.queue(clip)
+	if clip_player.current_animation == _APPEAR_ANIM and clip_player.is_playing():
+		clip_player.clear_queue()
+		clip_player.queue(clip)
 		return
 
-	_anim_player.play(clip)
+	clip_player.play(clip, -1, _pace_of(clip))
+
+
+## How fast [param clip] plays, 1 as it was authored.
+func _pace_of(_clip: StringName) -> float:
+	return 1.0
 
 
 ## An owned bestia that dies keeps its body, so unlike [method vanish] this plays the death clip and

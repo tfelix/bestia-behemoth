@@ -43,6 +43,16 @@ uniform sampler2D eye_texture : source_color, filter_linear_mipmap;
 uniform sampler2D eye_mask : filter_linear_mipmap, hint_default_black;
 uniform vec2 eye_grid = vec2(1.0);
 
+group_uniforms jelly;
+// A see-through shell around a core, for slimes. The albedo is the core, and the shell covers it where the core, taken
+// as a ball, turns away from the camera. The ball's normal keeps the compass direction of the skin. Its tilt is in
+// the vertex colour's alpha, 0 straight down and 1 straight up.
+uniform bool has_shell = false;
+uniform vec4 shell_colour : source_color = vec4(1.0);
+// How far the core faces the camera where the shell begins. Less makes the core bigger.
+uniform float shell_edge : hint_range(0.0, 1.0) = 0.6;
+uniform float shell_softness : hint_range(0.0, 0.5) = 0.045;
+
 group_uniforms weather;
 // Things that move through snow only frost over, so they keep less of it than a roof does.
 uniform float snow_share : hint_range(0.0, 1.0) = 0.3;
@@ -108,11 +118,20 @@ float dissolve_position() {
 	return mix(clamp(along, 0.0, 1.0), noise, dissolve_noise_share);
 }
 
+// How much of the core shows, 0 to 1.
+float core_share(vec3 normal, vec3 view, vec3 up, float tilt) {
+	vec3 sideways = normalize(normal - up * dot(normal, up) + vec3(1e-5));
+	vec3 core_normal = sideways * cos(tilt) + up * sin(tilt);
+	return smoothstep(shell_edge - shell_softness, shell_edge + shell_softness, dot(core_normal, view));
+}
+
 vec3 look_colour(vec3 painted, vec2 uv, vec2 band_uv) {
 	vec3 mask;
 	if (v_is_eye_band > 0.5) {
 		vec2 eye_uv = (eye_cell + band_uv) / eye_grid;
-		painted = texture(eye_texture, eye_uv).rgb;
+		// An atlas without skin in its cells is see-through between the lines.
+		vec4 eyes = texture(eye_texture, eye_uv);
+		painted = mix(painted, eyes.rgb, eyes.a);
 		mask = texture(eye_mask, eye_uv).rgb;
 	} else {
 		mask = texture(look_mask, uv).rgb;
@@ -146,6 +165,10 @@ void fragment() {
 	float edge = fx_dissolve > 0.0 ? 1.0 - smoothstep(sweep - dissolve_edge, sweep, position) : 0.0;
 
 	vec3 albedo = texel.rgb;
+	if (has_shell) {
+		vec3 up_in_view = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		albedo = mix(shell_colour.rgb, albedo, core_share(NORMAL, VIEW, up_in_view, (COLOR.a - 0.5) * PI));
+	}
 	if (has_look) {
 		albedo = look_colour(albedo, UV, UV2);
 	}
