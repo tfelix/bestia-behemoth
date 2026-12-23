@@ -34,7 +34,7 @@ class MasterOnAnotherNode(
     val entityId = master.entityId
     if (world.read { isAlive(entityId) && !isGhost(entityId) }) return false
 
-    val holder = holders.ask(accountId, entityId).join()
+    val holder = holders.ask(accountId, masterId, entityId).join()
     if (holder != null && sessionSwitch.playOn(holder, accountId, masterId, entityId).join()) {
       LOG.info { "Account $accountId plays master $masterId on node $holder, where it still stands" }
       return true
