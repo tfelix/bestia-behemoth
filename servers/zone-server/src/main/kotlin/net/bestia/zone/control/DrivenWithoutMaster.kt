@@ -42,15 +42,15 @@ class DrivenWithoutMaster(
   }
 
   private fun look(world: World) {
-    val without = sessions.activeMasters().keys.filter { accountId -> masterOf(accountId)?.let { !world.isAlive(it) } == true }
+    val without = sessions.activeMasters().filterKeys { accountId -> masterOf(accountId)?.let { !world.isAlive(it) } == true }
 
-    roundsWithout.keys.retainAll(without.toSet())
-    for (accountId in without) {
+    roundsWithout.keys.retainAll(without.keys)
+    for ((accountId, masterId) in without) {
       val rounds = roundsWithout.merge(accountId, 1, Int::plus)!!
       val masterEntityId = masterOf(accountId) ?: continue
       if (rounds < ROUNDS_BEFORE_ASKING) continue
 
-      holders.ask(accountId, masterEntityId).thenAccept { holder ->
+      holders.ask(accountId, masterId, masterEntityId).thenAccept { holder ->
         if (holder == null && rounds >= ROUNDS_BEFORE_THE_END) this.world.post { end(this, accountId, masterEntityId) }
       }
     }

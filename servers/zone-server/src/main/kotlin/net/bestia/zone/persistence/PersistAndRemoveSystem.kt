@@ -4,6 +4,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.util.EntityId
 
 import org.springframework.stereotype.Component as SpringComponent
 
@@ -25,8 +26,13 @@ class PersistAndRemoveSystem(
     val toRemove = world.query(PersistAndRemove::class).map { id -> id }
     if (toRemove.isEmpty()) return
 
-    metrics.leaving(toRemove.size)
-    writeBehind.persist(world, toRemove)
-    toRemove.forEach(world::destroy)
+    persistAndRemove(world, toRemove)
+  }
+
+  /** For a caller that cannot wait for the next tick. On the tick thread: the writes are queued when this returns. */
+  fun persistAndRemove(world: World, ids: Collection<EntityId>) {
+    metrics.leaving(ids.size)
+    writeBehind.persist(world, ids)
+    ids.forEach(world::destroy)
   }
 }
