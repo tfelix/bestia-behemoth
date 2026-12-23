@@ -9,7 +9,6 @@ import net.bestia.zone.master.bestia.AwayReports
 import net.bestia.zone.master.bestia.OwnedBestiaSpawnService
 import net.bestia.zone.master.bestia.OwnedBestiasPublisher
 import net.bestia.zone.skill.ecs.KnownSkills
-import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.movement.ecs.Position
@@ -20,11 +19,11 @@ import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
-import net.bestia.zone.master.MasterEntitySpawner
+import net.bestia.zone.master.MasterEntry
 
 @Component
 class SelectMasterHandler(
-  private val masterEntitySpawner: MasterEntitySpawner,
+  private val masterEntry: MasterEntry,
   private val masterOnAnotherNode: MasterOnAnotherNode,
   private val connectionInfoService: ConnectionInfoService,
   private val world: WorldView,
@@ -32,7 +31,6 @@ class SelectMasterHandler(
   private val equipmentRevalidationService: EquipmentRevalidationService,
   private val ownedBestiaSpawnService: OwnedBestiaSpawnService,
   private val ownedBestiasPublisher: OwnedBestiasPublisher,
-  private val asyncJobExecutor: AsyncJobExecutor,
   private val awayReports: AwayReports,
   private val outMessageProcessor: OutMessageProcessor,
   private val masterRepository: MasterRepository,
@@ -48,16 +46,14 @@ class SelectMasterHandler(
       return true
     }
 
-    // First, because the client names the master, and the wait below is as long as that master's writes take.
+    // First, because the client names the master, and entering the world waits for that master's writes.
     if (!masterRepository.existsByIdAndAccountId(msg.selectedMasterId, msg.playerId)) {
       LOG.warn { "Account ${msg.playerId} selected master ${msg.selectedMasterId}, which it does not own" }
       return true
     }
 
-    // The row is read below; a logout or a grant for this master may still be on its way to it.
-    asyncJobExecutor.awaitPending(msg.selectedMasterId)
     if (masterOnAnotherNode.playThere(msg.playerId, msg.selectedMasterId)) return true
-    val masterEntityId = masterEntitySpawner.spawnMaster(msg.playerId, msg.selectedMasterId) ?: return true
+    val masterEntityId = masterEntry.enter(msg.playerId, msg.selectedMasterId) ?: return true
 
     LOG.debug { "Selecting master ${msg.selectedMasterId} with entity id: $masterEntityId for account: ${msg.playerId}" }
 

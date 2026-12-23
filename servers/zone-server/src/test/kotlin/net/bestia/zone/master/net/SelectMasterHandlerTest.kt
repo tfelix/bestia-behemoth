@@ -5,9 +5,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import net.bestia.zone.account.persistence.MasterRepository
-import net.bestia.zone.master.MasterEntitySpawner
+import net.bestia.zone.master.MasterEntry
 import net.bestia.zone.master.MasterOnAnotherNode
-import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
@@ -16,12 +15,11 @@ import kotlin.test.assertTrue
 class SelectMasterHandlerTest {
 
   private val masters = mockk<MasterRepository>()
-  private val jobs = mockk<AsyncJobExecutor>(relaxed = true)
   private val elsewhere = mockk<MasterOnAnotherNode> { every { playThere(any(), any()) } returns false }
-  private val spawner = mockk<MasterEntitySpawner> { every { spawnMaster(any(), any()) } returns null }
+  private val entry = mockk<MasterEntry> { every { enter(any(), any()) } returns null }
 
   private val sut = SelectMasterHandler(
-    masterEntitySpawner = spawner,
+    masterEntry = entry,
     masterOnAnotherNode = elsewhere,
     connectionInfoService = ConnectionInfoService(),
     world = mockk(),
@@ -29,7 +27,6 @@ class SelectMasterHandlerTest {
     equipmentRevalidationService = mockk(),
     ownedBestiaSpawnService = mockk(),
     ownedBestiasPublisher = mockk(),
-    asyncJobExecutor = jobs,
     awayReports = mockk(),
     outMessageProcessor = mockk(),
     masterRepository = masters,
@@ -41,20 +38,19 @@ class SelectMasterHandlerTest {
 
     assertTrue(sut.handle(SelectMasterCMSG(ACCOUNT, MASTER)))
 
-    verify(exactly = 0) { jobs.awaitPending(any(), any()) }
     verify(exactly = 0) { elsewhere.playThere(any(), any()) }
-    verify(exactly = 0) { spawner.spawnMaster(any(), any()) }
+    verify(exactly = 0) { entry.enter(any(), any()) }
   }
 
   @Test
-  fun `the account's own master is loaded once its writes are through`() {
+  fun `the account's own master enters here once no other node plays it`() {
     every { masters.existsByIdAndAccountId(MASTER, ACCOUNT) } returns true
 
     sut.handle(SelectMasterCMSG(ACCOUNT, MASTER))
 
     verifyOrder {
-      jobs.awaitPending(MASTER, any())
-      spawner.spawnMaster(ACCOUNT, MASTER)
+      elsewhere.playThere(ACCOUNT, MASTER)
+      entry.enter(ACCOUNT, MASTER)
     }
   }
 

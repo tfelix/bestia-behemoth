@@ -3,6 +3,7 @@ package net.bestia.zone.persistence
 import net.bestia.zone.message.AccountBacklog
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CopyOnWriteArrayList
@@ -128,9 +129,22 @@ class AsyncJobExecutorTest {
       Thread.sleep(200)
       done.incrementAndGet()
     }
-    sut.awaitPending(7L)
+    val allRan = sut.awaitPending(7L)
 
+    assertTrue(allRan)
     assertEquals(1, done.get())
+    sut.shutdown()
+  }
+
+  @Test
+  fun `awaitPending says when the jobs on its key did not finish in time`() {
+    val sut = AsyncJobExecutor(workerCount = 1)
+    val release = CountDownLatch(1)
+
+    sut.submit(key = 7L) { release.await() }
+
+    assertFalse(sut.awaitPending(7L, timeoutSeconds = 0L))
+    release.countDown()
     sut.shutdown()
   }
 

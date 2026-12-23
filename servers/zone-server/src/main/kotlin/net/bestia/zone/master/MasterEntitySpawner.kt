@@ -50,9 +50,6 @@ import net.bestia.zone.entity.ecs.Living
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.LevelUpExperienceCalculator
-import net.bestia.zone.logout.ecs.DisconnectProtection
-import net.bestia.zone.logout.ecs.LogoutIntent
-import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
 import net.bestia.zone.util.AccountId
@@ -81,7 +78,7 @@ import java.time.Instant
  *
  * The world half only - it reads (`readOnly = true`) and writes nothing back. Creating the row in the first
  * place is [MasterFactory]'s job, driven by a different message: `CreateMasterCMSG` writes the master,
- * `SelectMasterCMSG` spawns it.
+ * `SelectMasterCMSG` spawns it. [MasterEntry] decides whether there is anything to spawn.
  */
 @Component
 class MasterEntitySpawner(
@@ -110,7 +107,8 @@ class MasterEntitySpawner(
    * session before we start adding him to the zone server. Otherwise we would start sending out
    * updated and the master entity id is not yet registered to the session.
    *
-   * Returns null when [accountId] does not own [masterId]: the id comes straight from the client.
+   * Returns null when [accountId] does not own [masterId]: the id comes straight from the client. Throws when
+   * the master is already in the world.
    */
   @Transactional(readOnly = true)
   fun spawnMaster(accountId: AccountId, masterId: Long): EntityId? {
@@ -119,25 +117,6 @@ class MasterEntitySpawner(
     if (master == null || master.account.id != accountId) {
       LOG.warn { "Account $accountId tried to select master $masterId, which it does not own" }
       return null
-    }
-
-    // Read before any world scope: a party or guild change made while the master was away was not applied to
-    // a body nobody played, so the memberships it carries may be stale.
-    val memberships = freshMemberships.of(master)
-
-    // Still in the world after a logout or disconnect that has not finished: picked up as it is, because a
-    // reload from the database would roll it back to its last save and revive it if it died since.
-    val reattached = world.modify(master.entityId) { id ->
-      connectionInfoService.activateSession(accountId = accountId, masterId = masterId, masterEntityId = id)
-      remove(id, LogoutIntent::class)
-      remove(id, DisconnectProtection::class)
-      remove(id, PersistAndRemove::class)
-      memberships.putOn(this, id)
-      id
-    }
-    if (reattached != null) {
-      LOG.info { "Re-attached account $accountId to master $masterId, still in the world as $reattached" }
-      return reattached
     }
 
     LOG.info { "Create master entity for account ${master.account.id} with master id: $masterId" }
@@ -150,6 +129,7 @@ class MasterEntitySpawner(
 
     // Read before the world scope: everything inside createEntity holds the world, and must not do I/O -
     // the container's slots are a lazy relation.
+    val memberships = freshMemberships.of(master)
     val persistedStatusEffects = statusEffectPersistenceService.load(master.entityId)
     val inventory = master.container.toLiveInventory(itemStats)
     val equipment = buildEquipment(master)
