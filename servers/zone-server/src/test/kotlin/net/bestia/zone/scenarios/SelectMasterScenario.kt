@@ -9,6 +9,8 @@ import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.logout.ecs.DisconnectProtection
 import net.bestia.zone.logout.ecs.LogoutIntent
+import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -91,5 +93,38 @@ class SelectMasterScenario : BestiaNoSocketScenario(autoClientConnect = false) {
     assertEquals(entityId, connectionInfoService.getSelectedMasterEntityId(accountId))
   }
 
+  /** Repeated, because it is about a selection that starts just before the tick that takes the master out of the world. */
+  @Test
+  @Order(4)
+  fun `a master selected right after it left stands where it left`() {
+    val masterId = testData.account3.masterIds.first()
+    val spots = listOf(positionX(), positionX() + 1)
+
+    val stoodElsewhere = (1..RELOGS).filter { round ->
+      val leftAt = spots[round % spots.size]
+      world.modify(masterEntity()) { id -> getOrThrow(id, Position::class).x = leftAt }
+
+      clientPlayer3.disconnect()
+      clientPlayer3.connect(masterId)
+
+      positionX() != leftAt
+    }
+
+    assertEquals(emptyList<Int>(), stoodElsewhere, "the relogs that brought back an earlier save")
+  }
+
+  private fun masterEntity(): EntityId {
+    return connectionInfoService.getSelectedMasterEntityId(clientPlayer3.connectedPlayerId)
+  }
+
+  private fun positionX(): Long {
+    return world.read { getOrThrow(masterEntity(), Position::class).x }
+  }
+
   private object NeverPersisted : Component
+
+  private companion object {
+    /** About 10 ms each. One in twenty meets that moment. */
+    const val RELOGS = 400
+  }
 }

@@ -449,7 +449,8 @@ On disconnect, the master's entity gets a `PersistAndRemove` component
 (`persistence/PersistAndRemoveSystem.kt`) for async persist-then-remove, rather
 than being removed synchronously - unless it is `InCombat`: then it gets `DisconnectProtection` and stays in the
 world for `world.logout-protection-seconds`, so disconnecting is no escape from a fight. Selecting the master
-again in that time re-attaches to the live entity.
+again in that time re-attaches to the live entity. `master/MasterEntry.kt` looks into the world first and only then
+waits for the master's queued writes and reads the row: before the look, the last save may not be queued yet.
 
 On disconnect the account's session is removed. Player bestias stay in the
 world; their `OwnedBestia` component (`identity/ecs/`) is the source of truth for ownership, and

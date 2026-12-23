@@ -166,22 +166,28 @@ class AsyncJobExecutor(
   /**
    * Blocks until every job queued on [key] so far has run, so the caller reads what they wrote. Never waits
    * on a worker thread: two workers waiting on each other would never finish.
+   *
+   * @return false when some of them may still have to run
    */
-  fun awaitPending(key: Any, timeoutSeconds: Long = 10L) {
-    if (ON_WORKER.get() == true) return
+  fun awaitPending(key: Any, timeoutSeconds: Long = 10L): Boolean {
+    if (ON_WORKER.get() == true) return false
 
     try {
       workerFor(key.hashCode()).submit {}.get(timeoutSeconds, TimeUnit.SECONDS)
+      return true
     } catch (_: TimeoutException) {
-      LOG.warn { "Jobs for $key did not finish within $timeoutSeconds s; going on without them" }
+      LOG.warn { "Jobs for $key did not finish within $timeoutSeconds s" }
     } catch (_: RejectedExecutionException) {
-      LOG.warn { "Could not wait for the jobs of $key, the executor has shut down; going on without them" }
+      LOG.warn { "Could not wait for the jobs of $key, the executor has shut down" }
     }
+
+    return false
   }
 
   /**
-   * Blocks until every job queued so far has run, on every key. Unlike [awaitPending] it says when it could
-   * not wait, for a caller that must not go on then.
+   * Blocks until every job queued so far has run, on every key.
+   *
+   * @return false when some of them may still have to run
    */
   fun awaitAllPending(timeoutSeconds: Long): Boolean {
     check(ON_WORKER.get() != true) { "A worker waiting for all workers would wait for itself" }
