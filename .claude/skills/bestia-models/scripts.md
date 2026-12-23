@@ -55,6 +55,7 @@ print("TRIANGLES", kit.triangles(body), "SIZE", [round(x, 2) for x in body.dimen
 The check pictures are not part of the build. Draw them afterwards from the MCP, into the scratchpad:
 
 ```python
+print(kit.check_body(body, rig), kit.beside_sheet(out, "beside", os.path.join(HERE, "ref"), height=.6))
 kit.views(out, "views", height=.6, width=.6)
 kit.clip_strip(out, "idle", rig, bpy.data.actions["Idle_Loop"], range(0, 60, 10), .6, .6)
 ```
@@ -69,15 +70,47 @@ kit.clip_strip(out, "idle", rig, bpy.data.actions["Idle_Loop"], range(0, 60, 10)
 | `clear_scene(own_objects)` | Makes room. Stops if it finds objects that no build made |
 | `make_rig(bones)` | name -> (head, tail, parent, direction of the local z axis) |
 | `MeshBuilder` | `point(co, uv, weights, tilt)`, `face(*corners, uvs, face_uvs)`, `build(name, material, rig)` |
+| `tube`, `ball`, `plate`, `join` | Closed parts: a swept body, an egg, a fin or leaf, two rings joined. `kind` marks a part for the paint and lands in `MeshBuilder.kinds` |
+| `unwrap(ob, margin)`, `doubled(ob)` | Gives every spot its own place in the texture, and measures where two spots share one |
+| `check_body(ob, rig)` | Stops at open edges, parts inside out and loose weights. Returns triangles, parts, bones and size |
+| `face_patch`, `face_atlas`, `FacePen` | Lays the face cell over the skin as seen from the front, then draws the four states in metres |
 | `paint_mesh(ob, size, colour_at, kinds)` | Paints the albedo by the place on the body. Returns the picture and how much of it is used |
 | `noise(p, size, seed)`, `outline_distance(x, y, polygon)` | Spots, and shapes with a soft edge, for `colour_at` |
 | `save_image(name, rgb, path, alpha)` | Writes a PNG and loads it again |
 | `painted_material`, `jelly_material` | What the client's shader does, for the look in Blender. The jelly has a core in a shell |
 | `show_face_of(rig, material)` | Lets the clips switch the face in Blender |
-| `make_clip(rig, name, seconds, tracks, loop, faces)` | (bone, `loc`, `rot` or `scale`) -> keys of (second, value). Stops if a loop does not close |
-| `squash(height)` | Scale of an upright bone that keeps its volume |
+| `make_clip(rig, name, seconds, tracks, loop, faces)` | (bone, `loc`, `rot` or `scale`) -> keys of (second, value). Stops if a loop does not close or a length is no whole number of frames |
+| `squash(height)`, `heights(*keys)` | Scale of an upright bone that keeps its volume, for one height or as keys |
+| `about(axis, *keys)` | Keys for a turn about one axis |
+| `late(keys, by, gain, loop)`, `swing(seconds, size, by)`, `smooth(keys, t)` | The same movement a little later, a pendulum for a loop, the value between two keys |
+| `finish(rig, ob, folder, name)`, `at_rest(folder, name)` | Saves the `.blend` in `Idle` and exports the GLB. Opens it again out of its clip, for pictures at rest |
 | `save_blend`, `export_glb(path, objects)`, `triangles(ob)` | The end of a build |
-| `views`, `clip_strip`, `shot`, `contact_sheet` | Check pictures |
+| `beside_sheet(out, name, ref, height)` | The sheet above the model above the game camera's view, and the overlap per view |
+| `views`, `clip_strip`, `clip_sheet`, `shot`, `contact_sheet` | Check pictures. `clip_sheet` has a row for each of the seven clips |
+| `check_clips(ob, rig)` | Measures every clip: lowest point, stretch, first against last frame, when it reaches furthest forward, how fast the ground moves back |
+
+`clip_film.py` renders all seven clips of a bestia side by side, `clip_page.py` puts the films of many into one page with
+slow motion. That page is what the user approves the clips by, because stills hide the timing.
+
+## Built once, ready to copy
+
+These are kits of a family. Import one from its folder when the next bestia is of that kind, and move a function to
+`creaturekit.py` when a third one needs it.
+
+| Need | Where |
+| --- | --- |
+| Slimes: rings that lean, curls, hems, a brow that cuts the eye | `not_a_blob/blob_body.py` |
+| Several bodies melted into one skin, with soft hollows, colour and weights by distance | `Melted` in `triblob/build_triblob.py` |
+| Snakes: a body along a spine, fins, vines, eyes at the sides of the head, `unwrap` for coils | `sidewinder/snakekit.py` |
+| Clips of slimes: hops with a true stride, late followers, a stiff part that rides on the jelly | `not_a_blob/blob_motion.py` |
+| Clips of floating bodies: a pose per second, threads that lie down on the ground | `lanternwisp/drift.py` |
+| Clips of snakes: pose by the line of the spine, a travelling wave, the belly on the ground | `Spine` in `sidewinder/snakekit.py` |
+| Snails and slugs: a creeping foot, eyes on stalks that share one mirrored cell | `bogsnail/slugkit.py` |
+| Plates of rock with a rim, and a face with hard edges | `magmaslug/build_magmaslug.py` |
+| Overlapping armour on a long body, a jaw | `dune_devourer/build_dune_devourer.py` |
+| A cloak with a hood, a collar and an inside, corners that strike (`arms_apart`) | `deathbringer_of_doom/build_deathbringer_of_doom.py` |
+| A mouth with teeth that opens, leaves, a leaf that holds the ground (`leaf_to`) | `snapvine/build_snapvine.py` |
+| A box with slanted edges, a lid | `giftbox_mimic/build_giftbox_mimic.py` |
 
 ## `bipedkit.py`
 

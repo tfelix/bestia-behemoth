@@ -7,13 +7,20 @@ exporting do not. **Name the paid steps with their credits and get the user's OK
    creature's left side.
 2. Clean the views in `ref/tripo/` with a script beside them. `drowned_one/ref/tripo/prepare_views.py` is the example, run it
    with `blender -b --factory-startup --python`.
-   - The same ground line and height in all four, the creature in the middle.
+   - The same ground line and height in all four, the creature in the middle. `ashpelt_wolf/ref/tripo/prepare_views.py` does
+     only that. The sheet drew the wolf's side views 7 % smaller, and in the back view the tail hangs below the paws, so
+     measure from the ears to the soles.
    - Paint over what hangs loose and what lies on the clothes. Tripo melts seaweed or rags into the body, so build those
      in Blender.
    - Clean the edges well: a rest of seaweed at the hair came back as a ball beside the cheek.
    - A side view that is worse than the other is replaced by its mirror image.
-3. `tripo_multiview_to_model`, Smart Mesh P2, quads, symmetry, **no texture**: 100 credits, half a minute. The face
-   limit counts quads, and 2.2 to 2.3 triangles come out per face: 1,000 gave 2,190. Leave room for what you add.
+3. `tripo_multiview_to_model` with **Smart Mesh P1** (`Nexus-v1.0-20260214`), **no texture**: 35 credits, a few seconds. The
+   face limit counts triangles: 3,000 gave 3,204. P1 knows neither quads nor symmetry. The wolf came out closed, with
+   tips on the fur and toes on the paws.
+   - Smart Mesh P2 costs 100 credits and gives quads, 2.2 to 2.3 triangles per face of the limit. Only for a body that P1
+     gets wrong.
+   - HD v3.1 with quads costs 20 credits. Do not use it: at 3,000 triangles it melted fur, toes and ears.
+   - Leave room in the budget for what you add.
 4. Export as FBX for Blender into `generated/`, with a text file that names the settings, the model id and the result.
    Models come 1 m tall and facing +X, without UVs.
 5. In Blender, by a `build_<identifier>.py` that starts from the file in `generated/`: scale, ground, facing, the flaws, the

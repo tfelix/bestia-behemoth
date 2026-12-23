@@ -7,7 +7,7 @@ description: How a bestia gets its 3D body - from the four-view sheet to a textu
 
 | Route | For | State |
 | --- | --- | --- |
-| **A. Blender script** | One or two swept shapes without jointed limbs: `blob`, `lanternwisp`, `magmaslug` | Worked out with `blob` |
+| **A. Blender script** | Bodies of swept shapes, eggs and plates without jointed limbs: slimes, wisps, snakes, snails, plants, a hooded cloak | Worked out with `blob`, 19 more built the same way |
 | **B. Tripo, then Blender** | Limbs, snouts, fur, clothes: `fieldrat`, `harpy` | Worked out with `drowned_one`, a body on two legs |
 
 **Four legs and wings have no rig and no clips yet.** Say so before you start one, and write down here what worked.
@@ -80,6 +80,8 @@ Build through the Blender MCP (`execute_blender_code`), so the user can watch an
 - What looks the same in **every** view depends on the camera, not on the skin. The blob's core has a rim in all four
   views, so it is a ball inside a shell and belongs in the shader.
 - Measure outline and colours from the pixels (`kit.read_pixels`), do not guess them.
+- A coil, a vine or a curl is often mirrored between two views, and eyes sit further round in the side views than the front
+  allows. The front view decides about the face.
 - Leave out the black outline. No model in the game has one.
 - The user's wishes win over the sheet. Write such a change into the README of the bestia.
 
@@ -90,6 +92,8 @@ Build through the Blender MCP (`execute_blender_code`), so the user can watch an
 - Close the mesh where you can. A closed body comes apart in solid chunks at a violent death, an open sheet stays open.
 - Rings around a middle line give clean quads. Halve the sides of a ring where a thin part begins.
 - On a tight bend, a ring's radius must stay smaller than the bend's, or the rings cut into each other.
+- Build a body of several closed parts that overlap, instead of joining them. `kit.check_body` finds what a picture hides.
+- Compare with `kit.beside_sheet`. An overlap of .9 per view is good. Below that, name the view that contradicts the others.
 - Holes, hems, necklines and stains are paint, not geometry.
 
 ## 3. Texture
@@ -135,14 +139,20 @@ Build through the Blender MCP (`execute_blender_code`), so the user can watch an
   `current speed / walk_clip_speed`, so buffs and slows need no new clip, and neither does a later change of the base speed:
   the blob hops 2 m in 0.5 seconds for 4 m/s and simply plays slower at its 2.8.
 - An attack hits within 0.2 seconds, because the damage number appears at once.
-- Thin parts follow late: give each bone further out its keys 0.02 to 0.1 seconds later.
+- `SHOT` plays `Attack` too. A species whose default attack is ranged needs an `Attack` that spits or throws, not a bite.
+- Thin parts follow late: give each bone further out its keys 0.02 to 0.1 seconds later (`kit.late`).
+- A stiff part on a soft body (crown, shell, plate) gets its own bone and is keyed by where the soft body goes. Otherwise it is
+  squashed with it.
+- `kit.check_clips` must report no fault. A stretch above 2.2 is a place to look at, not a fault by itself. Winding, swimming and
+  floating bodies have no foot on the ground, so judge their pace in the film.
 - The face of a clip is not in the GLB. In the `.blend` the rig's property `face` shows it.
 - Check loose parts, hair and weights in **every** clip. Most mistakes of the drowned one did not show at rest.
 
 ## 6. Export
 
 1. `kit.views` draws the four views of the sheet and four from the height of the game camera. Compare with the sheet.
-2. `kit.clip_strip` draws the frames of a clip side by side. Look at each clip, also from above.
+2. `kit.clip_sheet` draws the frames of all clips. Look at each clip, also from above. For the approval show them in motion, see
+   [scripts.md](scripts.md).
 3. `kit.export_glb` writes the GLB without textures.
 4. README of the bestia: files, height, triangles, the speed `Walk` is made for, where it differs from the sheet and why,
    where clips and other foreign parts come from.
@@ -154,11 +164,15 @@ A species only brings data, in `Game/Bestia/<Name>/`. Copy `Game/Bestia/Blob/` w
 
 1. The GLB, the albedo and the face atlas from the art repo.
 2. `<identifier>.tres`: the material with `entity_uber.gdshader`. `has_look`, `eye_texture` and `eye_grid` for the face.
-   `has_shell` and `shell_colour` only for a jelly.
+   `has_shell` and `shell_colour` only for a jelly. Two settings make it glow in its own paint: `paint_glow` for the whole
+   body (lava .6, ghost .3; dark paint stays dark), `eye_glow` for the lines of the face (a yellow grin 1.2, red eyes 1.5).
+   Above that a colour washes out in daylight.
 3. `<identifier>.glb.import`: `_subresources` hands the GLB's material over to that `.tres`. Its key is the name of the
    material in Blender.
 4. `<Name>Visual.tscn`: inherits `BestiaModelVisual.tscn` and hangs the GLB under `Body`. Set `clip_player`, `face_mesh`,
-   `walk_clip_speed`, the shape under `PickArea`, and the height of `NameTag` and `DamageTagAnchor`.
+   `walk_clip_speed`, the shape under `PickArea`, and the height of `NameTag` and `DamageTagAnchor`. A body wider than a
+   metre also needs `footprint_metres`, or it stands in tall grass, and a `LightAnchor` beside it. The pick shape turns
+   with the body, so a long one gets a box.
 5. `bestia_visual` in `Game/Bestia/DB/<id>_<identifier>.tres`.
 6. Every foreign clip, mesh or texture in `clients/godot/src/CREDITS.txt`, CC0 too.
 
@@ -171,20 +185,22 @@ its own as `APPDATA`, or it writes into the settings and logs of the user's game
    textures of a new model, the second must be clean.
 2. `<godot> --headless --path clients/godot/src --editor --quit-after 200`: no `ERROR`, no `Parse Error`.
 3. `dotnet build` in `clients/godot/src`.
-4. The model check. Copy [probe/](probe/) to `clients/godot/src/_probe/`, run it, look at both pictures, delete the folder:
+4. The model check. Copy [probe/](probe/) to `clients/godot/src/_probe/`, run it, look at both pictures
+   of each species, delete the folder:
 
    ```
-   <godot> --path clients/godot/src res://_probe/check_model.tscn -- --id=<id> --out=<folder>
+   <godot> --path clients/godot/src res://_probe/check_model.tscn -- --id=<id>,<id> --out=<folder>
    ```
 
    It checks triangles, material, UV2, clip names, loops and the length of `Death`. It draws every clip as a row of
    moments beside a post of a master's height, and the body 10, 20 and 45 m away in the pixels of a full screen. Not with
-   `--headless`: that draws nothing.
+   `--headless`: that draws nothing. A body squashed flat gets a dark top: Godot turns the normals with the bone and
+   forgets its scale. Every blob does that.
 5. `./gradlew :zone-server:checkBestiaDb`.
 6. The compendium and the profile portrait show the same scene. Look at the model there too.
 
-The import touches the line endings of about 30 other `.import` files. Reset those whose `git diff` is empty. Commit the new
-`.import` and `.uid` files.
+The import touches the line endings of other `.import` files, in a new worktree of all of them. Reset those whose
+`git diff` is empty. Commit the new `.import` and `.uid` files.
 
 ## Gore
 
