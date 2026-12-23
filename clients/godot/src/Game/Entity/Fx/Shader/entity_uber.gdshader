@@ -20,6 +20,8 @@ uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_ena
 uniform float normal_strength : hint_range(0.0, 2.0) = 0.0;
 uniform vec3 emission_colour : source_color = vec3(0.0);
 uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
+// How much the body shines in its own paint, for lava and ghosts. Dark paint stays dark.
+uniform float paint_glow : hint_range(0.0, 4.0) = 0.0;
 // Texels less opaque than this are cut out, for hair cards and the like. 0 keeps everything.
 uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.0;
 
@@ -42,6 +44,8 @@ uniform float shave_hair_share : hint_range(0.0, 1.0) = 0.22;
 uniform sampler2D eye_texture : source_color, filter_linear_mipmap;
 uniform sampler2D eye_mask : filter_linear_mipmap, hint_default_black;
 uniform vec2 eye_grid = vec2(1.0);
+// How much the lines of the face shine in their own colour, for burning eyes.
+uniform float eye_glow : hint_range(0.0, 8.0) = 0.0;
 
 group_uniforms jelly;
 // A see-through shell around a core, for slimes. The albedo is the core, and the shell covers it where the core, taken
@@ -207,13 +211,17 @@ void fragment() {
 	if (has_look) {
 		albedo = look_colour(albedo, UV, UV2);
 	}
+	vec3 emission = emission_colour * emission_energy + albedo * paint_glow;
+	if (eye_glow > 0.0 && v_is_eye_band > 0.5) {
+		vec4 eyes = texture(eye_texture, (eye_cell + UV2) / eye_grid);
+		emission += eyes.rgb * eyes.a * eye_glow;
+	}
 	float rough = roughness;
 	if (fx_inside.a > 0.0 && !FRONT_FACING) {
 		float grain = value_noise(v_local_pos * 16.0) * 0.65 + value_noise(v_local_pos * 45.0) * 0.35;
 		albedo = mix(albedo, fx_inside.rgb * mix(0.6, 1.35, grain), fx_inside.a);
 		rough = mix(rough, 0.5, fx_inside.a);
 	}
-	vec3 emission = emission_colour * emission_energy;
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 
 	float stone = 0.0;

@@ -26,6 +26,8 @@ const _LONGEST_BLINK_PAUSE_SECONDS := 6.0
 @export var face_mesh: GeometryInstance3D
 ## The speed the Walk clip was made for, in m/s: at this speed it plays as it was authored.
 @export var walk_clip_speed := 4.0
+## How far the body reaches out over the ground, for the grass it pushes aside.
+@export var footprint_metres := 0.5
 @export var blink_timer: Timer
 
 var _walk_speed := 0.0
@@ -45,6 +47,10 @@ func set_walk_speed(metres_per_second: float) -> void:
 	if is_node_ready() and clip_player.current_animation == _WALK_CLIP:
 		# Playing the running clip again keeps its position and only changes the pace.
 		clip_player.play(_WALK_CLIP, 0.0, _pace_of(_WALK_CLIP))
+
+
+func ground_radius() -> float:
+	return footprint_metres
 
 
 func _pace_of(clip: StringName) -> float:
