@@ -28,10 +28,10 @@ import java.time.Clock
  * Each next stage is due a whole stage after the last one was, not after now: after a long downtime the trees
  * catch up a stage per sweep instead of starting their week over.
  *
- * ### Once a minute
+ * ### A few at a time
  *
- * A stage takes a week, so a faster cadence would find nothing to do. [BUDGET] bounds one sweep for the morning
- * after a downtime, when every row is due at once.
+ * A stage takes a week, so nothing is urgent. [BUDGET] bounds one sweep for the morning after a downtime, when every
+ * row is due at once.
  */
 @Component
 class TreeRegrowthSystem(
@@ -96,9 +96,9 @@ class TreeRegrowthSystem(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
-    const val SWEEP_SECONDS = 60f
+    const val SWEEP_SECONDS = 10f
 
-    /** Rows one sweep grows on. A neighbour check can cost up to four generated columns. */
-    const val BUDGET = 64
+    /** Rows one sweep grows on. Small, as each neighbour check can cost up to four generated columns. */
+    const val BUDGET = 8
   }
 }
