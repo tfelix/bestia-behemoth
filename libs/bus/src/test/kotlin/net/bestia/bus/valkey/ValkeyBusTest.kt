@@ -174,6 +174,26 @@ class ValkeyBusTest {
     reader.close()
   }
 
+  @Test
+  fun `a consumer goes on after its stream and group were lost`() {
+    val reader = ValkeyStreamReader(client, "lost-stream", ZoneEvent::class.java)
+    val consumed = CopyOnWriteArrayList<StreamEntry<ZoneEvent>>()
+    val appender = ValkeyStreamAppender<ZoneEvent>(client, "lost-stream", { it.accountId })
+    val event = ZoneEvent.ConstructionDone(accountId = accountId, masterId = 5, kind = "WORKBENCH")
+    reader.consume("lost-group", "c1") { consumed += it }
+
+    client.connect().use { it.sync().del("lost-stream") }
+
+    await().atMost(Duration.ofSeconds(20)).until {
+      appender.append(event)
+      Thread.sleep(500)
+      consumed.isNotEmpty()
+    }
+
+    appender.close()
+    reader.close()
+  }
+
   /** The stream carries everybody's events, so a busy hour puts thousands between two of one player. */
   @Test
   fun `a replay finds an event behind many of other accounts`() {
