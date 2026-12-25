@@ -49,6 +49,21 @@ class AsyncJobExecutorTest {
   }
 
   @Test
+  fun `a player's job does not wait for a save of the whole server`() {
+    val sut = AsyncJobExecutor(workerCount = 1)
+    val release = CountDownLatch(1)
+    val playerJob = CountDownLatch(1)
+
+    sut.submit(ServerJobKey("a long save")) { release.await() }
+    sut.submit(key = 1L) { playerJob.countDown() }
+
+    assertTrue(playerJob.await(2, TimeUnit.SECONDS))
+
+    release.countDown()
+    sut.shutdown()
+  }
+
+  @Test
   fun `jobs with different keys can run in parallel`() {
     val sut = AsyncJobExecutor(workerCount = 4)
     val concurrent = AtomicInteger(0)

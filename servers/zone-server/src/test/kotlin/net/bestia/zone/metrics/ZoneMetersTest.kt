@@ -79,7 +79,7 @@ class ZoneMetersTest {
     assertEquals(3.0, meters.get("zone.players.connected").gauge().value())
     assertEquals(1.0, meters.get("zone.db.jobs.failed").functionCounter().count())
     assertEquals(1.0, meters.get("zone.db.job.duration").tag("stage", "run").functionTimer().count())
-    assertEquals(2, meters.find("zone.db.jobs.pending").gauges().size, "one gauge per worker")
+    assertEquals(3, meters.find("zone.db.jobs.pending").gauges().size, "one gauge per worker, the server's included")
     assertEquals(3, meters.find("zone.chunk.inbox.pending").gauges().size)
   }
 
