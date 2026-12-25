@@ -110,8 +110,8 @@ class JobChestSense(
   }
 
   private fun nearestChest(masterId: Long, to: Vec3L): StructureEntry? {
-    return structures.all()
-      .filter { it.kind == StaticEntityKind.CHEST && it.ownerMasterId == masterId && !it.isUnderConstruction }
+    return structures.ofOwner(masterId)
+      .filter { it.kind == StaticEntityKind.CHEST && !it.isUnderConstruction }
       .filter { it.position.distance(to) <= MAX_CHEST_DISTANCE }
       .minByOrNull { it.position.distance(to) }
   }

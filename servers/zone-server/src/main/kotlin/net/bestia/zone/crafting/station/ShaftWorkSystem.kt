@@ -60,7 +60,7 @@ class ShaftWorkSystem(
   private val labour = HashMap<Long, Float>()
 
   override fun update(world: World, deltaTime: Float) {
-    val shafts = structures.all().filter { it.kind == StaticEntityKind.MINING_SHAFT && !it.isUnderConstruction }
+    val shafts = structures.ofKind(StaticEntityKind.MINING_SHAFT).filter { !it.isUnderConstruction }
     val standing = shafts.map { it.id }.toSet()
     labour.keys.retainAll(standing)
     ore.keepOnly(standing)
