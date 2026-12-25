@@ -45,6 +45,9 @@ class EcsWorld(
   private val scheduler = SystemScheduler(parallelSystems)
   private val deferred = ConcurrentLinkedQueue<() -> Unit>()
 
+  /** What [getOrAdd] made this tick and [deferred] has not stored yet. */
+  private val awaitingAdd = ConcurrentHashMap<Pair<EntityId, KClass<out Component>>, Component>()
+
   init {
     scheduler.registerAll(systems)
   }
@@ -165,8 +168,8 @@ class EcsWorld(
   }
 
   /**
-   * A system may give the entity it is creating any component: no other system can see the entity before the end of
-   * the tick, so there is no ordering for the scheduler to keep. Only adds to that entity are exempt from the check.
+   * A system may give the entity it is creating any component, and ask for it: no other system can see the entity
+   * before the end of the tick, so there is no ordering for the scheduler to keep.
    */
   private fun configureNewborn(id: EntityId, configure: World.(EntityId) -> Unit) {
     if (undeclaredAccess == UndeclaredAccess.OFF) return this.configure(id)
@@ -219,7 +222,7 @@ class EcsWorld(
     stores.computeIfAbsent(type) { ComponentStore(type, dirtyLog = dirtyLog) } as ComponentStore<T>
 
   override fun <T : Component> add(id: EntityId, component: T): T = owner.requireOwned {
-    if (undeclaredAccess != UndeclaredAccess.OFF && newborn.get() != id) checkDeclared(component::class)
+    checkDeclaredFor(id, component::class)
     if (iterating) {
       deferred.add {
         addNow(id, component)
@@ -237,12 +240,27 @@ class EcsWorld(
   }
 
   override fun <T : Component> get(id: EntityId, type: KClass<T>): T? = owner.requireOwned {
-    checkDeclared(type)
+    checkDeclaredFor(id, type)
     store(type).get(id)
   }
 
+  @Suppress("UNCHECKED_CAST")
+  override fun <T : Component> getOrAdd(id: EntityId, type: KClass<T>, create: () -> T): T {
+    return owner.requireOwned {
+      get(id, type) ?: awaitingAdd[id to type] as T? ?: addOnce(id, type, create())
+    }
+  }
+
+  private fun <T : Component> addOnce(id: EntityId, type: KClass<T>, component: T): T {
+    if (iterating) awaitingAdd[id to type] = component
+    add(id, component)
+    if (iterating) deferred.add { awaitingAdd.remove(id to type) }
+
+    return component
+  }
+
   override fun <T : Component> has(id: EntityId, type: KClass<T>): Boolean = owner.requireOwned {
-    checkDeclared(type)
+    checkDeclaredFor(id, type)
     store(type).has(id)
   }
 
@@ -343,6 +361,10 @@ class EcsWorld(
   @Suppress("UNCHECKED_CAST")
   private fun storeErased(type: KClass<out Component>): ComponentStore<out Component> =
     store(type as KClass<Component>)
+
+  private fun checkDeclaredFor(id: EntityId, type: KClass<out Component>) {
+    if (undeclaredAccess != UndeclaredAccess.OFF && newborn.get() != id) checkDeclared(type)
+  }
 
   private fun checkDeclared(type: KClass<out Component>) {
     if (undeclaredAccess == UndeclaredAccess.OFF) return
