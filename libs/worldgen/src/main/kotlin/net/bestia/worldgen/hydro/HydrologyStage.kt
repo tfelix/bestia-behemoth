@@ -33,6 +33,7 @@ import net.bestia.worldgen.vector.PointFeature
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.Profiles
 import net.bestia.worldgen.vector.RadialProfiles
+import net.bestia.worldgen.vector.TiledFeatureEvaluator
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
 import kotlin.math.PI
@@ -1054,7 +1055,7 @@ class HydrologyStage(
       // is allowed to see: everything from tectonics through glacial, and nothing this stage or a later
       // one has produced. Features that arrive afterwards - oxbows, ponds, alluvium, roads, town grading -
       // are out of reach by construction, and are the invariant's business to skip rather than this one's.
-      val carved = FeatureEvaluator(
+      val carved = TiledFeatureEvaluator(
         ctx.features.query(line.bbox.expanded(gauge.shoulderOf(meanFlow) + params.bankContainment + metres))
       )
 
@@ -1244,7 +1245,7 @@ class HydrologyStage(
    */
   private fun corridorFloor(
     ground: BaseHeightField,
-    carved: FeatureEvaluator,
+    carved: TiledFeatureEvaluator,
     line: Polyline,
     s: Double,
     reach: Double

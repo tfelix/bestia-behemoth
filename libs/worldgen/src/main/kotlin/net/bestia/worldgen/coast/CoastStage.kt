@@ -22,11 +22,11 @@ import net.bestia.worldgen.geo.WorldHeightField
 import net.bestia.worldgen.hydro.AlluviumStage
 import net.bestia.worldgen.hydro.FlowRouting
 import net.bestia.worldgen.hydro.HydrologyStage
-import net.bestia.worldgen.vector.FeatureEvaluator
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.MarkerFeature
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.StationTable
+import net.bestia.worldgen.vector.TiledFeatureEvaluator
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
 import kotlin.math.abs
@@ -124,7 +124,7 @@ class CoastStage(
       seaLevel = seaLevel,
       params = params.detail
     )
-    val evaluator = FeatureEvaluator(visible.filter { it.affectsHeight })
+    val evaluator = TiledFeatureEvaluator(visible)
 
     fun groundAt(x: Double, y: Double) = evaluator.heightAt(x, y, base.heightAt(x, y))
 
