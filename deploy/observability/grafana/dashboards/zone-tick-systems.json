@@ -1968,7 +1968,7 @@
       "id": 30,
       "type": "stat",
       "title": "Systems disabled",
-      "description": "Switched off after failing five ticks in a row; they stay off until the zone restarts.",
+      "description": "Paused for a minute after failing five times in a row.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

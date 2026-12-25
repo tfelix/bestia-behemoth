@@ -1,6 +1,7 @@
 package net.bestia.zone.ecs.core
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicInteger
@@ -152,6 +153,22 @@ class SystemSchedulerTest {
     world.tick(0.05f)
 
     assertEquals(1, after.runs)
+  }
+
+  @Test
+  fun `a system that failed too often runs again after its pause`() {
+    var isBroken = true
+    val failing = FailingSystem { if (isBroken) error("boom") }
+    val world = testWorld(systems = listOf(failing))
+    repeat(SystemScheduler.MAX_CONSECUTIVE_FAILURES) { world.tick(0.05f) }
+
+    isBroken = false
+    world.tick(SystemScheduler.PAUSE_SECONDS / 2)
+    assertEquals(SystemScheduler.MAX_CONSECUTIVE_FAILURES, failing.attempts)
+    world.tick(SystemScheduler.PAUSE_SECONDS / 2)
+
+    assertEquals(SystemScheduler.MAX_CONSECUTIVE_FAILURES + 1, failing.attempts)
+    assertFalse(world.systemStats().single().disabled)
   }
 
   @Test

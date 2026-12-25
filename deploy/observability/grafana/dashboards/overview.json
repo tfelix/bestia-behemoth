@@ -496,7 +496,7 @@
       "id": 8,
       "type": "stat",
       "title": "Systems disabled",
-      "description": "Systems switched off after failing too often in a row. Anything above 0 is a bug in the running zone.",
+      "description": "Systems that pause for a minute after failing too often in a row. Anything above 0 is a bug in the running zone.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
