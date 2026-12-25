@@ -49,4 +49,6 @@ enum StationPause {
   STATION_PAUSE_STATION_OUT = 4;
   STATION_PAUSE_CANNOT_CRAFT = 5;
   STATION_PAUSE_NO_FREE_CRAFTER = 6;
+  // The owner stands here but works another of their stations.
+  STATION_PAUSE_WORKER_BUSY = 7;
 }
