@@ -26,6 +26,8 @@ import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.item.ecs.grantItems
+import net.bestia.zone.ecs.core.asTickThread
+import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.entity.StaticEntityKind
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -194,6 +196,18 @@ class CraftingServiceTest {
 
     // Durable removal is handed to the executor keyed on the master, never done inline on the tick thread.
     verify { fixture.inventoryService.consumeAll(MASTER_ID, listOf(INPUT_ITEM to 2)) }
+  }
+
+  @Test
+  fun `a craft paid on a database worker still hands over its item`() {
+    val fixture = CraftingFixture(listOf(produce), asyncJobExecutor = AsyncJobExecutor(workerCount = 1))
+    val crafter = fixture.givenCrafter(items = listOf(stack(INPUT_ITEM, 5)), knownSkills = mapOf(SKILL_ID to 1))
+
+    fixture.world.asTickThread(isDone = { fixture.grantsOf(crafter).isNotEmpty() }) {
+      fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
+    }
+
+    assertEquals(listOf(OUTPUT_ITEM), fixture.grantsOf(crafter).map { it.itemId })
   }
 
   @Test

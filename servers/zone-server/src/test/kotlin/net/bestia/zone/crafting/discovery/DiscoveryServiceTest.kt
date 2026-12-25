@@ -10,6 +10,7 @@ import net.bestia.zone.crafting.Recipe
 import net.bestia.zone.crafting.RecipeEffect
 import net.bestia.zone.crafting.StarterKit
 import net.bestia.zone.crafting.ecs.KnownRecipes
+import net.bestia.zone.ecs.core.asTickThread
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
@@ -61,7 +62,7 @@ class DiscoveryServiceTest {
     every { executor.submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
 
-  private fun service(roll: Float, itemLevel: Int = 1): DiscoveryService {
+  private fun service(roll: Float, itemLevel: Int = 1, jobs: AsyncJobExecutor = inlineJobs): DiscoveryService {
     val starterKit = StarterKit()
     return DiscoveryService(
       crafters = Crafters(starterKit),
@@ -71,7 +72,8 @@ class DiscoveryServiceTest {
       structures = mockk(relaxed = true),
       inventoryService = inventoryService,
       knownRecipeStore = knownRecipeStore,
-      asyncJobExecutor = inlineJobs,
+      asyncJobExecutor = jobs,
+      worldView = world,
       outMessageProcessor = outMessageProcessor,
       random = FixedRandom(roll),
     )
@@ -97,6 +99,18 @@ class DiscoveryServiceTest {
     assertEquals(DiscoveryResultSMSG(DiscoveryResultSMSG.Outcome.LEARNED, recipeId = potion.id), sent.single())
     assertTrue(world.get(master, KnownRecipes::class)!!.knows(potion.id))
     verify { knownRecipeStore.learn(MASTER_ID, potion.id) }
+  }
+
+  @Test
+  fun `a blueprint learned on a database worker reaches the live master`() {
+    val jobs = AsyncJobExecutor(workerCount = 1)
+
+    world.asTickThread(isDone = { sent.isNotEmpty() }) {
+      service(roll = 0f, jobs = jobs)
+        .discover(world, master, master, SKILL, listOf(herbs.playerItemId to 1, water.playerItemId to 2))
+    }
+
+    assertTrue(world.get(master, KnownRecipes::class)!!.knows(potion.id))
   }
 
   @Test

@@ -8,7 +8,7 @@ import net.bestia.zone.crafting.KnownRecipeStore
 import net.bestia.zone.crafting.Recipe
 import net.bestia.zone.crafting.ecs.KnownRecipes
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.gamelog.GameEvent
 import net.bestia.zone.gamelog.GameEventKind
 import net.bestia.zone.gamelog.GameLog
@@ -47,6 +47,7 @@ class DiscoveryService(
   private val inventoryService: InventoryService,
   private val knownRecipeStore: KnownRecipeStore,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val outMessageProcessor: OutMessageProcessor,
   private val random: Random = Random.Default,
   private val gameLog: GameLog = GameLog.SILENT,
@@ -83,14 +84,14 @@ class DiscoveryService(
       val named = mix.piles.map { InventoryService.NamedPile(it.held.itemId, it.held.provenance, it.amount) }
       if (!inventoryService.takeNamedPiles(masterId, crafter.playerBestiaId, named)) {
         LOG.warn { "Master $masterId lost the materials of a discovery in the database; giving them back" }
-        world.modify(crafterId) { id -> mix.piles.forEach { get(id, Inventory::class)?.addItem(it.givenBack()) } }
+        worldView.modify(crafterId) { id -> mix.piles.forEach { get(id, Inventory::class)?.addItem(it.givenBack()) } }
         return@submit refuse(accountId, OpError.CRAFT_MISSING_MATERIALS)
       }
 
       if (result.outcome == DiscoveryResultSMSG.Outcome.LEARNED) {
         knownRecipeStore.learn(masterId, result.recipeId)
         gameLog.record(GameEvent(GameEventKind.RECIPE_DISCOVERED, masterId, subject = result.recipeId.toString()))
-        world.modify(masterEntityId) { id ->
+        worldView.modify(masterEntityId) { id ->
           get(id, KnownRecipes::class)?.let {
             it.learn(result.recipeId)
             ChangeForOwner.owe(this, id, RecipeLearned(result.recipeId))
