@@ -14,7 +14,7 @@ import net.bestia.zone.util.PlayerBestiaId
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.ecs.Inventory
@@ -25,6 +25,7 @@ import net.bestia.zone.economy.EconomyConfig
 import net.bestia.zone.economy.MintYield
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.persistence.ItemInstance
@@ -91,6 +92,7 @@ class CraftingService(
   private val structures: PlayerStructureService,
   private val outMessageProcessor: OutMessageProcessor,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val itemTemplates: ItemTemplateRegistry,
   private val commodities: CommodityItems,
   private val reserve: CoinReserve,
@@ -385,11 +387,11 @@ class CraftingService(
     asyncJobExecutor.submit(masterId) {
       if (!inventoryService.consumeAll(masterId, inputs.toList(), playerBestiaId)) {
         LOG.warn { "Master $masterId lost the inputs of ${recipe.identifier} in the database; giving them back" }
-        world.modify(entityId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
+        worldView.modify(entityId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
         return@submit refuse(accountId, OpError.CRAFT_MISSING_MATERIALS)
       }
 
-      val applied = world.modify(entityId) { id ->
+      val applied = worldView.modify(entityId) { id ->
         if (succeeded) {
           succeed(
             this, id, accountId, masterId, playerBestiaId, recipe, target, mint, chance, roll, provenance,
@@ -443,15 +445,13 @@ class CraftingService(
         val output = recipe.output ?: return
         // Through the intent rather than written here, so the grant goes through the one path that checks carry
         // capacity and persists - see the class note.
-        world.add(
-          entityId,
-          ObtainItemIntent.CreateItemIntent(
-            itemId = output.itemId,
-            amount = mint?.struck ?: output.amount,
-            roll = roll,
-            provenance = provenance
-          )
+        val crafted = ObtainItemIntent.CreateItemIntent(
+          itemId = output.itemId,
+          amount = mint?.struck ?: output.amount,
+          roll = roll,
+          provenance = provenance
         )
+        world.grantItems(entityId, listOf(crafted))
         val made = (mint?.struck ?: output.amount).toLong()
         gameLog.record(GameEvent(GameEventKind.CRAFT, masterId, itemId = output.itemId, amount = made))
 
@@ -580,7 +580,7 @@ class CraftingService(
     val grants = RecycleYield.materialsOf(breakdown, share, random)
       .map { ObtainItemIntent.CreateItemIntent(itemId = it.itemId, amount = it.amount) }
 
-    if (grants.isNotEmpty()) world.add(entityId, ObtainItemIntent.CreateItemsIntent(grants))
+    world.grantItems(entityId, grants)
     destroyTarget(inventory, masterId, playerBestiaId, target)
   }
 

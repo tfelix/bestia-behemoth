@@ -5,6 +5,7 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.economy.census.CoinCensusSystem
 import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.GroundStackRemoval
 import net.bestia.zone.item.ecs.ItemEnchantments
@@ -24,9 +25,9 @@ class SealReturnSystem(
 ) : System {
 
   override val phase = Phase.UPKEEP
+  override val after = setOf(CoinCensusSystem::class)
   override val schedule: Schedule = Schedule.EverySeconds(1f)
-  override val reads: ComponentClassSet = setOf(GroundItemStack::class)
-  override val writes: ComponentClassSet = setOf(ItemEnchantments::class)
+  override val writes: ComponentClassSet = setOf(GroundItemStack::class, ItemEnchantments::class)
 
   override fun update(world: World, deltaTime: Float) {
     val now = clock.instant()
@@ -34,7 +35,7 @@ class SealReturnSystem(
     world.query(ItemEnchantments::class).each { id ->
       val seal = get<ItemEnchantments>().find(ItemEnchantmentId.POSTAL_SEAL) ?: return@each
       if (!seal.hasEnded(now)) return@each
-      val sackId = world.get(id, GroundItemStack::class)?.uniqueId ?: return@each
+      val sackId = world.get(id, GroundItemStack::class)?.takeUnless { it.isGone }?.uniqueId ?: return@each
 
       groundStackRemoval.remove(world, id)
       jobs.submit(sackId) { couriers.returnToBoard(sackId) }

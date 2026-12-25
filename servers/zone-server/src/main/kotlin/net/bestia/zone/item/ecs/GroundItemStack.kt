@@ -30,4 +30,8 @@ data class GroundItemStack(
 
   /** Of one unit, for a copy that weighs what it holds, like a mail sack. Null: the template's weight. */
   val heldWeight: Int? = null,
-) : Component
+) : Component {
+
+  /** Set the moment something takes or destroys it, because its entity stays until the end of the tick. */
+  var isGone: Boolean = false
+}

@@ -25,6 +25,9 @@ import net.bestia.zone.crafting.CraftingFixture.Companion.stack
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
+import net.bestia.zone.ecs.core.asTickThread
+import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.entity.StaticEntityKind
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -99,7 +102,7 @@ class CraftingServiceTest {
 
     assertEquals(3, fixture.inventoryOf(bestia).getItems().single { it.itemId == INPUT_ITEM }.amount)
     verify { fixture.inventoryService.consumeAll(MASTER_ID, listOf(INPUT_ITEM to 2), CraftingFixture.PLAYER_BESTIA_ID) }
-    val intent = fixture.world.get(bestia, ObtainItemIntent.CreateItemIntent::class)!!
+    val intent = fixture.grantsOf(bestia).single()
     assertEquals("Smith", intent.provenance?.crafterName, "the maker is the master, whoever did the work")
   }
 
@@ -188,12 +191,34 @@ class CraftingServiceTest {
 
     assertEquals(3, fixture.inventoryOf(crafter).getItems().single { it.itemId == INPUT_ITEM }.amount)
 
-    val intent = fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)
-    assertNotNull(intent, "the crafted item goes through the one grant path that checks carry capacity")
-    assertEquals(OUTPUT_ITEM, intent!!.itemId)
+    val granted = fixture.grantsOf(crafter).map { it.itemId }
+    assertEquals(listOf(OUTPUT_ITEM), granted, "the crafted item goes through the one grant path that checks carry capacity")
 
     // Durable removal is handed to the executor keyed on the master, never done inline on the tick thread.
     verify { fixture.inventoryService.consumeAll(MASTER_ID, listOf(INPUT_ITEM to 2)) }
+  }
+
+  @Test
+  fun `a craft paid on a database worker still hands over its item`() {
+    val fixture = CraftingFixture(listOf(produce), asyncJobExecutor = AsyncJobExecutor(workerCount = 1))
+    val crafter = fixture.givenCrafter(items = listOf(stack(INPUT_ITEM, 5)), knownSkills = mapOf(SKILL_ID to 1))
+
+    fixture.world.asTickThread(isDone = { fixture.grantsOf(crafter).isNotEmpty() }) {
+      fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
+    }
+
+    assertEquals(listOf(OUTPUT_ITEM), fixture.grantsOf(crafter).map { it.itemId })
+  }
+
+  @Test
+  fun `a craft adds to what the crafter is already due`() {
+    val fixture = CraftingFixture(listOf(produce))
+    val crafter = fixture.givenCrafter(items = listOf(stack(INPUT_ITEM, 5)), knownSkills = mapOf(SKILL_ID to 1))
+    fixture.world.grantItems(crafter, listOf(ObtainItemIntent.CreateItemIntent(TARGET_ITEM, 1)))
+
+    fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
+
+    assertEquals(listOf(TARGET_ITEM, OUTPUT_ITEM), fixture.grantsOf(crafter).map { it.itemId })
   }
 
   @Test
@@ -205,7 +230,7 @@ class CraftingServiceTest {
 
     fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
 
-    val intent = fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)!!
+    val intent = fixture.grantsOf(crafter).single()
     assertEquals(ItemProvenance(crafterName = "Smith", worldName = CraftingFixture.WORLD_NAME), intent.provenance)
     assertEquals(1, intent.roll?.stats?.size, "the one slot always rolls")
   }
@@ -220,7 +245,7 @@ class CraftingServiceTest {
     fixture.service.resolve(fixture.world, crafter, crafting(doomed.id))
 
     assertEquals(3, fixture.inventoryOf(crafter).getItems().single { it.itemId == INPUT_ITEM }.amount)
-    assertNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class))
+    assertTrue(fixture.grantsOf(crafter).isEmpty())
   }
 
   /** The live and the durable inventory can disagree; the crafted item must not exist unless both paid. */
@@ -232,7 +257,7 @@ class CraftingServiceTest {
 
     fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
 
-    assertNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class))
+    assertTrue(fixture.grantsOf(crafter).isEmpty())
     assertEquals(5, fixture.inventoryOf(crafter).getItems().filter { it.itemId == INPUT_ITEM }.sumOf { it.amount })
     verify { fixture.outMessageProcessor.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.CRAFT_MISSING_MATERIALS)) }
   }
@@ -247,7 +272,7 @@ class CraftingServiceTest {
 
     fixture.service.resolve(fixture.world, crafter, crafting(produce.id))
 
-    assertNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class))
+    assertTrue(fixture.grantsOf(crafter).isEmpty())
     verify(exactly = 0) { fixture.inventoryService.consumeAll(any(), any(), any()) }
   }
 

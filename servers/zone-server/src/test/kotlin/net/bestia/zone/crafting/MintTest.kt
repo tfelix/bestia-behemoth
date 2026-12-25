@@ -6,11 +6,9 @@ import net.bestia.zone.crafting.CraftingFixture.Companion.SKILL_ID
 import net.bestia.zone.crafting.CraftingFixture.Companion.recipe
 import net.bestia.zone.crafting.CraftingFixture.Companion.stack
 import net.bestia.zone.battle.ecs.skill.Crafting
-import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.economy.CoinReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 
 /**
@@ -34,7 +32,7 @@ class MintTest {
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertEquals(6_000, fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)!!.amount)
+    assertEquals(6_000, fixture.grantsOf(crafter).single().amount)
     assertEquals(listOf(BAR_GOLD.toDouble() to 6_000.0), purse.mints)
   }
 
@@ -46,7 +44,7 @@ class MintTest {
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertEquals(BAR_GOLD, fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)!!.amount)
+    assertEquals(BAR_GOLD, fixture.grantsOf(crafter).single().amount)
     assertEquals(listOf(BAR_GOLD.toDouble() to BAR_GOLD.toDouble()), purse.mints)
   }
 
@@ -58,7 +56,7 @@ class MintTest {
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertNotNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class), "the mint waited on the reserve")
+    assertEquals(1, fixture.grantsOf(crafter).size, "the mint waited on the reserve")
   }
 
   @Test
@@ -70,7 +68,7 @@ class MintTest {
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = forge.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertNotNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class))
+    assertEquals(1, fixture.grantsOf(crafter).size)
     assertEquals(emptyList<Pair<Double, Double>>(), purse.mints)
     assertEquals(0.0, purse.charged)
   }

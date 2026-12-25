@@ -10,7 +10,6 @@ import net.bestia.zone.crafting.CraftingFixture.Companion.MASTER_ID
 import net.bestia.zone.crafting.CraftingFixture.Companion.SKILL_ID
 import net.bestia.zone.crafting.CraftingFixture.Companion.recipe
 import net.bestia.zone.crafting.CraftingFixture.Companion.stack
-import net.bestia.zone.item.ecs.ObtainItemIntent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -52,7 +51,7 @@ class WorkExpCraftingTest {
     fixture.finishWith(crafter, doomed)
 
     // A craft at the minimum chance can still land once in a hundred; what it never does is pay without making it.
-    val made = fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class) != null
+    val made = fixture.grantsOf(crafter).isNotEmpty()
     assertEquals(made, fixture.world.get(crafter, GainExp::class) != null)
   }
 

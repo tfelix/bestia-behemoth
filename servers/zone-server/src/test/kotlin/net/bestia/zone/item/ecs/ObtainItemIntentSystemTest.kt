@@ -36,6 +36,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.dao.CannotAcquireLockException
 import net.bestia.zone.ecs.core.EcsWorld
+import net.bestia.zone.ecs.core.Phase
+import net.bestia.zone.ecs.core.System
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
@@ -357,6 +360,46 @@ class ObtainItemIntentSystemTest {
   }
 
   @Test
+  fun `two looters of one stack in the same tick do not both get it`() {
+    setUp()
+    stub(sword)
+    val looters = List(2) { createCarrier(capacityMax = 2475) }
+    val groundStack = groundStack(GroundItemStack(itemId = sword.id, amount = 2))
+
+    looters.forEach { world.add(it, ObtainItemIntent.LootItemIntent(sourceEntityItemStackId = groundStack)) }
+    world.tick(0.1f)
+
+    val held = looters.map { world.get(it, Inventory::class)!!.getItems().sumOf { item -> item.amount } }
+    assertEquals(listOf(0, 2), held.sorted())
+  }
+
+  @Test
+  fun `what another system grants during the tick waits for the next one`() {
+    setUp()
+    stub(sword)
+    stub(lantern)
+    val entity = createCarrier(capacityMax = 2475)
+    val grantsLantern = object : System {
+      var isDone = false
+      override val phase = Phase.ITEMS
+      override val writes = setOf(ObtainItemIntent.CreateItemsIntent::class)
+      override val before = setOf(ObtainItemIntentSystem::class)
+
+      override fun update(world: World, deltaTime: Float) {
+        if (!isDone) world.grantItems(entity, listOf(ObtainItemIntent.CreateItemIntent(lantern.id, 1)))
+        isDone = true
+      }
+    }
+    world.registerSystems(listOf(grantsLantern))
+    world.grantItems(entity, listOf(ObtainItemIntent.CreateItemIntent(sword.id, 1)))
+
+    repeat(3) { world.tick(0.1f) }
+
+    val held = world.get(entity, Inventory::class)!!.getItems().map { it.itemId to it.amount }
+    assertEquals(listOf(sword.id to 1, lantern.id to 1), held)
+  }
+
+  @Test
   fun `a pickup deletes the stored stack with the save of the item, not on a later sweep`() {
     setUp()
     stub(sword)
@@ -445,8 +488,7 @@ class ObtainItemIntentSystemTest {
     val looter = createCarrier(capacityMax = 2475, pos = Vec3L(0, 0, 0))
     val groundStack = world.createEntity { id ->
       add(id, Position.fromVec3(Vec3L(0, 0, 0)))
-      add(id, GroundItemStack(itemId = sword.id, amount = 1))
-      add(id, GroundItemIntegrity().also { it.destroyed = true })
+      add(id, GroundItemStack(itemId = sword.id, amount = 1).also { it.isGone = true })
     }
 
     world.modify(looter) { id -> add(id, ObtainItemIntent.LootItemIntent(sourceEntityItemStackId = groundStack)) }

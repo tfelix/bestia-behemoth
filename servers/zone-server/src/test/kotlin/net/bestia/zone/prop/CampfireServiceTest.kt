@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.ecs.core.EcsWorld
+import net.bestia.zone.ecs.core.asTickThread
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
@@ -38,13 +39,17 @@ class CampfireServiceTest {
     every { it.consumeAllFrom(any(), any()) } returns true
   }
   private val chestContents = Inventory(mutableListOf())
-  private val service = CampfireService(
+  private val inlineJobs = mockk<AsyncJobExecutor> {
+    every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
+  }
+  private val service = serviceWith(inlineJobs)
+
+  private fun serviceWith(jobs: AsyncJobExecutor) = CampfireService(
     structures = structures,
     itemTemplates = mockk<ItemTemplateRegistry> { every { idOf("log") } returns LOG },
     inventoryService = inventoryService,
-    asyncJobExecutor = mockk<AsyncJobExecutor> {
-      every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
-    },
+    asyncJobExecutor = jobs,
+    worldView = world,
     chests = mockk<ChestStorages> { every { contentsOf(CHEST) } returns chestContents },
     clock = Clock.fixed(now, ZoneOffset.UTC)
   )
@@ -59,6 +64,24 @@ class CampfireServiceTest {
     verify { structures.setBurnsOutAt(FIRE, now + Duration.ofMinutes(40)) }
     assertEquals(2, world.get(owner, Inventory::class)!!.getItems().sumOf { it.amount })
     verify { inventoryService.consumeAll(OWNER, listOf(LOG to 1)) }
+  }
+
+  @Test
+  fun `a log the database does not have goes back into the bag`() {
+    givenFire(burnsOutAt = now)
+    val owner = givenMaster(OWNER, logs = 1)
+    every { inventoryService.consumeAll(any(), any(), any()) } returns false
+
+    world.asTickThread(isDone = { logsOf(owner) == 1 }) {
+      assertNull(serviceWith(AsyncJobExecutor(workerCount = 1)).addWood(world, owner, FIRE))
+      assertEquals(0, logsOf(owner))
+    }
+
+    assertEquals(1, logsOf(owner))
+  }
+
+  private fun logsOf(owner: EntityId): Int {
+    return world.get(owner, Inventory::class)!!.getItems().sumOf { it.amount }
   }
 
   @Test

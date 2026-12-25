@@ -65,11 +65,11 @@ class ObtainItemIntentSystem(
   override val reads: ComponentClassSet = setOf(
     ObtainItemIntent.LootItemIntent::class, ObtainItemIntent.CreateItemIntent::class,
     ObtainItemIntent.CreateItemsIntent::class, Position::class, Account::class, Master::class, OwnedBestia::class, GroundItemStack::class, CarryCapacity::class,
-    Inventory::class, GroundItemIntegrity::class, LootProtection::class
+    Inventory::class, LootProtection::class
   ) + pickupRules.flatMap { it.reads }
   override val writes: ComponentClassSet = setOf(
     ObtainItemIntent.LootItemIntent::class, ObtainItemIntent.CreateItemIntent::class,
-    ObtainItemIntent.CreateItemsIntent::class, Inventory::class, Animation::class
+    ObtainItemIntent.CreateItemsIntent::class, Inventory::class, Animation::class, GroundItemStack::class
   ) + pickupRules.flatMap { it.writes }
 
   override fun update(world: World, deltaTime: Float) {
@@ -87,8 +87,21 @@ class ObtainItemIntentSystem(
     }
 
     world.query(ObtainItemIntent.CreateItemsIntent::class).each { entityId ->
-      get<ObtainItemIntent.CreateItemsIntent>().grants.forEach { tryCreateItem(world, entityId, it) }
+      val granted = get<ObtainItemIntent.CreateItemsIntent>().grants
+      granted.forEach { tryCreateItem(world, entityId, it) }
+      world.defer { settle(world, entityId, granted) }
+    }
+  }
+
+  /** Another system may have added to the intent since, so only what was [granted] leaves it. */
+  private fun settle(world: World, entityId: EntityId, granted: List<ObtainItemIntent.CreateItemIntent>) {
+    val due = world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants ?: return
+    val left = due - granted.toSet()
+
+    if (left.isEmpty()) {
       world.remove(entityId, ObtainItemIntent.CreateItemsIntent::class)
+    } else {
+      world.add(entityId, ObtainItemIntent.CreateItemsIntent(left))
     }
   }
 
@@ -107,7 +120,7 @@ class ObtainItemIntentSystem(
     val claimed = world.modify(stackId) { itemStackEntityId ->
       val stack = get(itemStackEntityId, GroundItemStack::class)
         ?: return@modify null
-      if (get(itemStackEntityId, GroundItemIntegrity::class)?.destroyed == true) {
+      if (stack.isGone) {
         return@modify null
       }
       if (!mayLoot(this, entityId, itemStackEntityId)) {

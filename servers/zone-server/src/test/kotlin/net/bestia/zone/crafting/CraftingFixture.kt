@@ -28,6 +28,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.economy.CoinReserve
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.UnlimitedReserve
@@ -76,6 +77,11 @@ class CraftingFixture(
 
   /** What the success and destroy rolls draw from; a test that needs one outcome pins it. */
   random: Random = Random.Default,
+
+  /** Runs jobs at once unless a test says otherwise, so it can assert the durable side without waiting on a thread. */
+  val asyncJobExecutor: AsyncJobExecutor = mockk<AsyncJobExecutor>().also { executor ->
+    every { executor.submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
+  },
 ) {
 
   val starterKit = StarterKit().apply { load(starterBlueprints) }
@@ -102,11 +108,6 @@ class CraftingFixture(
 
   /** Templates of stackable gear such as torches, by id. Every other item is plain gear to the service. */
   val stackableGear = mutableMapOf<Long, ItemTemplateRegistry.Template>()
-
-  /** Runs submitted jobs immediately, so a test can assert the durable side without waiting on a thread. */
-  val asyncJobExecutor = mockk<AsyncJobExecutor>().also { executor ->
-    every { executor.submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
-  }
 
   val worldService = mockk<WorldService>().also { worlds ->
     every { worlds.record } returns mockk<PersistedWorld> { every { name } returns WORLD_NAME }
@@ -140,6 +141,7 @@ class CraftingFixture(
       structures = structures,
       outMessageProcessor = outMessageProcessor,
       asyncJobExecutor = asyncJobExecutor,
+      worldView = world,
       itemTemplates = itemTemplates,
       commodities = commodities,
       reserve = reserve,
@@ -218,6 +220,11 @@ class CraftingFixture(
   }
 
   fun inventoryOf(entityId: EntityId): Inventory = world.getOrThrow(entityId, Inventory::class)
+
+  /** What a craft handed over, on its way through `ObtainItemIntentSystem`. */
+  fun grantsOf(entityId: EntityId): List<ObtainItemIntent.CreateItemIntent> {
+    return world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
+  }
 
   /** Answers the last recipe list sent to the player. */
   fun captureOffer(): () -> CraftableRecipesSMSG {
