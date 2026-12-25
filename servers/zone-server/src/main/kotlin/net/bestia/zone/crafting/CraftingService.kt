@@ -233,13 +233,10 @@ class CraftingService(
   /**
    * Rolls one item of a station's queue. Its inputs were paid into the station when it was queued, so there is
    * nothing to take here: the caller spends them whichever way the roll goes. [workerId] brings the DEX and WIL
-   * and the bag the item goes into, [crafter] the skills and blueprints.
-   *
-   * @return the refusal that stops the queue, or null when the item was rolled
+   * and the bag the item goes into, [crafter] the skills and blueprints. Whether they suffice is up to the caller,
+   * see [refusalToQueue].
    */
-  fun produceFromStation(world: World, workerId: EntityId, crafter: Crafters.Crafter, recipe: Recipe): OpError? {
-    refusalToQueue(crafter, recipe)?.let { return it }
-
+  fun produceFromStation(world: World, workerId: EntityId, crafter: Crafters.Crafter, recipe: Recipe) {
     val known = crafter.skills
     val mint = mintOf(recipe, known)
     val accountId = world.get(workerId, Account::class)?.accountId
@@ -256,8 +253,6 @@ class CraftingService(
     } else {
       fail(world, workerId, accountId, masterId, crafter.playerBestiaId, recipe, null, known, craftSecondsFor(crafter, recipe))
     }
-
-    return null
   }
 
   /**

@@ -129,6 +129,7 @@ class StationWorkSystem(
       station.waitsForCrafter -> StationPause.NO_FREE_CRAFTER
       workerId == null || crafter == null -> StationPause.WORKER_OFFLINE
       !isNear(world, workerId, station) -> StationPause.WORKER_AWAY
+      crafting.refusalToQueue(crafter, recipe) != null -> StationPause.CANNOT_CRAFT
       !station.canWorkAt(clock.instant()) -> StationPause.STATION_OUT
       !outputFits(world, workerId, recipe.output) -> StationPause.BAG_FULL
       else -> StationPause.NONE
@@ -146,14 +147,7 @@ class StationWorkSystem(
     progress.seconds += deltaTime
     if (progress.seconds < craftSeconds) return
 
-    val refusal = crafting.produceFromStation(world, workerId!!, crafter, recipe)
-    if (refusal != null) {
-      LOG.debug { "Station ${station.id} cannot make ${recipe.identifier} for its worker: $refusal" }
-      progress.pause = StationPause.CANNOT_CRAFT
-      states.send(station)
-      tellStopped(station, StationPause.CANNOT_CRAFT)
-      return
-    }
+    crafting.produceFromStation(world, workerId!!, crafter, recipe)
 
     val held = station.held.toMutableMap()
     recipe.inputTotals.forEach { (itemId, amount) -> held.merge(itemId, -amount, Int::plus) }

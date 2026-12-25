@@ -4,8 +4,11 @@ import net.bestia.zone.bestia.diary.BestiaHappened
 import net.bestia.zone.bestia.diary.BestiaNews
 import net.bestia.zone.prop.station.QueueEntry
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
 import io.mockk.verify
+import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.crafting.CraftingService
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
@@ -33,7 +36,8 @@ class StationWorkSystemTest {
   private val connections = ConnectionInfoService()
   private val crafting = mockk<CraftingService>().also {
     every { it.craftSecondsFor(any(), any()) } returns 4f
-    every { it.produceFromStation(any(), any(), any(), any()) } returns null
+    every { it.refusalToQueue(any(), any()) } returns null
+    every { it.produceFromStation(any(), any(), any(), any()) } just runs
   }
   private val profiles = mockk<CrafterProfiles>(relaxed = true)
   private val campfires = mockk<CampfireService>(relaxed = true)
@@ -180,6 +184,21 @@ class StationWorkSystemTest {
     system(fixture).update(fixture.world, 4f)
 
     assertEquals(listOf("STATION_OUT"), told.map { it.reason })
+  }
+
+  /** Its master's skills can go down while it works. The queue then stands still, tick after tick. */
+  @Test
+  fun `an item beyond the worker's skill stops the queue before any work, and is told once`() {
+    val fixture = queued(amount = 2)
+    givenBestiaWorker(fixture)
+    every { crafting.refusalToQueue(any(), any()) } returns OpError.CRAFT_NOT_POSSIBLE
+
+    val system = system(fixture)
+    repeat(3) { system.update(fixture.world, 4f) }
+
+    verify(exactly = 0) { crafting.produceFromStation(any(), any(), any(), any()) }
+    assertEquals(0f, work.of(STATION).seconds)
+    assertEquals(listOf("CANNOT_CRAFT"), told.map { it.reason })
   }
 
   private fun givenBestiaWorker(fixture: StationFixture) {
