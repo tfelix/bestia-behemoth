@@ -51,8 +51,16 @@ impl PrivateDeck {
     pub fn hand(&self, master: &MasterState) -> Vec<(u32, CardId)> {
         master
             .hand()
-            .filter_map(|draw_number| Some((draw_number, self.reveal(master, draw_number)?.card)))
+            .filter_map(|draw_number| Some((draw_number, self.drawn_card(master, draw_number)?)))
             .collect()
+    }
+
+    /// The card `master` drew as number `draw_number`, without the proof of [`reveal`](Self::reveal).
+    pub fn drawn_card(&self, master: &MasterState, draw_number: u32) -> Option<CardId> {
+        let place = master.deck_place(draw_number)?;
+        self.orders
+            .get(place.shuffle as usize)?
+            .card_at(place.position)
     }
 
     /// The proof for the card `master` drew as number `draw_number`.
