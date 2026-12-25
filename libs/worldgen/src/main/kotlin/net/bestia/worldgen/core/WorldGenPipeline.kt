@@ -170,7 +170,6 @@ class WorldGenPipeline(
       layerStore.putAll(stage.id, result)
       if (result.features.isNotEmpty()) {
         featureStore.add(stage.id, result.features)
-        featureStore.reindex()
       }
       result.chronicle?.let {
         check(chronicle == null) { "Stage ${stage.id} produced a second chronicle for the same world" }
