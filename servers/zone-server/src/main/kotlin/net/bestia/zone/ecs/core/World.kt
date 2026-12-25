@@ -51,6 +51,12 @@ interface World {
   /** A freshly created component starts dirty (see [DirtyTracked]), so adding one already queues it for sync. */
   fun <T : Component> add(id: EntityId, component: T): T
 
+  /**
+   * The component of [id], made by [create] if it has none. While systems iterate it is stored at the end of the tick
+   * like any [add], but until then every further call already returns the same one.
+   */
+  fun <T : Component> getOrAdd(id: EntityId, type: KClass<T>, create: () -> T): T
+
   /** Returns null while systems iterate, because the removal is deferred. */
   fun <T : Component> remove(id: EntityId, type: KClass<T>): T?
 
@@ -98,11 +104,10 @@ inline fun <reified T : Component> World.getOrThrow(id: EntityId): T {
  * Gets [T] on [id], creating it with [default] if missing, then mutates it in [block]. The component's own
  * setters mark it dirty, so no change flag is needed.
  */
-inline fun <reified T : Component> World.update(id: EntityId, default: () -> T, block: (T) -> Unit) {
+inline fun <reified T : Component> World.update(id: EntityId, noinline default: () -> T, block: (T) -> Unit) {
   if (!isAlive(id)) {
     return
   }
 
-  val component = get(id, T::class) ?: add(id, default())
-  block(component)
+  block(getOrAdd(id, T::class, default))
 }

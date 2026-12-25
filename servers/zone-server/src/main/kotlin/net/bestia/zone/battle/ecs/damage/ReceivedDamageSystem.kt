@@ -84,7 +84,7 @@ class ReceivedDamageSystem(
 
       val hits = staged.map { it.copy(amount = reactions.onDamageTaken(world, id, it)) }
 
-      val takenDamage = world.get(id, TakenDamage::class) ?: world.add(id, TakenDamage())
+      val takenDamage = world.getOrAdd(id, TakenDamage::class) { TakenDamage() }
       hits.forEach { takenDamage.addDamage(it.sourceEntityId, it.amount) }
       takenDamage.removeOldEntries()
 
