@@ -58,6 +58,8 @@ class LootItemEntitySpawner(
     enchantments: List<ActiveItemEnchantment> = emptyList(),
     enchantedSince: Instant? = null,
     heldWeight: Int? = null,
+    /** What a wild creature left behind goes away sooner than what a player put down. */
+    isKillLoot: Boolean = false,
   ): EntityId {
     val configure: World.(EntityId) -> Unit = { id ->
       add(id, Position.fromVec3(pos))
@@ -86,7 +88,8 @@ class LootItemEntitySpawner(
       }
       // A unique item is one of a kind, and its instance would be lost with it, so only plain items decay.
       if (uniqueId == 0L) {
-        add(id, GroundItemDecay(despawnAt ?: clock.instant().plus(zoneConfig.groundItemDespawnAfter)))
+        val lifetime = if (isKillLoot) zoneConfig.killLootDespawnAfter else zoneConfig.groundItemDespawnAfter
+        add(id, GroundItemDecay(despawnAt ?: clock.instant().plus(lifetime)))
       }
     }
 

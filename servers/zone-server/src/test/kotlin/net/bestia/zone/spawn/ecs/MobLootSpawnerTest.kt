@@ -6,11 +6,13 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.FixedRandom
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.item.ecs.GroundItemDecay
 import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.LootClaim
 import net.bestia.zone.item.ecs.LootProtection
 import net.bestia.zone.geometry.Vec3L
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -44,10 +46,12 @@ class MobLootSpawnerTest {
     )
   }
 
+  private val lootItems = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true))
+
   // Near 1: every slot rolls, at top quality, so the cap alone decides the value.
   private val sut = MobLootSpawner(
     repository,
-    LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)),
+    lootItems,
     itemStats,
     ItemStatRoller(FixedRandom(0.999f)),
   )
@@ -70,6 +74,19 @@ class MobLootSpawnerTest {
 
     assertEquals(50L, world.get(dropped.single(), GroundItemStack::class)?.itemId)
     assertEquals(emptyList(), none)
+  }
+
+  /** Every stack is an entity that is simulated and saved, and a busy field drops thousands an hour. */
+  @Test
+  fun `kill loot leaves the ground sooner than what a player drops`() {
+    val world = testWorld()
+
+    val loot = sut.spawnLoot(world, bestiaId = 1L, pos = Vec3L(0, 0, 0), loot = null).single()
+    val dropped = lootItems.spawnLootItem(world, itemId = 50L, amount = 1, pos = Vec3L(0, 0, 0))
+
+    val lootGoneAt = world.get(loot, GroundItemDecay::class)!!.despawnAt
+    val droppedGoneAt = world.get(dropped, GroundItemDecay::class)!!.despawnAt
+    assertTrue(Duration.between(lootGoneAt, droppedGoneAt) > Duration.ofDays(4))
   }
 
   @Test

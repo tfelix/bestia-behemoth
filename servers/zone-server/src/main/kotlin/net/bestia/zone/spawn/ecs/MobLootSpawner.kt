@@ -73,6 +73,7 @@ class MobLootSpawner(
         pos = pos,
         lootClaims = loot?.claimsForNextDrop() ?: emptyList(),
         roll = rollFor(spawnItem.itemId, mobLevel),
+        isKillLoot = true,
       )
     }
   }
