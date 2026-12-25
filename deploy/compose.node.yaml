@@ -47,6 +47,8 @@ services:
     volumes:
       - zone-data:/data
       - ${NODE_TLS_DIR:?}:/tls:ro
+    # As in compose.yaml: time to save the world.
+    stop_grace_period: 90s
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       start_period: 5m

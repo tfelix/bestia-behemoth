@@ -43,6 +43,8 @@ services:
     volumes:
       - zone-data:/data
       - zone-tls:/tls:ro
+    # Saving the world at the end takes up to 35 s. Docker's own 10 s would cut it off.
+    stop_grace_period: 90s
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       # The first boot generates the world.
@@ -180,6 +182,7 @@ services:
     <<: &db
       image: mariadb:11.4
       restart: unless-stopped
+      stop_grace_period: 60s
       healthcheck:
         test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
     environment:
