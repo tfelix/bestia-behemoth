@@ -82,6 +82,8 @@ class TheodoliteSurveysTest {
     assertNull(sut.submitStops(ACCOUNT_ID + 1, theodolite.id, winningStops(game)))
 
     verify(exactly = 0) { structures.setSurvey(any(), any(), any()) }
+    // And it is still theirs to win.
+    assertEquals(StopsOutcome.WON, sut.submitStops(ACCOUNT_ID, theodolite.id, winningStops(game)))
   }
 
   private fun openedGame(): SurveyMinigame {

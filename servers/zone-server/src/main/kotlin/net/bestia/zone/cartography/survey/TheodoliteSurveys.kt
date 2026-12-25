@@ -87,7 +87,8 @@ class TheodoliteSurveys(
    * the ten minutes of work. On the tick or inside a world scope, since it writes the structure registry.
    */
   fun submitStops(accountId: Long, structureId: Long, stopsMs: List<Long>): StopsOutcome? {
-    val session = sessions.remove(structureId)?.takeIf { it.accountId == accountId } ?: return null
+    val session = sessions[structureId]?.takeIf { it.accountId == accountId } ?: return null
+    sessions.remove(structureId)
     if (!session.game.isHit(stopsMs)) return StopsOutcome.MISSED
 
     structures.setSurvey(structureId, session.tier.radiusMetres, WORK_SECONDS)
