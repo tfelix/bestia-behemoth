@@ -6,6 +6,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
 import net.bestia.login.gamelogin.BrowserLoginService
 import net.bestia.login.gamelogin.GameLoginException
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -95,7 +96,7 @@ class AccountSecurityController(
 
   /** One failure string for every refusal, as at the ceremony endpoints; the reason is in the log. */
   private fun <T : Any> guarded(servletRequest: HttpServletRequest, block: () -> T): ResponseEntity<*> {
-    if (!rateLimiter.tryAcquire("account-security:${servletRequest.remoteAddr}", REQUESTS_PER_WINDOW, WINDOW)) {
+    if (!rateLimiter.tryAcquire("account-security:${ClientNetwork.of(servletRequest)}", REQUESTS_PER_WINDOW, WINDOW)) {
       return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Failure("Too many requests"))
     }
 

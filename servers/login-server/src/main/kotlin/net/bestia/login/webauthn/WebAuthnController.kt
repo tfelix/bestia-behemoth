@@ -24,6 +24,7 @@ import net.bestia.login.metrics.LoginMetrics.CeremonyStep
 import net.bestia.login.pow.ProofOfWorkResult
 import net.bestia.login.pow.ProofOfWorkService
 import net.bestia.login.recovery.AccountRecoveryService
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -186,6 +187,9 @@ class WebAuthnController(
     }
     if (!solved(request.altcha)) {
       return unsolved()
+    }
+    if (!allow(servletRequest, "sign-ups-of-the-day", webAuthnConfig.signUpsPerAddressAndDay, DAY)) {
+      return tooManyRequests()
     }
 
     return handle(CeremonyStep.REGISTER_OPTIONS) {
@@ -403,7 +407,7 @@ class WebAuthnController(
     limit: Int = REQUESTS_PER_WINDOW,
     window: Duration = WINDOW
   ): Boolean {
-    return rateLimiter.tryAcquire("$bucket:${request.remoteAddr}", limit, window)
+    return rateLimiter.tryAcquire("$bucket:${ClientNetwork.of(request)}", limit, window)
   }
 
   /**
@@ -465,6 +469,7 @@ class WebAuthnController(
     private const val PROOF_OF_WORK_ERROR = "proof_of_work"
     private const val REQUESTS_PER_WINDOW = 30
     private val WINDOW: Duration = Duration.ofMinutes(1)
+    private val DAY: Duration = Duration.ofDays(1)
 
     // Recovery is the weakest link in an account model that holds no email address, so it gets its
     // own, far tighter budget.

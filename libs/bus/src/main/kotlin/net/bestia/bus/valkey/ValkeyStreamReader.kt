@@ -6,9 +6,11 @@ import io.lettuce.core.Limit
 import io.lettuce.core.Range
 import io.lettuce.core.RedisBusyException
 import io.lettuce.core.RedisClient
+import io.lettuce.core.RedisCommandExecutionException
 import io.lettuce.core.StreamMessage
 import io.lettuce.core.XGroupCreateArgs
 import io.lettuce.core.XReadArgs
+import io.lettuce.core.api.StatefulRedisConnection
 import net.bestia.bus.BusJson
 import net.bestia.bus.StreamEntry
 import java.util.concurrent.atomic.LongAdder
@@ -78,18 +80,27 @@ class ValkeyStreamReader<T : Any>(
     }
   }
 
-  /** The entries after [lastId] for [accountId], oldest first, at most [limit]. Empty if [lastId] has aged out. */
-  fun since(lastId: String, accountId: Long, limit: Long = 500): List<StreamEntry<T>> {
-    val range = Range.from(Range.Boundary.excluding(lastId), Range.Boundary.unbounded<String>())
+  /** The newest [limit] entries for [accountId] after [lastId], oldest first, as far back as the stream reaches. */
+  fun since(lastId: String, accountId: Long, limit: Int = 500): List<StreamEntry<T>> {
+    val missed = ArrayDeque<StreamMessage<String, String>>()
+    var last = lastId
 
-    return queries.sync().xrange(stream, range, Limit.from(limit))
-      .filter { it.body[ValkeyStreamAppender.ACCOUNT_FIELD] == accountId.toString() }
-      .mapNotNull { decode(it) }
+    while (true) {
+      val rest = Range.from(Range.Boundary.excluding(last), Range.Boundary.unbounded<String>())
+      val page = queries.sync().xrange(stream, rest, Limit.from(PAGE_SIZE))
+      page.filterTo(missed) { it.body[ValkeyStreamAppender.ACCOUNT_FIELD] == accountId.toString() }
+      while (missed.size > limit) missed.removeFirst()
+
+      if (page.size < PAGE_SIZE) {
+        return missed.mapNotNull { decode(it) }
+      }
+      last = page.last().id
+    }
   }
 
   /**
-   * Works through the stream as [consumer] of [group]. An entry is acknowledged once [handler] returns, so one
-   * that failed or was in hand when the instance stopped is read again after a restart.
+   * Works through the stream as [consumer] of [group]. An entry is acknowledged after [handler] had it, so one that
+   * was in hand when the instance stopped is read again after a restart. One [handler] threw on is logged and skipped.
    *
    * A group that does not exist yet starts at the stream's end: it is handed what is appended from now on, not
    * the history before it.
@@ -105,17 +116,34 @@ class ValkeyStreamReader<T : Any>(
         // First what this consumer was given and never acknowledged, then new entries.
         var offset = XReadArgs.StreamOffset.from(stream, "0")
         while (running) {
-          val batch = readOrNull { connection.sync().xreadgroup(self, BLOCKING_READ, offset) } ?: continue
+          val batch = readOrNull { readAs(self, connection, offset) } ?: continue
           if (batch.isEmpty() && offset.offset == "0") {
             offset = XReadArgs.StreamOffset.lastConsumed(stream)
           }
 
+          var isAcknowledging = true
           for (message in batch) {
             deliver(message, handler)
-            connection.sync().xack(stream, group, message.id)
+            // A lost connection must not end this loop, nor cost a timeout for each entry of the batch.
+            isAcknowledging =
+              isAcknowledging && readOrNull { connection.sync().xack(stream, group, message.id) } != null
           }
         }
       }
+    }
+  }
+
+  /** A Valkey that came back without its data has no group either, and no read would ever succeed again. */
+  private fun readAs(
+    consumer: Consumer<String>,
+    connection: StatefulRedisConnection<String, String>,
+    offset: XReadArgs.StreamOffset<String>,
+  ): List<StreamMessage<String, String>> {
+    try {
+      return connection.sync().xreadgroup(consumer, BLOCKING_READ, offset)
+    } catch (e: RedisCommandExecutionException) {
+      if (e.message.orEmpty().startsWith(NO_GROUP)) createGroup(consumer.group)
+      throw e
     }
   }
 
@@ -184,6 +212,8 @@ class ValkeyStreamReader<T : Any>(
   private companion object {
     const val BLOCK_MILLIS = 2_000L
     const val RETRY_PAUSE_MILLIS = 1_000L
+    const val PAGE_SIZE = 500L
+    const val NO_GROUP = "NOGROUP"
     val BLOCKING_READ: XReadArgs = XReadArgs.Builder.block(BLOCK_MILLIS).count(100)
     val LOG = KotlinLogging.logger { }
   }

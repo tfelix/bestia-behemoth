@@ -1,7 +1,6 @@
 package net.bestia.api.live
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.Gauge
 import io.micrometer.core.instrument.MeterRegistry
 import net.bestia.api.metrics.LiveMetrics
@@ -11,10 +10,9 @@ import org.springframework.web.socket.CloseStatus
 import org.springframework.web.socket.PingMessage
 import org.springframework.web.socket.TextMessage
 import org.springframework.web.socket.WebSocketSession
-import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator
-import org.springframework.web.socket.handler.SessionLimitExceededException
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 
 /**
  * The open sockets of this instance, by account. A socket lives as long as the token it opened with; once that
@@ -23,10 +21,11 @@ import java.util.concurrent.ConcurrentHashMap
 @Component
 class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
 
-  private class Live(val socket: WebSocketSession, val issuedAt: Instant, val expiresAt: Instant)
+  private class Live(val outbox: SocketOutbox, val issuedAt: Instant, val expiresAt: Instant)
 
   private val byAccount = ConcurrentHashMap<Long, MutableMap<String, Live>>()
   private val mapper = jacksonObjectMapper()
+  private val threads = Executors.newVirtualThreadPerTaskExecutor()
 
   init {
     Gauge.builder("api.ws.sessions", byAccount) { accounts -> accounts.values.sumOf { it.size }.toDouble() }
@@ -38,21 +37,17 @@ class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
   }
 
   /** [issuedAt] and [expiresAt] are the token's the socket opened with. */
-  fun add(accountId: Long, socket: WebSocketSession, issuedAt: Instant, expiresAt: Instant): WebSocketSession {
-    val safe = ConcurrentWebSocketSessionDecorator(socket, SEND_TIME_LIMIT_MILLIS, SEND_BUFFER_BYTES)
-    byAccount.computeIfAbsent(accountId) { ConcurrentHashMap() }[socket.id] = Live(safe, issuedAt, expiresAt)
-    return safe
+  fun add(accountId: Long, socket: WebSocketSession, issuedAt: Instant, expiresAt: Instant): SocketOutbox {
+    val outbox = SocketOutbox(socket, threads, metrics)
+    byAccount.computeIfAbsent(accountId) { ConcurrentHashMap() }[socket.id] = Live(outbox, issuedAt, expiresAt)
+    return outbox
   }
 
   /** Closes the sockets of a kicked account whose token predates the kick, as one from that second does. */
   fun closeOpenedBefore(accountId: Long, kickedAt: Instant) {
     val sockets = byAccount[accountId] ?: return
     for (live in sockets.values.filter { !it.issuedAt.isAfter(kickedAt) }) {
-      try {
-        live.socket.close(KICKED)
-      } catch (e: Exception) {
-        LOG.debug { "Closing socket ${live.socket.id} of kicked account $accountId failed: ${e.message}" }
-      }
+      live.outbox.close(KICKED)
     }
   }
 
@@ -77,12 +72,12 @@ class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
     val text = TextMessage(mapper.writeValueAsString(frame))
 
     for (live in sockets.values) {
-      send(live.socket, text)
+      live.outbox.offer(text)
     }
   }
 
-  fun send(socket: WebSocketSession, frame: Any) {
-    send(socket, TextMessage(mapper.writeValueAsString(frame)))
+  fun send(outbox: SocketOutbox, frame: Any) {
+    outbox.offer(TextMessage(mapper.writeValueAsString(frame)))
   }
 
   /** Keeps idle sockets open through proxies, and closes those whose token has run out. */
@@ -91,28 +86,13 @@ class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
     val now = Instant.now()
     for (sockets in byAccount.values) {
       for (live in sockets.values) {
-        try {
-          if (live.expiresAt.isBefore(now)) {
-            live.socket.close(TOKEN_EXPIRED)
-            metrics.expired()
-          } else {
-            live.socket.sendMessage(PingMessage())
-          }
-        } catch (e: Exception) {
-          metrics.keepAliveFailed()
-          LOG.debug { "Keep-alive on socket ${live.socket.id} failed: ${e.message}" }
+        if (live.expiresAt.isBefore(now)) {
+          live.outbox.close(TOKEN_EXPIRED)
+          metrics.expired()
+        } else {
+          live.outbox.offer(PingMessage())
         }
       }
-    }
-  }
-
-  private fun send(socket: WebSocketSession, text: TextMessage) {
-    try {
-      socket.sendMessage(text)
-      metrics.frameSent()
-    } catch (e: Exception) {
-      metrics.sendFailed(if (e is SessionLimitExceededException) LiveMetrics.SendFailure.OVERFLOW else LiveMetrics.SendFailure.OTHER)
-      LOG.debug { "Sending to socket ${socket.id} failed: ${e.message}" }
     }
   }
 
@@ -124,8 +104,5 @@ class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
     val KICKED = CloseStatus(4000, "kicked")
 
     private const val KEEP_ALIVE_MILLIS = 25_000L
-    private const val SEND_TIME_LIMIT_MILLIS = 5_000
-    private const val SEND_BUFFER_BYTES = 256 * 1024
-    private val LOG = KotlinLogging.logger { }
   }
 }

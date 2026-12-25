@@ -54,4 +54,14 @@ class RateLimiterTest {
 
     assertTrue(limiter.tryAcquire("k", 3, window, start.plus(Duration.ofMinutes(5))))
   }
+
+  @Test
+  fun `sweeping keeps a window that is still running`() {
+    val day = Duration.ofDays(1)
+    limiter.tryAcquire("k", 1, day, start)
+
+    limiter.sweep(window, start.plus(Duration.ofHours(2)))
+
+    assertFalse(limiter.tryAcquire("k", 1, day, start.plus(Duration.ofHours(2))))
+  }
 }

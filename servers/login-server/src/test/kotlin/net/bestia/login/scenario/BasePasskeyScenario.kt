@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
+import net.bestia.login.account.DisplayNames
 import net.bestia.login.jwt.JwtConfig
 import net.bestia.login.ratelimit.RateLimiter
 import net.bestia.login.recovery.PendingRecoveryService
@@ -419,8 +420,10 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     return webAuthnConfig.origins.first()
   }
 
+  /** Drawn again when the random letters spell a word the filter refuses. */
   protected fun uniqueDisplayName(): String {
-    return "Player" + SecureTokens.randomToken(12).filter { it.isLetterOrDigit() }.take(20)
+    return generateSequence { "Player" + SecureTokens.randomToken(12).filter { it.isLetterOrDigit() }.take(20) }
+      .first { DisplayNames.normalizeOrNull(it) != null }
   }
 
   protected fun decodeB64u(value: String): ByteArray {
