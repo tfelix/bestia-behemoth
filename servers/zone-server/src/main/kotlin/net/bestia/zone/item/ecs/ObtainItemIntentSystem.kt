@@ -23,7 +23,6 @@ import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 import net.bestia.zone.ecs.core.modify
-import net.bestia.zone.persistence.retryingTransientFailures
 import java.time.Instant
 
 /**
@@ -300,17 +299,15 @@ class ObtainItemIntentSystem(
     // The live inventory already holds the item, so a write lost here is an item gone after a restart.
     asyncJobExecutor.submit(key = owner.masterId) {
       try {
-        val reattached = retryingTransientFailures {
-          if (pickedUpFrom == null) {
-            inventoryService.grantToOwner(
-              owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance, freshInstanceIds
-            )
-          } else {
-            pickupSave.save(
-              pickedUpFrom, owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance,
-              freshInstanceIds
-            )
-          }
+        val reattached = if (pickedUpFrom == null) {
+          inventoryService.grantToOwner(
+            owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance, freshInstanceIds
+          )
+        } else {
+          pickupSave.save(
+            pickedUpFrom, owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance,
+            freshInstanceIds
+          )
         }
         // Otherwise a half-burnt torch picked back up would look, and fold back into its pile, as a fresh one.
         // The ground only had a copy of the enchantments. A seal's copy ran its return timer, which is no
@@ -324,7 +321,7 @@ class ObtainItemIntentSystem(
           }
         }
       } catch (e: Exception) {
-        LOG.error { "${amount}x item $itemId for $owner was not saved and is gone after a restart" }
+        LOG.error { "${amount}x item $itemId for $owner was not saved; unless a next try works, it is gone after a restart" }
         throw e
       }
     }

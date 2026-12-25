@@ -743,6 +743,15 @@
           },
           "expr": "sum(rate(zone_db_jobs_rejected_total{application=\"zone-server\",shard=~\"$shard\"}[$__rate_interval]))",
           "legendFormat": "dropped"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(zone_db_jobs_retried_total{application=\"zone-server\",shard=~\"$shard\"}[$__rate_interval]))",
+          "legendFormat": "tried again"
         }
       ],
       "fieldConfig": {

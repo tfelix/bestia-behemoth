@@ -59,7 +59,10 @@ class EcsWorld(
   override fun <T> read(block: World.() -> T): T = owner.withWorld { this.block() }
 
   override fun <T> modify(id: EntityId, block: World.(EntityId) -> T): T? = owner.withWorld {
-    if (!entities.isAlive(id)) null else this.block(id)
+    if (!entities.isAlive(id)) return@withWorld null
+
+    WorldChanges.record()
+    this.block(id)
   }
 
   /** Makes the calling thread the tick thread, which from now on owns the world. */
@@ -72,6 +75,7 @@ class EcsWorld(
   }
 
   override fun post(task: World.() -> Unit) {
+    WorldChanges.record()
     owner.post { this.task() }
   }
 
@@ -151,6 +155,7 @@ class EcsWorld(
   override fun isAlive(id: EntityId): Boolean = owner.requireOwned { entities.isAlive(id) }
 
   override fun createEntity(configure: World.(EntityId) -> Unit): EntityId = owner.withWorld {
+    WorldChanges.record()
     val id = entities.create()
     created++
     configureNewborn(id, configure)
@@ -158,6 +163,7 @@ class EcsWorld(
   }
 
   override fun createEntity(id: EntityId, configure: World.(EntityId) -> Unit): EntityId = owner.withWorld {
+    WorldChanges.record()
     entities.create(id)
     created++
     configureNewborn(id, configure)
