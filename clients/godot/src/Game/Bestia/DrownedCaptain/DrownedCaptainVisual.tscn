@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/BestiaModelVisual/BestiaModelVisual.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://Game/Bestia/DrownedCaptain/drowned_captain.glb" id="2_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pick"]
+radius = 0.97
+height = 2.5
+
+[node name="DrownedCaptainVisual" node_paths=PackedStringArray("face_mesh", "clip_player") instance=ExtResource("1_base")]
+face_mesh = NodePath("Body/Model/Rig/Skeleton3D/drowned_captain")
+walk_clip_speed = 4.0
+footprint_metres = 0.75
+clip_player = NodePath("Body/Model/AnimationPlayer")
+
+[node name="Model" parent="Body" index="0" instance=ExtResource("2_model")]
+
+[node name="AnimationPlayer" parent="Body/Model" index="1"]
+playback_default_blend_time = 0.15
+
+[node name="CollisionShape3D" parent="PickArea" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("CapsuleShape3D_pick")
+
+[node name="NameTag" parent="." index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+
+[node name="DamageTagAnchor" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.63, 0)
+
+[node name="LightAnchor" parent="." index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 0.75, 0)
+
+[editable path="Body/Model"]
