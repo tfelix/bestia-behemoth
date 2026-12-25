@@ -69,7 +69,7 @@ class CampfireSystemTest {
     val fire = StructureEntry(
       5L, StaticEntityKind.CAMPFIRE, 42L, 1L, Vec3L(100, 100, 0), yaw = 0f, burnsOutAt = burnsOutAt
     )
-    every { structures.all() } returns listOf(fire)
+    every { structures.ofKind(StaticEntityKind.CAMPFIRE) } returns listOf(fire)
     return fire
   }
 

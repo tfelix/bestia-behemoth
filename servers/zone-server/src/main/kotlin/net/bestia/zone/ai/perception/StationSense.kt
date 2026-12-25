@@ -43,7 +43,7 @@ class StationSense(
     val owned = context.world.get(context.entityId, OwnedBestia::class) ?: return
     val masterId = owned.masterId
 
-    val mine = structures.all().filter { it.ownerMasterId == masterId && !it.isUnderConstruction }
+    val mine = structures.ofOwner(masterId).filter { !it.isUnderConstruction }
     val stations = craftArea?.let { area ->
       mine.filter { it.waitsForCrafter && it.queue.isNotEmpty() && area.contains(it.position) }
     }
