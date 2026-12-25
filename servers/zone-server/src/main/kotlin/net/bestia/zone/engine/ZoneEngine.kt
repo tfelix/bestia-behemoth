@@ -63,11 +63,9 @@ class ZoneEngine(
   private val fence: WriteFence = WriteFence.OPEN,
 ) {
 
-  private data class RemovedComponentRecord(
-    val entityId: EntityId,
-    val msg: EntitySMSG,
-    val targets: SyncTargets,
-  )
+  private class Change(val msg: EntitySMSG, val targets: SyncTargets)
+
+  private class RemovedComponentRecord(val entityId: EntityId, val change: Change)
 
   private val syncableComponentTypes = dirtyableComponentTypes
 
@@ -147,8 +145,7 @@ class ZoneEngine(
         removedComponentOutbox.add(
           RemovedComponentRecord(
             entityId,
-            component.toRemovedMessage(world, entityId),
-            component.syncTargets(world, entityId)
+            Change(component.toRemovedMessage(world, entityId), component.syncTargets(world, entityId))
           )
         )
       }
@@ -330,6 +327,9 @@ class ZoneEngine(
       component.clearDirty()
     }
 
+    val removals = drainRemovedComponents()
+    removals.keys.forEach { entityId -> perEntity.getOrPut(entityId) { mutableListOf() } }
+
     // Drained before the changes go out: a snapshot already carries every public component of an entity in the
     // order a client needs, so its receivers must not also get the changes, unordered and ahead of it.
     val deliveries = entityVisibility.drain()
@@ -339,7 +339,7 @@ class ZoneEngine(
 
     for ((entityId, comps) in perEntity) {
       try {
-        sendChanges(entityId, comps, snapshotReceivers[entityId].orEmpty(), batches)
+        sendChanges(entityId, comps, removals[entityId].orEmpty(), snapshotReceivers[entityId].orEmpty(), batches)
       } catch (e: Exception) {
         // One component that cannot describe itself must not cost every other entity its update.
         tickMetrics.syncFailed()
@@ -347,7 +347,6 @@ class ZoneEngine(
       }
     }
 
-    addRemovedComponents(batches)
     addVanishes(batches)
     addVisibilityChanges(deliveries, batches)
     send(batches)
@@ -429,6 +428,7 @@ class ZoneEngine(
   private fun sendChanges(
     entityId: EntityId,
     comps: List<Dirtyable>,
+    removals: List<Change>,
     gettingSnapshot: Set<AccountId>,
     batches: StateBatches,
   ) {
@@ -437,21 +437,14 @@ class ZoneEngine(
     // Health and Mana usually change together; the party is resolved once for both.
     val audiences = HashMap<SyncTargets, Collection<AccountId>>()
 
-    // Position leads deliberately: the client reconciles an arriving path against where it believes the entity
-    // is, so it has to be told where the entity *is* before it is told where it is *going*. The dirty log is in
-    // the order components were first marked, which puts a path set by a handler ahead of the position the
-    // tick then moves. Stable, so everything behind Position keeps that order.
-    for (c in comps.sortedBy { if (it is Position) 0 else 1 }) {
-      val msg = c.toEntityMessage(entityId)
-
-      val target = c.syncTargets(world, entityId)
-      if (target is SyncTargets.PublicInRange) {
-        broadcastMsgs.add(msg)
+    for (change in inSendOrder(entityId, comps, removals)) {
+      if (change.targets is SyncTargets.PublicInRange) {
+        broadcastMsgs.add(change.msg)
         continue
       }
 
-      audiences.getOrPut(target) { entityAudience.of(world, entityId, target) }.forEach { accountId ->
-        byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(msg)
+      audiences.getOrPut(change.targets) { entityAudience.of(world, entityId, change.targets) }.forEach { accountId ->
+        byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(change.msg)
       }
     }
 
@@ -462,11 +455,42 @@ class ZoneEngine(
       val audience = publicAudienceOf(entityId).filterNot { it in gettingSnapshot }
       broadcastMsgs.forEach { tickMetrics.entityMessage(it, audience.size) }
       audience.forEach { batches.add(it, publicUpdate) }
+      tellRemovalsBeforeSnapshot(entityId, removals, gettingSnapshot, batches)
     }
     byAccountMsgs.forEach { (accountId, msgs) ->
       msgs.forEach { tickMetrics.entityMessage(it, 1) }
       batches.add(accountId, EntityUpdate(entityId, msgs))
     }
+  }
+
+  /**
+   * Position leads deliberately: the client reconciles an arriving path against where it believes the entity is, so
+   * it has to be told where the entity *is* before it is told where it is *going*. Removals come next: a component
+   * put back in the same tick, or one that shares its message as casting and crafting do, must end as the new one.
+   */
+  private fun inSendOrder(entityId: EntityId, comps: List<Dirtyable>, removals: List<Change>): List<Change> {
+    val (positions, others) = comps.partition { it is Position }
+
+    return positions.map { changeOf(entityId, it) } + removals + others.map { changeOf(entityId, it) }
+  }
+
+  private fun changeOf(entityId: EntityId, component: Dirtyable): Change {
+    return Change(component.toEntityMessage(entityId), component.syncTargets(world, entityId))
+  }
+
+  /** A snapshot says what an entity has, not what it lost, and its receiver may have known the entity before. */
+  private fun tellRemovalsBeforeSnapshot(
+    entityId: EntityId,
+    removals: List<Change>,
+    gettingSnapshot: Set<AccountId>,
+    batches: StateBatches,
+  ) {
+    if (gettingSnapshot.isEmpty()) return
+    val publicRemovals = removals.filter { it.targets is SyncTargets.PublicInRange }.map { it.msg }
+    if (publicRemovals.isEmpty()) return
+
+    val update = EntityUpdate(entityId, publicRemovals)
+    publicAudienceOf(entityId).filter { it in gettingSnapshot }.forEach { batches.add(it, update) }
   }
 
   /** Who is told about a [SyncTargets.PublicInRange] change to [entityId]; see [EntityAudience]. */
@@ -505,18 +529,15 @@ class ZoneEngine(
     }
   }
 
-  /**
-   * Drains component removals accumulated this tick and notifies the captured targets. The entity is
-   * still alive here (only a single component was removed), so owner resolution for [SyncTargets]
-   * that need it works exactly as in the dirty flush.
-   */
-  private fun addRemovedComponents(batches: StateBatches) {
+  /** The component removals since the last sync, per entity in the order they happened. */
+  private fun drainRemovedComponents(): Map<EntityId, List<Change>> {
+    val removals = LinkedHashMap<EntityId, MutableList<Change>>()
     while (true) {
       val record = removedComponentOutbox.poll() ?: break
-      val update = EntityUpdate(record.entityId, listOf(record.msg))
-
-      entityAudience.of(world, record.entityId, record.targets).forEach { batches.add(it, update) }
+      removals.getOrPut(record.entityId) { ArrayList() }.add(record.change)
     }
+
+    return removals
   }
 
   private fun addVanishes(batches: StateBatches) {
