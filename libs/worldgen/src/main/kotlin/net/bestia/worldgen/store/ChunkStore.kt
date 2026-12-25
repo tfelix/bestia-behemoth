@@ -123,6 +123,14 @@ class ChunkStore(
     }
   }
 
+  /** [restore] for a chunk that may have edits: [edit] holds all of the chunk's edits, so the ones here go. */
+  fun replace(chunk: ChunkPos, edit: ChunkEdit) {
+    deltas.remove(chunk)
+    if (bakedChunks.remove(chunk)) cache.evict(chunk)
+
+    restore(chunk, edit)
+  }
+
   /** The generated base only, with no edits - what a client would produce for itself. */
   fun base(chunk: ChunkPos): VoxelChunk = cache.base(chunk)
 
