@@ -89,7 +89,7 @@ class HistoryMixTest {
   /** Four times the land of [small]. Reduced as they are built: only the census is needed. */
   private val large by lazy {
     val configs = LARGE_SEEDS.map { StandardWorld.demoConfig(it).copy(widthCells = 256, heightCells = 256) }
-    LARGE_SEEDS.zip(TestWorlds.sweep(configs) { Mix.of(it.world.chronicle) }).toMap()
+    LARGE_SEEDS.zip(TestWorlds.sweepUpTo(HistoryStage.ID, configs) { Mix.of(it.chronicle) }).toMap()
   }
 
   private companion object {

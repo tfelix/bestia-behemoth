@@ -111,9 +111,14 @@ object TestWorlds {
   /**
    * [sweep] for a test that reads nothing after [last]: only that stage and the ones it depends on are run.
    */
-  fun <T> sweepUpTo(last: StageId, configs: List<WorldConfig>, reduce: (World) -> T): List<T> {
+  fun <T> sweepUpTo(
+    last: StageId,
+    configs: List<WorldConfig>,
+    params: WorldParams = WorldParams.DEFAULT,
+    reduce: (World) -> T
+  ): List<T> {
     return inParallel(configs.size) { i ->
-      val stages = StandardWorld.stages(configs[i]).associateBy { it.id }
+      val stages = StandardWorld.stages(configs[i], params).associateBy { it.id }
       val needed = LinkedHashMap<StageId, Stage>()
       fun need(id: StageId) {
         val stage = stages.getValue(id)
