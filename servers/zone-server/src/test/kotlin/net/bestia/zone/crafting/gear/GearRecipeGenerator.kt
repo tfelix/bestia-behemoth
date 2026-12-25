@@ -97,6 +97,11 @@ object GearRecipeGenerator {
     var point: CraftVector,
   )
 
+  /** One way to make a piece, and how far its blueprint would be from the nearest other one. */
+  private class Candidate(val inputs: List<Pair<String, Int>>, val point: CraftVector, val room: Double) {
+    val score: Double = room - 0.002 * inputs.size
+  }
+
   /**
    * Plans every craftable piece against the catalogue as it stands without any gear recipe.
    *
@@ -117,17 +122,17 @@ object GearRecipeGenerator {
     for ((item, itemLevel) in gear) {
       val skill = if (item.weaponType != null || isThrown(item)) "M_FORGE_WEAPON" else "M_FORGE_ARMOR"
       val others = fixed.getOrDefault(skill, emptyList<CraftVector>()) + chosen.filter { it.skill == skill }.map { it.point }
-      val (inputs, point, _) = best(catalog, item, itemLevel, others)
-      chosen.add(Chosen(item, itemLevel, skill, inputs, point))
+      val best = best(catalog, item, itemLevel, others)
+      chosen.add(Chosen(item, itemLevel, skill, best.inputs, best.point))
     }
 
     repeat(SWEEPS) {
       for (piece in chosen.sortedBy { room(it, chosen, fixed) }.take(CROWDED_AT_MOST)) {
         if (room(piece, chosen, fixed) >= ROOMY) break
-        val (inputs, point, away) = best(catalog, piece.item, piece.itemLevel, othersOf(piece, chosen, fixed), crowded = true)
-        if (away > room(piece, chosen, fixed)) {
-          piece.inputs = inputs
-          piece.point = point
+        val best = best(catalog, piece.item, piece.itemLevel, othersOf(piece, chosen, fixed), crowded = true)
+        if (best.room > room(piece, chosen, fixed)) {
+          piece.inputs = best.inputs
+          piece.point = best.point
         }
       }
     }
@@ -146,30 +151,35 @@ object GearRecipeGenerator {
   private fun room(piece: Chosen, chosen: List<Chosen>, fixed: Map<String, List<CraftVector>>): Double =
     othersOf(piece, chosen, fixed).minOfOrNull { it.distanceTo(piece.point) } ?: 9.0
 
+  /** The first of the candidates with the highest score. */
   private fun best(
     catalog: CraftingCatalog,
     item: ItemYamlDto,
     itemLevel: Int,
     others: List<CraftVector>,
     crowded: Boolean = false,
-  ): Triple<List<Pair<String, Int>>, CraftVector, Double> {
-    var best: Triple<List<Pair<String, Int>>, CraftVector, Double>? = null
-    var bestScore = Double.NEGATIVE_INFINITY
+  ): Candidate {
+    var best: Candidate? = null
     // The plain candidates first; only an item that finds no room among them is offered a second extra.
     for (offerSecond in if (crowded) listOf(true) else listOf(false, true)) {
-      if (offerSecond && !crowded && bestScore - 0.002 * (best?.first?.size ?: 0) >= ROOMY) break
-      for (inputs in candidatesFor(catalog, item, itemLevel, offerSecond)) {
-        val point = CraftVector.mixOf(inputs.map { (name, amount) -> catalog.point(name) to amount })
-        val away = others.minOfOrNull { it.distanceTo(point) } ?: 9.0
-        val score = away - 0.002 * inputs.size
-        if (score > bestScore) {
-          bestScore = score
-          best = Triple(inputs, point, away)
-        }
+      if (offerSecond && !crowded && best != null && best.score - 0.002 * best.inputs.size >= ROOMY) break
+
+      // Side by side, but kept in order: on equal scores the first candidate wins, so the file does not change.
+      val candidates = candidatesFor(catalog, item, itemLevel, offerSecond).parallelStream()
+        .map { inputs -> candidateOf(catalog, inputs, others) }
+        .toList()
+      for (candidate in candidates) {
+        if (best == null || candidate.score > best.score) best = candidate
       }
     }
 
     return checkNotNull(best) { "${item.identifier} has no candidate recipe" }
+  }
+
+  private fun candidateOf(catalog: CraftingCatalog, inputs: List<Pair<String, Int>>, others: List<CraftVector>): Candidate {
+    val point = CraftVector.mixOf(inputs.map { (name, amount) -> catalog.point(name) to amount })
+
+    return Candidate(inputs, point, others.minOfOrNull { it.distanceTo(point) } ?: 9.0)
   }
 
   /** The whole file, regenerated against [committed], the text it has now, so every piece keeps its id. */

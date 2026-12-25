@@ -5,6 +5,7 @@ import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.cartography.render.trail.TrailScene.PoiKind
 import net.bestia.zone.cartography.render.trail.TrailScene.SettlementKind
 import net.bestia.zone.cartography.render.trail.TrailScene.WayKind
+import java.util.stream.IntStream
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -145,7 +146,7 @@ object SampleTrailScene {
 
     fun bake() {
       val riverFloor = Raster()
-      for (iy in 0 until GRID) {
+      forEachRow { iy ->
         for (ix in 0 until GRID) {
           val x = worldOf(ix)
           val y = worldOf(iy)
@@ -155,7 +156,7 @@ object SampleTrailScene {
         }
       }
 
-      for (iy in 0 until GRID) {
+      forEachRow { iy ->
         for (ix in 0 until GRID) {
           val x = worldOf(ix)
           val y = worldOf(iy)
@@ -168,6 +169,11 @@ object SampleTrailScene {
           sand.set(ix, iy, sandCover(x, y, e, slope, wetness.at(ix, iy)))
         }
       }
+    }
+
+    /** Side by side, because a million river distances take 20 s on one core and a row only writes its own cells. */
+    private fun forEachRow(bakeRow: (Int) -> Unit) {
+      IntStream.range(0, GRID).parallel().forEach(bakeRow)
     }
 
     /** The highest baked point within 700 m: peaks are named where the ground actually tops out. */
