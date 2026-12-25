@@ -6,11 +6,16 @@ import net.bestia.api.auth.WebClientTokenVerifier
 import net.bestia.api.metrics.LiveMetrics
 import net.bestia.bus.contract.ZoneEvent
 import net.bestia.bus.valkey.ValkeyStreamReader
+import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import org.springframework.web.socket.CloseStatus
 import org.springframework.web.socket.TextMessage
 import org.springframework.web.socket.WebSocketSession
 import org.springframework.web.socket.handler.TextWebSocketHandler
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * `/v1/web-client/ws`. The first frame must be `{"type":"auth","token":...,"lastEventId":...}`; until then the
@@ -26,6 +31,7 @@ class WebClientSocketHandler(
   private val appPresence: AppPresenceBeat,
   private val events: ValkeyStreamReader<ZoneEvent>,
   private val metrics: LiveMetrics,
+  private val clock: Clock = Clock.systemUTC(),
 ) : TextWebSocketHandler() {
 
   private data class Hello(val type: String, val token: String?, val lastEventId: String?)
@@ -36,12 +42,20 @@ class WebClientSocketHandler(
 
   private val mapper = jacksonObjectMapper()
 
+  /** Sockets that have not said yet whose they are, and since when. Anybody can open one. */
+  private val silentSince = ConcurrentHashMap<WebSocketSession, Instant>()
+
+  override fun afterConnectionEstablished(socket: WebSocketSession) {
+    silentSince[socket] = clock.instant()
+  }
+
   override fun handleTextMessage(socket: WebSocketSession, message: TextMessage) {
     if (socket.attributes[ACCOUNT] != null) {
       // Nothing is read after the hello; the socket only carries the server's events.
       return
     }
 
+    silentSince.remove(socket)
     val hello = try {
       mapper.readValue<Hello>(message.payload)
     } catch (_: Exception) {
@@ -67,12 +81,25 @@ class WebClientSocketHandler(
     sessions.send(outbox, Ready(lastEventId = events.newestId()))
   }
 
+  @Scheduled(fixedDelay = SILENT_CHECK_MILLIS)
+  fun closeSilent() {
+    val latest = clock.instant().minus(HELLO_WITHIN)
+    for (socket in silentSince.filterValues { it.isBefore(latest) }.keys) {
+      silentSince.remove(socket)
+      metrics.socketAuth(LiveMetrics.SocketAuth.UNAUTHORIZED)
+      socket.close(UNAUTHORIZED)
+    }
+  }
+
   override fun afterConnectionClosed(socket: WebSocketSession, status: CloseStatus) {
+    silentSince.remove(socket)
     (socket.attributes[ACCOUNT] as? Long)?.let { sessions.remove(it, socket) }
   }
 
   private companion object {
     const val ACCOUNT = "accountId"
+    const val SILENT_CHECK_MILLIS = 5_000L
+    val HELLO_WITHIN: Duration = Duration.ofSeconds(10)
     val UNAUTHORIZED = CloseStatus(4000, "unauthorized")
   }
 }
