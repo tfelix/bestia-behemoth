@@ -55,9 +55,9 @@ class FishingService(
   fun cast(world: World, entityId: EntityId, target: Vec3L): OpError? {
     val rod = rodInHand(world, entityId)
     val position = world.get(entityId, Position::class)?.toVec3L()
-    if (!world.has(entityId, Master::class) || rod == null || position == null) {
-      // The client only casts for a master with a whole rod in hand.
-      LOG.warn { "Refused a cast by entity $entityId: not a master with a rod in hand" }
+    if (!world.has(entityId, Master::class) || world.has(entityId, Dead::class) || rod == null || position == null) {
+      // The client only casts for a living master with a whole rod in hand.
+      LOG.warn { "Refused a cast by entity $entityId: not a living master with a rod in hand" }
       return OpError.REQUEST_REFUSED
     }
 
