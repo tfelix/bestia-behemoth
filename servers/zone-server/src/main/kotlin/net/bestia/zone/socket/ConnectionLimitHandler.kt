@@ -12,8 +12,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Caps the concurrent and the new connections from one IP address. Shared by every channel of the server, so it is first in
- * each pipeline and a refused connection never reaches the handlers behind it.
+ * Caps the concurrent and the new connections from one address, see [ClientNetwork]. Shared by every channel of the
+ * server, so it is first in each pipeline and a refused connection never reaches the handlers behind it.
  *
  * Counts the address the socket sees: if a TCP proxy is ever put in front of the game socket, this needs the
  * proxy protocol, or every player shares the proxy's address.
@@ -84,8 +84,9 @@ class ConnectionLimitHandler(
 
   private fun addressOf(channel: Channel): String {
     val remote = channel.remoteAddress()
+    val address = (remote as? InetSocketAddress)?.address ?: return remote.toString()
 
-    return (remote as? InetSocketAddress)?.address?.hostAddress ?: remote.toString()
+    return ClientNetwork.of(address)
   }
 
   private companion object {
