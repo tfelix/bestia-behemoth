@@ -30,6 +30,9 @@ services:
       # Where game clients reach this node. The login server hands it out.
       ZONE_CLUSTER_PUBLIC_ENDPOINT: ${BESTIA_HOST:?}:8090
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
+      # Empty draws a random seed for a new world. The seed in application.yml is public: with it anybody can generate
+      # the whole map with its ore and caves at home.
+      WORLDGEN_SEED: ${WORLD_SEED:-}
       # PROSE_ENABLED=true in .env lets a language model write the texts of a new world. The zone then starts the
       # model's container itself, through docker-proxy, waits with its boot until the texts are written, and removes
       # the container again. The first time it fetches the model, about 5 GB; the host needs about 8 GB free memory.

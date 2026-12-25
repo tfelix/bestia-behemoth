@@ -28,6 +28,8 @@ services:
       SOCKET_TLS_CERTIFICATE: /tls/zone.crt
       SOCKET_TLS_KEY: /tls/zone.key
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
+      # The first host makes the world.
+      WORLDGEN_SEED: ''
       # Where game clients reach this node. The login server hands it out.
       ZONE_CLUSTER_PUBLIC_ENDPOINT: ${NODE_PUBLIC_HOST:?}:8090
       ZONE_CLUSTER_LINK_ENABLED: 'true'
