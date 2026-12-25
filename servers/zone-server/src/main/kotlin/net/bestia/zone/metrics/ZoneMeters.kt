@@ -92,6 +92,9 @@ class ZoneMeters(
     FunctionCounter.builder("zone.db.jobs.failed", jobs) { it.failedJobs.toDouble() }
       .description("DB jobs that threw")
       .register(registry)
+    FunctionCounter.builder("zone.db.jobs.retried", jobs) { it.retriedJobs.toDouble() }
+      .description("Runs of a DB job after a lost lock race or a missing connection")
+      .register(registry)
     jobTimer(registry, "wait") { it.jobWaitNanos }
     jobTimer(registry, "run") { it.jobRunNanos }
   }

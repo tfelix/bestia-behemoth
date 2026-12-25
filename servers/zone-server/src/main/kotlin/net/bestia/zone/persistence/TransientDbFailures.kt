@@ -5,9 +5,8 @@ import org.springframework.dao.QueryTimeoutException
 import org.springframework.transaction.CannotCreateTransactionException
 
 /**
- * Runs a one-transaction DB write again when it lost a lock race or could not start. Each of these failures
- * rolls the transaction back, so a second try cannot apply the write twice. Inline on the calling DB worker,
- * so the owner's later writes still land after this one.
+ * Runs a write of its own transaction again when it lost a lock race or could not start, for a job that has to know
+ * whether it failed for good. Any other job just throws and [AsyncJobExecutor] runs it again.
  */
 fun <T> retryingTransientFailures(attempts: Int = 3, block: () -> T): T {
   var attempt = 1
@@ -16,7 +15,7 @@ fun <T> retryingTransientFailures(attempts: Int = 3, block: () -> T): T {
     try {
       return block()
     } catch (e: Exception) {
-      if (!isTransient(e) || attempt >= attempts) throw e
+      if (!e.isTransientDbFailure() || attempt >= attempts) throw e
 
       Thread.sleep(BACKOFF_MILLIS * attempt)
       attempt++
@@ -24,8 +23,10 @@ fun <T> retryingTransientFailures(attempts: Int = 3, block: () -> T): T {
   }
 }
 
-private fun isTransient(e: Exception): Boolean {
-  return e is PessimisticLockingFailureException || e is QueryTimeoutException || e is CannotCreateTransactionException
+/** A lost lock race, or a transaction that could not start. Each rolls its transaction back, so a second try may work. */
+internal fun Exception.isTransientDbFailure(): Boolean {
+  return this is PessimisticLockingFailureException || this is QueryTimeoutException ||
+    this is CannotCreateTransactionException
 }
 
 private const val BACKOFF_MILLIS = 50L

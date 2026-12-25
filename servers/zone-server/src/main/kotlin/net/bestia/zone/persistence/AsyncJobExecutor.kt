@@ -11,6 +11,7 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.LongAdder
 import net.bestia.zone.ecs.core.RateLimitedLog
+import net.bestia.zone.ecs.core.WorldChanges
 import net.bestia.zone.ecs.core.isFatal
 import net.bestia.zone.message.AccountBacklog
 
@@ -31,12 +32,17 @@ import net.bestia.zone.message.AccountBacklog
  * [submit] always takes the job: a lost write is a lost item. What a client causes is held back where it comes
  * in, see [AccountBacklog]. Only [trySubmit] refuses once a worker has [queueCapacity] jobs waiting, for a caller
  * that tries again later. Neither runs a job on the caller, which is usually the tick.
+ *
+ * ### Run again
+ * A job that lost a lock race or found no connection runs again, but only while it has neither committed nor
+ * changed the world: what it already did would be done twice.
  */
 @Service
 class AsyncJobExecutor(
   workerCount: Int = 4,
   private val queueCapacity: Int = 2048,
   private val backlog: AccountBacklog = AccountBacklog(),
+  private val commits: CommitCounter = CommitCounter(),
 ) {
   private val workers: List<ThreadPoolExecutor> = List(workerCount) { i ->
     ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue()) { r ->
@@ -50,6 +56,7 @@ class AsyncJobExecutor(
   private val rejected = AtomicLong()
   private val finished = LongAdder()
   private val failed = LongAdder()
+  private val retried = LongAdder()
   private val fencedOff = LongAdder()
   private val waitNanos = LongAdder()
   private val runNanos = LongAdder()
@@ -77,6 +84,12 @@ class AsyncJobExecutor(
   val failedJobs: Long
     get() {
       return failed.sum()
+    }
+
+  /** Second and third runs after a lost lock race or a missing connection. */
+  val retriedJobs: Long
+    get() {
+      return retried.sum()
     }
 
   /** Time the finished jobs spent queued, summed. */
@@ -214,7 +227,7 @@ class AsyncJobExecutor(
     waitNanos.add(started - queuedAt)
 
     try {
-      if (mayWrite()) job() else fencedOff.increment()
+      runRetrying(key, job)
     } catch (e: InterruptedException) {
       // Shutdown during a pause: the job must not write.
       fencedOff.increment()
@@ -227,6 +240,34 @@ class AsyncJobExecutor(
       runNanos.add(System.nanoTime() - started)
       finished.increment()
     }
+  }
+
+  private fun runRetrying(key: Any, job: () -> Unit) {
+    val untouched = effectsOfThisThread()
+    var attempt = 1
+
+    while (true) {
+      if (!mayWrite()) {
+        fencedOff.increment()
+        return
+      }
+
+      try {
+        job()
+        return
+      } catch (e: Exception) {
+        if (!e.isTransientDbFailure() || attempt >= ATTEMPTS || effectsOfThisThread() != untouched) throw e
+
+        retried.increment()
+        LOG.warn { "DB job for $key failed, trying again: ${e.message}" }
+        Thread.sleep(RETRY_PAUSE_MILLIS * attempt)
+        attempt++
+      }
+    }
+  }
+
+  private fun effectsOfThisThread(): Long {
+    return commits.ofThisThread() + WorldChanges.ofThisThread()
   }
 
   /** Runs what is queued, waiting up to [timeoutSeconds] per worker, then stops; later submits are lost. */
@@ -249,6 +290,8 @@ class AsyncJobExecutor(
   companion object {
     private val LOG = KotlinLogging.logger { }
     private const val FENCE_POLL_MILLIS = 100L
+    private const val ATTEMPTS = 3
+    private const val RETRY_PAUSE_MILLIS = 50L
     private val ON_WORKER = ThreadLocal.withInitial { false }
   }
 }
