@@ -104,6 +104,48 @@ class WorldTest {
   }
 
   @Test
+  fun `two changes to a missing component in one tick both count`() {
+    val id = AtomicReference<EntityId>()
+    val healer = object : System {
+      override val phase = Phase.UPKEEP
+      override val writes = setOf(Health::class)
+      override fun update(world: World, deltaTime: Float) {
+        world.update(id.get(), { Health(0) }) { it.value += 10 }
+        world.defer { world.update(id.get(), { Health(0) }) { it.value += 100 } }
+        world.update(id.get(), { Health(0) }) { it.value += 1 }
+      }
+    }
+    val world = testWorld(systems = listOf(healer))
+    id.set(world.createEntity { })
+
+    world.tick(0.1f)
+    assertEquals(111, world.get(id.get(), Health::class)?.value)
+
+    world.remove(id.get(), Health::class)
+    world.tick(0.1f)
+    assertEquals(111, world.get(id.get(), Health::class)?.value, "a new component starts from nothing again")
+  }
+
+  @Test
+  fun `a deferred change ahead of the add already gets the new component`() {
+    val id = AtomicReference<EntityId>()
+    val healer = object : System {
+      override val phase = Phase.UPKEEP
+      override val writes = setOf(Health::class)
+      override fun update(world: World, deltaTime: Float) {
+        world.defer { world.update(id.get(), { Health(0) }) { it.value += 100 } }
+        world.update(id.get(), { Health(0) }) { it.value += 1 }
+      }
+    }
+    val world = testWorld(systems = listOf(healer))
+    id.set(world.createEntity { })
+
+    world.tick(0.1f)
+
+    assertEquals(101, world.get(id.get(), Health::class)?.value)
+  }
+
+  @Test
   fun `a system may give the entity it creates components it did not declare`() {
     val spawner = object : System {
       override val phase = Phase.UPKEEP
