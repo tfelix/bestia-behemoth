@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="1_uber"]
+[ext_resource type="Texture2D" path="res://Game/Bestia/Snapvine/snapvine_albedo.png" id="2_albedo"]
+
+[resource]
+resource_name = "snapvine"
+shader = ExtResource("1_uber")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/roughness = 0.6
