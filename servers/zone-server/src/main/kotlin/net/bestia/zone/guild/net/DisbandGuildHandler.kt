@@ -40,7 +40,7 @@ class DisbandGuildHandler(
       val disbanded = guildService.disband(msg.playerId, msg.confirmName)
 
       publisher.disbanded(disbanded.guildId, disbanded.members)
-      worldView.post { disbandings.forEach { it.disbanded(this, disbanded.guildId, disbanded.guildName) } }
+      worldView.post { disbandings.forEach { it.disbanded(this, disbanded) } }
     } catch (e: GuildException) {
       outMessageProcessor.sendToPlayer(msg.playerId, e.toOperationError())
     }

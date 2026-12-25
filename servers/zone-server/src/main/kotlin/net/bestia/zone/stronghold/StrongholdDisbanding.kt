@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.guild.GuildDisbanding
+import net.bestia.zone.guild.GuildService
 import net.bestia.zone.identity.ecs.GuildOwned
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.persistence.GuildStorageRepository
@@ -30,6 +31,7 @@ class StrongholdDisbanding(
   private val watchers: Watchers,
   private val storages: GuildStorages,
   private val storageRepository: GuildStorageRepository,
+  private val storageMail: GuildStorageMail,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val messages: OutMessageProcessor,
 ) : GuildDisbanding {
@@ -38,16 +40,21 @@ class StrongholdDisbanding(
     return if (storages.contentsOf(guildId).isEmpty()) null else OpError.GUILD_DISBAND_STORAGE_NOT_EMPTY
   }
 
-  override fun disbanded(world: World, guildId: Long, guildName: String) {
-    for (stronghold in strongholds.heldBy(guildId).toList()) {
+  override fun disbanded(world: World, guild: GuildService.Disbanded) {
+    for (stronghold in strongholds.heldBy(guild.guildId).toList()) {
       when (stronghold.state) {
         State.SITE -> sites.abandon(world, stronghold)
-        State.STANDING -> leaveEmpty(world, stronghold, guildName)
+        State.STANDING -> leaveEmpty(world, stronghold, guild.guildName)
       }
     }
 
-    storages.forget(guildId)
-    asyncJobExecutor.submit(ItemHolder.GuildStorage(guildId)) { storageRepository.deleteById(guildId) }
+    // A member may have put something in after [refusal] looked.
+    val isLeftOver = !storages.contentsOf(guild.guildId).isEmpty()
+    storages.forget(guild.guildId)
+    asyncJobExecutor.submit(ItemHolder.GuildStorage(guild.guildId)) {
+      if (isLeftOver) storageMail.post(guild.guildId, guild.leaderMasterId, guild.guildName)
+      storageRepository.deleteById(guild.guildId)
+    }
   }
 
   private fun leaveEmpty(world: World, stronghold: Stronghold, guildName: String) {

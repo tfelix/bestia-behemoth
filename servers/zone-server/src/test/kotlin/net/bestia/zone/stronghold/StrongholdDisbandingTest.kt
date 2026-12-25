@@ -3,6 +3,7 @@ package net.bestia.zone.stronghold
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.zone.ecs.core.testWorld
@@ -15,6 +16,8 @@ import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.stronghold.ecs.Empyrite
 import net.bestia.zone.stronghold.persistence.StrongholdRecord.State
+import net.bestia.zone.guild.GuildService
+import net.bestia.zone.item.persistence.GuildStorageRepository
 import org.junit.jupiter.api.Test
 import java.time.Instant.EPOCH
 import kotlin.test.assertEquals
@@ -34,6 +37,8 @@ class StrongholdDisbandingTest {
   private val stewards = mockk<Stewards>(relaxed = true)
   private val watchers = mockk<Watchers>(relaxed = true)
   private val storages = mockk<GuildStorages>(relaxed = true)
+  private val storageRepository = mockk<GuildStorageRepository>(relaxed = true)
+  private val storageMail = mockk<GuildStorageMail>(relaxed = true)
   private val jobs = mockk<AsyncJobExecutor>(relaxed = true)
   private val messages = mockk<OutMessageProcessor>(relaxed = true)
 
@@ -47,7 +52,8 @@ class StrongholdDisbandingTest {
     stewards = stewards,
     watchers = watchers,
     storages = storages,
-    storageRepository = mockk(relaxed = true),
+    storageRepository = storageRepository,
+    storageMail = storageMail,
     asyncJobExecutor = jobs,
     messages = messages,
   )
@@ -59,7 +65,7 @@ class StrongholdDisbandingTest {
       add(id, GuildOwned(GUILD))
     }
 
-    disbanding.disbanded(world, GUILD, "Iron Wolves")
+    disbanding.disbanded(world, IRON_WOLVES)
 
     assertEquals(
       standing.copy(guildId = Stronghold.UNHELD, hasSteward = false, watchers = emptyMap(), watcherStrength = 0),
@@ -75,11 +81,24 @@ class StrongholdDisbandingTest {
 
   @Test
   fun `an unfinished site is simply gone, and so is the empty storage`() {
-    disbanding.disbanded(world, GUILD, "Iron Wolves")
+    disbanding.disbanded(world, IRON_WOLVES)
 
     verify { sites.abandon(world, site) }
     verify { storages.forget(GUILD) }
     verify { jobs.submit(ItemHolder.GuildStorage(GUILD), any()) }
+  }
+
+  @Test
+  fun `goods put into the storage while the guild disbanded go to the leader`() {
+    every { storages.contentsOf(GUILD) } returns Inventory(mutableListOf(Inventory.Item(IRON_ORE, 1)))
+    every { jobs.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
+
+    disbanding.disbanded(world, IRON_WOLVES)
+
+    verifyOrder {
+      storageMail.post(GUILD, LEADER, "Iron Wolves")
+      storageRepository.deleteById(GUILD)
+    }
   }
 
   @Test
@@ -93,6 +112,8 @@ class StrongholdDisbandingTest {
 
   private companion object {
     const val GUILD = 1L
+    const val LEADER = 7L
+    val IRON_WOLVES = GuildService.Disbanded(GUILD, "Iron Wolves", members = emptyList(), leaderMasterId = LEADER)
     const val STANDING_RANK = 2
     const val SITE_RANK = 3
     const val IRON_ORE = 20L
