@@ -18,6 +18,8 @@ services:
     image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      # The three servers share this host's memory with the databases. The image alone would give 75 % to each.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://zone-db:3306/bestia_zone
       SPRING_DATASOURCE_PASSWORD: ${ZONE_DB_PASSWORD:?}
       ZONE_JWT_AUTH_SECRET_KEY: ${GAME_JWT_SECRET:?}
@@ -30,6 +32,9 @@ services:
       # Where game clients reach this node. The login server hands it out.
       ZONE_CLUSTER_PUBLIC_ENDPOINT: ${BESTIA_HOST:?}:8090
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
+      # Empty draws a random seed for a new world. The seed in application.yml is public: with it anybody can generate
+      # the whole map with its ore and caves at home.
+      WORLDGEN_SEED: ${WORLD_SEED:-}
       # PROSE_ENABLED=true in .env lets a language model write the texts of a new world. The zone then starts the
       # model's container itself, through docker-proxy, waits with its boot until the texts are written, and removes
       # the container again. The first time it fetches the model, about 5 GB; the host needs about 8 GB free memory.
@@ -40,6 +45,8 @@ services:
     volumes:
       - zone-data:/data
       - zone-tls:/tls:ro
+    # Saving the world at the end takes up to 35 s. Docker's own 10 s would cut it off.
+    stop_grace_period: 90s
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       # The first boot generates the world.
@@ -92,6 +99,7 @@ services:
     image: ghcr.io/tfelix/bestia-login-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://login-db:3306/bestia_login
       SPRING_DATASOURCE_PASSWORD: ${LOGIN_DB_PASSWORD:?}
       JWT_SECRET: ${GAME_JWT_SECRET:?}
@@ -116,6 +124,7 @@ services:
     image: ghcr.io/tfelix/bestia-api-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://api-db:3306/bestia_api
       SPRING_DATASOURCE_PASSWORD: ${API_DB_PASSWORD:?}
       WEB_CLIENT_JWT_SECRET: ${WEB_CLIENT_JWT_SECRET:?}
@@ -177,6 +186,7 @@ services:
     <<: &db
       image: mariadb:11.4
       restart: unless-stopped
+      stop_grace_period: 60s
       healthcheck:
         test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
     environment:
