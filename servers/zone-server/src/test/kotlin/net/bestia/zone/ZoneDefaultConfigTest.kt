@@ -27,6 +27,13 @@ class ZoneDefaultConfigTest {
     assertEquals("TRACE", load("application-dev.yml").getProperty("logging.level.net.bestia.zone"))
   }
 
+  /** A release with a changed world generator must not delete the world of a live server. */
+  @Test
+  fun `only the dev profile replaces a world that no longer matches the build`() {
+    assertEquals("REFUSE", load("application.yml").getProperty("worldgen.on-mismatch"))
+    assertEquals("REGENERATE", load("application-dev.yml").getProperty("worldgen.on-mismatch"))
+  }
+
   /** Missing, a server with its own profile refuses to boot rather than accepting tokens signed with a public value. */
   @Test
   fun `the shipped config carries no JWT secret`() {

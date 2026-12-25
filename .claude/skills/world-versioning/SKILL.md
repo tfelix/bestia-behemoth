@@ -12,9 +12,9 @@ Two halves that are easy to confuse:
 - **The policy** — what to do when the answer is no — lives entirely in `servers/zone-server/`, in
   `WorldService` and `WorldGenConfig.onMismatch`. `worldgen` has no opinion about it.
 
-**In development you mostly do not need any of this**: `servers/zone-server/src/main/resources/application.yml`
-ships `worldgen.on-mismatch: REGENERATE`, so any version move already blows the world away and rebuilds
-it on the next boot, with no action from you. The rest of this file is for when that is *not* enough,
+**In development you mostly do not need any of this**: `servers/zone-server/src/main/resources/application-dev.yml`
+sets `worldgen.on-mismatch: REGENERATE`, so any version move already blows the world away and rebuilds
+it on the next boot, with no action from you. Every other profile refuses to boot instead (`REFUSE`). The rest of this file is for when that is *not* enough,
 or when it fires and you did not expect it to.
 
 ## The five numbers
@@ -79,10 +79,9 @@ they are **not the same failure**:
 
 ### The three policies (`WorldGenConfig.OnMismatch`)
 
-- **`REFUSE`** (the code default) — abort the boot. What a live server wants: player edits are deltas
+- **`REFUSE`** (the default, also in `application.yml`) — abort the boot. What a live server wants: player edits are deltas
   over a base that no longer exists.
-- **`REGENERATE`** — delete and rebuild. **What `application.yml` ships**, because that file is the
-  development config.
+- **`REGENERATE`** — delete and rebuild. Set by the `dev` profile only.
 - **`IGNORE`** — boot anyway and log. For a version bump you have reasoned about. The corruption it
   permits is silent and permanent.
 

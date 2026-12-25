@@ -16,6 +16,10 @@ zone:
 metrics:
   address: 0.0.0.0
 
+worldgen:
+  # A build or a setting that makes another world replaces the stored one. Deletes the world, so dev only.
+  on-mismatch: REGENERATE
+
 chunk-stream:
   # Lets a carve open the wall beside water so it floods. Dev only until players can swim.
   allow-water-breach: true
