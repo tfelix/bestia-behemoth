@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest
 import net.bestia.login.account.AccountLoginGuard
 import net.bestia.login.account.AccountRepository
 import net.bestia.login.metrics.LoginMetrics
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -59,7 +60,7 @@ class LoginSessionController(
     @CookieValue(name = BrowserLoginService.BINDING_COOKIE, required = false) browserBinding: String?,
     servletRequest: HttpServletRequest
   ): ResponseEntity<*> {
-    if (!rateLimiter.tryAcquire("session-complete:${servletRequest.remoteAddr}", REQUESTS_PER_WINDOW, WINDOW)) {
+    if (!rateLimiter.tryAcquire("session-complete:${ClientNetwork.of(servletRequest)}", REQUESTS_PER_WINDOW, WINDOW)) {
       return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(CompleteFailure("Too many requests"))
     }
 

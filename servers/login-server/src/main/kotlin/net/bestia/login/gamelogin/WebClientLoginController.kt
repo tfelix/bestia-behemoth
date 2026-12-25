@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest
 import net.bestia.login.jwt.JwtService
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.metrics.LoginMetrics.GrantFlow
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -150,7 +151,7 @@ class WebClientLoginController(
   }
 
   private fun allow(request: HttpServletRequest, bucket: String): Boolean {
-    return rateLimiter.tryAcquire("web-client-$bucket:${request.remoteAddr}", REQUESTS_PER_WINDOW, WINDOW)
+    return rateLimiter.tryAcquire("web-client-$bucket:${ClientNetwork.of(request)}", REQUESTS_PER_WINDOW, WINDOW)
   }
 
   private fun tooManyRequests(): ResponseEntity<Failure> {
