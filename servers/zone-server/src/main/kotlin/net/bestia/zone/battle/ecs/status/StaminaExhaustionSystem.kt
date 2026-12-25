@@ -64,27 +64,30 @@ class StaminaExhaustionSystem(
     setOf(Exhaustion::class, IsStatusValueDirty::class, Health::class, Dead::class)
 
   override fun update(world: World, deltaTime: Float) {
-    world.query(Stamina::class).each { id ->
-      val isMaster = world.has(id, Master::class)
-      if (!isMaster && !world.has(id, OwnedBestia::class)) return@each
-      // A body lying dead keeps whatever it had; it neither slows further nor drains.
-      if (world.has(id, Dead::class)) return@each
+    world.query(Master::class, Stamina::class).each { id ->
+      weigh(world, id, get<Stamina>(), isMaster = true, deltaTime = deltaTime)
+    }
+    world.query(OwnedBestia::class, Stamina::class).each { id ->
+      weigh(world, id, get<Stamina>(), isMaster = false, deltaTime = deltaTime)
+    }
+  }
 
-      val stamina = get<Stamina>()
-      if (stamina.max <= 0) return@each
+  private fun weigh(world: World, id: EntityId, stamina: Stamina, isMaster: Boolean, deltaTime: Float) {
+    // A body lying dead keeps whatever it had; it neither slows further nor drains.
+    if (world.has(id, Dead::class)) return
+    if (stamina.max <= 0) return
 
-      val percent = stamina.current * 100 / stamina.max
-      val band = StaminaBand.of(percent)
-      val exhaustion = world.get(id, Exhaustion::class)
+    val percent = stamina.current * 100 / stamina.max
+    val band = StaminaBand.of(percent)
+    val exhaustion = world.get(id, Exhaustion::class)
 
-      track(world, id, exhaustion, band, speedPercentAt(percent), isMaster)
+    track(world, id, exhaustion, band, speedPercentAt(percent), isMaster)
 
-      // Asked of the band just measured, not the component's: a meal that lifted the entity out of the band
-      // this second must stop the drain this second. A component added this tick is the band entered this
-      // tick, so its clock starts on the next pass.
-      if (exhaustion != null && band == StaminaBand.COLLAPSING) {
-        drain(world, id, exhaustion, deltaTime)
-      }
+    // Asked of the band just measured, not the component's: a meal that lifted the entity out of the band
+    // this second must stop the drain this second. A component added this tick is the band entered this
+    // tick, so its clock starts on the next pass.
+    if (exhaustion != null && band == StaminaBand.COLLAPSING) {
+      drain(world, id, exhaustion, deltaTime)
     }
   }
 
