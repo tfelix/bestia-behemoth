@@ -724,6 +724,8 @@ world:
   logout-protection-seconds: 20
   # A dropped plain item is gone after this long, in real time. Unique items stay.
   ground-item-despawn-after: 7d
+  # The same for the loot of a killed wild creature that nobody picked up.
+  kill-loot-despawn-after: 2d
   # Kill loot belongs to the killer alone for this long, and cannot be damaged.
   loot-protection-seconds: 6
   # Move requests one account may make. Click-to-move produces a handful a second even from somebody clicking

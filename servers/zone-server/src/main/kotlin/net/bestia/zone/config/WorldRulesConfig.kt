@@ -21,6 +21,8 @@ data class WorldRulesConfig(
   val maxMovePathSteps: Int = 64,
   /** How long a dropped plain item lies on the ground before it is gone. Real time, not Bestia time. */
   val groundItemDespawnAfter: Duration = Duration.ofDays(7),
+  /** The same for what a killed wild creature leaves behind. Shorter: most of it nobody ever wants. */
+  val killLootDespawnAfter: Duration = Duration.ofDays(2),
   /** How long kill loot belongs to its killer alone, and cannot be damaged. */
   val lootProtectionSeconds: Float = 6f,
   /**
