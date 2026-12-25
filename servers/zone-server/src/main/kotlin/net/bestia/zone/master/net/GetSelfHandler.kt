@@ -2,6 +2,7 @@ package net.bestia.zone.master.net
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
+import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.master.GetSelfCooldown
 import net.bestia.zone.master.OwnerComponentResync
 import net.bestia.zone.ecs.core.WorldView
@@ -35,6 +36,7 @@ class GetSelfHandler(
   private val guildInfoPublisher: GuildInfoPublisher,
   private val questLogPublisher: QuestLogPublisher,
   private val cooldown: GetSelfCooldown,
+  private val skillCooldowns: SkillCooldownService,
 ) : SlowIoMessageHandler<GetSelfCMSG> {
   override val wire = decoder(MessageCase.GET_SELF) { accountId, _ -> GetSelfCMSG(accountId) }
 
@@ -73,7 +75,10 @@ class GetSelfHandler(
   }
 
   private fun resyncOwnerComponents(masterEntityId: EntityId) {
-    world.modify(masterEntityId) { id -> OwnerComponentResync.resync(this, id) }
+    world.modify(masterEntityId) { id ->
+      OwnerComponentResync.resync(this, id)
+      skillCooldowns.tellOwner(this, id)
+    }
       ?: LOG.warn { "Cannot resync components, master entity $masterEntityId is not alive" }
   }
 
