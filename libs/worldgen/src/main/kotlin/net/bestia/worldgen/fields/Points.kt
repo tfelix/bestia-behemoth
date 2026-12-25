@@ -59,14 +59,12 @@ object PoissonDisk {
       val cy = ((p.y - bounds.minY) / cellSize).toInt()
       val minSq = minDistance * minDistance
 
-      for (dy in -2..2) {
-        for (dx in -2..2) {
-          val nx = cx + dx
-          val ny = cy + dy
-          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue
-          val other = occupant[ny * cols + nx]
-          if (other >= 0 && points[other].distanceSquaredTo(p) < minSq) return false
-        }
+      for (i in NEAREST_FIRST_X.indices) {
+        val nx = cx + NEAREST_FIRST_X[i]
+        val ny = cy + NEAREST_FIRST_Y[i]
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue
+        val other = occupant[ny * cols + nx]
+        if (other >= 0 && points[other].distanceSquaredTo(p) < minSq) return false
       }
       return true
     }
@@ -114,6 +112,12 @@ object PoissonDisk {
   }
 
   private const val TAU = 2.0 * Math.PI
+
+  /** The 5x5 block around a cell, the cell itself first: most candidates are refused by a point close by. */
+  private val NEAREST_FIRST = (-2..2).flatMap { dy -> (-2..2).map { dx -> dx to dy } }
+    .sortedBy { (dx, dy) -> dx * dx + dy * dy }
+  private val NEAREST_FIRST_X = IntArray(NEAREST_FIRST.size) { NEAREST_FIRST[it].first }
+  private val NEAREST_FIRST_Y = IntArray(NEAREST_FIRST.size) { NEAREST_FIRST[it].second }
 }
 
 /**
