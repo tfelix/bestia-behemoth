@@ -693,26 +693,19 @@ navigation:
   # riverbank can invalidate a batch at once, and draining over two or three passes is invisible.
   macro-revalidations-per-pass: 8
 
-# Bounds on what one skill script may do to the world. A script runs off the tick thread (see
-# SkillExecutionService), but it reaches the world through the same lock the tick holds - so what these limit
-# is lock occupancy, not tick time. A script that trips either of them has a bug: the cast fizzles and the
-# overrun is logged at ERROR with the skill and the caster.
 # Long journeys of masters, bestias and NPCs.
 travel:
   # How long a master and its bestias trust a blockage they saw. After it they try the route again.
   knowledge-ttl: 21d
 
+# Bounds on what one skill script may do to the world. Casts resolve on the tick thread, so these limit tick time.
+# A script that trips one of them has a bug: the cast fizzles and the overrun is logged at ERROR.
 skill:
-  # World operations one cast may spend - a component read, a spatial query, a spawn, a message. Each is one
-  # short lock scope, so this is the number that bounds how long a cast can keep the tick waiting. The
-  # busiest script today (a crafting activation: position, station, master, place) spends four, and a spawn
-  # is charged eight, so this is generous by an order of magnitude while still catching a loop.
-  world-ops-per-cast: 64
-  # Entities one spatial query may answer with, charged per result on top of the query itself. Over this the
-  # query is refused rather than truncated - a script that silently saw half the entities in a cube would be
-  # a bug nobody could see. Must stay below world-ops-per-cast, or the op budget always trips first and this
-  # limit never reports anything; SkillExecutionConfig refuses to start if it does not.
-  max-query-results: 32
+  # World operations one cast may spend: a component read, a query, a message; a spawn is charged eight. It has to
+  # cover the widest honest cast, several operations for each body below, or a skill fails halfway in a crowd.
+  world-ops-per-cast: 2048
+  # Bodies one area skill reaches, the nearest first. Any other query that answers with more is refused.
+  max-query-results: 128
   # CPU time one cast may take, checked whenever an operation is charged. It catches a script looping
   # *between* operations; it cannot interrupt one already running, so it is a runaway guard rather than the
   # bound. The op count above is what pins behaviour. Casts resolve on the tick thread, so keep it at a tick.

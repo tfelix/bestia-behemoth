@@ -58,6 +58,18 @@ class GuildRankRulesTest {
   }
 
   @Test
+  fun `an officer gives a rank no permission they lack, but may leave what it has and take it away`() {
+    val treasurer = rank(3, "Treasurer", take = true)
+
+    assertFalse(GuildRankRules.mayGrant(officer, wanted = treasurer))
+    assertFalse(GuildRankRules.mayGrant(officer, wanted = treasurer, before = memberRank))
+    assertTrue(GuildRankRules.mayGrant(officer, wanted = treasurer, before = treasurer))
+    assertTrue(GuildRankRules.mayGrant(officer, wanted = memberRank, before = treasurer))
+    assertTrue(GuildRankRules.mayGrant(officer, wanted = rank(4, "Herald", invite = true)))
+    assertTrue(GuildRankRules.mayGrant(leader, wanted = treasurer))
+  }
+
+  @Test
   fun `the leader's rank is the leader's alone to edit`() {
     assertTrue(GuildRankRules.mayEditRank(leader, leaderRank))
     assertTrue(GuildRankRules.mayEditRank(leader, officerRank))

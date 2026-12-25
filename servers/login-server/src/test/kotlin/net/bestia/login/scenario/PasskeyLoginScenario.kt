@@ -98,6 +98,28 @@ class PasskeyLoginScenario : BasePasskeyScenario() {
     assertEquals(400, response.statusCode.value())
   }
 
+  /** Closing the browser's passkey dialog is all it takes, and there is no other way back into the account. */
+  @Test
+  fun `a recovery that made no passkey leaves its code valid`() {
+    val displayName = uniqueDisplayName()
+    val code = register(VirtualAuthenticator(), displayName).recoveryCode!!
+    startRecovery(displayName, code)
+
+    recover(VirtualAuthenticator(), displayName, code)
+  }
+
+  @Test
+  fun `of two recoveries begun with one code only the first to finish counts`() {
+    val displayName = uniqueDisplayName()
+    val code = register(VirtualAuthenticator(), displayName).recoveryCode!!
+    val (session, options) = startRecovery(displayName, code)
+    recover(VirtualAuthenticator(), displayName, code)
+
+    val late = rawCreateCredential(VirtualAuthenticator(), options, "/api/v1/webauthn/register/verify", session.cookie)
+
+    assertEquals(400, late.statusCode.value())
+  }
+
   @Test
   fun `an authorization code cannot be exchanged twice`() {
     val registration = register(VirtualAuthenticator())

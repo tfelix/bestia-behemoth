@@ -19,7 +19,7 @@ class ArrowShower(
   override fun execute(ctx: SkillContext): Damage? {
     val shot = nockArrow(ctx) ?: return null
     val hunterAt = ctx.battle.attacker.position
-    val foes = ctx.world.entitiesInCube(ctx.aimedAt, AREA_EDGE).filter { ctx.world.isFoe(it) }
+    val foes = ctx.world.livingInCube(ctx.aimedAt, AREA_EDGE).filter { ctx.world.isFoe(it) }
 
     for (foe in foes) {
       if (ctx.world.strike(foe, shot, atkPercent(ctx.skillLevel)).landed()) {

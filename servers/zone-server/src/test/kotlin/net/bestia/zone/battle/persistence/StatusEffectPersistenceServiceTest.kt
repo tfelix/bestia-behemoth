@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.battle.ecs.effects.ActiveStatusEffect
 import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.status.ActionLock
 import net.bestia.zone.battle.status.StatusEffectDefinition
 import net.bestia.zone.battle.status.StatusEffectDefinitionRegistry
 import net.bestia.zone.battle.status.StatusEffectPolarity
@@ -66,6 +67,15 @@ class StatusEffectPersistenceServiceTest {
     assertEquals(StatusEffectPolarity.DEBUFF, restored.polarity)
   }
 
+  /** Otherwise a stunned player shakes the stun off by logging in again. */
+  @Test
+  fun `a stored effect still locks what its script locks`() {
+    every { repository.findAllByOwnerEntityId(OWNER) } returns
+        listOf(PersistedStatusEffect(ownerEntityId = OWNER, definitionId = SAVED, remainingSeconds = 10f))
+
+    assertEquals(ActionLock.ALL, service.load(OWNER).single().locks)
+  }
+
   private fun entityWith(vararg effects: ActiveStatusEffect): EntityId {
     return world.createEntity { id -> world.add(id, StatusEffects(effects.toMutableList())) }
   }
@@ -75,6 +85,8 @@ class StatusEffectPersistenceServiceTest {
   }
 
   private class Saved : StatusEffectScript {
+    override val actionLocks: Set<ActionLock> = ActionLock.ALL
+
     override fun durationSeconds(level: Int): Double {
       return 10.0
     }

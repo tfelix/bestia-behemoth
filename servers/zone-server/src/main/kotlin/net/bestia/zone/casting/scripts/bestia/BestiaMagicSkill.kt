@@ -12,6 +12,7 @@ import net.bestia.zone.battle.damage.Miss
 import net.bestia.zone.battle.damage.splitInto
 import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -72,11 +73,8 @@ open class BestiaMagicSkill(
 
     repeat(mechanics.chainTargets) {
       val at = ctx.world.positionOf(from) ?: return
-      val next = ctx.world.entitiesInCube(at, mechanics.chainHop * 2L)
-        .filter { it !in hit && ctx.world.isFoe(it) }
-        // A bolt jumps through the air, not through a wall.
-        .filter { candidate -> ctx.world.positionOf(candidate)?.let { losService.hasLineOfSight(at, it) } ?: false }
-        .minByOrNull { candidate -> ctx.world.positionOf(candidate)?.distance(at) ?: Long.MAX_VALUE }
+      val next = ctx.world.livingInCube(at, mechanics.chainHop * 2L)
+        .firstOrNull { it !in hit && ctx.world.isFoe(it) && isInSight(ctx, at, it) }
         ?: return
 
       amount *= CHAIN_FALLOFF
@@ -86,6 +84,13 @@ open class BestiaMagicSkill(
       hit.add(next)
       from = next
     }
+  }
+
+  /** A bolt jumps through the air, not through a wall. */
+  private fun isInSight(ctx: SkillContext, from: Vec3L, candidate: EntityId): Boolean {
+    val at = ctx.world.positionOf(candidate) ?: return false
+
+    return losService.hasLineOfSight(from, at)
   }
 
   private companion object {

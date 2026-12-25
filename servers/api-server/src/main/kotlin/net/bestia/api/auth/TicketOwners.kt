@@ -10,7 +10,9 @@ import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.HttpTicket
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
+import org.springframework.web.server.ResponseStatusException
 import java.time.Duration
 
 /**
@@ -32,7 +34,12 @@ class TicketOwners(
     .build<String, Long>()
     .also { CaffeineCacheMetrics.monitor(registry, it, "ticket_owners") }
 
-  /** The ticket's account, or null when no live connection holds it. */
+  /**
+   * The ticket's account, or null when no live connection holds it.
+   *
+   * @throws ResponseStatusException when the zone is too busy to say: a refused ticket makes the game client give up
+   *   on the map until its next login.
+   */
   fun accountFor(ticket: String): Long? {
     owners.getIfPresent(ticket)?.let {
       metrics.ticketLookup(AuthMetrics.TicketLookup.CACHE_HIT)
@@ -41,6 +48,10 @@ class TicketOwners(
 
     // The claimed account only picks the node to ask. That node holds the ticket and decides whose it is.
     val reply = zone.ask(HttpTicket.claimedAccount(ticket) ?: NO_ACCOUNT_CLAIMED, ZoneQuery.WhoseTicket(ticket))
+    if (reply.status == BusReply.Status.BUSY) {
+      throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The zone is busy")
+    }
+
     val owner = (reply.answer as? ZoneAnswer.TicketOwner)?.takeIf { reply.status == BusReply.Status.OK }
     if (owner == null) {
       metrics.ticketLookup(AuthMetrics.TicketLookup.ZONE_MISS)

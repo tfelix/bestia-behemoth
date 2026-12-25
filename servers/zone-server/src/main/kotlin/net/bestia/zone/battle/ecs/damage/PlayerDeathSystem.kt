@@ -11,6 +11,7 @@ import net.bestia.zone.gamelog.GameLog
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.attack.AttackTarget
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -38,6 +39,7 @@ import net.bestia.zone.entity.ecs.Dead
 class PlayerDeathSystem(
   private val zoneConfig: WorldRulesConfig,
   private val events: ApplicationEventPublisher,
+  private val statusEffects: StatusEffectService,
   private val metrics: GameMetrics = GameMetrics(),
   private val gameLog: GameLog = GameLog.SILENT,
 ) : System {
@@ -65,6 +67,10 @@ class PlayerDeathSystem(
           OwnedBestiaDiedEvent(this@PlayerDeathSystem, accountId, owned.masterId, owned.playerBestiaId, dead.lostForGood)
         )
       }
+
+      // A burn that went on would kill the body again at its save point, at a second penalty. Between two ticks,
+      // because the script of an effect may touch any component.
+      world.post { if (isAlive(id)) statusEffects.cleanse(this, id) }
 
       // Whatever it was walking towards, it is not going there.
       world.remove(id, Path::class)

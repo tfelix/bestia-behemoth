@@ -7,7 +7,6 @@ import net.bestia.zone.battle.ammo.Ammunition
 import net.bestia.zone.battle.attack.BattleAttack
 import net.bestia.zone.battle.damage.HitKind
 import net.bestia.zone.battle.damage.Damage
-import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.geometry.Vec3L
@@ -304,7 +303,7 @@ class RecordingSkillWorld(
 
   override fun accountIdOf(entityId: EntityId): Long? = accountIds[entityId]
 
-  override fun entitiesInCube(centre: Vec3L, edge: Long, layers: Set<AoiLayer>): Set<EntityId> = entitiesNearby
+  override fun livingInCube(centre: Vec3L, edge: Long): List<EntityId> = entitiesNearby.toList()
 
   override fun stationNear(around: Vec3L, kind: StaticEntityKind): EntityId? = stations[kind]
 

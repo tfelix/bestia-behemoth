@@ -13,6 +13,7 @@ import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.skill.tree.MasterSkillTreeNode
 import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
 import net.bestia.zone.identity.ecs.Master as MasterComponent
+import net.bestia.zone.casting.ecs.SkillCooldowns
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.skill.ecs.KnownSkills
@@ -165,6 +166,19 @@ class MasterEntityPersisterTest {
     sut.persist(listOfNotNull(sut.snapshot(world, id)))
 
     assertEquals(1_800_000_123_000L, row.workExpPaidUntil)
+  }
+
+  @Test
+  fun `a skill still cooling down is stored with the master, a ready one is not`() {
+    val world = testWorld()
+    val id = world.master(dead = false)
+    val inAnHour = System.currentTimeMillis() + 3_600_000L
+    world.add(id, SkillCooldowns(mutableMapOf(1L to inAnHour, 2L to 1L)))
+
+    sut.persist(listOfNotNull(sut.snapshot(world, id)))
+
+    val restored = SkillCooldowns.decode(row.skillCooldowns)
+    assertEquals(mapOf(1L to inAnHour), restored.pendingAt(0L))
   }
 
   @Test

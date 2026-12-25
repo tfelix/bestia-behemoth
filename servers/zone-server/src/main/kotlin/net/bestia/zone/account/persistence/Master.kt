@@ -211,6 +211,11 @@ class Master(
   @ColumnDefault("''")
   var warpMarks: String = ""
 
+  /** The skills still cooling down at the last save, see `SkillCooldowns.encode`. */
+  @Column(name = "skill_cooldowns", nullable = false, length = 1024)
+  @ColumnDefault("''")
+  var skillCooldowns: String = ""
+
   /** The Order this master is sworn to, see `FactionMembership`. Kept when a world ends. */
   @Enumerated(EnumType.STRING)
   @Column(name = "faction")

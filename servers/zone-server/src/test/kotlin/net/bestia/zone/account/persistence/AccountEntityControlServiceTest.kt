@@ -9,6 +9,9 @@ import net.bestia.zone.battle.ecs.attack.AttackCancelService
 import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.battle.ecs.effects.ActiveStatusEffect
+import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.logout.ecs.DisconnectProtection
 import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.util.EntityId
@@ -54,6 +57,16 @@ class AccountEntityControlServiceTest {
 
     assertTrue(world.has(master, DisconnectProtection::class))
     assertFalse(world.has(master, PersistAndRemove::class))
+  }
+
+  @Test
+  fun `a master who attacked a player and disconnects stays too, although nobody hit it back`() {
+    val aggressor = ActiveStatusEffect(StatusEffectId.AGGRESSOR.id, level = 1, remainingSeconds = 100f)
+    world.add(master, StatusEffects(mutableListOf(aggressor)))
+
+    service.handleAccountDisconnected(AccountDisconnectedEvent(this, ACCOUNT))
+
+    assertTrue(world.has(master, DisconnectProtection::class))
   }
 
   @Test

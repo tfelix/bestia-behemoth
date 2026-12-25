@@ -16,6 +16,10 @@ import net.bestia.zone.battle.ecs.status.SkillPoints
 import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.battle.ecs.status.StatusPoints
 import net.bestia.zone.battle.ecs.status.StatusValues
+import net.bestia.zone.casting.SkillCooldownSMSG
+import net.bestia.zone.casting.SkillCooldownService
+import net.bestia.zone.casting.ecs.SkillCooldowns
+import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.sync.Dirtyable
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.session.ConnectionInfoService
@@ -75,6 +79,7 @@ class GetSelfResyncTest {
     guildInfoPublisher = mockk(relaxed = true),
     questLogPublisher = mockk(relaxed = true),
     cooldown = GetSelfCooldown(),
+    skillCooldowns = SkillCooldownService(messages = outMessageProcessor),
   )
 
   /** Every owner-only component a selected master carries that its own windows read. */
@@ -132,6 +137,18 @@ class GetSelfResyncTest {
     world.dirtyFlags(entityId).forEach { (name, dirty) ->
       assertTrue(dirty, "$name must be re-dirtied so the client receives it after SelfSMSG")
     }
+  }
+
+  /** The client counts cooldowns down itself and starts with none. */
+  @Test
+  fun `getting self tells which skills still cool down`() {
+    val entityId = givenSelectedMaster()
+    world.add(entityId, Account(accountId))
+    world.add(entityId, SkillCooldowns(mutableMapOf(SKILL_ID to System.currentTimeMillis() + 60_000L)))
+
+    handler.handle(GetSelfCMSG(playerId = accountId))
+
+    verify { outMessageProcessor.sendToPlayer(accountId, match<SkillCooldownSMSG> { it.skillId == SKILL_ID }) }
   }
 
   @Test
@@ -194,5 +211,9 @@ class GetSelfResyncTest {
     every { bestiaInfoFactory.ofMaster(any(), any()) } returns emptyList()
 
     assertTrue(handler.handle(GetSelfCMSG(playerId = accountId)))
+  }
+
+  private companion object {
+    const val SKILL_ID = 12L
   }
 }

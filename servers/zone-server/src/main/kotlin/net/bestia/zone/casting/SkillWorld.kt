@@ -6,7 +6,6 @@ import net.bestia.zone.battle.attack.BattleAttack
 import net.bestia.zone.skill.PartyMates
 import net.bestia.zone.battle.damage.HitKind
 import net.bestia.zone.battle.damage.Damage
-import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.battle.ecs.effects.AreaEffect
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.gear.WeaponType
@@ -66,10 +65,11 @@ interface SkillWorld {
   // ----------------------------------------------------------------- queries
 
   /**
-   * Entities within a cube of [edge] tiles centred on [centre]. Charged per result as well as per call -
-   * the cost of a spatial query is the answer, not the asking.
+   * The living bodies within a cube of [edge] tiles centred on [centre], nearest first, at most
+   * [SkillExecutionConfig.maxQueryResults]: an area skill in a larger crowd reaches the nearest ones. Charged per
+   * result as well as per call.
    */
-  fun entitiesInCube(centre: Vec3L, edge: Long, layers: Set<AoiLayer> = AoiLayer.ALL): Set<EntityId>
+  fun livingInCube(centre: Vec3L, edge: Long): List<EntityId>
 
   /** The nearest station of [kind] in reach of [around], or null. */
   fun stationNear(around: Vec3L, kind: StaticEntityKind): EntityId?

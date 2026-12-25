@@ -31,7 +31,7 @@ class StaffSweep : SkillStrategy {
 
   override fun execute(ctx: SkillContext): Damage? {
     val brawlerAt = ctx.world.positionOf(ctx.casterId) ?: return null
-    val foes = ctx.world.entitiesInCube(brawlerAt, REACH_TILES * 2).filter { it != ctx.casterId && ctx.world.isFoe(it) }
+    val foes = ctx.world.livingInCube(brawlerAt, REACH_TILES * 2).filter { it != ctx.casterId && ctx.world.isFoe(it) }
 
     for (foe in foes) {
       val blow = ctx.world.strike(foe, ctx.battle.usedAttack, atkPercent(ctx.skillLevel))
