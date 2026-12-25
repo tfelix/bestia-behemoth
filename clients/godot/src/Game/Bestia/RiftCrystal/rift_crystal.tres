@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="1_uber"]
+[ext_resource type="Texture2D" path="res://Game/Bestia/RiftCrystal/rift_crystal_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://Game/Bestia/RiftCrystal/rift_crystal_faces.png" id="3_faces"]
+
+[resource]
+resource_name = "rift_crystal"
+shader = ExtResource("1_uber")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/roughness = 0.4
+shader_parameter/paint_glow = 0.22
+shader_parameter/has_look = true
+shader_parameter/eye_texture = ExtResource("3_faces")
+shader_parameter/eye_grid = Vector2(4, 1)
