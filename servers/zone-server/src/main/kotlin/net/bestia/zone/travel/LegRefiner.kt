@@ -29,6 +29,7 @@ class LegRefiner(
    * would only replace a client's own first leg with an equally good one it never asked for.
    */
   fun isDue(journey: Journey, path: Path?, aim: Vec3L): Boolean {
+    if (restsAfterFailure(journey)) return false
     if (path == null || path.isEmpty) return true
 
     val endsOnAim = path.lastWaypoint?.let { it.x == aim.x && it.y == aim.y } == true
@@ -45,7 +46,7 @@ class LegRefiner(
     val path = world.get(entity, Path::class)?.takeUnless { it.isEmpty }
     val steps = path?.path.orEmpty()
     val joinAt = joinIndex(world, entity, journey, steps)
-    val leg = legFrom(steps.getOrNull(joinAt) ?: position, aim)
+    val leg = legFrom(journey, steps.getOrNull(joinAt) ?: position, aim)
 
     journey.secondsSinceRefined = 0f
     if (leg.isEmpty()) return
@@ -72,15 +73,25 @@ class LegRefiner(
     return ClientLead.tilesAt(speed).coerceAtMost(steps.lastIndex)
   }
 
-  private fun legFrom(from: Vec3L, aim: Vec3L): List<Vec3L> {
+  private fun legFrom(journey: Journey, from: Vec3L, aim: Vec3L): List<Vec3L> {
     val towards = navigation.withinSearchSpan(from, aim)
-    return navigation.pathOutsideBudget(from, towards)
-      ?: navigation.stepToward(from, towards)?.let { listOf(it) }
-      ?: emptyList()
+    val found = navigation.pathOutsideBudget(from, towards)
+    journey.failedSearches = if (found == null) journey.failedSearches + 1 else 0
+
+    return found ?: navigation.stepsToward(from, towards, LOOKAHEAD_STEPS)
+  }
+
+  /** A search that finds nothing looks at all the ground in reach, so it costs the most. It is rarely better a tick later. */
+  private fun restsAfterFailure(journey: Journey): Boolean {
+    val rest = (journey.failedSearches * REST_SECONDS_PER_FAILURE).coerceAtMost(MAX_REST_SECONDS)
+    return journey.secondsSinceRefined < rest
   }
 
   private companion object {
     /** Refined this many steps before the leg runs out, so the walk never pauses between legs. */
     const val LOOKAHEAD_STEPS = 6
+
+    const val REST_SECONDS_PER_FAILURE = 0.25f
+    const val MAX_REST_SECONDS = 1f
   }
 }
