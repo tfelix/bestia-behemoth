@@ -5,18 +5,26 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.entity.ecs.Animation.AnimationKind
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class EmoteSystemTest {
 
   private val world = testWorld(systems = listOf(EmoteSystem()))
 
-  private fun emoting(kind: AnimationKind): EntityId =
-    world.createEntity { id -> add(id, Animation().also { it.startEmote(kind) }) }
+  private fun emoting(kind: AnimationKind): EntityId {
+    return world.createEntity { id -> add(id, Animation()) }.also { Emoting.startEmote(world, it, kind) }
+  }
+
+  private fun pickingUp(): EntityId {
+    return world.createEntity { id -> add(id, Animation()) }.also { Emoting.startPickUp(world, it) }
+  }
 
   private fun poseOf(id: EntityId) = world.getOrThrow(id, Animation::class).currentAnimation
 
@@ -58,8 +66,8 @@ class EmoteSystemTest {
 
   @Test
   fun `a pickup is held like a once emote and a step ends it early`() {
-    val picker = world.createEntity { id -> add(id, Animation().also { it.startPickUp() }) }
-    val walker = world.createEntity { id -> add(id, Animation().also { it.startPickUp() }) }
+    val picker = pickingUp()
+    val walker = pickingUp()
     world.add(walker, Path(mutableListOf(Vec3L(1, 0, 0))))
 
     world.tick(AnimationKind.PICK_UP.holdSeconds / 2)
@@ -68,6 +76,18 @@ class EmoteSystemTest {
 
     world.tick(AnimationKind.PICK_UP.holdSeconds)
     assertEquals(AnimationKind.IDLE, poseOf(picker))
+  }
+
+  @Test
+  fun `the marker stays as long as the pose, whoever ends it`() {
+    val sitter = emoting(AnimationKind.SIT)
+    world.tick(0.05f)
+    assertTrue(world.has(sitter, Emoting::class))
+
+    world.getOrThrow(sitter, Animation::class).endEmote()
+    world.tick(0.05f)
+
+    assertFalse(world.has(sitter, Emoting::class))
   }
 
   @Test
