@@ -11,13 +11,15 @@ import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
 import net.bestia.zone.party.PartyException
 import net.bestia.zone.party.PartyService
+import net.bestia.zone.session.TalkRateLimit
 import org.springframework.stereotype.Component
 
 @Component
 class RequestInvitePlayerToPartyHandler(
   private val partyService: PartyService,
   private val outMessageProcessor: OutMessageProcessor,
-  private val basicSkillGate: BasicSkillGate
+  private val basicSkillGate: BasicSkillGate,
+  private val talkRateLimit: TalkRateLimit,
 ) : IoMessageHandler<RequestPartyInvitationCMSG> {
 
   override val wire = decoder(MessageCase.REQUEST_PARTY_INVITATION) { accountId, envelope ->
@@ -30,6 +32,10 @@ class RequestInvitePlayerToPartyHandler(
     // the gate somebody else's problem.
     if (!basicSkillGate.mayParty(msg.playerId)) {
       outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OpError.BASIC_SKILL_PARTY_LOCKED))
+      return true
+    }
+
+    if (talkRateLimit.refuses(msg.playerId)) {
       return true
     }
 

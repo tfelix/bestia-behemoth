@@ -120,6 +120,7 @@ STATUS_EFFECT_57,Cloaked: other players cannot see you. You move slower. Acting 
 STATUS_EFFECT_59,Armor stripped: you cannot put armor on until this ends.,"Rüstung entrissen: Du kannst keine Rüstung anlegen, bis das endet."
 STATUS_EFFECT_60,Disarmed: you cannot take up a weapon until this ends.,"Entwaffnet: Du kannst keine Waffe aufnehmen, bis das endet."
 STATUS_EFFECT_61,Struck off: missed a mail deadline. No post work until this ends.,"Gestrichen: Eine Postfrist verpasst. Keine Postarbeit, bis das endet."
+ERROR_TALKING_TOO_FAST,Not sent. You are writing too fast.,Nicht gesendet. Du schreibst zu schnell.
 ERROR_CHAT_WHISPER_TARGET_UNAVAILABLE,No player named %s is online.,Kein Spieler namens %s ist online.
 DEATH_TITLE,You have died.,Du bist gestorben.
 DEATH_TEXT,"Your body lies where it fell. Return to your save point, or stay a while longer.","Dein Körper liegt, wo er gefallen ist. Kehre zu deinem Speicherpunkt zurück oder bleib noch eine Weile."

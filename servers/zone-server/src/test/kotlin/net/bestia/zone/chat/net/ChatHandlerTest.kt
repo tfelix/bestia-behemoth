@@ -21,6 +21,8 @@ import net.bestia.zone.chat.ChatType
 import net.bestia.zone.chat.GroupChat
 import net.bestia.zone.chat.WhisperChat
 import net.bestia.zone.identity.GroupMember
+import net.bestia.zone.config.WorldRulesConfig
+import net.bestia.zone.session.TalkRateLimit
 
 /**
  * A whisper that goes nowhere has to say so. It is the one chat line nothing will ever send again, so a
@@ -55,6 +57,7 @@ class ChatHandlerTest {
     groupChat = groupChat,
     whisperChat = whisperChat,
     scryVoice = scryVoice,
+    talkRateLimit = TalkRateLimit(WorldRulesConfig(tickRate = 20, talkPerSecond = 0f, talkBurst = 2f), out),
   )
 
   private val sender = mockk<Master> { every { name } returns "sender" }
@@ -93,6 +96,16 @@ class ChatHandlerTest {
     whisper("nobody")
 
     verify { out.sendToPlayer(SENDER, unavailable("nobody")) }
+  }
+
+  @Test
+  fun `a flood of lines is cut off and its writer told`() {
+    every { whisperChat.deliver(any(), any(), any()) } returns true
+
+    repeat(3) { whisper("target") }
+
+    verify(exactly = 2) { whisperChat.deliver(sender, "target", "helloworld") }
+    verify(exactly = 1) { out.sendToPlayer(SENDER, OperationErrorSMSG(OpError.TALKING_TOO_FAST)) }
   }
 
   /** Relayed to every client in range, so the length a client may send is the length every reader is shown. */
