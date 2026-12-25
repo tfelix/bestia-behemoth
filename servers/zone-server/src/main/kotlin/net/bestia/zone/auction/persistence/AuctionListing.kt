@@ -15,6 +15,7 @@ import jakarta.persistence.Table
 import kotlin.math.ceil
 import net.bestia.zone.auction.AuctionCategory
 import net.bestia.zone.item.persistence.ItemContainer
+import org.hibernate.annotations.ColumnDefault
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 import java.time.Instant
@@ -28,7 +29,13 @@ import java.time.Instant
 @Entity
 @Table(
   name = "auction_listing",
-  indexes = [Index(columnList = "category"), Index(columnList = "seller_master_id")]
+  indexes = [
+    Index(columnList = "category"),
+    Index(columnList = "seller_master_id"),
+    Index(columnList = "house_structure_id"),
+    Index(columnList = "expires_at"),
+    Index(columnList = "unit_price, id"),
+  ]
 )
 class AuctionListing(
   @Column(name = "seller_master_id", nullable = false)
@@ -82,6 +89,11 @@ class AuctionListing(
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   val id: Long = 0
+
+  /** The market is sorted by this. Stored, so that the database finds the cheapest page by an index. */
+  @Column(name = "unit_price", nullable = false)
+  @ColumnDefault("0")
+  val unitPrice: Double = price.toDouble() / amount
 
   /** The highest bid, whose coin the house holds until it is outbid or wins. */
   @Column(name = "current_bid")
