@@ -2540,8 +2540,8 @@
     {
       "id": 40,
       "type": "timeseries",
-      "title": "Send and keep-alive failures",
-      "description": "overflow: the socket's send buffer or time limit ran out (the decorator closes it).",
+      "title": "Send failures",
+      "description": "overflow: the app took too long to read its events. Either way the socket is closed and the app reconnects.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2555,15 +2555,6 @@
           },
           "expr": "sum by (reason) (rate(api_ws_send_failures_total{application=~\"$application\"}[$__rate_interval]))",
           "legendFormat": "send {{reason}}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "rate(api_ws_keepalive_failures_total{application=~\"$application\"}[$__rate_interval])",
-          "legendFormat": "keep-alive"
         }
       ],
       "fieldConfig": {
