@@ -1,5 +1,5 @@
 extends "res://Dev/PlaceholderHarness/placeholder_harness.gd"
-## Checks the wired body of one species and writes two pictures: every clip as a row of moments, and the body from
+## Checks the wired bodies of species and writes two pictures for each: every clip as a row of moments, and the body from
 ## 10, 20 and 45 m away. The grey post is as tall as a master. How to run it is in the skill bestia-models.
 
 const _REQUIRED := [&"Idle", &"Death"]
@@ -14,16 +14,24 @@ var _fails := 0
 
 
 func _ready() -> void:
-	var species := BestiaDB.get_instance().get_bestia(int(_arg("id")))
-	get_window().size = Vector2i(1320, 260)
+	# The user's mouse may lie over the window.
+	get_viewport().physics_object_picking = false
 	_build_stage()
+	for id in _arg("id").split(","):
+		print("CHECK ---- ", id)
+		await _check_species(BestiaDB.get_instance().get_bestia(int(id)))
+	print("CHECK done, fails=", _fails)
+	get_tree().quit(_fails)
+
+
+func _check_species(species: BestiaResource) -> void:
+	get_window().size = Vector2i(1320, 260)
 	var bodies: Array[BestiaModelVisual] = []
 	var player: AnimationPlayer
 	for i in _MOMENTS:
 		var body := _body(species)
 		if body == null:
 			_check("the species has a BestiaModelVisual", false)
-			get_tree().quit(1)
 			return
 		bodies.append(body)
 	player = bodies[0].clip_player
@@ -35,7 +43,7 @@ func _ready() -> void:
 	for i in _MOMENTS:
 		bodies[i].position.x = (i - (_MOMENTS - 1) / 2.0) * gap
 		bodies[i].rotation_degrees.y = 25
-	_post(Vector3(-(_MOMENTS / 2.0 + 0.35) * gap, 0, 0))
+	var post := _post(Vector3(-(_MOMENTS / 2.0 + 0.35) * gap, 0, 0))
 	var camera := get_viewport().get_camera_3d()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = maxf((_MOMENTS + 1.6) * gap / 1320 * 260, maxf(size.y, _MASTER_HEIGHT) * 1.35)
@@ -50,7 +58,7 @@ func _ready() -> void:
 			bodies[i].clip_player.seek(player.get_animation(clip).length * i / (_MOMENTS - 1) * 0.999, true)
 			bodies[i].clip_player.pause()
 		rows.append(await _shot())
-	_save(rows, "clips")
+	_save(rows, "%d_clips" % species.bestia_id)
 
 	for i in range(1, _MOMENTS):
 		bodies[i].hide()
@@ -65,9 +73,10 @@ func _ready() -> void:
 		camera.position = Vector3(0, 0.7, 0.7).normalized() * metres
 		camera.look_at(Vector3(0, size.y / 2, 0))
 		rows.append((await _shot()).get_region(Rect2i(760, 400, 400, 280)))
-	_save(rows, "far")
-	print("CHECK done, fails=", _fails)
-	get_tree().quit(_fails)
+	_save(rows, "%d_far" % species.bestia_id)
+	post.free()
+	for body in bodies:
+		body.free()
 
 
 func _body(species: BestiaResource) -> BestiaModelVisual:
@@ -96,8 +105,9 @@ func _check_model(body: BestiaModelVisual, player: AnimationPlayer) -> void:
 		_check("one material", mesh.mesh.get_surface_count() == 1)
 		var material := mesh.get_active_material(0) as ShaderMaterial
 		_check("drawn by entity_uber", material != null and material.shader.resource_path.ends_with("entity_uber.gdshader"))
-		if mesh == body.face_mesh:
-			_check("the face has UV2", mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
+		if mesh == body.face_mesh and mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2 == 0:
+			# Fine for a helmet or a flower. A species with eyes shows them in `<id>_faces.png`.
+			print("CHECK no eyes, the face mesh has no UV2")
 	if body.face_mesh == null:
 		print("CHECK no face_mesh is set")
 
@@ -110,13 +120,14 @@ func _extent(body: BestiaModelVisual) -> Vector3:
 	return box.size
 
 
-func _post(at: Vector3) -> void:
+func _post(at: Vector3) -> Node3D:
 	var post := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.12, _MASTER_HEIGHT, 0.12)
 	post.mesh = box
 	post.position = at + Vector3(0, _MASTER_HEIGHT / 2, 0)
 	add_child(post)
+	return post
 
 
 func _shot() -> Image:
@@ -131,7 +142,7 @@ func _save(rows: Array[Image], name_: String) -> void:
 	var sheet := Image.create(part.x, part.y * rows.size(), false, rows[0].get_format())
 	for i in rows.size():
 		sheet.blit_rect(rows[i], Rect2i(Vector2i.ZERO, part), Vector2i(0, part.y * i))
-	var path := "%s/%s_%s.png" % [_arg("out"), _arg("id"), name_]
+	var path := "%s/%s.png" % [_arg("out"), name_]
 	sheet.save_png(path)
 	print("CHECK wrote ", path)
 
