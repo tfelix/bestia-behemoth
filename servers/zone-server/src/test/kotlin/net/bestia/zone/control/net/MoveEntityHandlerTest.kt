@@ -165,6 +165,18 @@ class MoveEntityHandlerTest {
   }
 
   @Test
+  fun `a step to the far end of the number range is no neighbour`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    world.add(id, Position(0, 0, 0))
+    val handler = handlerFor(world, id, OpenWalkQuery())
+
+    handler.handle(world, moveAlong(id, listOf(Vec3L(1, 0, 0), Vec3L(Long.MIN_VALUE + 1, 0, 0))))
+
+    assertEquals(listOf(Vec3L(1, 0, 0)), world.get(id, Path::class)?.path)
+  }
+
+  @Test
   fun `a stunned body ignores the click`() {
     val world = testWorld()
     val id = world.createEntity { }
