@@ -98,17 +98,9 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     )
   }
 
-  /**
-   * Spends [recoveryCode] and makes the passkey that replaces all others once the recovery wait is over; see
-   * [elapseRecoveryWait]. Signs nobody in.
-   */
-  protected fun recover(
-    authenticator: VirtualAuthenticator,
-    displayName: String,
-    recoveryCode: String
-  ): Recovered {
+  /** A recovery up to the browser's passkey dialog. */
+  protected fun startRecovery(displayName: String, recoveryCode: String): Pair<StartedSession, JsonNode> {
     val session = start()
-
     val options = post(
       "/api/v1/webauthn/recover/options",
       mapOf(
@@ -118,6 +110,20 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
       ),
       session.cookie
     )
+
+    return session to options
+  }
+
+  /**
+   * Spends [recoveryCode] and makes the passkey that replaces all others once the recovery wait is over; see
+   * [elapseRecoveryWait]. Signs nobody in.
+   */
+  protected fun recover(
+    authenticator: VirtualAuthenticator,
+    displayName: String,
+    recoveryCode: String
+  ): Recovered {
+    val (session, options) = startRecovery(displayName, recoveryCode)
 
     val userHandle = decodeB64u(options.get("public_key").get("user").get("id").asText())
     val verified = createCredential(authenticator, options, "/api/v1/webauthn/register/verify", session.cookie)
@@ -230,17 +236,27 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     verifyPath: String,
     cookie: String?
   ): JsonNode {
+    return post(verifyPath, createdCredential(authenticator, options), cookie)
+  }
+
+  /** [createCredential] as the page gets it, refusals included. */
+  protected fun rawCreateCredential(
+    authenticator: VirtualAuthenticator,
+    options: JsonNode,
+    verifyPath: String,
+    cookie: String?
+  ): ResponseEntity<String> {
+    return rawPost(verifyPath, createdCredential(authenticator, options), cookie)
+  }
+
+  private fun createdCredential(authenticator: VirtualAuthenticator, options: JsonNode): Map<String, Any> {
     val credential = authenticator.create(
       webAuthnConfig.rpId,
       options.get("public_key").get("challenge").asText(),
       origin()
     )
 
-    return post(
-      verifyPath,
-      mapOf("ceremony_id" to options.get("ceremony_id").asText(), "credential" to mapper.readTree(credential)),
-      cookie
-    )
+    return mapOf("ceremony_id" to options.get("ceremony_id").asText(), "credential" to mapper.readTree(credential))
   }
 
   protected fun start(
