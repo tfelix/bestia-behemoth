@@ -219,6 +219,7 @@ class StatusEffectPersistenceService(
       shield = script.shield,
       polarity = definition.polarity,
       showsCountdown = script.showsCountdown,
+      locks = script.actionLocks,
       potency = row.potency
     ).also { it.amount = row.amount }
   }
