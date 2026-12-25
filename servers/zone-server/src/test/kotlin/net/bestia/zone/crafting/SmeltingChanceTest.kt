@@ -13,7 +13,7 @@ import kotlin.math.max
  */
 class SmeltingChanceTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
 
   @Test
   fun `every ore refines at the docs' base chance for its level`() {

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test
  */
 class CraftingChainTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
 
   @Test
   fun `every producing recipe can be learned, by being a starter recipe or by being discoverable`() {

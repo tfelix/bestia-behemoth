@@ -81,4 +81,12 @@ class CraftingCatalog(includeGear: Boolean = true) {
 
     return tree["skills"].filter { it.has("id") }.associate { it["identifier"].asText() to it["id"].asLong() }
   }
+
+  companion object {
+    /**
+     * The catalogue as it ships, loaded once for all tests. Reading it takes a few hundred milliseconds, and JUnit
+     * makes a new test instance per method. Only read from it.
+     */
+    val shipped: CraftingCatalog by lazy { CraftingCatalog() }
+  }
 }
