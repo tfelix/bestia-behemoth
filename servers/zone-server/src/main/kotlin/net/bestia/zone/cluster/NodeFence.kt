@@ -5,12 +5,13 @@ import io.micrometer.core.instrument.MeterRegistry
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.persistence.WriteFence
 import org.springframework.stereotype.Component
+import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The self-fence of this node. The heartbeat row is the proof that the node id is still ours. When the proof is
- * older than [ClusterConfig.fenceAfter] the node pauses, before a new start of the id may take it over. When
- * the row was taken, the node is lost for good.
+ * older than [ClusterConfig.fenceAfter] the node stops writing, before a new start of the id may take it over. The
+ * world runs on until [ClusterConfig.standStillAfter]. When the row was taken, the node is lost for good.
  *
  * The age is judged at each read, not by the heartbeat thread: that thread may be the one that hangs.
  */
@@ -39,11 +40,19 @@ class NodeFence(
     if (lost) {
       return WriteFence.State.LOST
     }
-    if (config.nodeRegistration && now() - lastProofNanos > config.fenceAfter.toNanos()) {
+    if (isProofOlderThan(config.fenceAfter)) {
       return WriteFence.State.PAUSED
     }
 
     return WriteFence.State.OPEN
+  }
+
+  override fun haltsWorld(): Boolean {
+    return lost || isProofOlderThan(config.standStillAfter)
+  }
+
+  private fun isProofOlderThan(age: Duration): Boolean {
+    return config.nodeRegistration && now() - lastProofNanos > age.toNanos()
   }
 
   fun proofRenewed() {
@@ -51,7 +60,7 @@ class NodeFence(
     lastProofNanos = now()
 
     if (wasPaused) {
-      LOG.warn { "This node's heartbeat is written again; the world goes on" }
+      LOG.warn { "This node's heartbeat is written again; its writes go on" }
     }
   }
 
