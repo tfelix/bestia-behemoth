@@ -3,7 +3,7 @@ package net.bestia.worldgen.poi
 import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.core.LayerId
-import net.bestia.worldgen.pipeline.GeneratedWorld
+import net.bestia.worldgen.core.World
 import net.bestia.worldgen.pipeline.StandardWorld
 import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.pipeline.WorldParams
@@ -172,26 +172,27 @@ class PoiStageTest {
     }
 
     /**
-     * Reduced as it is built, so two dozen worlds of rasters are never resident at once. `by lazy` because an
-     * eager initialiser would deadlock the sweep's threads on this class's static initialiser.
+     * Reduced as it is built, so two dozen worlds of rasters are never resident at once, and built no further than
+     * the POIs. `by lazy` because an eager initialiser would deadlock the sweep's threads on this class's static
+     * initialiser.
      */
     val worlds: List<Pair<Long, List<Placed>>> by lazy {
       val seeds = (0 until SEEDS).map { FIRST_SEED + it }
-      seeds.zip(TestWorlds.sweep(seeds.map(::configOf)) { read(it) })
+      seeds.zip(TestWorlds.sweepUpTo(PoiStage.ID, seeds.map(::configOf)) { read(it) })
     }
 
     fun configOf(seed: Long) = StandardWorld.demoConfig(seed).copy(widthCells = CELLS, heightCells = CELLS)
 
     /** A fresh build, never from the cache: the determinism test builds the same seed twice. */
     fun placedIn(seed: Long): List<Placed> {
-      return read(StandardWorld.build(configOf(seed)))
+      return read(StandardWorld.build(configOf(seed)).world)
     }
 
-    fun read(world: GeneratedWorld): List<Placed> {
-      val biome = world.world.layers.require<IntLayer>(LayerId.BIOME)
+    fun read(world: World): List<Placed> {
+      val biome = world.layers.require<IntLayer>(LayerId.BIOME)
       val metres = world.config.baseResolution.metresPerCell
 
-      return world.world.features.all()
+      return world.features.all()
         .filter { it.kind == FeatureKind.POI }
         .filterIsInstance<PointMarker>()
         .map { marker ->

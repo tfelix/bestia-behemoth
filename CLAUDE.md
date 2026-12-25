@@ -37,7 +37,7 @@ tests. While iterating, run the classes you touch with `--tests`, or one part of
 `-PtestPart=cluster|scenarios|rest`, the same parts CI runs side by side.
 
 Run `./gradlew :worldgen:test` only when the change touches `libs/worldgen/`, a `Stage`, a params class,
-or worldgen configuration (`worldgen.*` in an `application.yml`). It takes ~5 minutes and uses most of
+or worldgen configuration (`worldgen.*` in an `application.yml`). It takes ~7 minutes and uses most of
 the machine: four test classes run at once on a 6 GB heap. Run it as a separate invocation,
 never together with `:zone-server:test` in one command, and never while another Gradle command is
 running — the worldgen test executor runs out of memory under that load and reports the crash

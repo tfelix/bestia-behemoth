@@ -179,10 +179,11 @@ class SeaLaneTest {
     // it should not.
     val worlds = 15
 
-    val withLanes = TestWorlds.sweep(
+    val withLanes = TestWorlds.sweepUpTo(
+      SettlementStage.ID,
       (1L..worlds).map { seed -> StandardWorld.demoConfig(seed).copy(widthCells = 192, heightCells = 192) }
-    ) { built ->
-      built.world.features.all().any { it.kind == FeatureKind.SEA_LANE }
+    ) { world ->
+      world.features.all().any { it.kind == FeatureKind.SEA_LANE }
     }.count { it }
 
     val share = withLanes.toDouble() / worlds

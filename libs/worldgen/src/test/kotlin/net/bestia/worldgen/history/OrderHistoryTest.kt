@@ -4,9 +4,10 @@ import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.EventKind
 import net.bestia.worldgen.core.Faction
 import net.bestia.worldgen.core.SiteKind
+import net.bestia.worldgen.core.World
 import net.bestia.worldgen.core.WorldConfig
-import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.pipeline.StandardWorld
+import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.pipeline.WorldParams
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PointMarker
@@ -73,17 +74,17 @@ class OrderHistoryTest {
   /**
    * The history a world generated, and nothing else of the world.
    *
-   * The cache below is what makes it worth separating: a `GeneratedWorld` holds every layer, every chunk column
-   * and some eight thousand spawner markers, and keeping ninety-six of those alive at once is how this class
-   * would repay its new speed in heap. A chronicle and a handful of point markers are kilobytes.
+   * The cache below is what makes it worth separating: a [World] holds every layer, and keeping ninety-six of
+   * those alive at once is how this class would repay its new speed in heap. A chronicle and a handful of point
+   * markers are kilobytes.
    */
-  private class OrderWorld(built: GeneratedWorld) {
-    val chronicle: Chronicle = built.world.chronicle
+  private class OrderWorld(world: World) {
+    val chronicle: Chronicle = world.chronicle
 
     /** Every SHRINE feature, unfiltered by shape - one test asserts there are none, whatever kind they'd be. */
-    val shrines: List<VectorFeature> = built.world.features.all().filter { it.kind == FeatureKind.SHRINE }
+    val shrines: List<VectorFeature> = world.features.all().filter { it.kind == FeatureKind.SHRINE }
 
-    val settlementMarkers: List<PointMarker> = built.world.features.all()
+    val settlementMarkers: List<PointMarker> = world.features.all()
       .filter { it.kind == FeatureKind.SETTLEMENT_HISTORY }
       .filterIsInstance<PointMarker>()
   }
@@ -95,17 +96,20 @@ class OrderHistoryTest {
    * `PER_CLASS` rather than the module's usual companion-object `by lazy`, because this cache is keyed and
    * would otherwise outlive the class and sit in the heap for the rest of the suite.
    */
-  private val histories = HashMap<Pair<Long, OrderInfluence>, OrderWorld>()
+  private val histories = HashMap<OrderInfluence, Map<Long, OrderWorld>>()
 
   private fun world(seed: Long, influence: OrderInfluence): OrderWorld =
-    histories.getOrPut(seed to influence) { OrderWorld(build(seed, influence)) }
+    histories.getOrPut(influence) { seeds.zip(simulate(influence)).toMap() }.getValue(seed)
+
+  /** The stages after the history are left out, because no test here reads them and they are most of a world's cost. */
+  private fun simulate(influence: OrderInfluence): List<OrderWorld> =
+    TestWorlds.sweepUpTo(HistoryStage.ID, seeds.map(::config), params(influence)) { OrderWorld(it) }
 
   /** 64 cells: see the class KDoc for the measurement that says the history does not care. */
-  private fun build(seed: Long, influence: OrderInfluence): GeneratedWorld = StandardWorld.build(
-    WorldConfig(seed = seed, widthCells = 64, heightCells = 64),
-    params = WorldParams.DEFAULT.copy(
-      history = WorldParams.DEFAULT.history.copy(orderInfluence = influence)
-    )
+  private fun config(seed: Long) = WorldConfig(seed = seed, widthCells = 64, heightCells = 64)
+
+  private fun params(influence: OrderInfluence): WorldParams = WorldParams.DEFAULT.copy(
+    history = WorldParams.DEFAULT.history.copy(orderInfluence = influence)
   )
 
   private val orderKinds = setOf(
@@ -168,11 +172,11 @@ class OrderHistoryTest {
     // `HistoryStageTest` makes this claim with the Orders off. It has to be re-made with them on, because the
     // Order pass is the newest source of rolls and a stream draw smuggled in here would only show up as two runs
     // of one seed disagreeing.
-    // `build` rather than `world`: the cache would hand the same object back twice and the test would pass on
-    // reference equality without ever generating anything a second time.
-    val influence = OrderInfluence.favouring(Faction.CHAOS)
-    val first = build(11L, influence).world.chronicle
-    val second = build(11L, influence).world.chronicle
+    // `StandardWorld.build` rather than `world`: the cache would hand the same object back twice and the test would
+    // pass on reference equality without ever generating anything a second time.
+    val params = params(OrderInfluence.favouring(Faction.CHAOS))
+    val first = StandardWorld.build(config(11L), params = params).world.chronicle
+    val second = StandardWorld.build(config(11L), params = params).world.chronicle
 
     assertEquals(first.events.size, second.events.size, "two runs of one seed logged different event counts")
     assertEquals(
