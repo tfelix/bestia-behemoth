@@ -728,6 +728,8 @@ world:
   move-request-burst: 20
   # A system touching a component it did not declare: `off`, `log`, or `fail` (tests).
   undeclared-access: off
+  # The zone ends itself when no tick has run for this long, and is started again by whatever runs it. 0s: never.
+  end-after-stuck-for: 2m
 
 # How much of the generator's den field is actually used, per level band of the *den*.
 #
@@ -1135,7 +1137,7 @@ spring:
     # port of their own (`metrics` below); its HTTP face is the api-server.
     web-application-type: none
 
-# The Prometheus scrape (`/metrics`) and a liveness probe (`/-/healthy`), served by the Prometheus client's own
+# The Prometheus scrape (`/metrics`) and the health check (`/-/ticking`), served by the Prometheus client's own
 # exporter rather than a Spring web server. Loopback only: the metrics show what the zone does. `port: -1` serves
 # nothing.
 metrics:

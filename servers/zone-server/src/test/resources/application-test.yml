@@ -85,6 +85,7 @@ chunk-stream:
 # and not per class: a property override gives a class its own Spring context, with its own world and tick.
 world:
   undeclared-access: fail
+  end-after-stuck-for: 0s
   logout-protection-seconds: 1.5
 
 # The scenario masters are low level; the level gate has its own unit test.

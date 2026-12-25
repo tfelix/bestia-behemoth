@@ -30,4 +30,6 @@ data class WorldRulesConfig(
   val moveRequestsPerSecond: Float = 10f,
   val moveRequestBurst: Float = 20f,
   val undeclaredAccess: UndeclaredAccess = UndeclaredAccess.OFF,
+  /** The process ends when no tick has run for this long. Zero never ends it, for a debugger that stops the tick. */
+  val endAfterStuckFor: Duration = Duration.ofMinutes(2),
 )
