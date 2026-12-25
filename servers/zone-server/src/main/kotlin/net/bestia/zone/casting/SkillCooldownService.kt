@@ -45,6 +45,16 @@ class SkillCooldownService(
     messages?.sendToPlayer(accountId, SkillCooldownSMSG(casterId, skillId, remainingMillis))
   }
 
+  /** What is still cooling down, for a client that has just loaded and knows of none. */
+  fun tellOwner(world: World, casterId: EntityId) {
+    val accountId = world.get(casterId, Account::class)?.accountId ?: return
+    val now = clock.millis()
+
+    world.get(casterId, SkillCooldowns::class)?.pendingAt(now)?.forEach { (skillId, readyAt) ->
+      messages?.sendToPlayer(accountId, SkillCooldownSMSG(casterId, skillId, readyAt - now))
+    }
+  }
+
   /** Keeps [casterId]'s AI from starting another cast bar for [seconds]. */
   fun pauseCasts(world: World, casterId: EntityId, seconds: Float) {
     val cooldowns = world.get(casterId, SkillCooldowns::class)

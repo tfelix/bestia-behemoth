@@ -2,6 +2,7 @@ package net.bestia.zone.master.persistence
 
 import net.bestia.zone.persistence.SnapshotEpochs
 import net.bestia.zone.persistence.Rehydration
+import net.bestia.zone.casting.ecs.SkillCooldowns
 import net.bestia.zone.casting.portal.WarpMarks
 import net.bestia.zone.item.profession.Professions
 import net.bestia.zone.item.profession.Profession
@@ -70,6 +71,8 @@ data class MasterSnapshot(
   val professions: List<Profession>,
   val warpMarks: List<Vec3L>,
   val faction: FactionMembership,
+  /** Skill id to the epoch millis it is ready at, for the skills still cooling down. */
+  val skillCooldowns: Map<Long, Long> = emptyMap(),
   /** Taken as it leaves the world: the logout, a disconnect or the end of its disconnect protection. */
   val leftWorld: Boolean = false,
 ) : EntitySnapshot {
@@ -103,6 +106,7 @@ class MasterEntityPersister(
     MasterComponent::class, Position::class, Level::class, Exp::class, SkillPoints::class,
     StatusPoints::class, BaseStatusValues::class, Health::class, Mana::class, Dead::class, KnownSkills::class,
     Honor::class, SkillRespecs::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
+    SkillCooldowns::class,
   )
 
   override fun supports(world: World, id: EntityId): Boolean =
@@ -141,6 +145,7 @@ class MasterEntityPersister(
       professions = world.get(id, Professions::class)?.held.orEmpty(),
       warpMarks = world.get(id, WarpMarks::class)?.spots.orEmpty(),
       faction = world.get(id, FactionMembership::class) ?: FactionMembership(),
+      skillCooldowns = world.get(id, SkillCooldowns::class)?.pendingAt(System.currentTimeMillis()).orEmpty(),
       leftWorld = world.has(id, PersistAndRemove::class),
     )
   }
@@ -189,6 +194,7 @@ class MasterEntityPersister(
       master.skillRespecs = snap.skillRespecs
       master.professions = Profession.stored(snap.professions)
       master.warpMarks = WarpMarks.encode(snap.warpMarks)
+      master.skillCooldowns = SkillCooldowns.encode(snap.skillCooldowns)
       master.faction = snap.faction.faction
       master.factionSwornAt = snap.faction.swornAt
       master.unswornUntil = snap.faction.unswornUntil
