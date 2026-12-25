@@ -88,9 +88,10 @@ internal object TownFields {
 
     val plots = quilt.plots
       .filter { !built.contains(it.centre) && it.centre.distanceTo(frame.centre) <= reach }
-      .sortedWith(
-        compareBy<FieldQuilt.Plot> { turnOf(it, sides, worth, roll) }.thenBy { it.key }
-      )
+      // Each turn is taken once: a comparator would ask for the ground under a plot again at every comparison.
+      .map { it to turnOf(it, sides, worth, roll) }
+      .sortedWith(compareBy({ (_, turn) -> turn }, { (plot, _) -> plot.key }))
+      .map { (plot, _) -> plot }
 
     val worked = ArrayList<FieldQuilt.Plot>()
     val sown = ArrayList<List<Vec2d>>()
