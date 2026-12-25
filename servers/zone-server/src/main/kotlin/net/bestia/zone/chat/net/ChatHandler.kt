@@ -23,6 +23,7 @@ import net.bestia.zone.chat.WhisperChat
 import net.bestia.zone.identity.GroupMember
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.scry.ScryVoice
+import net.bestia.zone.session.TalkRateLimit
 
 @Component
 class ChatHandler(
@@ -37,6 +38,7 @@ class ChatHandler(
   private val groupChat: GroupChat,
   private val whisperChat: WhisperChat,
   private val scryVoice: ScryVoice,
+  private val talkRateLimit: TalkRateLimit,
 ) : IoMessageHandler<ChatCMSG> {
   override val wire = decoder(MessageCase.CHAT_CMSG) { accountId, envelope ->
     ChatCMSG.fromBnet(accountId, envelope.chatCmsg)
@@ -60,6 +62,10 @@ class ChatHandler(
     // and a chat message only share a transport, and locking `/spawn` behind a novice skill would be absurd.
     if (line.type != ChatType.COMMAND && !basicSkillGate.mayChat(line.playerId)) {
       outMessageProcessor.sendToPlayer(line.playerId, OperationErrorSMSG(OpError.BASIC_SKILL_CHAT_LOCKED))
+      return true
+    }
+
+    if (line.type != ChatType.COMMAND && talkRateLimit.refuses(line.playerId)) {
       return true
     }
 

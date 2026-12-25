@@ -731,6 +731,9 @@ world:
   # a flurry of clicking and the sustained rate for nothing else.
   move-requests-per-second: 10
   move-request-burst: 20
+  # Chat lines and invitations one account may send. Enough for quick typing, not for a flood.
+  talk-per-second: 1
+  talk-burst: 8
   # A system touching a component it did not declare: `off`, `log`, or `fail` (tests).
   undeclared-access: off
 

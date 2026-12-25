@@ -26,7 +26,7 @@ namespace Protocol {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEghwcm90",
             "b2NvbCI/Cg5PcGVyYXRpb25FcnJvchIfCgRjb2RlGAEgASgOMhEucHJvdG9j",
-            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKq5KCgdPcEVycm9yEh0KGU1BU1RF",
+            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKsVKCgdPcEVycm9yEh0KGU1BU1RF",
             "Ul9OQU1FX0FMUkVBRFlfVEFLRU4QABIeChpNQVNURVJfTUFYX01BU1RFUlNf",
             "UkVBQ0hFRBABEhcKE01BU1RFUl9JTlZBTElEX05BTUUQAhIYChRNQVNURVJf",
             "R0VORVJBTF9FUlJPUhADEhwKGEVRVUlQX1NMT1RfTk9UX0FWQUlMQUJMRRAE",
@@ -236,10 +236,10 @@ namespace Protocol {
             "VVRfT0ZfUkFOR0UQ+wMSIQocQ0FSRF9NQVRDSF9ERUNLX05PVF9QTEFZQUJM",
             "RRD8AxIYChNDQVJEX01BVENIX0RFQ0xJTkVEEP0DEhcKEkNBUkRfTUFUQ0hf",
             "RVhQSVJFRBD+AxIaChVTRUxFQ1RfQkVTVElBX1RPT19GQVIQ/wMSFwoSU0tJ",
-            "TExfT1VUX09GX1JFQUNIEIAEEhIKDVNLSUxMX0ZJWlpMRUQQgQQiBAguEC4i",
-            "BAgxEDEqElNIT1BfVFJFQVNVUllfRlVMTCoXQ1JBRlRfV09STERfT1VUX09G",
-            "X0dPTERCKgoTbmV0LmJlc3RpYS5wcm90b2NvbEITT3BlcmF0aW9uRXJyb3JQ",
-            "cm90b2IGcHJvdG8z"));
+            "TExfT1VUX09GX1JFQUNIEIAEEhIKDVNLSUxMX0ZJWlpMRUQQgQQSFQoQVEFM",
+            "S0lOR19UT09fRkFTVBCCBCIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9G",
+            "VUxMKhdDUkFGVF9XT1JMRF9PVVRfT0ZfR09MREIqChNuZXQuYmVzdGlhLnBy",
+            "b3RvY29sQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1566,6 +1566,10 @@ namespace Protocol {
     /// The cast finished and had no effect for any other reason, like warded ground.
     /// </summary>
     [pbr::OriginalName("SKILL_FIZZLED")] SkillFizzled = 513,
+    /// <summary>
+    /// Too many chat lines or invitations in a short time. The line or invitation was not sent.
+    /// </summary>
+    [pbr::OriginalName("TALKING_TOO_FAST")] TalkingTooFast = 514,
   }
 
   #endregion
