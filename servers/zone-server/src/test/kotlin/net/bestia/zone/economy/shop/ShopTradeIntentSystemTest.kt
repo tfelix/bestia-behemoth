@@ -14,7 +14,6 @@ import net.bestia.zone.economy.ecs.ShopTradeIntent
 import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.economy.Commodity
 import net.bestia.zone.economy.CommodityItems
@@ -24,18 +23,14 @@ import net.bestia.zone.economy.Shop
 import net.bestia.zone.economy.PersonalPrices
 import net.bestia.zone.economy.TraderStanding
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
-/**
- * The live inventory and the database have to agree on what a trade took. The payout is the one thing that
- * cannot be taken back, so it waits for the durable take.
- */
+/** The live inventory and the database have to agree on what a trade took and what it brought. */
 class ShopTradeIntentSystemTest {
 
   private val bread = mockk<Commodity> { every { id } returns BREAD }
@@ -88,75 +83,64 @@ class ShopTradeIntentSystemTest {
   @Test
   fun `a payment spread over two coin piles is taken from both`() {
     quote(balance = -80, 80)
-    every { inventoryService.consumeAll(MASTER_ID, listOf(COIN_ITEM to 80)) } returns true
+    databaseSwaps(listOf(COIN_ITEM to 80), listOf(BREAD_ITEM to 1))
     val buyer = trader(Inventory.Item(COIN_ITEM, 50), Inventory.Item(COIN_ITEM, 50))
 
     trade(buyer, listOf(BUY_BREAD), expectedBalance = -80)
 
     assertEquals(20, held(buyer, COIN_ITEM))
-    assertEquals(listOf(BREAD_ITEM to 1), granted(buyer))
+    assertEquals(1, held(buyer, BREAD_ITEM))
   }
 
   @Test
   fun `the goods arrive although the payment runs on a database worker`() {
     world = worldWith(AsyncJobExecutor(workerCount = 1))
     quote(balance = -80, 80)
-    every { inventoryService.consumeAll(MASTER_ID, listOf(COIN_ITEM to 80)) } returns true
+    databaseSwaps(listOf(COIN_ITEM to 80), listOf(BREAD_ITEM to 1))
     val buyer = trader(Inventory.Item(COIN_ITEM, 100))
 
-    world.asTickThread(isDone = { granted(buyer).isNotEmpty() }) {
+    world.asTickThread(isDone = { held(buyer, BREAD_ITEM) > 0 }) {
       trade(buyer, listOf(BUY_BREAD), expectedBalance = -80)
     }
 
     assertEquals(20, held(buyer, COIN_ITEM))
-    assertEquals(listOf(BREAD_ITEM to 1), granted(buyer))
+    assertEquals(1, held(buyer, BREAD_ITEM))
   }
 
   @Test
   fun `selling pays for buying, and only the difference changes hands`() {
     quote(balance = -50, 80, 30)
-    every { inventoryService.consumeAll(MASTER_ID, listOf(GRAIN_ITEM to 3, COIN_ITEM to 50)) } returns true
+    databaseSwaps(listOf(GRAIN_ITEM to 3, COIN_ITEM to 50), listOf(BREAD_ITEM to 1))
     val trader = trader(Inventory.Item(COIN_ITEM, 100), Inventory.Item(GRAIN_ITEM, 3))
 
     trade(trader, listOf(BUY_BREAD, SELL_GRAIN), expectedBalance = -50)
 
     assertEquals(50, held(trader, COIN_ITEM))
     assertEquals(0, held(trader, GRAIN_ITEM))
-    assertEquals(listOf(BREAD_ITEM to 1), granted(trader))
+    assertEquals(1, held(trader, BREAD_ITEM))
   }
 
   @Test
   fun `a basket worth more sold than bought pays the trader the difference`() {
     quote(balance = 20, 10, 30)
-    every { inventoryService.consumeAll(MASTER_ID, listOf(GRAIN_ITEM to 3)) } returns true
+    databaseSwaps(listOf(GRAIN_ITEM to 3), listOf(BREAD_ITEM to 1, COIN_ITEM to 20))
     val trader = trader(Inventory.Item(GRAIN_ITEM, 3))
 
     trade(trader, listOf(BUY_BREAD, SELL_GRAIN), expectedBalance = 20)
 
-    assertEquals(listOf(BREAD_ITEM to 1, COIN_ITEM to 20), granted(trader))
-  }
-
-  @Test
-  fun `a grant still pending is added to, not replaced`() {
-    quote(balance = -10, 10)
-    every { inventoryService.consumeAll(MASTER_ID, any()) } returns true
-    val buyer = trader(Inventory.Item(COIN_ITEM, 100))
-    world.add(buyer, ObtainItemIntent.CreateItemsIntent(listOf(ObtainItemIntent.CreateItemIntent(GRAIN_ITEM, 4))))
-
-    trade(buyer, listOf(BUY_BREAD), expectedBalance = -10)
-
-    assertEquals(listOf(GRAIN_ITEM to 4, BREAD_ITEM to 1), granted(buyer))
+    assertEquals(1, held(trader, BREAD_ITEM))
+    assertEquals(20, held(trader, COIN_ITEM))
   }
 
   @Test
   fun `a payment the database refuses buys nothing and keeps the coins`() {
     quote(balance = -80, 80)
-    every { inventoryService.consumeAll(MASTER_ID, any()) } returns false
+    every { inventoryService.exchange(MASTER_ID, any(), any()) } returns null
     val buyer = trader(Inventory.Item(COIN_ITEM, 100))
 
     trade(buyer, listOf(BUY_BREAD), expectedBalance = -80)
 
-    assertNull(world.get(buyer, ObtainItemIntent.CreateItemsIntent::class), "nothing is paid out")
+    assertEquals(0, held(buyer, BREAD_ITEM))
     assertEquals(100, held(buyer, COIN_ITEM))
     verify { out.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.SHOP_CANNOT_AFFORD)) }
   }
@@ -200,13 +184,13 @@ class ShopTradeIntentSystemTest {
   @Test
   fun `a basket that lightens the load fits even an overloaded trader`() {
     quote(balance = 25, 5, 30)
-    every { inventoryService.consumeAll(MASTER_ID, any()) } returns true
+    databaseSwaps(listOf(GRAIN_ITEM to 3), listOf(BREAD_ITEM to 1, COIN_ITEM to 25))
     val trader = trader(Inventory.Item(GRAIN_ITEM, 3, weight = 2), Inventory.Item(COIN_ITEM, 1, weight = 20))
     world.add(trader, CarryCapacity(current = 0, max = 10))
 
     trade(trader, listOf(BUY_BREAD, SELL_GRAIN), expectedBalance = 25)
 
-    assertTrue(granted(trader).isNotEmpty())
+    assertEquals(1, held(trader, BREAD_ITEM))
   }
 
   @Test
@@ -216,7 +200,7 @@ class ShopTradeIntentSystemTest {
 
     trade(seller, listOf(SELL_GRAIN), expectedBalance = 0)
 
-    assertNull(world.get(seller, ObtainItemIntent.CreateItemsIntent::class))
+    assertEquals(0, held(seller, COIN_ITEM))
     assertEquals(3, held(seller, GRAIN_ITEM))
   }
 
@@ -237,13 +221,18 @@ class ShopTradeIntentSystemTest {
 
     trade(seller, listOf(SELL_GRAIN), expectedBalance = 30, merchant = merchant(Position(500, 0, 0)))
 
-    assertNull(world.get(seller, ObtainItemIntent.CreateItemsIntent::class), "nothing is paid out")
+    assertEquals(0, held(seller, COIN_ITEM), "nothing is paid out")
     assertEquals(3, held(seller, GRAIN_ITEM))
     verify { out.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.SHOP_NONE_HERE)) }
   }
 
   private fun quote(balance: Long, vararg lineCoins: Long) {
     every { shop.quoteBasket(any(), any()) } returns Shop.BasketQuote(lineCoins.toList(), balance)
+  }
+
+  private fun databaseSwaps(give: List<Pair<Long, Int>>, receive: List<Pair<Long, Int>>) {
+    every { inventoryService.exchange(MASTER_ID, give, receive) } returns
+      receive.map { (itemId, amount) -> ReservedItem.stack(itemId, amount, weight = 1) }
   }
 
   private fun trader(vararg held: Inventory.Item): EntityId {
@@ -272,12 +261,6 @@ class ShopTradeIntentSystemTest {
 
   private fun held(entityId: EntityId, itemId: Long): Int {
     return world.get(entityId, Inventory::class)!!.getItems().filter { it.itemId == itemId }.sumOf { it.amount }
-  }
-
-  private fun granted(entityId: EntityId): List<Pair<Long, Int>> {
-    val grants = world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
-
-    return grants.map { it.itemId to it.amount }
   }
 
   private fun template(itemId: Long, weight: Int): ItemTemplateRegistry.Template {

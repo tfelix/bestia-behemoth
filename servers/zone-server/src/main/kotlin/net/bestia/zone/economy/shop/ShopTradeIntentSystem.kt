@@ -16,8 +16,7 @@ import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.item.ecs.CarryCapacitySystem
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.Inventory
-import net.bestia.zone.item.ecs.ObtainItemIntent
-import net.bestia.zone.item.ecs.grantItems
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
@@ -43,10 +42,9 @@ import net.bestia.zone.prop.CollectPropIntentSystem
  *
  * ### Which side of a crash a failure falls on
  *
- * What the trader gives is taken off the live inventory on the tick and then durably, and what they receive
- * is paid only once the durable take has committed. Paying first would mint goods or coin whenever the two
- * inventories disagree; a take the database refuses is given back instead. Only the *ledger* rides the
- * periodic save. So the worst a crash can cost is under a minute of one settlement's trades replayed as
+ * What the trader gives leaves the live inventory on the tick. Then one transaction swaps it for what they
+ * receive, so a crash never leaves a trade half done, and a trade the database refuses is given back. Only the
+ * *ledger* rides the periodic save. So the worst a crash can cost is under a minute of one settlement's trades replayed as
  * though they had not happened - invisible, and self-correcting, because prices reconverge.
  */
 @SpringComponent
@@ -61,6 +59,7 @@ class ShopTradeIntentSystem(
   private val itemTemplates: ItemTemplateRegistry,
   private val standing: PersonalPrices,
   private val metrics: GameMetrics = GameMetrics(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(worldView),
 ) : System {
   override val phase = Phase.ITEMS
   override val after = setOf(CarryCapacitySystem::class)
@@ -69,14 +68,8 @@ class ShopTradeIntentSystem(
   override val reads: ComponentClassSet =
     setOf(Account::class, Master::class, Position::class, CarryCapacity::class) + standing.reads
 
-  /**
-   * [ObtainItemIntent.CreateItemsIntent] is declared although it lands on the same entity this queries -
-   * it is what keeps this out of `ObtainItemIntentSystem`'s scheduler wave. `Inventory` is written
-   * directly, so the second player of a pair sees the first player's coin already gone.
-   */
-  override val writes: ComponentClassSet = setOf(
-    ShopTradeIntent::class, ObtainItemIntent.CreateItemsIntent::class, Inventory::class
-  )
+  /** The second player of a pair sees the first player's coin already gone, so [Inventory] is written directly. */
+  override val writes: ComponentClassSet = setOf(ShopTradeIntent::class, Inventory::class)
 
   override fun update(world: World, deltaTime: Float) {
     world.query(ShopTradeIntent::class).each { traderId ->
@@ -175,7 +168,7 @@ class ShopTradeIntentSystem(
   }
 
   /**
-   * Takes [give] off the live inventory now and pays [receive] once the durable take has committed.
+   * Takes [give] off the live inventory now and shows [receive] in it once the database has swapped the two.
    *
    * The in-memory half is synchronous so that the second of two players buying in the same tick is
    * checked against what the first has already spent.
@@ -200,10 +193,10 @@ class ShopTradeIntentSystem(
     }
 
     asyncJobExecutor.submit(masterId) {
-      val durablyTaken = give.isEmpty() || inventoryService.consumeAll(masterId, give)
+      val arrived = inventoryService.exchange(masterId, give, receive)
 
-      if (durablyTaken) {
-        pay(traderId, masterId, receive)
+      if (arrived != null) {
+        liveBags.grant(traderId, arrived)
       } else {
         LOG.warn { "Master $masterId lost $give in the database before a shop trade; giving it back" }
         giveBack(traderId, taken)
@@ -211,18 +204,6 @@ class ShopTradeIntentSystem(
     }
 
     return true
-  }
-
-  private fun pay(traderId: EntityId, masterId: Long, receive: List<Pair<Long, Int>>) {
-    val grants = receive.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) }
-    if (grants.isEmpty()) return
-
-    val queued = worldView.modify(traderId) { id -> grantItems(id, grants) }
-
-    if (queued == null) {
-      // The live inventory catches up on the next login; the trade itself is already paid for.
-      grants.forEach { inventoryService.grantToMaster(masterId, it.itemId, it.amount) }
-    }
   }
 
   private fun giveBack(traderId: EntityId, taken: List<Inventory.Item>) {

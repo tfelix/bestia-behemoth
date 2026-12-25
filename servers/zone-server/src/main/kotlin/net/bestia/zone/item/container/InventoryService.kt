@@ -385,6 +385,31 @@ class InventoryService(
     }
   }
 
+  /**
+   * Takes [give] off a master's container and puts [receive] into it, item id and amount each, in one transaction:
+   * a trade with somebody who has no container of their own, such as a town.
+   *
+   * @return what arrived, for the live bag, or null when [give] is not held in full and nothing changed
+   */
+  @Transactional
+  fun exchange(masterId: Long, give: List<Pair<Long, Int>>, receive: List<Pair<Long, Int>>): List<ReservedItem>? {
+    val owed = give.groupBy({ it.first }, { it.second }).mapValues { (_, amounts) -> amounts.sum() }
+
+    return withOwnerContainer(masterId, playerBestiaId = null) { container ->
+      if (!holdsAll(container, owed)) return@withOwnerContainer null
+
+      removeAll(masterId, container, owed)
+      movements.lost(masterId, owed.map { (itemId, amount) -> Goods(itemId, amount) })
+
+      val granted = receive.map { (itemId, amount) ->
+        val item = itemRepository.findByIdOrNull(itemId) ?: throw ItemNotFoundException(itemId.toString())
+        grant(container, item, amount, uniqueId = 0L)
+      }
+      movements.gained(masterId, granted.flatMap { it.goods })
+      granted.flatMap { it.fresh }.map { arrivedAs(slotId = 0L, it) }
+    }
+  }
+
   /** Adds stacks of [items] (item id -> amount) to [holder]'s container. False when the holder is gone. */
   @Transactional
   fun grantStacksTo(masterId: Long, holder: ItemHolder, items: Map<Long, Int>): Boolean {
@@ -983,8 +1008,15 @@ class InventoryService(
     const val DESTROYED = "destroyed"
   }
 
-  /** @param reattached the instance that existed before, when one came back */
-  private class Granted(val goods: List<Goods>, val reattached: ItemInstance? = null)
+  /**
+   * @param fresh what was made for this grant
+   * @param reattached the instance that existed before, when one came back
+   */
+  private class Granted(
+    val goods: List<Goods>,
+    val fresh: List<ItemContainer.DetachedItem> = emptyList(),
+    val reattached: ItemInstance? = null,
+  )
 
   private fun grant(
     container: ItemContainer,
@@ -1005,27 +1037,35 @@ class InventoryService(
         // Re-attach an instance that already exists (e.g. it was lying on the ground).
         val reattached = itemInstanceRepository.findByIdOrThrow(uniqueId)
         container.addInstance(reattached)
-        return Granted(listOf(Goods(item.id, 1, uniqueId, reattached.provenance)), reattached)
+        return Granted(listOf(Goods(item.id, 1, uniqueId, reattached.provenance)), reattached = reattached)
       }
 
       item.stackable -> {
         container.addStackable(item, amount, provenance)
-        return Granted(listOf(Goods(item.id, amount, provenance = provenance)))
+        return Granted(
+          goods = listOf(Goods(item.id, amount, provenance = provenance)),
+          fresh = listOf(ItemContainer.DetachedItem(item, amount, instance = null, provenance)),
+        )
       }
 
-      else -> return Granted(freshInstanceIds.ifEmpty { List(amount) { PlayerItemIds.next() } }.map { instanceId ->
-        val instance = ItemInstance(
-          item = item,
-          provenance = provenance,
-          slots = roll?.sockets ?: 0,
-          itemLevel = roll?.itemLevel,
-          heldEssence = roll?.heldEssence,
-          id = instanceId
+      else -> {
+        val copies = freshInstanceIds.ifEmpty { List(amount) { PlayerItemIds.next() } }.map { instanceId ->
+          val instance = ItemInstance(
+            item = item,
+            provenance = provenance,
+            slots = roll?.sockets ?: 0,
+            itemLevel = roll?.itemLevel,
+            heldEssence = roll?.heldEssence,
+            id = instanceId
+          )
+          roll?.let { instance.assignRolledStats(it.stats) }
+          itemInstanceRepository.save(instance).also { container.addInstance(it) }
+        }
+        return Granted(
+          goods = copies.map { Goods(item.id, 1, it.id, provenance) },
+          fresh = copies.map { ItemContainer.DetachedItem(item, amount = 1, instance = it) },
         )
-        roll?.let { instance.assignRolledStats(it.stats) }
-        container.addInstance(itemInstanceRepository.save(instance))
-        Goods(item.id, 1, instanceId, provenance)
-      })
+      }
     }
   }
 }
