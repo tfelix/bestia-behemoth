@@ -9,6 +9,7 @@ import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * This service keeps track of the current master and its entity id and selected entity
@@ -237,6 +238,13 @@ class ConnectionInfoService(
     store.add(PlayerEntity(playerBestiaId, playerBestiaEntityId))
   }
 
+  private val backToMasterListeners = CopyOnWriteArrayList<(AccountId) -> Unit>()
+
+  /** Called with the account whose player lost the bestia they acted as, once its session is back at the master. */
+  fun onBackToMaster(listener: (AccountId) -> Unit) {
+    backToMasterListeners.add(listener)
+  }
+
   /** Forgets a bestia its master lost for good. A session acting as it goes back to the master. */
   fun unregisterPlayerBestiaEntity(accountId: AccountId, masterId: Long, playerBestiaId: PlayerBestiaId) {
     val session = sessions[accountId] ?: return
@@ -246,6 +254,7 @@ class ConnectionInfoService(
 
     if (session is ActiveConnection && lost.any { it.entityId == session.currentActiveEntity }) {
       session.currentActiveEntity = session.master.entityId
+      backToMasterListeners.forEach { it(accountId) }
     }
   }
 
