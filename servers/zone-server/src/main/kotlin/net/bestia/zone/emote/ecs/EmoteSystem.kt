@@ -8,7 +8,9 @@ import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.movement.ecs.Path
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
@@ -24,27 +26,29 @@ class EmoteSystem : System {
   override val phase = Phase.STATUS
 
   override val reads: ComponentClassSet = setOf(Path::class, Casting::class, Crafting::class, Dead::class)
-  override val writes: ComponentClassSet = setOf(Animation::class)
+  override val writes: ComponentClassSet = setOf(Animation::class, Emoting::class)
 
   override fun update(world: World, deltaTime: Float) {
-    world.query(Animation::class).each { id ->
+    world.query(Emoting::class, Animation::class).each { id ->
       val animation = get<Animation>()
-      if (!animation.isEmoting) return@each
 
-      val interrupted = world.has(id, Path::class) || world.has(id, Casting::class) ||
-        world.has(id, Crafting::class) || world.has(id, Dead::class)
-
-      if (interrupted) {
-        animation.endEmote()
-        return@each
-      }
-
-      if (animation.currentAnimation.lasts) return@each
-
-      animation.emoteSecondsLeft -= deltaTime
-      if (animation.emoteSecondsLeft <= 0f) {
+      if (animation.isEmoting && (isInterrupted(world, id) || isOver(animation, deltaTime))) {
         animation.endEmote()
       }
+
+      if (!animation.isEmoting) world.remove(id, Emoting::class)
     }
+  }
+
+  private fun isInterrupted(world: World, id: EntityId): Boolean {
+    return world.has(id, Path::class) || world.has(id, Casting::class) ||
+      world.has(id, Crafting::class) || world.has(id, Dead::class)
+  }
+
+  private fun isOver(animation: Animation, deltaTime: Float): Boolean {
+    if (animation.currentAnimation.lasts) return false
+
+    animation.emoteSecondsLeft -= deltaTime
+    return animation.emoteSecondsLeft <= 0f
   }
 }

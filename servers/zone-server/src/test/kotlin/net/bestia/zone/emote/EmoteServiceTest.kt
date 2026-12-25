@@ -10,6 +10,7 @@ import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.entity.ecs.Animation.AnimationKind
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.DeadActionGuard
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -17,6 +18,7 @@ import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.BasicSkillGate
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class EmoteServiceTest {
@@ -42,6 +44,7 @@ class EmoteServiceTest {
     sut.perform(world, ACCOUNT_ID, AnimationKind.SIT)
 
     assertEquals(AnimationKind.SIT, pose())
+    assertTrue(world.has(entity, Emoting::class), "nothing would end the emote")
   }
 
   @Test
