@@ -78,13 +78,22 @@ class ValkeyStreamReader<T : Any>(
     }
   }
 
-  /** The entries after [lastId] for [accountId], oldest first, at most [limit]. Empty if [lastId] has aged out. */
-  fun since(lastId: String, accountId: Long, limit: Long = 500): List<StreamEntry<T>> {
-    val range = Range.from(Range.Boundary.excluding(lastId), Range.Boundary.unbounded<String>())
+  /** The newest [limit] entries for [accountId] after [lastId], oldest first, as far back as the stream reaches. */
+  fun since(lastId: String, accountId: Long, limit: Int = 500): List<StreamEntry<T>> {
+    val missed = ArrayDeque<StreamMessage<String, String>>()
+    var last = lastId
 
-    return queries.sync().xrange(stream, range, Limit.from(limit))
-      .filter { it.body[ValkeyStreamAppender.ACCOUNT_FIELD] == accountId.toString() }
-      .mapNotNull { decode(it) }
+    while (true) {
+      val rest = Range.from(Range.Boundary.excluding(last), Range.Boundary.unbounded<String>())
+      val page = queries.sync().xrange(stream, rest, Limit.from(PAGE_SIZE))
+      page.filterTo(missed) { it.body[ValkeyStreamAppender.ACCOUNT_FIELD] == accountId.toString() }
+      while (missed.size > limit) missed.removeFirst()
+
+      if (page.size < PAGE_SIZE) {
+        return missed.mapNotNull { decode(it) }
+      }
+      last = page.last().id
+    }
   }
 
   /**
@@ -184,6 +193,7 @@ class ValkeyStreamReader<T : Any>(
   private companion object {
     const val BLOCK_MILLIS = 2_000L
     const val RETRY_PAUSE_MILLIS = 1_000L
+    const val PAGE_SIZE = 500L
     val BLOCKING_READ: XReadArgs = XReadArgs.Builder.block(BLOCK_MILLIS).count(100)
     val LOG = KotlinLogging.logger { }
   }
