@@ -80,6 +80,7 @@ class Journey(
   var plan: TravelPlan? = null
   val progress = TravelProgress()
   var secondsSinceRefined = Float.MAX_VALUE
+  var failedSearches = 0
 
   fun advanceToNextWaypoint() {
     check(!isOnLastLeg) { "The destination has no waypoint after it" }
