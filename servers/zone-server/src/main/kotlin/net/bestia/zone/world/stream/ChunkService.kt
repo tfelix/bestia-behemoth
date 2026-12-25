@@ -227,6 +227,12 @@ class ChunkService(
   /** Revision of each chunk that has ever been edited. Absent means zero - untouched. */
   private val revisions = HashMap<ChunkPos, Int>()
 
+  /**
+   * Restored chunks without a walk table yet. Their turn comes when nothing else waits, so the ground around the first
+   * players goes first. They do need one: a bestia at work in a mine has no other way to know its floor.
+   */
+  private val restoredGround = ArrayDeque<ChunkPos>()
+
   /** Chunks edited since the last [drainUnsaved]. */
   private val unsaved = LinkedHashSet<ChunkPos>()
 
@@ -781,7 +787,8 @@ class ChunkService(
 
     loaded.store.restore(saved.chunk, saved.edit)
     revisions[saved.chunk] = saved.revision
-    recordEdited(saved.chunk)
+    recordEdited(saved.chunk, track = false)
+    restoredGround.add(saved.chunk)
   }
 
   /**
@@ -1431,7 +1438,7 @@ class ChunkService(
     var begun = 0
 
     while (begun < settings.derivedRebuildsPerTick) {
-      val chunk = derived.beginBuild() ?: break
+      val chunk = beginNextBuild(derived) ?: break
       begun++
 
       if (!buildDerivedOnWorker(chunk) && !fetchBasesOnWorker(chunk)) {
@@ -1451,6 +1458,15 @@ class ChunkService(
     }
 
     return begun
+  }
+
+  private fun beginNextBuild(derived: DerivedStore): ChunkPos? {
+    while (true) {
+      derived.beginBuild()?.let { return it }
+
+      val restored = restoredGround.removeFirstOrNull() ?: return null
+      derived.track(restored)
+    }
   }
 
   /**

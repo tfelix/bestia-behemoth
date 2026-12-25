@@ -20,13 +20,16 @@ import net.bestia.zone.world.persistence.PersistedChunkEdit
 /** Edits taken from one [ChunkService] and restored into a fresh one, as a restart does through the database. */
 class ChunkServiceRestoreTest {
 
-  private fun newService(): ChunkService {
+  private fun newService(
+    settings: ChunkStreamConfig = ChunkStreamConfig(),
+    workers: ChunkWorkers = ChunkWorkers(settings),
+  ): ChunkService {
     val worldService: WorldService = mockk {
       every { generated } returns world
       every { config } returns world.config
       every { isLoaded } returns true
     }
-    return ChunkService(worldService, ChunkStreamConfig())
+    return ChunkService(worldService, settings, workers)
   }
 
   /** Solid rock: a few voxels under the world's highest ground. */
@@ -78,6 +81,22 @@ class ChunkServiceRestoreTest {
       assertContentEquals(before.surfaceSlabsOf(chunk), after.surfaceSlabsOf(chunk))
     }
     assertEquals(emptyList(), after.drainUnsaved(), "a restored chunk is already saved")
+  }
+
+  @Test
+  fun `the ground around a player gets its walk table before restored ground does`() {
+    val before = newService()
+    val carved = carveUnderThePeak(before)
+    val after = newService(ChunkStreamConfig(derivedRebuildsPerTick = 1), ChunkWorkers(pool = null))
+    before.drainUnsaved().map(::throughTheTable).forEach(after::restore)
+    val aroundPlayer = FAR_FROM_THE_PEAK.first { it !in carved }
+    after.derived().track(aroundPlayer)
+
+    after.rebuildDerived()
+    assertEquals(listOf(aroundPlayer), (carved + aroundPlayer).filter(after.derived()::isTracked))
+
+    repeat(carved.size) { after.rebuildDerived() }
+    assertTrue(carved.all(after.derived()::isTracked), "a bestia at work there needs its floor")
   }
 
   @Test
@@ -147,6 +166,7 @@ class ChunkServiceRestoreTest {
   }
 
   private companion object {
+    val FAR_FROM_THE_PEAK = listOf(ChunkPos(0, 0, 0), ChunkPos(5, 5, 0))
     const val DEPTH = 6
     const val CARVE_RADIUS = CarveBrush.MIN_RADIUS + 0.4
 
