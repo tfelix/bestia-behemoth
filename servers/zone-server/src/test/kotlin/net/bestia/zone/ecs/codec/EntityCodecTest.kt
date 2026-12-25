@@ -1,5 +1,6 @@
 package net.bestia.zone.ecs.codec
 
+import net.bestia.zone.ecs.core.BringsAlong
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
@@ -9,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class EntityCodecTest {
 
@@ -27,6 +29,15 @@ class EntityCodecTest {
 
   @PackedForHandover(Int::class)
   class Packed(val doubled: Int) : Component
+
+  data object Unchecked : Component
+
+  class Arriving : Component, BringsAlong {
+    override val companion: Component
+      get() {
+        return Unchecked
+      }
+  }
 
   private val halves = object : ComponentPorter<Packed> {
     override val type: KClass<Packed> = Packed::class
@@ -59,6 +70,20 @@ class EntityCodecTest {
     assertEquals(Plain(1), world.get(id, Plain::class))
     assertFalse(world.has(id, Scratch::class))
     assertEquals(8, world.getOrThrow(id, Packed::class).doubled)
+  }
+
+  @Test
+  fun `work done on the old node is not asked for again, open work is`() {
+    val done = world.createEntity { id -> add(id, Arriving()) }
+    world.remove(done, Unchecked::class)
+    val open = world.createEntity { id -> add(id, Arriving()) }
+
+    val images = listOf(done, open).map { codec.encode(world, it) }
+    listOf(done, open).forEach { world.evict(it) }
+    images.forEach { codec.decode(world, it) }
+
+    assertFalse(world.has(done, Unchecked::class))
+    assertTrue(world.has(open, Unchecked::class))
   }
 
   @Test

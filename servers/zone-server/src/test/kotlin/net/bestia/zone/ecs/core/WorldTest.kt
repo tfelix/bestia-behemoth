@@ -14,6 +14,10 @@ import kotlin.concurrent.thread
 private class Position(var x: Float = 0f, var y: Float = 0f) : Component
 private class Velocity(var dx: Float = 0f, var dy: Float = 0f) : Component
 private class Health(var value: Int = 100) : Component
+private data object Unseen : Component
+private class Body : Component, BringsAlong {
+  override val companion: Component = Unseen
+}
 
 class WorldTest {
 
@@ -47,6 +51,29 @@ class WorldTest {
     assertEquals(listOf(e to Departure.EVICTED), departures)
     assertEquals(1L, world.evicted)
     assertEquals(0L, world.destroyed)
+  }
+
+  @Test
+  fun `a component brings its marker when it is new, not when it is replaced`() {
+    val world = testWorld()
+    val e = world.createEntity { id -> add(id, Body()) }
+    assertTrue(world.has(e, Unseen::class))
+
+    world.remove(e, Unseen::class)
+    world.add(e, Body())
+
+    assertFalse(world.has(e, Unseen::class))
+  }
+
+  @Test
+  fun `a ghost gets no marker, its own node does the work`() {
+    val world = testWorld()
+    val ghost = world.createEntity { id ->
+      add(id, Ghost(ownerNodeId = 2))
+      add(id, Body())
+    }
+
+    assertFalse(world.has(ghost, Unseen::class))
   }
 
   @Test

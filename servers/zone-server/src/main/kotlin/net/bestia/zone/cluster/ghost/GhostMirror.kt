@@ -43,8 +43,9 @@ class GhostMirror(
       if (world.isAlive(id)) return
 
       world.createEntity(id) { created ->
-        components.forEach { add(created, it) }
+        // First, so that the components arrive as a ghost's and bring nothing along, see `BringsAlong`.
         add(created, Ghost(ownerNodeId))
+        components.forEach { add(created, it) }
       }
       held[id] = Held(ownerNodeId, components.mapTo(HashSet()) { it::class }, now())
       count = held.size

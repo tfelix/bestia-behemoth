@@ -58,14 +58,14 @@ class ComponentStore<T : Component>(
     return if (i == Long2IntOpenHashMap.ABSENT) null else components[i]
   }
 
-  /** Adds or replaces the component instance for [entity]. */
-  fun set(entity: EntityId, component: T) {
+  /** Adds or replaces the component instance for [entity]. Returns whether it had none before. */
+  fun set(entity: EntityId, component: T): Boolean {
     val existing = sparse.get(entity)
     if (existing != Long2IntOpenHashMap.ABSENT) {
       components[existing]?.let { untrack(entity, it) }
       components[existing] = component
       track(entity, component)
-      return
+      return false
     }
 
     if (count == entities.size) {
@@ -77,6 +77,7 @@ class ComponentStore<T : Component>(
     sparse.put(entity, count)
     count++
     track(entity, component)
+    return true
   }
 
   private fun track(entity: EntityId, component: T) {
