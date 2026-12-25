@@ -53,11 +53,11 @@ class ManaCalibrationTest {
   @Test
   fun `the land around an old Wound reaches storms in about two weeks`() {
     val wound = WoundFootprint(SPOT.x.toDouble(), SPOT.y.toDouble(), config.woundReachMetres, field)
-    val motesPerMinute = WoundSources.motesPerSecond(config, ageDays = config.woundFullAgeDays) * MINUTE
+    val motesPerStep = WoundSources.motesPerSecond(config, ageDays = config.woundFullAgeDays) * WOUND_STEP
 
-    repeat(14 * MINUTES_PER_DAY) {
-      wound.pour(field, motesPerMinute)
-      rule.step(field, ordinaryLand, MINUTE)
+    repeat((14 * DAY / WOUND_STEP).toInt()) {
+      wound.pour(field, motesPerStep)
+      rule.step(field, ordinaryLand, WOUND_STEP)
     }
 
     assertEquals(STORMS - 0.13, meanDeltaWithin(config.woundReachMetres), 0.05)
@@ -94,6 +94,9 @@ class ManaCalibrationTest {
     const val DAY = 86_400.0
     const val MINUTE = 60.0
     const val MINUTES_PER_DAY = 24 * 60
+
+    /** A Wound pours evenly, so two weeks of it need no minute steps: they cost 20 s for the same result. */
+    const val WOUND_STEP = 10 * MINUTE
 
     /** In the middle of a tile, far from any edge. */
     val SPOT = Vec3L(2050, 2050, 0)

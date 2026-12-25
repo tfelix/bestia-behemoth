@@ -18,6 +18,7 @@ import net.bestia.zone.item.essence.EssenceSum
 import net.bestia.zone.item.essence.GemTier
 import net.bestia.zone.movement.ecs.Speed
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import kotlin.test.assertEquals
@@ -26,7 +27,10 @@ import kotlin.test.assertTrue
 /**
  * Holds every mob YAML against the other catalogues. Most species are generated from bestia-docs, and the boot
  * only skips an unknown loot item with a log line, so a typo there would ship unnoticed.
+ *
+ * One instance for all tests, because it reads every mob file when it is made.
  */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MobCatalogueTest {
 
   private val species = readSpecies()
