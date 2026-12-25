@@ -28,7 +28,7 @@ class GroundItemDecaySystem(
 
   // Where a crumbling crystal lay is read before the streamer moves anything this tick.
   override val before = setOf(ChunkStreamSystem::class)
-  override val writes: ComponentClassSet = setOf(GroundItemDecay::class)
+  override val writes: ComponentClassSet = setOf(GroundItemDecay::class, GroundItemStack::class)
 
   override fun update(world: World, deltaTime: Float) {
     val now = clock.instant()

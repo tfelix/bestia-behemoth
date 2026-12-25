@@ -360,6 +360,20 @@ class ObtainItemIntentSystemTest {
   }
 
   @Test
+  fun `two looters of one stack in the same tick do not both get it`() {
+    setUp()
+    stub(sword)
+    val looters = List(2) { createCarrier(capacityMax = 2475) }
+    val groundStack = groundStack(GroundItemStack(itemId = sword.id, amount = 2))
+
+    looters.forEach { world.add(it, ObtainItemIntent.LootItemIntent(sourceEntityItemStackId = groundStack)) }
+    world.tick(0.1f)
+
+    val held = looters.map { world.get(it, Inventory::class)!!.getItems().sumOf { item -> item.amount } }
+    assertEquals(listOf(0, 2), held.sorted())
+  }
+
+  @Test
   fun `what another system grants during the tick waits for the next one`() {
     setUp()
     stub(sword)
@@ -474,8 +488,7 @@ class ObtainItemIntentSystemTest {
     val looter = createCarrier(capacityMax = 2475, pos = Vec3L(0, 0, 0))
     val groundStack = world.createEntity { id ->
       add(id, Position.fromVec3(Vec3L(0, 0, 0)))
-      add(id, GroundItemStack(itemId = sword.id, amount = 1))
-      add(id, GroundItemIntegrity().also { it.destroyed = true })
+      add(id, GroundItemStack(itemId = sword.id, amount = 1).also { it.isGone = true })
     }
 
     world.modify(looter) { id -> add(id, ObtainItemIntent.LootItemIntent(sourceEntityItemStackId = groundStack)) }

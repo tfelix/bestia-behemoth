@@ -12,6 +12,7 @@ class GroundStackRemoval(
 ) {
 
   fun remove(world: World, stackId: EntityId) {
+    world.get(stackId, GroundItemStack::class)?.isGone = true
     deletionQueue.enqueue(stackId)
     world.destroy(stackId)
   }
