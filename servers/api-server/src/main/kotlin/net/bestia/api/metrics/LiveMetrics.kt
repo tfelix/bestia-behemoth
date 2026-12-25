@@ -35,7 +35,6 @@ class LiveMetrics(private val registry: MeterRegistry) {
     counter("api.fanout.events", "Zone events read from the stream and fanned out, by type", "type" to it)
   }
 
-  private val keepAliveFailures = counter("api.ws.keepalive.failures", "Pings and expiry closes that failed")
   private val expired = counter("api.ws.expired", "Sockets closed because the token they opened with ran out")
   private val replayed = counter("api.ws.replayed", "Events replayed to a socket that reconnected with a last event id")
   private val frames = counter("api.ws.frames.sent", "Frames written to sockets, one per socket")
@@ -54,10 +53,6 @@ class LiveMetrics(private val registry: MeterRegistry) {
 
   fun event(type: String) {
     events[type]?.increment()
-  }
-
-  fun keepAliveFailed() {
-    keepAliveFailures.increment()
   }
 
   fun expired() {

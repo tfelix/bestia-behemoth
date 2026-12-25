@@ -56,15 +56,15 @@ class WebClientSocketHandler(
 
     metrics.socketAuth(LiveMetrics.SocketAuth.OK)
     socket.attributes[ACCOUNT] = verified.accountId
-    val safe = sessions.add(verified.accountId, socket, verified.issuedAt, verified.expiresAt)
+    val outbox = sessions.add(verified.accountId, socket, verified.issuedAt, verified.expiresAt)
     appPresence.opened(verified.accountId)
 
     hello.lastEventId?.let { last ->
       val missed = events.since(last, verified.accountId)
       metrics.replayed(missed.size)
-      missed.forEach { sessions.send(safe, EventFrame(event = LiveEvent.of(it))) }
+      missed.forEach { sessions.send(outbox, EventFrame(event = LiveEvent.of(it))) }
     }
-    sessions.send(safe, Ready(lastEventId = events.newestId()))
+    sessions.send(outbox, Ready(lastEventId = events.newestId()))
   }
 
   override fun afterConnectionClosed(socket: WebSocketSession, status: CloseStatus) {
