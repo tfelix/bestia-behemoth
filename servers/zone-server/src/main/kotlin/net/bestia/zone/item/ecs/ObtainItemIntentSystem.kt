@@ -16,6 +16,7 @@ import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.entity.ecs.Animation
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.PlayerItemIds
 import net.bestia.zone.item.container.InventoryService
@@ -69,7 +70,7 @@ class ObtainItemIntentSystem(
   ) + pickupRules.flatMap { it.reads }
   override val writes: ComponentClassSet = setOf(
     ObtainItemIntent.LootItemIntent::class, ObtainItemIntent.CreateItemIntent::class,
-    ObtainItemIntent.CreateItemsIntent::class, Inventory::class, Animation::class
+    ObtainItemIntent.CreateItemsIntent::class, Inventory::class, Animation::class, Emoting::class
   ) + pickupRules.flatMap { it.writes }
 
   override fun update(world: World, deltaTime: Float) {
@@ -162,7 +163,7 @@ class ObtainItemIntentSystem(
       pickedUpFrom = stackId,
     )
     // Only a loot that worked: a refused one leaves the stack lying there, which says enough.
-    world.get(entityId, Animation::class)?.startPickUp()
+    Emoting.startPickUp(world, entityId)
   }
 
   /** A master and its bestias share one account, so either may pick up what that account holds a claim on. */

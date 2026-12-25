@@ -16,6 +16,7 @@ import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.ecs.CollectPropIntent
 import net.bestia.zone.entity.ecs.Animation
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
@@ -86,7 +87,7 @@ class CollectPropIntentSystem(
    */
   override val writes: ComponentClassSet = setOf(
     CollectPropIntent::class, ObtainItemIntent.CreateItemIntent::class, ObtainItemIntent.CreateItemsIntent::class,
-    Animation::class
+    Animation::class, Emoting::class
   ) + PropRemoval.WRITES + gatheringExp.writes
 
   override fun update(world: World, deltaTime: Float) {
@@ -149,7 +150,7 @@ class CollectPropIntentSystem(
     grants.forEach { (itemId, amount) -> gatheringExp.award(world, collectorId, itemId, amount) }
     labour.record(collectorId, stamina.collectLabourSeconds)
     // Bends down for it, as for a stack off the ground: nothing else says who took the crystal that just vanished.
-    world.get(collectorId, Animation::class)?.startPickUp()
+    Emoting.startPickUp(world, collectorId)
 
     LOG.debug { "Entity $collectorId collected ${visual.kind} (prop ${identity.propId})" }
   }
