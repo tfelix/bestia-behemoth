@@ -18,7 +18,10 @@ import java.time.Instant
  * sent by post. Unclaimed when [expiresAt] comes, they go back to the seller, who keeps the payment.
  */
 @Entity
-@Table(name = "auction_pickup", indexes = [Index(columnList = "buyer_master_id")])
+@Table(
+  name = "auction_pickup",
+  indexes = [Index(columnList = "buyer_master_id"), Index(columnList = "expires_at")]
+)
 class AuctionPickup(
   @Column(name = "buyer_master_id", nullable = false)
   val buyerMasterId: Long,
