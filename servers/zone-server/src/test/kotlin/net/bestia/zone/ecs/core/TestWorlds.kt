@@ -23,3 +23,23 @@ fun testWorld(
   systems = systems,
   undeclaredAccess = UndeclaredAccess.FAIL,
 )
+
+/**
+ * Runs [action] as the tick thread, then serves the scopes other threads ask for until [isDone]. For code that hands
+ * work to an `AsyncJobExecutor`: off the tick thread the world answers only through a [WorldView].
+ */
+fun EcsWorld.asTickThread(isDone: () -> Boolean, action: () -> Unit) {
+  bindTickThread()
+  try {
+    action()
+    val giveUpAt = java.lang.System.nanoTime() + SERVE_NANOS
+    while (!isDone() && java.lang.System.nanoTime() < giveUpAt) {
+      runPostedUntil(java.lang.System.nanoTime() + SERVE_STEP_NANOS)
+    }
+  } finally {
+    unbindTickThread()
+  }
+}
+
+private const val SERVE_NANOS = 5_000_000_000L
+private const val SERVE_STEP_NANOS = 10_000_000L

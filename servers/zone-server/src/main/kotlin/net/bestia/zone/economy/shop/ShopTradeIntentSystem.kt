@@ -10,7 +10,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.ecs.ShopTradeIntent
 import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.item.ecs.CarryCapacitySystem
@@ -55,6 +55,7 @@ class ShopTradeIntentSystem(
   private val commodities: CommodityItems,
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val offers: ShopOfferPublisher,
   private val outMessageProcessor: OutMessageProcessor,
   private val itemTemplates: ItemTemplateRegistry,
@@ -202,21 +203,21 @@ class ShopTradeIntentSystem(
       val durablyTaken = give.isEmpty() || inventoryService.consumeAll(masterId, give)
 
       if (durablyTaken) {
-        pay(world, traderId, masterId, receive)
+        pay(traderId, masterId, receive)
       } else {
         LOG.warn { "Master $masterId lost $give in the database before a shop trade; giving it back" }
-        giveBack(world, traderId, taken)
+        giveBack(traderId, taken)
       }
     }
 
     return true
   }
 
-  private fun pay(world: World, traderId: EntityId, masterId: Long, receive: List<Pair<Long, Int>>) {
+  private fun pay(traderId: EntityId, masterId: Long, receive: List<Pair<Long, Int>>) {
     val grants = receive.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) }
     if (grants.isEmpty()) return
 
-    val queued = world.modify(traderId) { id -> grantItems(id, grants) }
+    val queued = worldView.modify(traderId) { id -> grantItems(id, grants) }
 
     if (queued == null) {
       // The live inventory catches up on the next login; the trade itself is already paid for.
@@ -224,8 +225,8 @@ class ShopTradeIntentSystem(
     }
   }
 
-  private fun giveBack(world: World, traderId: EntityId, taken: List<Inventory.Item>) {
-    val accountId = world.modify(traderId) { id ->
+  private fun giveBack(traderId: EntityId, taken: List<Inventory.Item>) {
+    val accountId = worldView.modify(traderId) { id ->
       get(id, Inventory::class)?.addItems(taken)
       get(id, Account::class)?.accountId
     } ?: return

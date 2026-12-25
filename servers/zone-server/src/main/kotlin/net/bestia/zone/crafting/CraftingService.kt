@@ -14,7 +14,7 @@ import net.bestia.zone.util.PlayerBestiaId
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.ecs.Inventory
@@ -92,6 +92,7 @@ class CraftingService(
   private val structures: PlayerStructureService,
   private val outMessageProcessor: OutMessageProcessor,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val itemTemplates: ItemTemplateRegistry,
   private val commodities: CommodityItems,
   private val reserve: CoinReserve,
@@ -386,11 +387,11 @@ class CraftingService(
     asyncJobExecutor.submit(masterId) {
       if (!inventoryService.consumeAll(masterId, inputs.toList(), playerBestiaId)) {
         LOG.warn { "Master $masterId lost the inputs of ${recipe.identifier} in the database; giving them back" }
-        world.modify(entityId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
+        worldView.modify(entityId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
         return@submit refuse(accountId, OpError.CRAFT_MISSING_MATERIALS)
       }
 
-      val applied = world.modify(entityId) { id ->
+      val applied = worldView.modify(entityId) { id ->
         if (succeeded) {
           succeed(
             this, id, accountId, masterId, playerBestiaId, recipe, target, mint, chance, roll, provenance,

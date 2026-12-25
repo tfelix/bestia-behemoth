@@ -4,7 +4,7 @@ import net.bestia.zone.geometry.Vec3L
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.modify
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.item.container.InventoryService
@@ -32,6 +32,7 @@ class CampfireService(
   private val itemTemplates: ItemTemplateRegistry,
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val chests: ChestStorages,
   private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -67,7 +68,7 @@ class CampfireService(
     asyncJobExecutor.submit(master.masterId) {
       if (!inventoryService.consumeAll(master.masterId, listOf(log to 1))) {
         LOG.warn { "Master ${master.masterId} lost the log for campfire $structureId in the database; giving it back" }
-        world.modify(actorId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
+        worldView.modify(actorId) { id -> taken.forEach { get(id, Inventory::class)?.addItem(it) } }
       }
     }
 

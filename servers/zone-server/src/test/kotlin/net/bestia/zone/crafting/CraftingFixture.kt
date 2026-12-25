@@ -141,6 +141,7 @@ class CraftingFixture(
       structures = structures,
       outMessageProcessor = outMessageProcessor,
       asyncJobExecutor = asyncJobExecutor,
+      worldView = world,
       itemTemplates = itemTemplates,
       commodities = commodities,
       reserve = reserve,

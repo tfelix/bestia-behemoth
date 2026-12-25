@@ -7,6 +7,8 @@ import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.ecs.core.EcsWorld
+import net.bestia.zone.ecs.core.asTickThread
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.economy.ecs.ShopTradeIntent
 import net.bestia.zone.item.ecs.CarryCapacity
@@ -68,11 +70,20 @@ class ShopTradeIntentSystemTest {
     every { priceFor(any(), any(), any(), any()) } returns PersonalPrice.NEUTRAL
   }
 
-  private val world = testWorld(
-    systems = listOf(
-      ShopTradeIntentSystem(economy, commodities, inventoryService, inlineJobs, offers, out, itemTemplates, PersonalPrices(standing, emptyList()))
-    )
-  )
+  private var world = worldWith(inlineJobs)
+
+  private fun worldWith(jobs: AsyncJobExecutor): EcsWorld {
+    return testWorld().also { world ->
+      world.registerSystems(
+        listOf(
+          ShopTradeIntentSystem(
+            economy, commodities, inventoryService, jobs, world, offers, out, itemTemplates,
+            PersonalPrices(standing, emptyList()),
+          )
+        )
+      )
+    }
+  }
 
   @Test
   fun `a payment spread over two coin piles is taken from both`() {
@@ -81,6 +92,21 @@ class ShopTradeIntentSystemTest {
     val buyer = trader(Inventory.Item(COIN_ITEM, 50), Inventory.Item(COIN_ITEM, 50))
 
     trade(buyer, listOf(BUY_BREAD), expectedBalance = -80)
+
+    assertEquals(20, held(buyer, COIN_ITEM))
+    assertEquals(listOf(BREAD_ITEM to 1), granted(buyer))
+  }
+
+  @Test
+  fun `the goods arrive although the payment runs on a database worker`() {
+    world = worldWith(AsyncJobExecutor(workerCount = 1))
+    quote(balance = -80, 80)
+    every { inventoryService.consumeAll(MASTER_ID, listOf(COIN_ITEM to 80)) } returns true
+    val buyer = trader(Inventory.Item(COIN_ITEM, 100))
+
+    world.asTickThread(isDone = { granted(buyer).isNotEmpty() }) {
+      trade(buyer, listOf(BUY_BREAD), expectedBalance = -80)
+    }
 
     assertEquals(20, held(buyer, COIN_ITEM))
     assertEquals(listOf(BREAD_ITEM to 1), granted(buyer))
