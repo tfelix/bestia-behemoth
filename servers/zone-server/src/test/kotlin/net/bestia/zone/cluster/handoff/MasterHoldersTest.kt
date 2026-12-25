@@ -18,8 +18,11 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 /** The one node plays both sides: what it asks its peer, it answers itself. */
@@ -71,6 +74,13 @@ class MasterHoldersTest {
     leaving.persistAndRemove(world, listOf(body))
 
     assertAnsweredOnlyOnceWritten(ask())
+  }
+
+  @Test
+  fun `a node that does not answer may hold the master`() {
+    every { link.call(PEER, LinkTopic.MASTER_HELD, any()) } returns CompletableFuture.failedFuture(TimeoutException())
+
+    assertFailsWith<ExecutionException> { ask().get(WAIT_SECONDS, TimeUnit.SECONDS) }
   }
 
   private fun assertAnsweredOnlyOnceWritten(answer: CompletableFuture<Int?>) {
