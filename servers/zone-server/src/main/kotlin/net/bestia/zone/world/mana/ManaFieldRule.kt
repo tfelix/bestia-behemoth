@@ -63,11 +63,17 @@ class ManaFieldRule(
     val originY = ManaField.tileYOf(key) * TILE_CELLS
 
     return DoubleArray(tile.size) { index ->
-      val x = originX + index % TILE_CELLS
-      val y = originY + index / TILE_CELLS
+      val column = index % TILE_CELLS
+      val row = index / TILE_CELLS
+      val x = originX + column
+      val y = originY + row
       val here = tile[index]
-      val around = neighbour(field, x - 1, y, here) + neighbour(field, x + 1, y, here) +
-        neighbour(field, x, y - 1, here) + neighbour(field, x, y + 1, here)
+      // Only the rim of a tile looks into another one, and that costs a locked lookup each time.
+      val west = if (column > 0) tile[index - 1] else neighbour(field, x - 1, y, here)
+      val east = if (column < TILE_CELLS - 1) tile[index + 1] else neighbour(field, x + 1, y, here)
+      val north = if (row > 0) tile[index - TILE_CELLS] else neighbour(field, x, y - 1, here)
+      val south = if (row < TILE_CELLS - 1) tile[index + TILE_CELLS] else neighbour(field, x, y + 1, here)
+      val around = west + east + north + south
 
       here + share * (around - 4 * here)
     }
