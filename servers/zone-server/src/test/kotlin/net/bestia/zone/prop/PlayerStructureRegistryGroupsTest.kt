@@ -8,28 +8,30 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** The systems of every tick look only at these groups, so a stale one is a station that never works. */
+/** The tick looks only at these groups, so a stale one is a station that nobody ever works. */
 class PlayerStructureRegistryGroupsTest {
 
   private val registry = PlayerStructureRegistry(mockk(relaxed = true), mockk(relaxed = true), mockk())
 
   @Test
-  fun `a station has work while it has a queue or a crafter to let go`() {
+  fun `a station waits for its owner while it has a queue and nobody else for it`() {
     val station = place(StaticEntityKind.WORKBENCH)
     place(StaticEntityKind.CHEST)
-    assertEquals(emptyList(), idsWithWork())
+    assertEquals(emptyList(), idsWaitingForOwner())
 
     registry.setStationContents(station.id, listOf(QueueEntry(recipeId = 1, amount = 1)), emptyMap())
-    assertEquals(listOf(station.id), idsWithWork())
-    assertEquals(1, registry.stationsWithWork().single().queue.size, "the group holds the entry of now")
+    assertEquals(listOf(station.id), idsWaitingForOwner())
+    assertEquals(1, registry.waitingForOwner(OWNER).single().queue.size, "the group holds the entry of now")
+    assertEquals(0, registry.waitingForOwner(OWNER + 1).size)
 
-    registry.setTakesAnyCrafter(station.id, true)
     registry.setWorker(station.id, WORKER)
-    registry.setStationContents(station.id, emptyList(), emptyMap())
-    assertEquals(listOf(station.id), idsWithWork())
+    assertEquals(emptyList(), idsWaitingForOwner())
 
     registry.setWorker(station.id, null)
-    assertEquals(emptyList(), idsWithWork())
+    assertEquals(listOf(station.id), idsWaitingForOwner())
+
+    registry.setTakesAnyCrafter(station.id, true)
+    assertEquals(emptyList(), idsWaitingForOwner())
   }
 
   @Test
@@ -56,8 +58,8 @@ class PlayerStructureRegistryGroupsTest {
     assertEquals(0, registry.ofOwner(OWNER).size)
   }
 
-  private fun idsWithWork(): List<Long> {
-    return registry.stationsWithWork().map { it.id }
+  private fun idsWaitingForOwner(): List<Long> {
+    return registry.waitingForOwner(OWNER).map { it.id }
   }
 
   private fun place(kind: StaticEntityKind): StructureEntry {

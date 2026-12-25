@@ -23,6 +23,7 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.chest.ChestStorages
+import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import java.time.Instant
 
@@ -51,7 +52,9 @@ class StationFixture(stationKind: StaticEntityKind = StaticEntityKind.WORKBENCH,
   /** Answers and records the way the real registry does, minus the database. */
   val structures = mockk<PlayerStructureRegistry>().also { registry ->
     every { registry.of(STATION) } answers { station }
-    every { registry.stationsWithWork() } answers { listOf(station).filter { it.hasWork } }
+    every { registry.waitingForOwner(any()) } answers {
+      listOf(station).filter { it.waitsForOwner && it.ownerMasterId == firstArg<Long>() }
+    }
     every { registry.setStationContents(STATION, any(), any()) } answers {
       station = station.copy(queue = secondArg(), held = thirdArg<Map<Long, Int>>().filterValues { it > 0 })
     }
@@ -62,7 +65,8 @@ class StationFixture(stationKind: StaticEntityKind = StaticEntityKind.WORKBENCH,
   }
 
   val crafters = Crafters(StarterKit())
-  val workers = StationWorkers(structures)
+  val connections = ConnectionInfoService()
+  val workers = StationWorkers(structures, connections)
 
   /** One of [OWNER]'s bestias at [at], with an empty bag that carries [maxWeight]. */
   fun givenBestia(at: Vec3L = Vec3L(1, 0, 0), maxWeight: Int = 1000): EntityId {

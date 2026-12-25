@@ -34,6 +34,7 @@ class StationQueueServiceTest {
   }
   private val profiles = mockk<CrafterProfiles>()
   private val propertySpill = mockk<PropertySpill>(relaxed = true)
+  private val masterWorkplaces = mockk<MasterWorkplaces>(relaxed = true)
   private val service = StationQueueService(
     structures = fixture.structures,
     recipes = fixture.recipes,
@@ -50,6 +51,7 @@ class StationQueueServiceTest {
     propertySpill = propertySpill,
     work = StationWork(),
     states = mockk(relaxed = true),
+    masterWorkplaces = masterWorkplaces,
   )
 
   @Test
@@ -62,6 +64,18 @@ class StationQueueServiceTest {
     assertEquals(mapOf(PLANK to 6), fixture.station.held)
     assertEquals(4, fixture.planksIn(owner))
     verify { inventoryService.consumeAllFrom(OWNER, mapOf(ItemHolder.Master to mapOf(PLANK to 6))) }
+  }
+
+  @Test
+  fun `a master turns to the station they queue at, unless a bestia works it`() {
+    val owner = fixture.givenOwner(planks = 10)
+
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 1)
+    verify(exactly = 1) { masterWorkplaces.turnTo(fixture.world, owner, match { it.id == STATION }) }
+
+    service.setWorker(fixture.world, owner, STATION, fixture.givenBestia())
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 1)
+    verify(exactly = 1) { masterWorkplaces.turnTo(any(), any(), any()) }
   }
 
   @Test
@@ -218,10 +232,10 @@ class StationQueueServiceTest {
     val queue = listOf(QueueEntry(RECIPE, 1), QueueEntry(RECIPE, 2), QueueEntry(RECIPE, 3))
     fixture.station = fixture.station.copy(queue = queue)
 
-    assertNull(service.moveFromAfar(OWNER, STATION, from = 2, to = 0))
+    assertNull(service.moveFromAfar(fixture.world, OWNER, STATION, from = 2, to = 0))
 
     assertEquals(listOf(3, 1, 2), fixture.station.queue.map { it.amount })
-    assertEquals(OpError.CRAFT_NOT_POSSIBLE, service.moveFromAfar(OWNER, STATION, from = 0, to = 5))
+    assertEquals(OpError.CRAFT_NOT_POSSIBLE, service.moveFromAfar(fixture.world, OWNER, STATION, from = 0, to = 5))
   }
 
   @Test

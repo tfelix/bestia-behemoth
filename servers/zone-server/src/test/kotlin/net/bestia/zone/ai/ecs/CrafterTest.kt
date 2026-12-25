@@ -26,7 +26,6 @@ import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.QueueEntry
 import net.bestia.zone.prop.station.WorkAssignment
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -189,8 +188,8 @@ class CrafterTest {
       crafters = crafters,
       profiles = profiles,
       workers = ai.stationWorkers,
+      masterWorkplaces = mockk(relaxed = true),
       itemTemplates = itemTemplates,
-      connections = ConnectionInfoService(),
       work = StationWork(),
       states = mockk(relaxed = true),
       campfires = mockk(relaxed = true),
