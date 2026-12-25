@@ -3,6 +3,7 @@ package net.bestia.zone.socket
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.SimpleChannelInboundHandler
+import io.netty.handler.codec.DecoderException
 import io.netty.handler.timeout.IdleState
 import io.netty.handler.timeout.IdleStateEvent
 import net.bestia.zone.session.AccountConnectedEvent
@@ -13,6 +14,7 @@ import net.bestia.zone.message.UnknownBnetMessageException
 import net.bestia.protocol.AuthenticationProto
 import net.bestia.protocol.AuthenticationSuccessProto
 import net.bestia.protocol.EnvelopeProto
+import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -123,6 +125,13 @@ class ClientMessageHandler(
       // The handshake already matched the protocol version, so this is a client bug or a forged message.
       LOG.warn { "Client $connectionUuid (player: $accountId) sent a message this zone cannot read: ${cause.message}" }
       "UNKNOWN_MESSAGE"
+    } else if (cause is DecoderException) {
+      // Anybody can send bytes that are no message, so this must not cost a stack trace in the log.
+      LOG.info { "Client $connectionUuid (player: $accountId) sent bytes that are no message: ${cause.message}" }
+      "UNREADABLE_BYTES"
+    } else if (cause is IOException) {
+      LOG.debug { "Client $connectionUuid (player: $accountId) lost its connection: ${cause.message}" }
+      "CONNECTION_LOST"
     } else {
       // MessageHandlingFailedException already logged the original exception with this same code;
       // anything else reaching here (codec errors, raw IO failures, ...) hasn't been logged yet, so
