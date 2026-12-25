@@ -73,7 +73,7 @@ class WorldProvisioningTest {
   /**
    * A service that refuses on a mismatch, whatever the running configuration does.
    *
-   * The shipped development configuration is `REGENERATE`, which would answer every one of these tests by
+   * The test profile is `REGENERATE`, which would answer every one of these tests by
    * silently making the problem go away - so the tests that are about *detecting* a bad world have to state
    * the policy they are testing rather than inherit it.
    */

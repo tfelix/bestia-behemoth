@@ -69,6 +69,7 @@ ambient-spawn:
 # itself without needing a context.
 worldgen:
   enforce-client-layout: false
+  on-mismatch: REGENERATE
 
 # Chunks are encoded at once on the tick, so a scenario sees them in the tick it asked.
 #
