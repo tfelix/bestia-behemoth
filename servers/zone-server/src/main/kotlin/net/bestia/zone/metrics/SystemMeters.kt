@@ -48,7 +48,7 @@ class SystemMeters(
     }
 
     Gauge.builder("zone.systems.disabled", stats) { all -> all.count(SystemStats::disabled).toDouble() }
-      .description("Systems switched off after failing too often in a row")
+      .description("Systems that pause after failing too often in a row")
       .strongReference(true)
       .register(registry)
   }
