@@ -49,7 +49,7 @@ class CardDecks(
     val deckName = name.trim()
     // The deck builder only offers names and cards like these, so any other request is not from an honest client.
     if (!isSavable(deckName, cards)) {
-      LOG.warn { "Master $masterId sent an impossible deck: '$name', $cards" }
+      LOG.warn { "Master $masterId sent an impossible deck of ${cards.size} different cards" }
       return deny(accountId, OpError.REQUEST_REFUSED)
     }
 
@@ -116,8 +116,8 @@ class CardDecks(
     val cardIds = itemTemplates.all().mapNotNullTo(HashSet()) { it.cardRulesId }
     return name.isNotEmpty() && name.length <= CardDeck.NAME_LENGTH && name.none { it.isISOControl() } &&
       WordFilter.standard.allowsName(name) &&
-      cards.all { (card, copies) -> card in cardIds && copies > 0 } &&
-      cards.values.sum() <= MAX_DECK_CARDS
+      cards.all { (card, copies) -> card in cardIds && copies in 1..MAX_DECK_CARDS } &&
+      cards.values.sumOf { it.toLong() } <= MAX_DECK_CARDS
   }
 
   private fun decksOf(masterId: Long): CardDecksSMSG {
