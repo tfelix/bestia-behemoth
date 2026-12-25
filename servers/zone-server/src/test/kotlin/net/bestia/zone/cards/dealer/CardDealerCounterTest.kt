@@ -2,6 +2,7 @@ package net.bestia.zone.cards.dealer
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.cards.CardsConfig
@@ -35,7 +36,7 @@ class CardDealerCounterTest {
     every { idOf("card_album") } returns ALBUM
     every { templateOf(any()) } returns null
   }
-  private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
+  private val coins = mockk<CoinPayments> { every { buy(any(), any(), any(), any(), any(), any()) } returns true }
   private val out = mockk<OutMessageProcessor>(relaxed = true)
   private val boostersLeft = HashMap<Long, Int>()
   private val stocks = mockk<CardDealerStocks> {
@@ -77,9 +78,9 @@ class CardDealerCounterTest {
 
     assertNull(dealer.trade(world, buyer, counter, listOf(ShopTradeLine(BOOSTER, 2, selling = false)), -2_000L))
 
-    verify { coins.pay(world, buyer, MASTER_ID, 2_000L, CoinSource.CARD_DEALER) }
-    val granted = world.get(buyer, ObtainItemIntent.CreateItemsIntent::class)!!.grants.single()
-    assertEquals(BOOSTER to 2, granted.itemId to granted.amount)
+    val bought = slot<List<ObtainItemIntent.CreateItemIntent>>()
+    verify { coins.buy(world, buyer, MASTER_ID, 2_000L, CoinSource.CARD_DEALER, capture(bought)) }
+    assertEquals(BOOSTER to 2, bought.captured.single().let { it.itemId to it.amount })
   }
 
   @Test
@@ -92,7 +93,7 @@ class CardDealerCounterTest {
 
     val refusal = dealer.trade(world, buyer, counter, listOf(ShopTradeLine(BOOSTER, 2, selling = false)), -2_000L)
     assertEquals(OpError.SHOP_OUT_OF_STOCK, refusal)
-    verify(exactly = 1) { coins.pay(any(), any(), any(), any(), any()) }
+    verify(exactly = 1) { coins.buy(any(), any(), any(), any(), any(), any()) }
   }
 
   @Test

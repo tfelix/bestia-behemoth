@@ -49,7 +49,7 @@ class FixedPriceSales(
     out.sendToPlayer(accountId, ShopQuoteSMSG(merchantId, emptyList(), 0, refusal))
   }
 
-  /** Pays and hands the goods over at once, then sends the window again. @return why it could not */
+  /** Pays for the goods and sends the window again. @return why it could not */
   fun trade(
     world: World,
     viewerId: EntityId,
@@ -76,13 +76,11 @@ class FixedPriceSales(
       return OpError.SHOP_TOO_HEAVY
     }
     val masterId = world.get(viewerId, Master::class)?.masterId ?: return OpError.REQUEST_REFUSED
-    if (!coins.pay(world, viewerId, masterId, total, source)) {
+    val goods = lines.map { ObtainItemIntent.CreateItemIntent(it.itemId, it.amount) }
+    if (!coins.buy(world, viewerId, masterId, total, source, goods)) {
       return OpError.SHOP_CANNOT_AFFORD
     }
 
-    val pending = world.get(viewerId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
-    val bought = lines.map { ObtainItemIntent.CreateItemIntent(it.itemId, it.amount) }
-    world.add(viewerId, ObtainItemIntent.CreateItemsIntent(pending + bought))
     lines.forEach { stock?.sold(it.itemId, it.amount) }
     sendWindow(world, viewerId, merchantId, prices, stock)
 

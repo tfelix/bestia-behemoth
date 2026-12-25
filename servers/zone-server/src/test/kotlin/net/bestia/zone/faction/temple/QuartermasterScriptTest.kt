@@ -2,6 +2,7 @@ package net.bestia.zone.faction.temple
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
@@ -39,7 +40,7 @@ class QuartermasterScriptTest {
     every { idOf("rift_salt") } returns SALT
     every { templateOf(any()) } returns null
   }
-  private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
+  private val coins = mockk<CoinPayments> { every { buy(any(), any(), any(), any(), any(), any()) } returns true }
   private val out = mockk<OutMessageProcessor>(relaxed = true)
   private val config = FactionConfig(temples = FactionConfig.Temples(quartermasterPrices = mapOf("rift_salt" to 400L)))
   private val quartermaster = QuartermasterScript(temples, FixedPriceSales(items, coins, out), config)
@@ -85,14 +86,14 @@ class QuartermasterScriptTest {
 
     assertNull(quartermaster.trade(world, member, counter, listOf(ShopTradeLine(SALT, 3, selling = false)), -1_200L))
 
-    verify { coins.pay(world, member, MASTER_ID, 1_200L, CoinSource.TEMPLE) }
-    val granted = world.get(member, ObtainItemIntent.CreateItemsIntent::class)!!.grants.single()
-    assertEquals(SALT to 3, granted.itemId to granted.amount)
+    val bought = slot<List<ObtainItemIntent.CreateItemIntent>>()
+    verify { coins.buy(world, member, MASTER_ID, 1_200L, CoinSource.TEMPLE, capture(bought)) }
+    assertEquals(SALT to 3, bought.captured.single().let { it.itemId to it.amount })
   }
 
   @Test
   fun `a member who cannot pay gets nothing`() {
-    every { coins.pay(any(), any(), any(), any(), any()) } returns false
+    every { coins.buy(any(), any(), any(), any(), any(), any()) } returns false
     val member = visitor(Faction.CHAOS)
 
     val refusal = quartermaster.trade(world, member, counter, listOf(ShopTradeLine(SALT, 3, selling = false)), -1_200L)
