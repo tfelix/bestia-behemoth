@@ -65,6 +65,16 @@ class StationQueueServiceTest {
   }
 
   @Test
+  fun `two entries of the same ingredient keep the ingredients of both`() {
+    val owner = fixture.givenOwner(planks = 10)
+
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 3)
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 1)
+
+    assertEquals(mapOf(PLANK to 8), fixture.station.held)
+  }
+
+  @Test
   fun `what the bag lacks is paid from the chest next to the station`() {
     val owner = fixture.givenOwner(planks = 4)
     fixture.givenChest(planks = 5)
