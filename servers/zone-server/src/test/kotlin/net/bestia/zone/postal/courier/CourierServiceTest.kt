@@ -224,6 +224,24 @@ class CourierServiceTest {
   }
 
   @Test
+  fun `the late parcels of a deleted courier go on, and the other couriers are struck off`() {
+    val ofDeleted = parcel().also { it.sackInstanceId = 444L; it.courierMasterId = DELETED; it.latestArrival = now }
+    val late = parcel().also { it.sackInstanceId = 555L; it.courierMasterId = COURIER; it.latestArrival = now }
+    every { parcels.findByCourierMasterIdIsNotNullAndLatestArrivalLessThanEqual(now) } answers {
+      listOf(ofDeleted, late).filter { it.courierMasterId != null }
+    }
+    every { masters.findById(DELETED) } returns Optional.empty()
+    every { masters.findById(COURIER) } returns Optional.of(mockk<Master> { every { entityId } returns 77L })
+    every { world.modify<Any?>(77L, any()) } returns null
+
+    service.strikeOffLate()
+
+    assertNull(ofDeleted.sackInstanceId)
+    assertNull(late.sackInstanceId)
+    verify { storedEffects.seed(77L, StatusEffectId.STRUCK_OFF) }
+  }
+
+  @Test
   fun `a killed courier's sack falls sealed, and nobody carries its parcels until it is picked up`() {
     val carried = parcel().also { it.sackInstanceId = 555L; it.courierMasterId = COURIER }
     val sack = ItemInstance(item = sackTemplate, id = 555L, heldWeight = 300).also { it.enchant(seal) }
@@ -298,6 +316,7 @@ class CourierServiceTest {
     const val APPLE = 4L
     const val SACK = 100L
     const val COURIER = 8L
+    const val DELETED = 404L
     const val ASHFEN = 1
     const val IRONHILL = 2
     const val FAR = 3

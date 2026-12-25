@@ -25,6 +25,7 @@ import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.SMSG
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.persistence.executeEach
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.BasicSkillGate
@@ -303,22 +304,24 @@ class AuctionService(
   fun returnExpired() {
     if (!leases.holds(JobLeases.DUE_DATES)) return
 
-    transactions.execute {
-      for (listing in listings.findByExpiresAtBefore(clock.instant())) {
-        // Asked only once something is due: the first run comes before the items are imported, and the coin's id
-        // is resolved once, for good.
-        val coin = listing.bidderMasterId?.let { commodityItems.coinItemId() }?.let { itemRepository.findByIdOrNull(it) }
-        if (coin != null) {
-          settle(listing, coin)
-          continue
-        }
-        parcels.postInstant(listing.sellerMasterId, SENDER_NAME) { parcel ->
-          inventoryService.moveBetweenEscrows(listing.container, parcel)
-        }
-        listings.delete(listing)
+    transactions.executeEach(listings.findByExpiresAtBefore(clock.instant()).map { it.id }, ::closeExpired)
+    pickups.returnExpired()
+  }
+
+  private fun closeExpired(listingId: Long) {
+    val listing = listings.findLockedById(listingId) ?: return
+    if (listing.bidderMasterId == null) {
+      parcels.postInstant(listing.sellerMasterId, SENDER_NAME) { parcel ->
+        inventoryService.moveBetweenEscrows(listing.container, parcel)
       }
-      pickups.returnExpired()
+      listings.delete(listing)
+      return
     }
+
+    // Asked only once a bid is due: the first run comes before the items are imported, and the coin's id is
+    // resolved once, for good.
+    val coin = commodityItems.coinItemId()?.let { itemRepository.findByIdOrNull(it) }
+    settle(listing, checkNotNull(coin) { "No coin item to pay the bid on listing $listingId with" })
   }
 
   /**

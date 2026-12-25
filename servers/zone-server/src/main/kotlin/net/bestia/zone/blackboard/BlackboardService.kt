@@ -17,6 +17,7 @@ import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.persistence.executeEach
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.ObjectiveKind
@@ -37,6 +38,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 /**
  * The money side of blackboard quests: a poster pays the whole pay and the fee up front, the pay waits on the
@@ -244,11 +246,19 @@ class BlackboardService(
     if (!leases.holds(JobLeases.DUE_DATES)) return
 
     val now = clock.instant()
-    transactions.executeWithoutResult {
-      postings.findAllBySettledFalseAndClosesAtBefore(now).forEach { settle(it, QuestStatus.WITHDRAWN) }
-      postings.findAllBySettledFalseAndDeadlineBefore(now).forEach { posting ->
-        if (posting.accepterMasterId != null) assigned.fail(posting) else settle(posting, QuestStatus.EXPIRED)
-      }
+    val due = postings.findAllBySettledFalseAndClosesAtBefore(now) + postings.findAllBySettledFalseAndDeadlineBefore(now)
+    transactions.executeEach(due.map { it.questId }.distinct()) { questId -> settleIfDue(questId, now) }
+  }
+
+  /** Reads the posting again under its lock: since the sweep listed it, somebody may have signed or finished it. */
+  private fun settleIfDue(questId: Long, now: Instant) {
+    val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return
+
+    when {
+      posting.closesAt?.isBefore(now) == true -> settle(posting, QuestStatus.WITHDRAWN)
+      !posting.deadline.isBefore(now) -> return
+      posting.accepterMasterId != null -> assigned.fail(posting)
+      else -> settle(posting, QuestStatus.EXPIRED)
     }
   }
 
@@ -279,9 +289,6 @@ class BlackboardService(
   }
 
   private fun settle(posting: BlackboardPosting, status: QuestStatus) {
-    if (posting.settled) {
-      return
-    }
     quests.end(posting.questId, status)
     returnUnearnedPay(posting)
     posting.settled = true

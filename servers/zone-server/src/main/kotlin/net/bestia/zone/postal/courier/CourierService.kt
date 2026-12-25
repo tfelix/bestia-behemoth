@@ -2,7 +2,6 @@ package net.bestia.zone.postal.courier
 
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.MasterRepository
-import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
@@ -31,6 +30,7 @@ import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemInstanceRepository
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.persistence.findByIdentifierOrThrow
+import net.bestia.zone.persistence.executeEach
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.Freight
 import net.bestia.zone.postal.parcel.ParcelService
@@ -190,21 +190,26 @@ class CourierService(
 
     val now = clock.instant()
 
-    val late = transactions.execute {
-      parcels.findByCourierMasterIdIsNotNullAndLatestArrivalLessThanEqual(now)
-        .groupBy { it.courierMasterId!! to it.courierBestiaId }
-        .map { (carrier, carried) ->
-          val (courierMasterId, bestiaId) = carrier
-          val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
-          sacks.forEach { inventoryService.destroyInstance(courierMasterId, it, bestiaId) }
-          sacks.forEach(sackDestinations::remove)
-          carried.forEach(Parcel::leaveSack)
-          // A bestia that missed the deadline strikes off its master, who answers for it.
-          LateCourier(masters.findByIdOrThrow(courierMasterId).entityId, sacks, bestiaId)
-        }
-    }.orEmpty()
+    transactions.executeEach(lateParcels(now).keys) { takeSacksOf(it, now) }.forEach(::strikeOff)
+  }
 
-    late.forEach(::strikeOff)
+  private fun lateParcels(now: Instant): Map<Carrier, List<Parcel>> {
+    return parcels.findByCourierMasterIdIsNotNullAndLatestArrivalLessThanEqual(now)
+      .groupBy { Carrier(it.courierMasterId!!, it.courierBestiaId) }
+  }
+
+  /** @return whom to strike off, or null when the master was deleted, and the sacks with its bag */
+  private fun takeSacksOf(carrier: Carrier, now: Instant): LateCourier? {
+    val carried = lateParcels(now)[carrier] ?: return null
+    val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
+    sacks.forEach(sackDestinations::remove)
+    carried.forEach(Parcel::leaveSack)
+
+    // A bestia that missed the deadline strikes off its master, who answers for it.
+    val master = masters.findByIdOrNull(carrier.masterId) ?: return null
+    sacks.forEach { inventoryService.destroyInstance(carrier.masterId, it, carrier.bestiaId) }
+
+    return LateCourier(master.entityId, sacks, carrier.bestiaId)
   }
 
   /**
@@ -366,6 +371,8 @@ class CourierService(
     val seal: List<ActiveItemEnchantment>,
     val heldWeight: Int?,
   )
+
+  private data class Carrier(val masterId: Long, val bestiaId: PlayerBestiaId?)
 
   private data class LateCourier(val masterEntityId: EntityId, val sacks: List<Long>, val bestiaId: PlayerBestiaId?)
 

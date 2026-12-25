@@ -308,6 +308,27 @@ class ParcelServiceTest {
   }
 
   @Test
+  fun `mail to a deleted master is lost and its coins go back to the reserve`() {
+    every { inventory.destroyEscrow(any()) } returns listOf(coins(250))
+
+    service.postInstant(GONE, "Auction House") { }
+
+    verify(exactly = 0) { parcels.save(any()) }
+    verify { reserve.charge(-250.0, CoinSource.MAIL_LOST) }
+  }
+
+  @Test
+  fun `a parcel to a deleted master arrives without news of it`() {
+    val parcel = parcel(latestArrival = now).also { it.recipientMasterId = GONE }
+    every { parcels.findByAnnouncedFalseAndLatestArrivalLessThanEqual(now) } returns listOf(parcel)
+    every { parcels.findLockedById(parcel.id) } returns parcel
+
+    service.announceArrivals()
+
+    assertTrue(parcel.announced)
+  }
+
+  @Test
   fun `mail the post sent cannot be refused`() {
     every { parcels.findLockedById(7) } returns parcel(latestArrival = now, sender = Parcel.FROM_THE_POST)
 
