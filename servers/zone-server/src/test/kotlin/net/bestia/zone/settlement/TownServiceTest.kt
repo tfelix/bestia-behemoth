@@ -76,7 +76,11 @@ class TownServiceTest {
     registry = TownRegistry(repository, mockk<AsyncJobExecutor>(relaxed = true), worldService, areaNames)
 
     structureRegistry = mockk(relaxed = true)
-    every { structureRegistry.all() } answers { structures }
+    every { structureRegistry.ofKind(any()) } answers { structures.filter { it.kind == firstArg<StaticEntityKind>() } }
+    every { structureRegistry.`in`(any(), any()) } answers {
+      val column = firstArg<Int>().toLong() to secondArg<Int>().toLong()
+      structures.filter { Math.floorDiv(it.position.x, 32L) to Math.floorDiv(it.position.y, 32L) == column }
+    }
     every { structureRegistry.of(any()) } answers { structures.firstOrNull { it.id == firstArg<Long>() } }
 
     val playerStructures = mockk<PlayerStructureService>()
