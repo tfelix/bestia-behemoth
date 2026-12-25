@@ -4,9 +4,12 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.persistence.CommitCounter
+import net.bestia.zone.persistence.RepeatedMessages
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.ObjectProvider
+import org.springframework.dao.CannotAcquireLockException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -20,7 +23,9 @@ class AccountInboxTest {
   private val terminator = mockk<ConnectionTerminator>(relaxed = true)
   private val connections = mockk<ObjectProvider<ConnectionTerminator>>().also { every { it.ifAvailable } returns terminator }
   private val backlog = AccountBacklog()
-  private val sut = AccountInbox(world, TickOutbox(mockk(relaxed = true)), connections, backlog = backlog)
+  private val attempts = RepeatedMessages(CommitCounter())
+  private val sut =
+    AccountInbox(world, TickOutbox(mockk(relaxed = true)), connections, backlog = backlog, attempts = attempts)
 
   @AfterEach
   fun shutDown() {
@@ -57,6 +62,16 @@ class AccountInboxTest {
 
     other.get(2, TimeUnit.SECONDS)
     release.countDown()
+  }
+
+  @Test
+  fun `a message that lost a lock race is handled again and keeps the connection`() {
+    var runs = 0
+
+    sut.onIo(1L) { if (runs++ == 0) throw CannotAcquireLockException("deadlock") }.get(2, TimeUnit.SECONDS)
+
+    assertEquals(2, runs)
+    verify(exactly = 0) { terminator.disconnect(any(), any()) }
   }
 
   @Test

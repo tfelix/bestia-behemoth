@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicLong
  * thread. A Netty thread only decodes and hands over, so neither the tick nor a slow handler holds up the
  * other connections on its event loop.
  *
- * A full inbox, or a handler that fails, ends the connection: dropping a message silently would leave the
+ * A full inbox, or a handler that fails for good, ends the connection: dropping a message silently would leave the
  * client and the server disagreeing about a trade or an equipped item. Only a session change is never refused.
  */
 @Component
@@ -33,6 +33,7 @@ class AccountInbox(
   private val connections: ObjectProvider<ConnectionTerminator>,
   private val metrics: MessageMetrics = MessageMetrics(),
   private val backlog: AccountBacklog = AccountBacklog(),
+  private val attempts: MessageAttempts = MessageAttempts { _, work -> work() },
 ) : AccountTaskExecutor {
 
   private sealed class Item(val lane: MessageMetrics.Lane) {
@@ -169,7 +170,7 @@ class AccountInbox(
       }
 
       is Item.OnIo -> item.pool.execute {
-        runItem(accountId, item) { item.task() }
+        runItem(accountId, item) { attempts.run(accountId, item.task) }
         runNext(accountId)
       }
     }

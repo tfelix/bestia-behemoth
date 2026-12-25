@@ -11,7 +11,6 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.LongAdder
 import net.bestia.zone.ecs.core.RateLimitedLog
-import net.bestia.zone.ecs.core.WorldChanges
 import net.bestia.zone.ecs.core.isFatal
 import net.bestia.zone.message.AccountBacklog
 
@@ -37,16 +36,16 @@ import net.bestia.zone.message.AccountBacklog
  * that tries again later. Neither runs a job on the caller, which is usually the tick.
  *
  * ### Run again
- * A job that lost a lock race or found no connection runs again, but only while it has neither committed nor
- * changed the world: what it already did would be done twice.
+ * A job that lost a lock race or found no connection runs again, see [RepeatableWork].
  */
 @Service
 class AsyncJobExecutor(
   workerCount: Int = 4,
   private val queueCapacity: Int = 2048,
   private val backlog: AccountBacklog = AccountBacklog(),
-  private val commits: CommitCounter = CommitCounter(),
+  commits: CommitCounter = CommitCounter(),
 ) {
+  private val repeatable = RepeatableWork(commits)
   private val playerWorkers = List(workerCount) { i -> worker("zone-db-job-$i") }
   private val serverWorker = worker("zone-db-job-server")
   private val workers = playerWorkers + serverWorker
@@ -252,31 +251,12 @@ class AsyncJobExecutor(
   }
 
   private fun runRetrying(key: Any, job: () -> Unit) {
-    val untouched = effectsOfThisThread()
-    var attempt = 1
+    val mayRun = { mayWrite().also { if (!it) fencedOff.increment() } }
 
-    while (true) {
-      if (!mayWrite()) {
-        fencedOff.increment()
-        return
-      }
-
-      try {
-        job()
-        return
-      } catch (e: Exception) {
-        if (!e.isTransientDbFailure() || attempt >= ATTEMPTS || effectsOfThisThread() != untouched) throw e
-
-        retried.increment()
-        LOG.warn { "DB job for $key failed, trying again: ${e.message}" }
-        Thread.sleep(RETRY_PAUSE_MILLIS * attempt)
-        attempt++
-      }
-    }
-  }
-
-  private fun effectsOfThisThread(): Long {
-    return commits.ofThisThread() + WorldChanges.ofThisThread()
+    repeatable.run(mayRun, onRetry = { e ->
+      retried.increment()
+      LOG.warn { "DB job for $key failed, trying again: ${e.message}" }
+    }, job)
   }
 
   /** Runs what is queued, waiting up to [timeoutSeconds] per worker, then stops; later submits are lost. */
@@ -299,8 +279,6 @@ class AsyncJobExecutor(
   companion object {
     private val LOG = KotlinLogging.logger { }
     private const val FENCE_POLL_MILLIS = 100L
-    private const val ATTEMPTS = 3
-    private const val RETRY_PAUSE_MILLIS = 50L
     private val ON_WORKER = ThreadLocal.withInitial { false }
   }
 }
