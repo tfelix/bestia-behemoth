@@ -176,15 +176,32 @@ impl<'a> MatchLog<'a> {
     }
 
     pub fn append(&mut self, entry: Entry) -> Result<(), Rejected> {
+        self.check_place(&entry)?;
+        if !self.is_signed_by_its_seat(&entry) {
+            return Err(Rejected::BadSignature);
+        }
+        self.take(entry)
+    }
+
+    /// For an entry this process has just made with [`sign`](Self::sign). Everything but the
+    /// signature is checked: that check costs more than all the others together.
+    pub(crate) fn append_own(&mut self, entry: Entry) -> Result<(), Rejected> {
+        self.check_place(&entry)?;
+        debug_assert!(self.is_signed_by_its_seat(&entry));
+        self.take(entry)
+    }
+
+    fn check_place(&self, entry: &Entry) -> Result<(), Rejected> {
         if self.progress.stage == Stage::Done {
             return Err(Rejected::MatchIsOver);
         }
         if entry.previous.0 != self.head {
             return Err(Rejected::BrokenLink);
         }
-        if !self.is_signed_by_its_seat(&entry) {
-            return Err(Rejected::BadSignature);
-        }
+        Ok(())
+    }
+
+    fn take(&mut self, entry: Entry) -> Result<(), Rejected> {
         let mut progress = self.progress.clone();
         progress
             .take(
