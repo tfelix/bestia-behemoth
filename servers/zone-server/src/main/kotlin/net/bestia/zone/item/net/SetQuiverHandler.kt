@@ -71,7 +71,7 @@ class SetQuiverHandler(
     }
 
     if (takenOff == null) {
-      LOG.warn { "Account ${msg.playerId} sent an invalid quiver ${msg.itemIds}" }
+      LOG.warn { "Account ${msg.playerId} sent an invalid quiver of ${msg.itemIds.size} item(s)" }
       outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OpError.EQUIP_NOT_ALLOWED))
       return true
     }
