@@ -90,6 +90,8 @@ webauthn:
   # The dev profile points both at localhost and relaxes origin port matching.
   # How long a started registration/assertion ceremony may sit unfinished.
   ceremony-ttl-seconds: 300
+  # Sign-ups one address may start in a day. A dormitory or a mobile network shares one address.
+  sign-ups-per-address-and-day: 50
 
 proof-of-work:
   # hmac-key (PROOF_OF_WORK_HMAC_KEY): signs the ALTCHA challenges the login page solves before a sign-in, a sign-up

@@ -28,5 +28,8 @@ data class WebAuthnConfig(
   val ceremonyTtlSeconds: Long = 300,
 
   /** How long after the sign-in a further passkey may still be enrolled on the session. */
-  val credentialEnrolmentSeconds: Long = 120
+  val credentialEnrolmentSeconds: Long = 120,
+
+  /** Sign-ups one address may start in a day. Not too low: a dormitory or a mobile network shares one address. */
+  val signUpsPerAddressAndDay: Int = 50
 )
