@@ -33,14 +33,14 @@ namespace Protocol {
             "BiABKAgicwoRU3RhdGlvblF1ZXVlRW50cnkSEQoJcmVjaXBlX2lkGAEgASgE",
             "Eg4KBmFtb3VudBgCIAEoDRIMCgRkb25lGAMgASgNEhcKD3Byb2dyZXNzX21p",
             "bGxpcxgEIAEoDRIUCgxjcmFmdF9taWxsaXMYBSABKA0iMgoPU3RhdGlvbkhl",
-            "bGRJdGVtEg8KB2l0ZW1faWQYASABKA0SDgoGYW1vdW50GAIgASgNKuUBCgxT",
+            "bGRJdGVtEg8KB2l0ZW1faWQYASABKA0SDgoGYW1vdW50GAIgASgNKoQCCgxT",
             "dGF0aW9uUGF1c2USFgoSU1RBVElPTl9QQVVTRV9OT05FEAASHQoZU1RBVElP",
             "Tl9QQVVTRV9XT1JLRVJfQVdBWRABEiAKHFNUQVRJT05fUEFVU0VfV09SS0VS",
             "X09GRkxJTkUQAhIaChZTVEFUSU9OX1BBVVNFX0JBR19GVUxMEAMSHQoZU1RB",
             "VElPTl9QQVVTRV9TVEFUSU9OX09VVBAEEh4KGlNUQVRJT05fUEFVU0VfQ0FO",
             "Tk9UX0NSQUZUEAUSIQodU1RBVElPTl9QQVVTRV9OT19GUkVFX0NSQUZURVIQ",
-            "BkIsChNuZXQuYmVzdGlhLnByb3RvY29sQhVTdGF0aW9uU3RhdGVTbXNnUHJv",
-            "dG9iBnByb3RvMw=="));
+            "BhIdChlTVEFUSU9OX1BBVVNFX1dPUktFUl9CVVNZEAdCLAoTbmV0LmJlc3Rp",
+            "YS5wcm90b2NvbEIVU3RhdGlvblN0YXRlU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.StationPause), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -61,6 +61,10 @@ namespace Protocol {
     [pbr::OriginalName("STATION_PAUSE_STATION_OUT")] StationOut = 4,
     [pbr::OriginalName("STATION_PAUSE_CANNOT_CRAFT")] CannotCraft = 5,
     [pbr::OriginalName("STATION_PAUSE_NO_FREE_CRAFTER")] NoFreeCrafter = 6,
+    /// <summary>
+    /// The owner stands here but works another of their stations.
+    /// </summary>
+    [pbr::OriginalName("STATION_PAUSE_WORKER_BUSY")] WorkerBusy = 7,
   }
 
   #endregion

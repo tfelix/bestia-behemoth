@@ -2590,6 +2590,7 @@ STATION_PAUSE_WORKER_OFFLINE,Paused: the worker is not here.,Pausiert: Der Arbei
 STATION_PAUSE_BAG_FULL,Paused: the worker's bag is full.,Pausiert: Die Tasche des Arbeiters ist voll.
 STATION_PAUSE_STATION_OUT,Paused: the fire is out.,Pausiert: Das Feuer ist aus.
 STATION_PAUSE_CANNOT_CRAFT,Paused: the worker cannot make this.,Pausiert: Der Arbeiter kann das nicht herstellen.
+STATION_PAUSE_WORKER_BUSY,Paused: you are working at another station.,Pausiert: Du arbeitest an einer anderen Station.
 CRAFTING_NOTHING_HERE,Nothing you can make here yet.,Hier kannst du noch nichts herstellen.
 CRAFTING_FUEL_LEFT,Burns %d min more,Brennt noch %d min
 CRAFTING_FIRE_OUT,The fire is out,Das Feuer ist aus

@@ -32,6 +32,7 @@ export const PAUSE_TEXT: Record<string, string> = {
 	STATION_OUT: 'the fire is out',
 	CANNOT_CRAFT: 'cannot make the next one',
 	NO_FREE_CRAFTER: 'waiting for a free crafter',
+	WORKER_BUSY: 'you are working at another station',
 	CHEST_FULL: 'chest full',
 	NO_CHEST: 'bag full, no chest near'
 };
