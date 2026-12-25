@@ -217,7 +217,8 @@ class AccountInbox(
     /** Messages one account may have waiting; a client that gets this far ahead is broken or hostile. */
     const val CAPACITY = 256
 
-    private const val IO_THREADS = 4
+    /** They mostly wait, for the database or for the world, so there are more of them than cores to run them. */
+    private const val IO_THREADS = 16
     private const val SLOW_IO_THREADS = 4
   }
 }
