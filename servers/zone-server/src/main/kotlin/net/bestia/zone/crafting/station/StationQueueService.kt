@@ -110,7 +110,9 @@ class StationQueueService(
     val taken = shares.mapValues { (payer, share) ->
       share.flatMap { (itemId, amount) -> checkNotNull(payer.goods.takeAcrossPiles(itemId, amount)) }
     }
-    structures.setStationContents(station.id, station.queue + QueueEntry(recipeId, count), station.held + paid)
+    val held = station.held.toMutableMap()
+    paid.forEach { (itemId, amount) -> held.merge(itemId, amount, Int::plus) }
+    structures.setStationContents(station.id, station.queue + QueueEntry(recipeId, count), held)
 
     val masterId = station.ownerMasterId
     asyncJobExecutor.submit(masterId) {
