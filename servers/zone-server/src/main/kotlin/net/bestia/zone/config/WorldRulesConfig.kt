@@ -29,5 +29,8 @@ data class WorldRulesConfig(
    */
   val moveRequestsPerSecond: Float = 10f,
   val moveRequestBurst: Float = 20f,
+  /** Chat lines and invitations one account may send, see [net.bestia.zone.session.TalkRateLimit]. */
+  val talkPerSecond: Float = 1f,
+  val talkBurst: Float = 8f,
   val undeclaredAccess: UndeclaredAccess = UndeclaredAccess.OFF,
 )
