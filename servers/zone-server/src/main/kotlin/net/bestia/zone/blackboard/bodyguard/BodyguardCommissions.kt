@@ -19,6 +19,7 @@ import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
 
@@ -80,8 +81,9 @@ class BodyguardCommissions(
   }
 
   /** The issuer died on the way. That is a genuine attempt that failed. */
+  @Transactional
   fun issuerDied(questId: Long) {
-    val posting = postings.findByQuestId(questId)?.takeUnless { it.settled } ?: return
+    val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return
     assigned.fail(posting)
   }
 
