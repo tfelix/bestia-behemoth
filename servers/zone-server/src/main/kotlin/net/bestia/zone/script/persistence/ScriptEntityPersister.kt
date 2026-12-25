@@ -82,8 +82,9 @@ class ScriptEntityPersister(
 
   @Transactional
   override fun load(world: World, cells: CellSet) {
-    val saved = savedWithin(cells)
-    rehydration(saved).into(world)
+    val rows = repository.findAllByKindWithin(kind, cells)
+    val saved = snapshotsOf(rows)
+    rehydration(rows, saved).into(world)
 
     raiseMissingWards(world, cells, standing = saved.mapTo(HashSet()) { Vec3L(it.x, it.y, it.z) })
   }
@@ -91,16 +92,20 @@ class ScriptEntityPersister(
   /** Without the wards of [load]: raising one is a write, and it happens once per world at a boot. */
   @Transactional(readOnly = true)
   override fun read(cells: CellSet): Rehydration {
-    return rehydration(savedWithin(cells))
+    val rows = repository.findAllByKindWithin(kind, cells)
+
+    return rehydration(rows, snapshotsOf(rows))
   }
 
-  private fun savedWithin(cells: CellSet): List<ScriptEntitySnapshot> {
-    return repository.findAllByKindWithin(kind, cells).mapNotNull { row ->
+  private fun snapshotsOf(rows: List<PersistedEntity>): List<ScriptEntitySnapshot> {
+    return rows.mapNotNull { row ->
       row.components.firstOrNull()?.data?.let { objectMapper.readValue<ScriptEntitySnapshot>(it) }
     }
   }
 
-  private fun rehydration(saved: List<ScriptEntitySnapshot>): Rehydration {
+  private fun rehydration(rows: List<PersistedEntity>, saved: List<ScriptEntitySnapshot>): Rehydration {
+    val epochs = SnapshotEpochs.storedIn(rows)
+
     return Rehydration { world ->
       saved.forEach { snap ->
         scriptEntitySpawner.spawnScript(
@@ -110,6 +115,7 @@ class ScriptEntityPersister(
           entityId = snap.entityId,
         )
       }
+      epochs.resumeIn(world)
       LOG.info { "Rehydrated ${saved.size} persisted script entities" }
     }
   }

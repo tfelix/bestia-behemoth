@@ -89,6 +89,20 @@ class EntityPersistenceRoundTripTest {
     }
   }
 
+  /** Its row refuses every save below the stored epoch, so without it the mob would never be saved again. */
+  @Test
+  fun `a mob that once changed nodes can still be saved after a restart`() {
+    val spawnWorld = newWorld()
+    val entityId = bestiaEntitySpawner.spawnMob(spawnWorld, bestiaId = BLOB_BESTIA_ID, pos = Vec3L(11, 22, 3))
+    val snapshot = assertNotNull(spawnWorld.read { mobEntityPersister.snapshot(this, entityId) })
+    mobEntityPersister.persist(listOf(snapshot), SnapshotEpochs(mapOf(entityId to 2L)))
+
+    val reloadWorld = newWorld()
+    mobEntityPersister.load(reloadWorld, CellSet.All)
+
+    assertEquals(2L, reloadWorld.read { EntityEpoch.of(this, entityId) })
+  }
+
   @Test
   fun `a mob comes back only for the cell it was saved in`() {
     val spawnWorld = newWorld()

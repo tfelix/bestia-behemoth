@@ -47,6 +47,7 @@ import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.entity.ecs.Living
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.persistence.EntityEpoch
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.travel.StoredJourney
 import net.bestia.zone.util.EntityId
@@ -207,6 +208,7 @@ class PlayerBestiaEntitySpawner(
   private fun World.addComponents(id: EntityId, loaded: LoadedBestia) {
     val playerBestia = loaded.row
 
+    EntityEpoch.resume(this, id, playerBestia.handoverEpoch)
     add(id, Position.fromVec3(playerBestia.position))
 
     add(id, Facing())

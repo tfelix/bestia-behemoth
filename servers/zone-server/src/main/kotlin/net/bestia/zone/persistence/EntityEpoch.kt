@@ -19,6 +19,11 @@ data class EntityEpoch(val value: Long) : Component {
       return raised
     }
 
+    /** For an entity that comes back from its row, whose [stored] epoch refuses every save below it. */
+    fun resume(world: World, id: EntityId, stored: Long) {
+      if (stored > 0L) world.add(id, EntityEpoch(stored))
+    }
+
     /** Zero for an entity that never changed nodes. */
     fun of(world: World, id: EntityId): Long {
       return world.get(id, EntityEpoch::class)?.value ?: 0L
