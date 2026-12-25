@@ -31,13 +31,23 @@ class MasterHolders(
 
   override val topic = LinkTopic.MASTER_HELD
 
-  /** @return the node that simulates the master entity of [accountId], or null when no node that answers does */
+  /**
+   * Fails when a connected node does not answer and no other one has the master: it may be the one that does, and
+   * loading the master a second time would put it into the world twice.
+   *
+   * @return the node that simulates the master entity of [accountId], or null when none does
+   */
   fun ask(accountId: Long, masterId: Long, masterEntityId: EntityId): CompletableFuture<Int?> {
     val question = ByteBuffer.allocate(3 * Long.SIZE_BYTES).putLong(accountId).putLong(masterId).putLong(masterEntityId).array()
     val answers = link.connectedPeers().associate { it.nodeId to link.call(it.nodeId, LinkTopic.MASTER_HELD, question) }
 
-    return CompletableFuture.allOf(*answers.values.toTypedArray()).handle { _, _ ->
-      answers.entries.firstOrNull { (_, answer) -> runCatching { answer.join().single() == HELD }.getOrDefault(false) }?.key
+    return CompletableFuture.allOf(*answers.values.toTypedArray()).handle { _, failure ->
+      val given = answers.filterValues { !it.isCompletedExceptionally }
+      val holder = given.entries.firstOrNull { (_, answer) -> answer.join().single() == HELD }?.key
+      if (holder == null && failure != null) {
+        throw IllegalStateException("A node did not say whether it holds master $masterId", failure)
+      }
+      holder
     }
   }
 

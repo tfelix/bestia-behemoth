@@ -775,26 +775,31 @@ class ChunkService(
     require(saved.revision > 0) { "${saved.chunk} was saved at revision ${saved.revision}; an edit is above 0" }
 
     loaded.store.restore(saved.chunk, saved.edit)
+    takeRestored(saved)
+  }
+
+  private fun takeRestored(saved: SavedEdit) {
     revisions[saved.chunk] = saved.revision
     recordEdited(saved.chunk)
   }
 
   /**
    * Takes in a saved edit while the world runs: the chunk may have been read, streamed and walked on already.
-   * Whoever holds it holds the bare base, so they are sent the chunk whole.
+   * Whoever holds it holds an older state, so they are sent the chunk whole.
    *
-   * Only for a chunk without edits of its own. A node edits the chunks it owns and takes these in for the rest.
+   * It replaces edits made here only once they are saved: the node that owned the chunk since then built on them.
    *
    * @return false when the chunk is already at that revision or beyond
    */
   fun adopt(saved: SavedEdit): Boolean {
     val held = revisionOf(saved.chunk)
     if (saved.revision <= held) return false
-    check(!isEdited(saved.chunk)) {
-      "${saved.chunk} is edited here at revision $held, the saved edit at revision ${saved.revision} cannot replace it"
+    check(saved.chunk !in unsaved) {
+      "${saved.chunk} has unsaved edits at revision $held, the saved edit at revision ${saved.revision} cannot replace it"
     }
 
-    restore(saved)
+    loaded.store.replace(saved.chunk, saved.edit)
+    takeRestored(saved)
     resendWhole(saved.chunk)
 
     return true

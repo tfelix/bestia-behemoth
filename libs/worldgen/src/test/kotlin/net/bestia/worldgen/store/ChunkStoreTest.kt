@@ -479,6 +479,21 @@ class ChunkStoreTest {
   }
 
   @Test
+  fun `replacing an edit leaves nothing of the one before it`() {
+    val chunk = ChunkPos(0, 0)
+    val store = ChunkStore(config, ChunkCache(config.seed, 7L, ::generate))
+    carve(store, chunk, Triple(1, 1, alwaysRock))
+    store.bakeAll()
+    val other = ChunkStore(config, ChunkCache(config.seed, 7L, ::generate))
+    carve(other, chunk, Triple(2, 2, alwaysRock))
+
+    store.replace(chunk, other.editOf(chunk)!!)
+
+    assertFalse(store.isBaked(chunk))
+    assertSameChunk(other.merged(chunk), store.merged(chunk))
+  }
+
+  @Test
   fun `a baked blob that is not a chunk is refused on restore`() {
     val store = ChunkStore(config, ChunkCache(config.seed, 7L, ::generate))
 

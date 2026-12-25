@@ -89,12 +89,15 @@ class LootItemEntityPersister(
 
   @Transactional(readOnly = true)
   override fun read(cells: CellSet): Rehydration {
-    val saved = repository.findAllByKindWithin(kind, cells).mapNotNull { row ->
+    val rows = repository.findAllByKindWithin(kind, cells)
+    val epochs = SnapshotEpochs.storedIn(rows)
+    val saved = rows.mapNotNull { row ->
       row.components.firstOrNull()?.data?.let { objectMapper.readValue<LootSnapshot>(it) }
     }
 
     return Rehydration { world ->
       saved.forEach { rehydrate(world, it) }
+      epochs.resumeIn(world)
       LOG.info { "Rehydrated ${saved.size} persisted ground item entities" }
     }
   }
