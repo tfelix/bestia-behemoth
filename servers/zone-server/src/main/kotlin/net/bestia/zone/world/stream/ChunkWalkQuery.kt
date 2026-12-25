@@ -159,11 +159,13 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
   }
 
   /**
-   * The standable surface under [position], searching the slab it is in and then the one below.
+   * The standable surface nearest to [position], in the slab it is in or the one below.
    *
    * The slab below is not a nicety. A shaft floor a voxel under a slab boundary belongs to the slab beneath
    * whoever is standing on it, and a column whose ground is a metre down would otherwise report nothing at
-   * all - which is the difference between a player descending into the hole they dug and hovering over it.
+   * all - which is the difference between a player descending into the hole they dug and hovering over it. It is
+   * asked too when the own slab has only something far off: in a cave whose floor ends at the boundary, that is
+   * the roof of the cave.
    *
    * One level only, for the reason [ChunkCoords.offeredSlabs] stops at one: a slab reached this way is a
    * source of ground, not a place to carry on looking down from. It also means the answer can be a long way
@@ -176,6 +178,8 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
 
     val voxelZ = voxelZOf(position)
     val own = ChunkCoords.localise(config, position.x, position.y, voxelZ) ?: return null
+    var nearest: Footing? = null
+    var nearestGap = Double.MAX_VALUE
 
     for (slab in intArrayOf(own.chunk.z, own.chunk.z - 1)) {
       // Only the address is folded across the world seam, never the offset within it: a wrapped axis is a
@@ -192,10 +196,15 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
       val localZ = (voxelZ - config.voxelBaseOf(chunk)).toDouble()
       val surface = nearestSurface(walkable, own.localX, own.localY, localZ) ?: continue
 
-      return Footing(chunk, own.localX, own.localY, surface)
+      val gap = Math.abs(surface - localZ)
+      if (gap < nearestGap) {
+        nearestGap = gap
+        nearest = Footing(chunk, own.localX, own.localY, surface)
+      }
+      if (gap <= UNDER_THE_FEET) break
     }
 
-    return null
+    return nearest
   }
 
   /** Global voxel z of a position. Named rather than inlined for the reason [ChunkCoords] gives. */
@@ -206,6 +215,9 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
     const val UNASKED: Byte = 0
     const val YES: Byte = 1
     const val NO: Byte = 2
+
+    /** In voxels. A surface this close is the one stood on, and no other slab has to be asked. */
+    const val UNDER_THE_FEET = 1.0
 
     /** The origin's own slab first, since nearly every step stays in it; then the one below and the one above. */
     val SLAB_OFFSETS = intArrayOf(0, -1, 1)
