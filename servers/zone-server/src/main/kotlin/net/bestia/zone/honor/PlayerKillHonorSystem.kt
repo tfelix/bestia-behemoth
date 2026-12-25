@@ -32,8 +32,8 @@ import java.time.Instant
  * Settles a player's death once: charges whoever killed a player or a player's bestia, and rewards whoever killed
  * an aggressor in somebody else's defense, an outlaw or a thief. Defense of oneself is free and earns nothing.
  *
- * A victim pays out as an outlaw or thief only once a day to the same killer, so a master gains nothing from
- * killing a second character of their own over and over.
+ * A victim pays out only once a day to the same killer, so a master gains nothing from killing a second character
+ * of their own over and over.
  */
 @Component
 class PlayerKillHonorSystem(
@@ -97,7 +97,7 @@ class PlayerKillHonorSystem(
   private fun rewardDefense(world: World, killer: EntityId, aggressor: EntityId, at: Vec3L) {
     val defended = aggression.victimOf(world, aggressor) ?: return
     val defendedAccount = world.get(defended, Account::class)?.accountId
-    if (defendedAccount == world.get(killer, Account::class)?.accountId) {
+    if (defendedAccount == world.get(killer, Account::class)?.accountId || !isFirstToday(world, killer, aggressor)) {
       return
     }
 
@@ -105,14 +105,9 @@ class PlayerKillHonorSystem(
   }
 
   private fun rewardBounty(world: World, killer: EntityId, victim: EntityId, at: Vec3L) {
-    val killerId = world.get(killer, Master::class)?.masterId ?: return
-    val victimId = world.get(victim, Master::class)?.masterId ?: return
-    val now = clock.instant()
-    val lastPaid = bountiesPaid[killerId to victimId]
-    if (lastPaid != null && lastPaid.plus(BOUNTY_INTERVAL).isAfter(now)) {
+    if (!isFirstToday(world, killer, victim)) {
       return
     }
-    bountiesPaid[killerId to victimId] = now
 
     val owed = -(world.get(victim, Honor::class)?.shownValue ?: 0)
     if (owed > 0) {
@@ -121,6 +116,20 @@ class PlayerKillHonorSystem(
     if (isThief(world, victim)) {
       honor.record(world, HonorAct.KILL_THIEF, killer, at)
     }
+  }
+
+  /** Whether [victim] still pays out to [killer] today. A bestia counts as its master here, so it adds no payout. */
+  private fun isFirstToday(world: World, killer: EntityId, victim: EntityId): Boolean {
+    val killerId = masterIdOf(world, killer) ?: return false
+    val victimId = masterIdOf(world, victim) ?: return false
+    val now = clock.instant()
+    bountiesPaid.values.removeIf { it.plus(BOUNTY_INTERVAL) <= now }
+
+    return bountiesPaid.putIfAbsent(killerId to victimId, now) == null
+  }
+
+  private fun masterIdOf(world: World, id: EntityId): Long? {
+    return world.get(id, Master::class)?.masterId ?: world.get(id, OwnedBestia::class)?.masterId
   }
 
   /** Outlaws and thieves: masters, not their bestias, and nobody else pays out. */
