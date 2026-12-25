@@ -32,15 +32,15 @@ class RateLimiter(
 
   /** True when the call is allowed. */
   fun tryAcquire(key: String, limit: Int, window: Duration, now: Instant = Instant.now()): Boolean {
-    val reference = buckets.computeIfAbsent(key) { AtomicReference(Window(now, 0)) }
+    val reference = buckets.computeIfAbsent(key) { AtomicReference(Window(now, window, 0)) }
 
     while (true) {
       val current = reference.get()
 
       val next = if (Duration.between(current.startedAt, now) >= window) {
-        Window(now, 1)
+        Window(now, window, 1)
       } else {
-        Window(current.startedAt, current.count + 1)
+        Window(current.startedAt, window, current.count + 1)
       }
 
       if (next.count > limit) {
@@ -59,10 +59,13 @@ class RateLimiter(
     metrics.sweep(LoginMetrics.SweepJob.RATE_LIMIT) { sweep(STALE_AFTER) }
   }
 
-  /** Answers how many windows it dropped. */
+  /** Drops what is older than [olderThan] and over. Answers how many windows that were. */
   fun sweep(olderThan: Duration, now: Instant = Instant.now()): Int {
     val before = buckets.size
-    buckets.entries.removeIf { Duration.between(it.value.get().startedAt, now) > olderThan }
+    buckets.values.removeIf {
+      val window = it.get()
+      Duration.between(window.startedAt, now) > maxOf(olderThan, window.length)
+    }
 
     return maxOf(0, before - buckets.size)
   }
@@ -73,6 +76,7 @@ class RateLimiter(
 
   private data class Window(
     val startedAt: Instant,
+    val length: Duration,
     val count: Int
   )
 

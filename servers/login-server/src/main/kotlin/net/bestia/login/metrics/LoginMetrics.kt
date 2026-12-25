@@ -294,7 +294,7 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
     val RATE_LIMIT_BUCKETS = listOf(
       "start", "exchange", "refresh", "revoke",
       "web-client-start", "web-client-exchange", "web-client-refresh",
-      "assert-options", "assert-verify", "register-options", "register-verify",
+      "assert-options", "assert-verify", "register-options", "register-verify", "sign-ups-of-the-day",
       "credential-options", "credential-verify", "recover", "session-complete", "pow-challenge",
     )
 
