@@ -87,6 +87,11 @@ impl<'a> Referee<'a> {
         }
     }
 
+    /// The match as the accepted entries tell it.
+    pub fn log(&self) -> &MatchLog<'a> {
+        &self.log
+    }
+
     /// The entries that were accepted. They are the evidence for the verdict.
     pub fn entries(&self) -> &[Entry] {
         self.log.entries()
@@ -129,12 +134,26 @@ impl<'a> Referee<'a> {
     /// Takes an entry that arrived at `now_ms`. An entry that arrives after the deadline is too
     /// late, whatever it holds.
     pub fn receive(&mut self, entry: Entry, now_ms: u64) -> Result<Verdict, Refused> {
+        self.receive_by(MatchLog::append, entry, now_ms)
+    }
+
+    /// For a host that signs for both masters, see [`MatchLog::append_own`].
+    pub(crate) fn receive_own(&mut self, entry: Entry, now_ms: u64) -> Result<Verdict, Refused> {
+        self.receive_by(MatchLog::append_own, entry, now_ms)
+    }
+
+    fn receive_by(
+        &mut self,
+        append: fn(&mut MatchLog<'a>, Entry) -> Result<(), Rejected>,
+        entry: Entry,
+        now_ms: u64,
+    ) -> Result<Verdict, Refused> {
         let Verdict::Running { awaited, .. } = self.verdict(now_ms) else {
             return Err(Refused::MatchIsOver);
         };
         let index = self.log.entries().len();
         let refused = entry.clone();
-        match self.log.append(entry) {
+        match append(&mut self.log, entry) {
             Ok(()) => {
                 self.stop_clock_of(awaited, now_ms);
                 Ok(self.verdict(now_ms))

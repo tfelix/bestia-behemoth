@@ -35,7 +35,7 @@ struct Side {
 
 pub struct Table<'r> {
     rules: &'r RuleSet,
-    log: MatchLog<'r>,
+    /// Keeps the one log of the match. The table reads the match from it, see [`Table::log`].
     referee: Referee<'r>,
     /// The time of the request that is being answered.
     now_ms: u64,
@@ -147,7 +147,6 @@ impl<'r> Table<'r> {
         };
         let mut table = Table {
             rules,
-            log: MatchLog::new(rules, setup.clone(), &beacon),
             referee: Referee::new(rules, setup, &beacon, clock, now_ms),
             now_ms,
             sides,
@@ -189,7 +188,7 @@ impl<'r> Table<'r> {
             return Err(Refusal::MatchIsOver);
         }
         let concedes = action == Action::Concede;
-        if !concedes && (self.log.awaited() != Some(seat) || self.state().outcome.is_some()) {
+        if !concedes && (self.log().awaited() != Some(seat) || self.state().outcome.is_some()) {
             return Err(Refusal::NotYourMove);
         }
         let action = self.with_dealt_face(seat, action)?;
@@ -206,7 +205,7 @@ impl<'r> Table<'r> {
             _ => None,
         };
         let hand = self.hand(seat);
-        let new_entries = &self.log.entries()[self.seen[seat as usize]..];
+        let new_entries = &self.log().entries()[self.seen[seat as usize]..];
         let moves = new_entries
             .iter()
             .filter_map(|entry| match &entry.message {
@@ -217,7 +216,7 @@ impl<'r> Table<'r> {
                 _ => None,
             })
             .collect();
-        self.seen[seat as usize] = self.log.entries().len();
+        self.seen[seat as usize] = self.log().entries().len();
         SeatView {
             seat,
             state: self.state().clone(),
@@ -253,12 +252,16 @@ impl<'r> Table<'r> {
         self.referee.time_left_ms(seat, self.now_ms)
     }
 
+    fn log(&self) -> &MatchLog<'r> {
+        self.referee.log()
+    }
+
     pub fn state(&self) -> &GameState {
-        self.log.state()
+        self.log().state()
     }
 
     pub fn awaited(&self) -> Option<Seat> {
-        self.log.awaited()
+        self.log().awaited()
     }
 
     pub fn rules(&self) -> &'r RuleSet {
@@ -267,7 +270,7 @@ impl<'r> Table<'r> {
 
     /// The signed entries: the evidence of the match.
     pub fn entries(&self) -> &[Entry] {
-        self.log.entries()
+        self.log().entries()
     }
 
     /// The cards `seat` holds, each with its draw number.
@@ -367,10 +370,10 @@ impl<'r> Table<'r> {
     /// is decided, both masters open their secrets: only then the referee calls it finished.
     fn play_forced_moves(&mut self) {
         while self.state().outcome.is_none() {
-            let Some(seat) = self.log.awaited() else {
+            let Some(seat) = self.log().awaited() else {
                 break;
             };
-            if self.log.expected() != Some(Expected::Move)
+            if self.log().expected() != Some(Expected::Move)
                 || self.state().awaiting != Awaiting::Mill(seat)
             {
                 break;
@@ -379,7 +382,7 @@ impl<'r> Table<'r> {
             self.play(seat, action)
                 .expect("the face of a milled card is the dealt one");
         }
-        if self.log.expected() == Some(Expected::Close) {
+        if self.log().expected() == Some(Expected::Close) {
             self.close();
         }
     }
@@ -418,7 +421,7 @@ impl<'r> Table<'r> {
         let reveal =
             shown.and_then(|(position, _)| deck.reveal(self.state().master(seat), position));
         let link = self
-            .log
+            .log()
             .link_follows(seat, &action)
             .then(|| self.next_link(seat));
         self.send(
@@ -437,8 +440,8 @@ impl<'r> Table<'r> {
     /// cards from the middle of a deck, the opponent gives a fresh random value. The table
     /// holds both sides, so it happens at once.
     fn give_random_values(&mut self) {
-        while let Some(seat) = self.log.awaited() {
-            match self.log.expected() {
+        while let Some(seat) = self.log().awaited() {
+            match self.log().expected() {
                 Some(Expected::DeckRoot) => {
                     let own_state = self.state().master(seat).clone();
                     let opponent_public = self.sides[seat.other() as usize].public;
@@ -498,14 +501,17 @@ impl<'r> Table<'r> {
     }
 
     fn send(&mut self, seat: Seat, message: Message) {
-        let entry = self.log.sign(&self.sides[seat as usize].key, seat, message);
-        self.log
-            .append(entry.clone())
-            .expect("the table only sends messages it has checked");
-        self.referee
-            .receive(entry, self.now_ms)
+        let key = &self.sides[seat as usize].key;
+        let entry = self.log().sign(key, seat, message);
+        let verdict = self
+            .referee
+            .receive_own(entry, self.now_ms)
             .expect("the referee is asked for the time before a master sends");
-        let state = self.log.state();
+        assert!(
+            !matches!(verdict, Verdict::Cheated { .. }),
+            "the table only sends messages it has checked: {verdict:?}"
+        );
+        let state = self.referee.log().state();
         let on_field = state.field.iter().map(|(&id, card)| (id, card.card));
         self.field_cards.extend(on_field);
         let on_chain = state.chain.iter().map(|spell| (spell.id, spell.card));
