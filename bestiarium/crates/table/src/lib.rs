@@ -7,9 +7,9 @@ use bestiarium::action::Action;
 use bestiarium::card::CardId;
 use bestiarium::rules::RuleSet;
 use bestiarium::state::Seat;
-use bestiarium::table::Table;
+use bestiarium::table::{SeatView, Table};
 use bestiarium::transcript::{Bytes, ClockRules};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -56,19 +56,27 @@ enum Request {
     Close { id: u64 },
 }
 
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Answer {
+    Short(Value),
+    /// Written straight to text: going through a [`Value`] first takes several times as long.
+    View(Box<SeatView>),
+}
+
 pub fn answer(request: &str) -> String {
-    match serde_json::from_str(request) {
+    let answer = match serde_json::from_str(request) {
         Ok(request) => TABLES.with_borrow_mut(|tables| handle(tables, request)),
-        Err(error) => json!({ "error": error.to_string() }),
-    }
-    .to_string()
+        Err(error) => Answer::Short(json!({ "error": error.to_string() })),
+    };
+    serde_json::to_string(&answer).expect("an answer is always serializable")
 }
 
 bestiarium_abi::export_json_call!(answer);
 
-fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value {
+fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Answer {
     let unknown = || json!({ "error": "no match with this id is open" });
-    match request {
+    Answer::Short(match request {
         Request::Rules => {
             let cards: Vec<CardId> = rules().cards().map(|card| card.id).collect();
             json!({ "name": rules().name, "hash": Bytes(rules().hash()), "cards": cards })
@@ -82,11 +90,13 @@ fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value
             now,
         } => {
             if tables.contains_key(&id) {
-                return json!({ "error": "a match with this id is already open" });
+                return Answer::Short(json!({ "error": "a match with this id is already open" }));
             }
             let problems = decks.each_ref().map(|deck| rules().deck_problems(deck));
             if problems.iter().any(|problems| !problems.is_empty()) {
-                return json!({ "error": "a deck cannot be played", "problems": problems });
+                return Answer::Short(
+                    json!({ "error": "a deck cannot be played", "problems": problems }),
+                );
             }
             let table = Table::open(rules(), decks, &seed.0, clock, now);
             let table = tables.entry(id).or_insert(table);
@@ -99,7 +109,7 @@ fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value
             now,
         } => {
             let Some(table) = tables.get_mut(&id) else {
-                return unknown();
+                return Answer::Short(unknown());
             };
             let refused = table.act(seat, action, now).err();
             json!({ "verdict": table.verdict(), "refused": refused })
@@ -107,7 +117,7 @@ fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value
         Request::View { id, seat, now } => match tables.get_mut(&id) {
             Some(table) => {
                 table.tick(now);
-                json!(table.view(seat))
+                return Answer::View(Box::new(table.view(seat)));
             }
             None => unknown(),
         },
@@ -118,7 +128,7 @@ fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value
             Some(_) => json!({ "closed": id }),
             None => unknown(),
         },
-    }
+    })
 }
 
 #[cfg(test)]
