@@ -1,6 +1,7 @@
 package net.bestia.login.pow
 
 import jakarta.servlet.http.HttpServletRequest
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -19,7 +20,7 @@ class ProofOfWorkController(
 
   @GetMapping("/challenge")
   fun challenge(servletRequest: HttpServletRequest): ResponseEntity<*> {
-    if (!rateLimiter.tryAcquire("pow-challenge:${servletRequest.remoteAddr}", REQUESTS_PER_WINDOW, WINDOW)) {
+    if (!rateLimiter.tryAcquire("pow-challenge:${ClientNetwork.of(servletRequest)}", REQUESTS_PER_WINDOW, WINDOW)) {
       return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build<Unit>()
     }
 

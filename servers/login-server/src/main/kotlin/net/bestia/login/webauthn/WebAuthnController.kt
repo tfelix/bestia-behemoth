@@ -24,6 +24,7 @@ import net.bestia.login.metrics.LoginMetrics.CeremonyStep
 import net.bestia.login.pow.ProofOfWorkResult
 import net.bestia.login.pow.ProofOfWorkService
 import net.bestia.login.recovery.AccountRecoveryService
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -403,7 +404,7 @@ class WebAuthnController(
     limit: Int = REQUESTS_PER_WINDOW,
     window: Duration = WINDOW
   ): Boolean {
-    return rateLimiter.tryAcquire("$bucket:${request.remoteAddr}", limit, window)
+    return rateLimiter.tryAcquire("$bucket:${ClientNetwork.of(request)}", limit, window)
   }
 
   /**

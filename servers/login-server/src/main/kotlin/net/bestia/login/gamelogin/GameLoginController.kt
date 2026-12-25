@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest
 import net.bestia.login.jwt.JwtService
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.metrics.LoginMetrics.GrantFlow
+import net.bestia.login.ratelimit.ClientNetwork
 import net.bestia.login.ratelimit.RateLimiter
 import net.bestia.login.zone.ZoneEndpoints
 import org.springframework.http.HttpStatus
@@ -242,7 +243,7 @@ class GameLoginController(
    * its own bucket.
    */
   private fun allow(request: HttpServletRequest, bucket: String): Boolean {
-    return rateLimiter.tryAcquire("$bucket:${request.remoteAddr}", REQUESTS_PER_WINDOW, WINDOW)
+    return rateLimiter.tryAcquire("$bucket:${ClientNetwork.of(request)}", REQUESTS_PER_WINDOW, WINDOW)
   }
 
   private fun tooManyRequests(): ResponseEntity<GameLoginFailure> {
