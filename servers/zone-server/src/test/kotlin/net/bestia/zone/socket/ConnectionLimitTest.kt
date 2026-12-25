@@ -7,6 +7,7 @@ import net.bestia.zone.session.AuthenticationProcessor
 import net.bestia.zone.session.HttpTicketService
 import org.junit.jupiter.api.Test
 import org.springframework.context.ApplicationEventPublisher
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -39,6 +40,18 @@ class ConnectionLimitTest {
     assertTrue(first.isActive)
     assertTrue(second.isActive)
     assertFalse(third.isActive)
+  }
+
+  @Test
+  fun `an address that reconnects too fast is refused until the minute is over`() {
+    var now = 0L
+    val limit = ConnectionLimitHandler(maxPerAddress = 10, newPerMinute = 2, nanoTime = { now })
+    repeat(2) { EmbeddedChannel(limit).close() }
+
+    assertFalse(EmbeddedChannel(limit).isActive)
+
+    now = TimeUnit.MINUTES.toNanos(1)
+    assertTrue(EmbeddedChannel(limit).isActive)
   }
 
   @Test

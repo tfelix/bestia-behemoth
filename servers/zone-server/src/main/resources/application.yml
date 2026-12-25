@@ -1064,6 +1064,7 @@ socket:
   max-frame-bytes: 65536
   # Concurrent connections from one IP address. Players behind one NAT share an address.
   max-connections-per-address: 10
+  new-connections-per-address-per-minute: 60
   # A channel holding more unsent bytes than the high mark counts as busy until it drains below the low mark.
   write-buffer-high-bytes: 262144
   write-buffer-low-bytes: 65536

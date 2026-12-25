@@ -138,7 +138,7 @@ class SocketTraffic(registry: MeterRegistry = SimpleMeterRegistry()) {
     takeovers.increment()
   }
 
-  /** A connection was refused because its address already held the most it may. */
+  /** A connection was refused because its address held too many or opened them too fast. */
   fun refusedPerAddress() {
     refusedPerAddress.increment()
   }

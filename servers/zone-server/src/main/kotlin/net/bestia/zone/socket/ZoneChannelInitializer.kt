@@ -13,7 +13,11 @@ class ZoneChannelInitializer(
 ) : ChannelInitializer<Channel>() {
 
   private val config = handlerContext.socketConfig
-  private val connectionLimit = ConnectionLimitHandler(config.maxConnectionsPerAddress, handlerContext.traffic)
+  private val connectionLimit = ConnectionLimitHandler(
+    config.maxConnectionsPerAddress,
+    config.newConnectionsPerAddressPerMinute,
+    handlerContext.traffic,
+  )
   private val tls = SocketTls(config)
 
   override fun initChannel(ch: Channel) {
