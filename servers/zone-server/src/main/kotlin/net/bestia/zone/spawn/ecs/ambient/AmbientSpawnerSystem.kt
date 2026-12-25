@@ -17,6 +17,7 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.AnchorPositions
 import net.bestia.zone.world.anchor.SimulationAnchor
 import org.springframework.stereotype.Component as SpringComponent
+import kotlin.random.Random
 
 /**
  * Keeps the country around each player populated, and lets the rest of the world stay a formula.
@@ -54,6 +55,7 @@ class AmbientSpawnerSystem(
   private val metrics: GameMetrics = GameMetrics(),
   private val corruption: SpawnCorruption? = null,
   private val distant: DistantAnchors = DistantAnchors(),
+  private val random: Random = Random.Default,
 ) : System {
   override val phase = Phase.SPAWN
 
@@ -106,12 +108,13 @@ class AmbientSpawnerSystem(
     }
 
     val wanted = HashSet<Long>()
-    for (neighbours in groupedByLatticeCell(players)) {
+    val groups = groupedByLatticeCell(players)
+    for (neighbours in groups) {
       collectSitesNear(neighbours, wanted)
     }
 
     reapDead(world, wanted)
-    stock(world, wanted)
+    stock(world, wanted, budgetFor(groups.size))
 
     // `putIfAbsent`, so the stamp records when a cell *became* idle rather than the last time we noticed it
     // still was - otherwise the delay would never expire.
@@ -169,14 +172,18 @@ class AmbientSpawnerSystem(
     }
   }
 
-  private fun stock(world: World, wanted: Set<Long>) {
-    var budget = config.spawnsPerPass
+  /** Each group on the move opens up to three sites a second, so more groups need more. */
+  private fun budgetFor(groups: Int): Int {
+    return (config.spawnsPerPass + groups - 1).coerceAtMost(maxOf(config.maxSpawnsPerPass, config.spawnsPerPass))
+  }
 
-    for (cell in wanted) {
+  private fun stock(world: World, wanted: Set<Long>, spawns: Int) {
+    var budget = spawns
+    idleSince.keys.removeAll(wanted)
+
+    // In a new order each pass: a fixed one would leave the same players in empty country while the budget is short.
+    for (cell in wanted.filter { it !in live }.shuffled(random)) {
       if (budget == 0) break
-
-      idleSince.remove(cell)
-      if (cell in live) continue
 
       val emptied = emptiedAt[cell]
       if (emptied != null) {

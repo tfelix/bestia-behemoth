@@ -842,9 +842,11 @@ ambient-spawn:
   # 176 (interest radius) + 40 (widest wander radius) + margin, so a creature is standing before it can be
   # seen. `AmbientSpawnerBootRunner` refuses a value that does not clear that sum.
   activation-radius-tiles: 240
-  # Creatures created per 0.25 s pass across all players. 12 fills a fresh view in about three seconds,
-  # which happens outside the view volume and so is invisible.
+  # Creatures created per 0.25 s pass for one group of players, and one more for each further group. 12 fills a
+  # fresh view in about three seconds, which happens outside the view volume and so is invisible.
   spawns-per-pass: 12
+  # The most per pass, however many players there are: this is what the tick pays for.
+  max-spawns-per-pass: 48
   # Matches SpawnerSystem.UNLOAD_DELAY_SECONDS: stepping away and back must not disturb anything.
   unload-delay-seconds: 60
   # How long a killed site stays empty. Without it, standing on one spot is an endless supply.

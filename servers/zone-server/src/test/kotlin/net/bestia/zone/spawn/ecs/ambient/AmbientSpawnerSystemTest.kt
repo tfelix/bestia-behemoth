@@ -122,6 +122,27 @@ class AmbientSpawnerSystemTest {
   }
 
   @Test
+  fun `players far apart fill up at the same time`() {
+    player(Vec3L(0, 0, 0))
+    player(FAR_AWAY)
+
+    tick(2f)
+
+    val nearFirst = spawnedAt.values.count { it.x < FAR_AWAY.x / 2 }
+    val share = nearFirst.toDouble() / spawnedAt.size
+    assertTrue(share in 0.2..0.8, "$nearFirst of ${spawnedAt.size} creatures went to the first player")
+  }
+
+  @Test
+  fun `more groups of players get more creatures per pass, up to a limit`() {
+    repeat(100) { player(Vec3L(it * 1_000L, 0, 0)) }
+
+    tick(FIRST_PASS_SECONDS)
+
+    assertEquals(config.maxSpawnsPerPass, sut.liveCount)
+  }
+
+  @Test
   fun `every creature is transient and carries the ambient marker`() {
     player(Vec3L(0, 0, 0))
     tick(1f)
