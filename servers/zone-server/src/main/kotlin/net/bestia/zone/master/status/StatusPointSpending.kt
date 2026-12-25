@@ -34,7 +34,7 @@ class StatusPointSpending(
     } catch (e: RuntimeException) {
       // The status window prices every "+" before it enables it, so this is a client bug or a master that is
       // not here. No message a player would read fits: it gets the generic code.
-      LOG.warn { "Account $accountId sent a status point investment that cannot be made: $investments (${e.message})" }
+      LOG.warn { "Account $accountId sent ${investments.size} status point investment(s) that cannot be made: ${e.message}" }
       outMessageProcessor.sendToPlayer(accountId, OperationErrorSMSG(OperationErrorProto.OpError.MASTER_GENERAL_ERROR))
     }
   }
