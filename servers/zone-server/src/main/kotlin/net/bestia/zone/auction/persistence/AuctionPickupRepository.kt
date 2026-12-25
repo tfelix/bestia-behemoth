@@ -12,7 +12,8 @@ interface AuctionPickupRepository : JpaRepository<AuctionPickup, Long> {
 
   fun findByExpiresAtBefore(now: Instant): List<AuctionPickup>
 
-  fun findByHouseStructureId(houseStructureId: Long): List<AuctionPickup>
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  fun findLockedByHouseStructureId(houseStructureId: Long): List<AuctionPickup>
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT p FROM AuctionPickup p WHERE p.id = :id")

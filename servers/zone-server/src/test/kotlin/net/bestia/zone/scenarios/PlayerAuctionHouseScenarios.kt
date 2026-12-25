@@ -168,6 +168,23 @@ class PlayerAuctionHouseScenarios : BestiaNoSocketScenario() {
   }
 
   @Test
+  fun `a closing house posts a running bid back to its bidder`() {
+    listApples(1_000L, AuctionFees.listingFee(1_000L) + AuctionFees.ownerFee(1_000L, FEE_PERCENT))
+    val bidderMasterId = connectionInfoService.getMasterId(buyer)
+    TransactionTemplate(transactionManager).execute {
+      listings.findAll().single().also { it.bidderMasterId = bidderMasterId; it.currentBid = 1_200L }
+    }
+
+    world.post { events.publishEvent(TownFellEvent(this, townId, "Scenario Hold", towns.of(townId)!!.sign)) }
+
+    await { assertEquals(0L, listings.count()) }
+    val returned = TransactionTemplate(transactionManager).execute {
+      parcels.findByRecipientMasterIdOrderByLatestArrival(bidderMasterId).flatMap { it.container.slots }.map { it.template.id to it.amount }
+    }
+    assertEquals(listOf(commodityItems.coinItemId()!! to 1_200), returned)
+  }
+
+  @Test
   fun `a purchase from a linked house waits there, and the buyer can have it posted home`() {
     links.link(
       TradeLinks.Partner(connectionInfoService.getMasterId(player), "Seller"),
