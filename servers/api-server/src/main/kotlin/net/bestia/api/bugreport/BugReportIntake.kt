@@ -31,11 +31,13 @@ class BugReportIntake(
     RATE_LIMITED,
   }
 
-  fun submit(submission: Submission): Outcome {
-    if (isOverLimit(submission.accountId)) {
+  /** @param read checks and cleans what the client sent, which costs time: only for an account within its limits */
+  fun submit(accountId: Long, read: () -> Submission): Outcome {
+    if (isOverLimit(accountId)) {
       return Outcome.RATE_LIMITED
     }
 
+    val submission = read()
     if (bans.existsById(submission.accountId)) {
       // Kept without its content, so a banned account still counts against its limits.
       reports.save(reportOf(submission, text = null, status = BugReport.Status.SHADOWED))
