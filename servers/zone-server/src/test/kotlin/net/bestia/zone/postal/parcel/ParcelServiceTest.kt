@@ -93,6 +93,17 @@ class ParcelServiceTest {
   }
 
   @Test
+  fun `gold that no pile can hold is refused, also when only the fees push it over`() {
+    val overflowing = 9_100_000_185_724_681_841L
+
+    for (gold in listOf(overflowing, -1L, Int.MAX_VALUE.toLong())) {
+      val outcome = service.quote(ashfen, "Mira", goods(weight = 100), gold)
+
+      assertEquals(Outcome.Refused(OpError.REQUEST_REFUSED), outcome, "$gold coins")
+    }
+  }
+
+  @Test
   fun `a parcel arrives by the coach after next plus its time on the road`() {
     val quote = assertIs<Outcome.Quoted>(service.quote(ashfen, "Mira", goods(weight = 100, amount = 2))).quote
 
@@ -294,6 +305,27 @@ class ParcelServiceTest {
     service.expireUncollected()
 
     verify { parcels.delete(parcel) }
+  }
+
+  @Test
+  fun `mail to a deleted master is lost and its coins go back to the reserve`() {
+    every { inventory.destroyEscrow(any()) } returns listOf(coins(250))
+
+    service.postInstant(GONE, "Auction House") { }
+
+    verify(exactly = 0) { parcels.save(any()) }
+    verify { reserve.charge(-250.0, CoinSource.MAIL_LOST) }
+  }
+
+  @Test
+  fun `a parcel to a deleted master arrives without news of it`() {
+    val parcel = parcel(latestArrival = now).also { it.recipientMasterId = GONE }
+    every { parcels.findByAnnouncedFalseAndLatestArrivalLessThanEqual(now) } returns listOf(parcel)
+    every { parcels.findLockedById(parcel.id) } returns parcel
+
+    service.announceArrivals()
+
+    assertTrue(parcel.announced)
   }
 
   @Test

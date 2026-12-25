@@ -17,6 +17,7 @@ import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.persistence.executeEach
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.Freight
 import net.bestia.zone.postal.parcel.ParcelService
@@ -131,16 +132,16 @@ class PickupService(
     show(accountId)
   }
 
-  /** Inside a transaction: unclaimed goods go back to their seller, who keeps the payment. */
+  /** Unclaimed goods go back to their seller, who keeps the payment. */
   fun returnExpired() {
-    for (pickup in pickups.findByExpiresAtBefore(clock.instant())) {
-      sendHome(pickup, pickup.sellerMasterId)
+    transactions.executeEach(pickups.findByExpiresAtBefore(clock.instant()).map { it.id }) { pickupId ->
+      pickups.findLockedById(pickupId)?.let { sendHome(it, it.sellerMasterId) }
     }
   }
 
   /** Inside a transaction: a closing house sends what waits in it to its buyers. */
   fun sendAllHome(houseStructureId: Long) {
-    for (pickup in pickups.findByHouseStructureId(houseStructureId)) {
+    for (pickup in pickups.findLockedByHouseStructureId(houseStructureId)) {
       sendHome(pickup, pickup.buyerMasterId)
     }
   }
