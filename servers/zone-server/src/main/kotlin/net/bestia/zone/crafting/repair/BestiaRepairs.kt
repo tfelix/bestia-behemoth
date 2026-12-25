@@ -26,7 +26,7 @@ class BestiaRepairs(
 
   override fun damagedIn(world: World, bestiaId: EntityId, area: WorkArea): List<OpenRepair> {
     val masterId = world.get(bestiaId, OwnedBestia::class)?.masterId ?: return emptyList()
-    val mine = structures.all().filter { it.ownerMasterId == masterId && !it.isUnderConstruction && area.contains(it.position) }
+    val mine = structures.ofOwner(masterId).filter { !it.isUnderConstruction && area.contains(it.position) }
     if (mine.isEmpty()) return emptyList()
 
     // Only a building in the world can be repaired, so a whole one far off is never even looked up.

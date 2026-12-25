@@ -189,9 +189,8 @@ class ChunkStreamSystem(
   private fun groundNewcomers(world: World) {
     val ungrounded = ArrayList<EntityId>()
 
-    world.query(Position::class).each { id ->
-      if (world.get(id, Grounded::class) == null) ungrounded.add(id)
-    }
+    // Left out by the query itself: this looks at every entity, every tick.
+    world.query(Position::class).without(Grounded::class).each { id -> ungrounded.add(id) }
 
     for (entityId in ungrounded) {
       val position = world.get(entityId, Position::class) ?: continue

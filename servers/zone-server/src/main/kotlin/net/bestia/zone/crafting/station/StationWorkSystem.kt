@@ -82,15 +82,15 @@ class StationWorkSystem(
   )
 
   override fun update(world: World, deltaTime: Float) {
-    structures.all()
+    structures.stationsWithWork()
       .filter { it.queue.isNotEmpty() && it.kind == StaticEntityKind.CAMPFIRE && it.workerBestiaId != null }
       .forEach { fire -> keepBurning(world, fire) }
 
-    structures.all()
+    structures.stationsWithWork()
       .filter { it.queue.isNotEmpty() && !it.isUnderConstruction }
       .forEach { station -> advance(world, station, deltaTime) }
 
-    structures.all()
+    structures.stationsWithWork()
       .filter { it.takesAnyCrafter && it.workerBestiaId != null && it.queue.isEmpty() }
       .forEach { station -> releaseCrafter(world, station) }
   }

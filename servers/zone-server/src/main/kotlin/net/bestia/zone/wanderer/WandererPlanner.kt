@@ -4,6 +4,7 @@ import net.bestia.zone.navigation.route.GroundRoutes
 import net.bestia.zone.navigation.route.GroundRoute
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.JobLeases
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.wanderer.persistence.StoredCompany
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
 import net.bestia.zone.wanderer.persistence.StoredDate
@@ -39,7 +40,7 @@ class WandererPlanner(
   /** @property settlement null for a spot outside every town */
   data class Destination(val at: GroundRoute.Point, val settlement: Int?)
 
-  @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
+  @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS, scheduler = SchedulingConfig.PLANNING)
   fun run() {
     if (!config.enabled || !worldService.isLoaded) return
 

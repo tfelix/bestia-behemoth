@@ -70,7 +70,7 @@ data class AmbientSpawnConfig(
   val activationRadiusTiles: Long = 240,
 
   /**
-   * Creatures created per pass, across every player.
+   * Creatures created per pass for one group of players, and one more for each further group.
    *
    * A global budget rather than a per-site one: a site holds a single creature, so without this a player
    * arriving in fresh country would create a hundred and forty entities in one tick. At the quarter-second
@@ -78,6 +78,9 @@ data class AmbientSpawnConfig(
    * itself takes for a first load, and hidden inside [activationRadiusTiles] either way.
    */
   val spawnsPerPass: Int = 12,
+
+  /** The most created per pass, however many players there are: this is what the tick pays for. */
+  val maxSpawnsPerPass: Int = 48,
 
   /**
    * Seconds a site keeps its creature after the last player leaves.

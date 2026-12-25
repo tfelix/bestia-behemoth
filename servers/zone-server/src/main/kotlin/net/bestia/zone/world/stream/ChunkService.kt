@@ -31,6 +31,7 @@ import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkStreamMetrics.BaseSource
 import org.springframework.stereotype.Service
 import java.io.ByteArrayOutputStream
+import java.util.Collections
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 
@@ -225,6 +226,12 @@ class ChunkService(
 
   /** Revision of each chunk that has ever been edited. Absent means zero - untouched. */
   private val revisions = HashMap<ChunkPos, Int>()
+
+  /**
+   * Restored chunks without a walk table yet. Their turn comes when nothing else waits, so the ground around the first
+   * players goes first. They do need one: a bestia at work in a mine has no other way to know its floor.
+   */
+  private val restoredGround = ArrayDeque<ChunkPos>()
 
   /** Chunks edited since the last [drainUnsaved]. */
   private val unsaved = LinkedHashSet<ChunkPos>()
@@ -505,8 +512,10 @@ class ChunkService(
    * callers were manifest building and the occasional teleport; it is not now that [surfaceElevationAt] is on
    * `MoveSystem`'s per-step path, where a party walking together would rebuild the same block once per entity
    * per tile.
+   *
+   * Synchronized, unlike the other caches here: planners off the tick ask [surfaceElevationAt] too.
    */
-  private val columnHeights = Lru<Long, ColumnHeights>(COLUMN_HEIGHT_CAPACITY)
+  private val columnHeights: MutableMap<Long, ColumnHeights> = Collections.synchronizedMap(Lru(COLUMN_HEIGHT_CAPACITY))
 
   private fun heightsOf(column: ChunkPos): ColumnHeights {
     return columnHeights.getOrPut(heightKeyOf(column)) { sampleHeights(column) }
@@ -685,6 +694,8 @@ class ChunkService(
    *
    * Sea level is not applied here. A submarine column reports its seabed, and it is the caller's business to
    * decide whether standing there makes sense.
+   *
+   * From any thread: it reads only the immutable world and the synchronized [columnHeights].
    */
   fun surfaceElevationAt(voxelX: Long, voxelY: Long): Double? {
     val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return null
@@ -776,7 +787,8 @@ class ChunkService(
 
     loaded.store.restore(saved.chunk, saved.edit)
     revisions[saved.chunk] = saved.revision
-    recordEdited(saved.chunk)
+    recordEdited(saved.chunk, track = false)
+    restoredGround.add(saved.chunk)
   }
 
   /**
@@ -1426,7 +1438,7 @@ class ChunkService(
     var begun = 0
 
     while (begun < settings.derivedRebuildsPerTick) {
-      val chunk = derived.beginBuild() ?: break
+      val chunk = beginNextBuild(derived) ?: break
       begun++
 
       if (!buildDerivedOnWorker(chunk) && !fetchBasesOnWorker(chunk)) {
@@ -1446,6 +1458,15 @@ class ChunkService(
     }
 
     return begun
+  }
+
+  private fun beginNextBuild(derived: DerivedStore): ChunkPos? {
+    while (true) {
+      derived.beginBuild()?.let { return it }
+
+      val restored = restoredGround.removeFirstOrNull() ?: return null
+      derived.track(restored)
+    }
   }
 
   /**

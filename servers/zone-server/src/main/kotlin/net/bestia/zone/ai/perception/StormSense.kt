@@ -63,8 +63,8 @@ class StormSense(
     val home = context.recall(BestiaDomain.HOME_POSITION)
     val near = { spot: Vec3L -> spot.distance(context.position) <= SHELTER_REACH }
 
-    val ownSpots = structures.all()
-      .filter { it.ownerMasterId == masterId && !it.isUnderConstruction }
+    val ownSpots = structures.ofOwner(masterId)
+      .filter { !it.isUnderConstruction }
       .map { it.position } + listOfNotNull(home)
     val ownRoof = ownSpots.filter { near(it) && roofs.isRoofedAt(it) }.minByOrNull { it.distance(context.position) }
     val townDoor = { doors.near(context.position, SHELTER_REACH).minByOrNull { it.distance(context.position) } }
