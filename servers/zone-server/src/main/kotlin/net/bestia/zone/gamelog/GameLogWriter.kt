@@ -8,6 +8,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.time.BestiaClock
+import net.bestia.zone.persistence.ServerJobKey
 import org.springframework.dao.DataAccessException
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -187,7 +188,7 @@ class GameLogWriter(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
-    const val JOB_KEY = "game-log"
+    val JOB_KEY = ServerJobKey("game-log")
     const val FLUSH_EVERY_MS = 1_000L
     const val TRIES = 5
   }

@@ -5,6 +5,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.persistence.StoredManaTile
 import net.bestia.zone.world.persistence.StoredManaTileRepository
+import net.bestia.zone.persistence.ServerJobKey
 import org.springframework.stereotype.Service
 
 /** Keeps the mana field across a restart: writes changed tiles out, and loads them at boot. */
@@ -67,6 +68,6 @@ class ManaJournal(
     private val LOG = KotlinLogging.logger { }
 
     /** One key for every flush, so two flushes can never land out of order. */
-    const val JOB_KEY = "mana-tiles"
+    val JOB_KEY = ServerJobKey("mana-tiles")
   }
 }

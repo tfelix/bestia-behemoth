@@ -28,6 +28,9 @@ import net.bestia.zone.message.AccountBacklog
  * parallel. Always key by a stable domain id (e.g. a masterId or accountId), never by a transient
  * ECS entity id.
  *
+ * A [ServerJobKey] has a worker of its own. Its jobs write hundreds of rows at once, and a player whose purchase
+ * shared a worker with them would wait for all of those.
+ *
  * ### Never dropped
  * [submit] always takes the job: a lost write is a lost item. What a client causes is held back where it comes
  * in, see [AccountBacklog]. Only [trySubmit] refuses once a worker has [queueCapacity] jobs waiting, for a caller
@@ -44,12 +47,16 @@ class AsyncJobExecutor(
   private val backlog: AccountBacklog = AccountBacklog(),
   private val commits: CommitCounter = CommitCounter(),
 ) {
-  private val workers: List<ThreadPoolExecutor> = List(workerCount) { i ->
-    ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue()) { r ->
+  private val playerWorkers = List(workerCount) { i -> worker("zone-db-job-$i") }
+  private val serverWorker = worker("zone-db-job-server")
+  private val workers = playerWorkers + serverWorker
+
+  private fun worker(name: String): ThreadPoolExecutor {
+    return ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue()) { r ->
       Thread({
         ON_WORKER.set(true)
         r.run()
-      }, "zone-db-job-$i")
+      }, name)
     }
   }
 
@@ -134,7 +141,7 @@ class AsyncJobExecutor(
 
   /** Runs [job] on a background worker, keeping jobs sharing [key] strictly ordered. */
   fun submit(key: Any, job: () -> Unit) {
-    enqueue(workerFor(key.hashCode()), key, job)
+    enqueue(workerFor(key), key, job)
   }
 
   /**
@@ -142,7 +149,7 @@ class AsyncJobExecutor(
    * far behind.
    */
   fun trySubmit(key: Any, job: () -> Unit): Boolean {
-    val worker = workerFor(key.hashCode())
+    val worker = workerFor(key)
 
     if (worker.queue.size >= queueCapacity) {
       val total = rejected.incrementAndGet()
@@ -186,7 +193,7 @@ class AsyncJobExecutor(
     if (ON_WORKER.get() == true) return false
 
     try {
-      workerFor(key.hashCode()).submit {}.get(timeoutSeconds, TimeUnit.SECONDS)
+      workerFor(key).submit {}.get(timeoutSeconds, TimeUnit.SECONDS)
       return true
     } catch (_: TimeoutException) {
       LOG.warn { "Jobs for $key did not finish within $timeoutSeconds s" }
@@ -218,8 +225,10 @@ class AsyncJobExecutor(
     return true
   }
 
-  private fun workerFor(hash: Int): ThreadPoolExecutor {
-    return workers[(hash and Int.MAX_VALUE) % workers.size]
+  private fun workerFor(key: Any): ThreadPoolExecutor {
+    if (key is ServerJobKey) return serverWorker
+
+    return playerWorkers[(key.hashCode() and Int.MAX_VALUE) % playerWorkers.size]
   }
 
   private fun runSafely(key: Any, queuedAt: Long, job: () -> Unit) {
