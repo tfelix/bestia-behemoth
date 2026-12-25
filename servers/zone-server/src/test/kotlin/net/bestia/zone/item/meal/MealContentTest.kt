@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 /** The meals as content: every one cooked at a campfire, discoverable, and the early ones in reach of a new master. */
 class MealContentTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
   private val items = mockk<ItemTemplateRegistry> {
     every { idOf(any()) } answers { runCatching { catalog.item(firstArg<String>()).id }.getOrNull() }
     every { baseLevelOf(any()) } answers { catalog.item(firstArg<Long>()).baseLevel }

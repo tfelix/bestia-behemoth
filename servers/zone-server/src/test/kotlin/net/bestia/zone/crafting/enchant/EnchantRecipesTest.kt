@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 class EnchantRecipesTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
 
   @Test
   fun `the committed bindings are what the generator writes`() {

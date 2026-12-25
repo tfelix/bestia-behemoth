@@ -19,7 +19,7 @@ import kotlin.math.max
  */
 class GearRecipesTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
   private val gear = catalog.items.filter(GearRecipeGenerator::craftable)
   private val forgeWeapon = catalog.skillIdByName.getValue("M_FORGE_WEAPON")
   private val forgeArmor = catalog.skillIdByName.getValue("M_FORGE_ARMOR")

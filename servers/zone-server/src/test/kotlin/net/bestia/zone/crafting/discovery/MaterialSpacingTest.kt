@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
  */
 class MaterialSpacingTest {
 
-  private val catalog = CraftingCatalog()
+  private val catalog = CraftingCatalog.shipped
 
   @Test
   fun `every axis has materials at both poles`() {

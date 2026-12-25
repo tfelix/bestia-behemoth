@@ -78,7 +78,7 @@ class SpecialArrowsTest {
 
   @Test
   fun `every special arrow is ammo, has its element, and its script answers to a bean`() {
-    val catalog = CraftingCatalog()
+    val catalog = CraftingCatalog.shipped
     val registry = AmmoEffectRegistry(listOf(SharpArrow(), PoisonArrow(mockk()), StunArrow(mockk())))
     val expected = mapOf(
       "fire_arrow" to Element.FIRE, "crystal_arrow" to Element.WATER, "wind_arrow" to Element.WIND,
@@ -97,7 +97,7 @@ class SpecialArrowsTest {
 
   @Test
   fun `each special arrow has a recipe behind the right Arrow Crafting level`() {
-    val catalog = CraftingCatalog()
+    val catalog = CraftingCatalog.shipped
     val arrowCrafting = catalog.skillIdByName.getValue("M_ARROW_CRAFTING")
     val levels = catalog.recipes.forSkill(arrowCrafting).associate { catalog.item(it.output!!.itemId).identifier to it.requiredSkillLevel }
 
