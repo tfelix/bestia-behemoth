@@ -308,8 +308,8 @@ impl<'r> Table<'r> {
         let own_state = self.state().master(seat);
         let deck = &self.sides[seat as usize].deck;
         let card_drawn_as = |draw_number| {
-            let reveal = deck.reveal(own_state, draw_number);
-            reveal.expect("a drawn card has a place in the deck").card
+            let card = deck.drawn_card(own_state, draw_number);
+            card.expect("a drawn card has a place in the deck")
         };
         bot::choose(
             self.rules,
@@ -332,10 +332,9 @@ impl<'r> Table<'r> {
             _ => master.hand().any(|draw_number| draw_number == position),
         };
         let face = may_show
-            .then(|| self.sides[seat as usize].deck.reveal(master, position))
+            .then(|| self.sides[seat as usize].deck.drawn_card(master, position))
             .flatten()
-            .ok_or(Refusal::Illegal(Illegal::NotInHand))?
-            .card;
+            .ok_or(Refusal::Illegal(Illegal::NotInHand))?;
         Ok(match action {
             Action::PlayWellspring { position, .. } => Action::PlayWellspring {
                 position,
