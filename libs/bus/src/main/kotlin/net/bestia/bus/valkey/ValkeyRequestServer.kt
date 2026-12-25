@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicLong
  * cannot build a backlog the zone would still be working through after every caller has given up.
  *
  * A request with an idempotency key stores its reply for [idempotencySeconds]; a repeat gets that reply instead
- * of running again.
+ * of running again. A repeat that arrives while the first still runs is answered busy, so it never runs beside it.
  */
 class ValkeyRequestServer(
   client: RedisClient,
@@ -95,31 +95,53 @@ class ValkeyRequestServer(
 
   private fun answer(request: BusRequest): BusReply {
     val key = request.idempotencyKey?.let { BusKeys.idempotency(request.accountId, it) }
-    if (key != null) {
-      val earlier = commands.sync().get(key)
-      if (earlier != null) {
-        stats.replayed.increment()
-        val stored = BusFrame.decodeReply(earlier)
-        return BusReply(request.correlationId, stored.status, stored.answer, stored.detail, stored.body)
-      }
+      ?: return handle(request)
+
+    if (!claim(key)) {
+      return replyOfFirst(request, key)
     }
 
+    val reply = handle(request)
+    if (reply.status == BusReply.Status.BUSY) {
+      // It did not happen, so the caller may send it again.
+      commands.sync().del(key)
+    } else {
+      commands.sync().set(key, BusFrame.encode(reply), SetArgs.Builder.ex(idempotencySeconds))
+    }
+
+    return reply
+  }
+
+  /** Whether this request is the first with [key]. Atomic, unlike a look followed by a write. */
+  private fun claim(key: String): Boolean {
+    return commands.sync().set(key, STILL_RUNNING, SetArgs.Builder.nx().ex(CLAIM_SECONDS)) == "OK"
+  }
+
+  private fun replyOfFirst(request: BusRequest, key: String): BusReply {
+    val earlier = commands.sync().get(key)
+    if (earlier == null || earlier.contentEquals(STILL_RUNNING)) {
+      return BusReply.of(request.correlationId, BusReply.Status.BUSY, "the same request is still running")
+    }
+
+    stats.replayed.increment()
+    val stored = BusFrame.decodeReply(earlier)
+
+    return BusReply(request.correlationId, stored.status, stored.answer, stored.detail, stored.body)
+  }
+
+  private fun handle(request: BusRequest): BusReply {
     val type = stats.of(request.query::class.simpleName ?: "unknown")
     val started = System.nanoTime()
-    val reply = try {
+
+    return try {
       handler.handle(request)
     } catch (e: Exception) {
       stats.failed.increment()
       LOG.error(e) { "Request ${request.query::class.simpleName} for account ${request.accountId} failed" }
-      return BusReply.of(request.correlationId, BusReply.Status.BUSY, "internal error")
+      BusReply.of(request.correlationId, BusReply.Status.BUSY, "internal error")
     } finally {
       type.record(System.nanoTime() - started)
     }
-
-    if (key != null && reply.status != BusReply.Status.BUSY) {
-      commands.sync().set(key, BusFrame.encode(reply), SetArgs.Builder.ex(idempotencySeconds))
-    }
-    return reply
   }
 
   private fun send(request: BusRequest, reply: BusReply) {
@@ -135,5 +157,11 @@ class ValkeyRequestServer(
 
   private companion object {
     val LOG = KotlinLogging.logger { }
+
+    /** Stands under a key in place of the reply that is not there yet; no reply frame is empty. */
+    val STILL_RUNNING = ByteArray(0)
+
+    /** How long a node that died halfway keeps others from repeating its work. Longer than any handler takes. */
+    const val CLAIM_SECONDS = 60L
   }
 }

@@ -150,6 +150,46 @@ class ValkeyBusTest {
   }
 
   @Test
+  fun `a repeat that arrives while the first still runs does not run beside it`() {
+    val runs = AtomicInteger()
+    val release = CountDownLatch(1)
+    val (bus, server) = pair("n7") { request ->
+      runs.incrementAndGet()
+      release.await()
+      BusReply.ok(request.correlationId, ZoneAnswer.Orders(11, "GUARD", "BOLD"))
+    }
+    val write = ZoneQuery.SetOrders(masterId = 1, playerBestiaId = 11, job = "GUARD", courage = "BOLD")
+
+    server.use {
+      val first = bus.ask(accountId, write, idempotencyKey = "twice")
+      await().until { runs.get() == 1 }
+      val repeat = bus.ask(accountId, write, idempotencyKey = "twice").get(5, TimeUnit.SECONDS)
+      release.countDown()
+
+      assertEquals(BusReply.Status.BUSY, repeat.status)
+      assertEquals(BusReply.Status.OK, first.get(5, TimeUnit.SECONDS).status)
+      assertEquals(1, runs.get())
+    }
+    bus.close()
+  }
+
+  @Test
+  fun `a write that failed may be sent again with its key`() {
+    val runs = AtomicInteger()
+    val (bus, server) = pair("n8") { request ->
+      if (runs.incrementAndGet() == 1) error("no database")
+      BusReply.ok(request.correlationId, ZoneAnswer.Orders(11, "GUARD", "BOLD"))
+    }
+    val write = ZoneQuery.SetOrders(masterId = 1, playerBestiaId = 11, job = "GUARD", courage = "BOLD")
+
+    server.use {
+      assertEquals(BusReply.Status.BUSY, bus.ask(accountId, write, idempotencyKey = "again").get(5, TimeUnit.SECONDS).status)
+      assertEquals(BusReply.Status.OK, bus.ask(accountId, write, idempotencyKey = "again").get(5, TimeUnit.SECONDS).status)
+    }
+    bus.close()
+  }
+
+  @Test
   fun `events reach a live tail, a consumer group and a replay`() {
     val reader = ValkeyStreamReader(client, BusKeys.EVENTS, ZoneEvent::class.java)
     val tailed = CopyOnWriteArrayList<StreamEntry<ZoneEvent>>()
