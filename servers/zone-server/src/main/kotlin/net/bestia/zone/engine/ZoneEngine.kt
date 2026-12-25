@@ -28,6 +28,7 @@ import net.bestia.zone.message.StateBatchSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.TickOutbox
 import net.bestia.zone.metrics.TickMetrics
+import net.bestia.zone.metrics.TickPulse
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
@@ -61,6 +62,7 @@ class ZoneEngine(
   private val snapshotBuilder: EntitySnapshotBuilder,
   private val tickMetrics: TickMetrics,
   private val fence: WriteFence = WriteFence.OPEN,
+  private val pulse: TickPulse = TickPulse(),
 ) {
 
   private data class RemovedComponentRecord(
@@ -180,6 +182,7 @@ class ZoneEngine(
     world.bindTickThread()
     try {
       while (running) {
+        pulse.beat()
         if (standsStill()) continue
 
         val droppedBefore = clock.droppedSteps
@@ -284,6 +287,7 @@ class ZoneEngine(
   @PreDestroy
   fun stop() {
     running = false
+    pulse.rest()
     tickExecutor.shutdown()
     try {
       if (!tickExecutor.awaitTermination(5, TimeUnit.SECONDS)) tickExecutor.shutdownNow()

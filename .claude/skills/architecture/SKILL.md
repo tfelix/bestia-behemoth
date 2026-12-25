@@ -240,7 +240,7 @@ Do not start threads or executors: `ThreadingRulesTest` lists the classes that m
 `@Scheduled` sweep that hands due work to a DB job, an account's inbox or `world.post` (trade request
 expiry), or state that expires when it is next touched (party invitations).
 
-**Metrics.** Prometheus text on `127.0.0.1:8092/metrics`, liveness on `/-/healthy` (`metrics.*` in
+**Metrics.** Prometheus text on `127.0.0.1:8092/metrics`, health on `/-/ticking`: 503 while no tick runs (`metrics.*` in
 `application.yml`). The zone runs no Spring web server (`web-application-type: none`): `metrics/PrometheusEndpoint`
 is the Prometheus client's own JDK HTTP server over the actuator-built `PrometheusMeterRegistry`. A source keeps plain counters (`SystemScheduler`'s per-system totals,
 `AsyncJobExecutor`, `AccountInbox`); `zone/metrics/` binds them to Micrometer when scraped, so

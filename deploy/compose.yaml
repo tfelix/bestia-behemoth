@@ -48,7 +48,7 @@ services:
     # Saving the world at the end takes up to 35 s. Docker's own 10 s would cut it off.
     stop_grace_period: 90s
     healthcheck:
-      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/ticking']
       # The first boot generates the world.
       start_period: 15m
     depends_on:
