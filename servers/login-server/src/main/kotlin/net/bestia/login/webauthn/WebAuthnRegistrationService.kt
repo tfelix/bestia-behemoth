@@ -176,6 +176,10 @@ class WebAuthnRegistrationService(
       }.userHandle
     }
 
+    if (ceremony.ceremonyType == CeremonyType.RECOVERY && !recoveryCodeService.spend(account.id, ceremony.createdAt)) {
+      throw WebAuthnException("The recovery code of this ceremony was spent or replaced meanwhile")
+    }
+
     val stored = credentials.save(
       WebAuthnCredential(
         account = account,

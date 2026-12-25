@@ -12,21 +12,23 @@ interface RecoveryCodeRepository : JpaRepository<RecoveryCode, Long> {
 
   fun countByAccountIdAndUsedAtIsNull(accountId: Long): Long
 
+  fun existsByAccountIdAndCodeHashAndUsedAtIsNull(accountId: Long, codeHash: String): Boolean
+
   /**
-   * Conditional update for the same reason as the authorization code: two concurrent redemptions
-   * of one code must not both succeed.
+   * Conditional update for the same reason as the authorization code: two concurrent recoveries with one code must
+   * not both succeed. [issuedBefore] leaves out a code that was issued after the recovery began.
    */
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(
     """
     UPDATE RecoveryCode r
     SET r.usedAt = :now
-    WHERE r.accountId = :accountId AND r.codeHash = :codeHash AND r.usedAt IS NULL
+    WHERE r.accountId = :accountId AND r.createdAt < :issuedBefore AND r.usedAt IS NULL
     """
   )
-  fun redeem(
+  fun spend(
     @Param("accountId") accountId: Long,
-    @Param("codeHash") codeHash: String,
+    @Param("issuedBefore") issuedBefore: LocalDateTime,
     @Param("now") now: LocalDateTime
   ): Int
 }

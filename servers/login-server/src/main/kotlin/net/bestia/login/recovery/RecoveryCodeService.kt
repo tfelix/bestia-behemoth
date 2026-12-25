@@ -22,9 +22,16 @@ class RecoveryCodeService(
     return code
   }
 
+  /** Whether [rawCode] opens [accountId]. It stays valid until [spend], see [AccountRecoveryService]. */
+  @Transactional(readOnly = true)
+  fun matches(accountId: Long, rawCode: String): Boolean {
+    return recoveryCodes.existsByAccountIdAndCodeHashAndUsedAtIsNull(accountId, hash(rawCode))
+  }
+
+  /** Uses up the code that a recovery begun at [startedAt] was opened with. False when it is spent or replaced. */
   @Transactional
-  fun redeem(accountId: Long, rawCode: String): Boolean {
-    return recoveryCodes.redeem(accountId, hash(rawCode), LocalDateTime.now()) == 1
+  fun spend(accountId: Long, startedAt: LocalDateTime): Boolean {
+    return recoveryCodes.spend(accountId, issuedBefore = startedAt, now = LocalDateTime.now()) == 1
   }
 
   @Transactional(readOnly = true)
