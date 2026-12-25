@@ -12,6 +12,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.fishing.FishingCatalogue
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.item.ecs.Equipment
@@ -44,7 +45,7 @@ class FishingSystem(
 
   override val reads: ComponentClassSet = setOf(
     Position::class, Equipment::class, Account::class,
-    Casting::class, Channel::class, Crafting::class, AttackTarget::class,
+    Casting::class, Channel::class, Crafting::class, AttackTarget::class, Dead::class,
   )
   override val writes: ComponentClassSet = setOf(Fishing::class)
 
@@ -79,7 +80,8 @@ class FishingSystem(
       world.has(id, Casting::class) ||
       world.has(id, Channel::class) ||
       world.has(id, Crafting::class) ||
-      world.has(id, AttackTarget::class)
+      world.has(id, AttackTarget::class) ||
+      world.has(id, Dead::class)
   }
 
   private fun tellGotAway(world: World, id: EntityId) {
