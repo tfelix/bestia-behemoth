@@ -23,7 +23,6 @@ import net.bestia.zone.item.mining.MiningSkill
 import net.bestia.zone.item.mining.ShaftOre
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.WorkAssignment
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -189,7 +188,7 @@ class MinerTest {
     }
     val mining = mockk<MiningSkill> { every { levelOf(any()) } returns 9 }
 
-    return ShaftWorkSystem(ai.structureRegistry, ai.stationWorkers, profiles, ConnectionInfoService(), mining, ore, relaxedShaftWindow)
+    return ShaftWorkSystem(ai.structureRegistry, ai.stationWorkers, profiles, mining, ore, relaxedShaftWindow)
   }
 
   private val relaxedShaftWindow = mockk<MiningShaftSender>(relaxed = true)
