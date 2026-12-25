@@ -191,6 +191,17 @@ class AmbientSpawnerSystemTest {
     )
   }
 
+  @Test
+  fun `the country empties after the last player left the world`() {
+    val playerId = player(Vec3L(0, 0, 0))
+    tick(5f)
+
+    world.destroy(playerId)
+    tick(config.unloadDelaySeconds + 1f)
+
+    assertEquals(0, sut.liveCount)
+  }
+
   /**
    * The property that makes a population this dense bearable to walk through.
    *

@@ -102,11 +102,6 @@ class AmbientSpawnerSystem(
     emptiedAt.entries.removeIf { elapsed - it.value >= config.respawnDelaySeconds }
 
     val players = AnchorPositions.of(world, distant)
-    if (players.isEmpty()) {
-      expireIdle(world)
-      return
-    }
-
     val wanted = HashSet<Long>()
     val groups = groupedByLatticeCell(players)
     for (neighbours in groups) {
