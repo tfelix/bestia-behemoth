@@ -18,7 +18,6 @@ import net.bestia.worldgen.core.BaseHeightField
 import net.bestia.worldgen.geo.DetailParams
 import net.bestia.worldgen.geo.GlacialStage
 import net.bestia.worldgen.geo.WorldHeightField
-import net.bestia.worldgen.vector.FeatureEvaluator
 import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.AreaProfiles
 import net.bestia.worldgen.vector.BlendMode
@@ -30,6 +29,7 @@ import net.bestia.worldgen.vector.PolylineFeature
 import net.bestia.worldgen.vector.Profiles
 import net.bestia.worldgen.vector.Ring
 import net.bestia.worldgen.vector.StationTable
+import net.bestia.worldgen.vector.TiledFeatureEvaluator
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
 import kotlin.math.max
@@ -423,7 +423,7 @@ class PondStage(
     // It includes the **moraine**, which is the whole reason the dam does not have to be modelled here: the
     // ridge is an `ADD`-blend feature and this is the surface with every feature stamped, so the dam is
     // simply part of the ground the rim search walks over.
-    val ground = FeatureEvaluator(
+    val ground = TiledFeatureEvaluator(
       visible.filter { it.bbox.intersects(trough.bbox.expanded(MARCH_MARGIN)) }
     )
 
@@ -602,7 +602,7 @@ class PondStage(
     val corridorChannel = runCatching { stations.channel(Profiles.CHANNEL_CORRIDOR) }.getOrNull()
       ?: return emptyList()
 
-    val ground = FeatureEvaluator(visible.filter { it.bbox.intersects(river.bbox.expanded(MARCH_MARGIN)) })
+    val ground = TiledFeatureEvaluator(visible.filter { it.bbox.intersects(river.bbox.expanded(MARCH_MARGIN)) })
     val out = ArrayList<AreaFeature>()
 
     // Walk the line accumulating signed turn. A loop is a stretch that turns through `oxbowTurn` without
@@ -662,7 +662,7 @@ class PondStage(
     widthChannel: Int,
     corridorChannel: Int,
     base: BaseHeightField,
-    ground: FeatureEvaluator,
+    ground: TiledFeatureEvaluator,
     oxbowSalt: Long,
     nextId: () -> FeatureId
   ): AreaFeature? {
@@ -726,7 +726,7 @@ class PondStage(
     widthChannel: Int,
     corridorChannel: Int,
     base: BaseHeightField,
-    ground: FeatureEvaluator
+    ground: TiledFeatureEvaluator
   ): Crescent? {
     val line = river.centerline
     val stations = river.stations
