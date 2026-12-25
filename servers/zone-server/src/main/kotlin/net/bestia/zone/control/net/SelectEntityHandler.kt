@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.message.OperationErrorSMSG
+import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.identity.ecs.PartyMembership
 import net.bestia.zone.party.PartyRosterPublisher
 import net.bestia.zone.ecs.core.World
@@ -51,8 +52,9 @@ class SelectEntityHandler(
       return false
     }
 
-    if (previous != msg.entityId) {
-      previous?.let { driving.release(world, it) }
+    // The session alone does not say it: a player who lost the bestia they drove acts as the master, undriven.
+    if (previous != msg.entityId || !world.has(msg.entityId, ActivePlayer::class)) {
+      previous?.takeIf { it != msg.entityId }?.let { driving.release(world, it) }
       driving.take(world, msg.playerId, msg.entityId)
       tellParty(world, msg.playerId)
     }
