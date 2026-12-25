@@ -1,6 +1,6 @@
 package net.bestia.zone.persistence
 
-import org.springframework.dao.PessimisticLockingFailureException
+import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.dao.QueryTimeoutException
 import org.springframework.transaction.CannotCreateTransactionException
 
@@ -23,9 +23,12 @@ fun <T> retryingTransientFailures(attempts: Int = 3, block: () -> T): T {
   }
 }
 
-/** A lost lock race, or a transaction that could not start. Each rolls its transaction back, so a second try may work. */
+/**
+ * Another write was faster - a deadlock, or a row that was gone already - or the transaction could not start. Each
+ * rolls its transaction back, so a second try may work.
+ */
 internal fun Exception.isTransientDbFailure(): Boolean {
-  return this is PessimisticLockingFailureException || this is QueryTimeoutException ||
+  return this is ConcurrencyFailureException || this is QueryTimeoutException ||
     this is CannotCreateTransactionException
 }
 

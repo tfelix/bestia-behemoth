@@ -20,7 +20,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.transaction.support.TransactionTemplate
+import java.util.concurrent.CompletableFuture
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -78,6 +81,9 @@ class PersistedEntityDeletionTest {
   @Autowired
   private lateinit var liveWorld: WorldView
 
+  @Autowired
+  private lateinit var transactions: TransactionTemplate
+
   /** Runs a cycle over the live world, which holds none of these entities, and waits for its writes. */
   private fun syncAndWait() {
     liveWorld.read { entityPersistenceService.syncAll(this) }
@@ -104,6 +110,25 @@ class PersistedEntityDeletionTest {
       persistedEntityRepository.findAllByEntityIdIn(listOf(doomed)).isEmpty(),
       "the row survived the prune - the delete either failed or never cascaded to entity_component"
     )
+  }
+
+  /** A pick-up and the prune both delete the stack's row. The slower one must fail in a way the executor repeats. */
+  @Test
+  fun `a delete that finds its row gone is worth another try`() {
+    val world = newWorld()
+    val doomed = spawn(world)
+    persist(world, doomed)
+
+    val failure = assertFailsWith<Exception> {
+      transactions.executeWithoutResult {
+        val rows = persistedEntityRepository.findAllByEntityIdIn(listOf(doomed))
+        CompletableFuture.runAsync { persistedEntityRepository.deleteAllByEntityIdIn(listOf(doomed)) }.get()
+        persistedEntityRepository.deleteAll(rows)
+      }
+    }
+
+    assertTrue(failure.isTransientDbFailure(), "$failure is not tried again")
+    transactions.executeWithoutResult { persistedEntityRepository.deleteAllByEntityIdIn(listOf(doomed)) }
   }
 
   @Test
