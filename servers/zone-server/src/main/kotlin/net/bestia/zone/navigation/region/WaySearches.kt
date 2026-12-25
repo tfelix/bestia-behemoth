@@ -24,7 +24,11 @@ import java.util.concurrent.TimeUnit
  * With no pool it searches at once, on the caller, which is what tests want.
  */
 @Component
-class WaySearches internal constructor(private val grid: RegionGrid, private val pool: Executor?) {
+class WaySearches internal constructor(
+  private val grid: RegionGrid,
+  private val pool: Executor?,
+  private val nanoTime: () -> Long = System::nanoTime,
+) {
 
   @Autowired
   constructor(grid: RegionGrid) : this(grid, newPool())
@@ -35,7 +39,9 @@ class WaySearches internal constructor(private val grid: RegionGrid, private val
    */
   private data class Key(val fromCell: Long, val to: Vec3L, val avoid: List<Pair<Vec3L, Vec3L>>)
 
-  private class Search(val result: CompletableFuture<RegionGrid.Way>, var lastAskedAt: Long)
+  private class Search(@Volatile var lastAskedAt: Long) {
+    lateinit var result: CompletableFuture<RegionGrid.Way>
+  }
 
   /** Tick thread only. */
   private val searches = HashMap<Key, Search>()
@@ -44,20 +50,40 @@ class WaySearches internal constructor(private val grid: RegionGrid, private val
   fun way(from: Vec3L, to: Vec3L, avoid: List<Pair<Vec3L, Vec3L>> = emptyList()): RegionGrid.Way {
     val pool = pool ?: return grid.wayBetween(from, to, avoid)
 
-    val now = System.nanoTime()
+    val now = nanoTime()
     forgetUnaskedSince(now - FORGET_AFTER_NANOS)
 
     val key = Key(cellKey(from), to, avoid)
-    val search = searches.getOrPut(key) {
-      Search(CompletableFuture.supplyAsync({ grid.wayBetween(from, to, avoid) }, pool), now)
-    }
+    val search = searches.getOrPut(key) { start(pool, now) { grid.wayBetween(from, to, avoid) } }
     search.lastAskedAt = now
     if (!search.result.isDone) return RegionGrid.Way.Pending
+    if (search.result.isCancelled) {
+      searches.remove(key)
+      return RegionGrid.Way.Pending
+    }
 
     return runCatching { search.result.join() }.getOrElse { failure ->
       LOG.error(failure) { "Searching the way from $from to $to failed; walking it straight" }
       RegionGrid.Way.Unknown
     }
+  }
+
+  /**
+   * All travellers wait in one line, so a search whose traveller has already changed its mind is passed over when
+   * its turn comes. Otherwise one player picking new targets holds up everybody else's journeys.
+   */
+  private fun start(pool: Executor, now: Long, search: () -> RegionGrid.Way): Search {
+    val started = Search(now)
+    started.result = CompletableFuture()
+    pool.execute {
+      when {
+        started.result.isDone -> Unit
+        nanoTime() - started.lastAskedAt > ABANDONED_AFTER_NANOS -> started.result.cancel(false)
+        else -> started.result.completeAsync(search, Runnable::run)
+      }
+    }
+
+    return started
   }
 
   private fun forgetUnaskedSince(cutoff: Long) {
@@ -79,6 +105,9 @@ class WaySearches internal constructor(private val grid: RegionGrid, private val
     private val LOG = KotlinLogging.logger { }
 
     val FORGET_AFTER_NANOS = TimeUnit.SECONDS.toNanos(10)
+
+    /** A traveller that waits asks every tick. */
+    val ABANDONED_AFTER_NANOS = TimeUnit.SECONDS.toNanos(1)
 
     const val CELL = 32L
 
