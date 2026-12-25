@@ -14,6 +14,7 @@ import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.loot.PropertySpill
+import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -210,7 +211,8 @@ class PlayerHouseService(
   /** Inside a transaction. */
   private fun close(structureId: Long, onTill: TillGoes) {
     pickups.sendAllHome(structureId)
-    for (listing in listings.findByHouseStructureId(structureId)) {
+    for (listing in listings.findLockedByHouseStructureId(structureId)) {
+      listing.bidderMasterId?.let { bidder -> postCoins(bidder, checkNotNull(listing.currentBid).toInt()) }
       parcels.postInstant(listing.sellerMasterId, AuctionService.SENDER_NAME) { parcel ->
         inventoryService.moveBetweenEscrows(listing.container, parcel)
       }
@@ -221,18 +223,24 @@ class PlayerHouseService(
     val till = row.till.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     row.till = 0
     if (till <= 0) return
-    val coinId = commodityItems.coinItemId() ?: return
 
     when (onTill) {
-      TillGoes.Post -> {
-        val coin = itemRepository.findByIdOrNull(coinId) ?: return
-        parcels.postInstant(row.ownerMasterId, AuctionService.SENDER_NAME) { it.addStackable(coin, till) }
-      }
+      TillGoes.Post -> postCoins(row.ownerMasterId, till)
       is TillGoes.Spill -> {
-        val coins = PropertySpill.Pile(coinId, till)
+        val coins = PropertySpill.Pile(coin().id, till)
         propertySpill.drop(row.ownerMasterId, row.ownerAccountId, onTill.at, listOf(coins))
       }
     }
+  }
+
+  private fun postCoins(masterId: Long, amount: Int) {
+    val coin = coin()
+    parcels.postInstant(masterId, AuctionService.SENDER_NAME) { it.addStackable(coin, amount) }
+  }
+
+  /** Throws without one, which undoes the closing instead of losing the coins. */
+  private fun coin(): Item {
+    return checkNotNull(commodityItems.coinItemId()?.let { itemRepository.findByIdOrNull(it) }) { "No coin item to pay out with" }
   }
 
   private fun sendWindow(accountId: AccountId, houseEntityId: EntityId, at: AuctionHouses.At.Player) {

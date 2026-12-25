@@ -16,7 +16,8 @@ interface AuctionListingRepository : JpaRepository<AuctionListing, Long> {
 
   fun findByExpiresAtBefore(now: Instant): List<AuctionListing>
 
-  fun findByHouseStructureId(houseStructureId: Long): List<AuctionListing>
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  fun findLockedByHouseStructureId(houseStructureId: Long): List<AuctionListing>
 
   fun countByHouseStructureId(houseStructureId: Long): Long
 
