@@ -57,12 +57,16 @@ class HeldClients(
 
   @Scheduled(fixedDelay = CHECK_MILLIS)
   fun endHolds() {
+    endHolds(nowNanos = System.nanoTime())
+  }
+
+  internal fun endHolds(nowNanos: Long) {
     if (holds.isEmpty()) {
       return
     }
 
     val simNode = simNodes.forNewSession()
-    val oldest = System.nanoTime() - config.holdTime.toNanos()
+    val oldest = nowNanos - config.holdTime.toNanos()
 
     for ((accountId, hold) in holds) {
       if (simNode != null) {

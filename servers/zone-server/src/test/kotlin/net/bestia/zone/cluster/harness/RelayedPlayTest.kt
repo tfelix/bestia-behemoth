@@ -7,7 +7,6 @@ import net.bestia.zone.cluster.relay.SimNodes
 import net.bestia.zone.message.ConnectionTerminator
 import net.bestia.zone.message.OutMessageHandler
 import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
-import net.bestia.zone.scenarios.ScenarioDataSetup
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.HttpTicketService
@@ -53,9 +52,8 @@ class RelayedPlayTest {
   fun start() {
     nodes = SharedNodes.twoNodes()
 
-    val player = nodes.sim.bean<ScenarioDataSetup.TestFixture>().account1
-    accountId = player.account.id
-    masterId = player.masterIds.first()
+    accountId = nodes.player.account.id
+    masterId = nodes.player.masterIds.first()
   }
 
   private fun connectAndSelect() {

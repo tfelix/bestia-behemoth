@@ -3,14 +3,14 @@ package net.bestia.zone.cluster.harness
 import net.bestia.account.Authority
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.SelectMasterProto.SelectMasterCMSG
+import net.bestia.zone.cluster.ClusterConfig
 import net.bestia.zone.cluster.relay.HeldClients
 import net.bestia.zone.cluster.relay.WorldHoldSMSG
+import net.bestia.zone.fixtures.HeavyFixturesFirst
 import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
-import net.bestia.zone.scenarios.ScenarioDataSetup
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import org.awaitility.Awaitility.await
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
@@ -24,7 +24,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The node that simulates goes away while a client plays on it through the other node. */
+/** The node that simulates goes away for good while a client plays on it through the other node. */
+@PlaysOnTwoNodes
+@Order(HeavyFixturesFirst.LAST_OF_ITS_GROUP)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class HeldOnLostSimTest {
@@ -50,21 +52,16 @@ class HeldOnLostSimTest {
 
   @BeforeAll
   fun start() {
-    nodes = TwoNodes(gatewayProperties = listOf("zone.cluster.hold-time=2s"))
+    nodes = SharedNodes.twoNodes()
 
-    val player = nodes.sim.bean<ScenarioDataSetup.TestFixture>().account1
-    accountId = player.account.id
-    masterId = player.masterIds.first()
+    accountId = nodes.player.account.id
+    masterId = nodes.player.masterIds.first()
 
     clientSide.createdClientBuffer[accountId] = CopyOnWriteArrayList()
+    clientSide.disconnectReasons.remove(accountId)
     socket.connected(accountId, Authority.entries.toSet())
     socket.received(accountId, selectMaster())
     await().atMost(WAIT).until { nodes.sim.bean<ConnectionInfoService>().activeMasterIdOf(accountId) == masterId }
-  }
-
-  @AfterAll
-  fun stop() {
-    nodes.close()
   }
 
   private fun selectMaster(): Envelope {
@@ -93,10 +90,9 @@ class HeldOnLostSimTest {
   @Test
   @Order(3)
   fun `a hold that lasts too long ends with the connection`() {
-    await().atMost(WAIT).until {
-      held.endHolds()
-      clientSide.disconnectReasons[accountId] != null
-    }
+    val holdTime = nodes.gateway.bean<ClusterConfig>().holdTime
+
+    held.endHolds(nowNanos = System.nanoTime() + holdTime.toNanos())
 
     assertEquals("SERVER_NOT_READY", clientSide.disconnectReasons[accountId])
     assertFalse(held.isHeld(accountId))

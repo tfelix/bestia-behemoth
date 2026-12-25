@@ -7,18 +7,22 @@ import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.cluster.move.CellMove
 import net.bestia.zone.cluster.presence.PlayersOfOtherNodes
+import net.bestia.zone.fixtures.HeavyFixturesFirst
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.spawn.BestiaEntitySpawner
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.TestInstance
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Ground changes its node while both nodes run and a player stands on it. */
+/** Ground changes its node, for good, while both nodes run and a player stands on it. */
+@PlaysOnSplitWorld
+@Order(HeavyFixturesFirst.LAST_OF_ITS_GROUP)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class LiveCellMoveTest {
 
@@ -27,14 +31,14 @@ class LiveCellMoveTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

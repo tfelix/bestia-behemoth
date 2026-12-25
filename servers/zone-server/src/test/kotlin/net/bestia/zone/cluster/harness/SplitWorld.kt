@@ -20,8 +20,8 @@ import java.util.concurrent.TimeUnit
  * Two zone nodes that each simulate a part of one world. [west] starts alone and owns everything. [eastTakes]
  * then moves cells to a second node, which starts and loads them.
  *
- * Test classes share one through [SharedNodes.splitWorld] and call [giveBack] when done. A class that moves ground
- * for good makes its own and closes it.
+ * Test classes share one through [SharedNodes.splitWorld] and call [giveBack] when done. The class that moves ground
+ * for good runs as the last one.
  */
 class SplitWorld : AutoCloseable {
 
