@@ -29,9 +29,9 @@ class GroundItemDamage(
 ) : AreaDamageReceiver {
 
   /** For a calling system's own declarations. */
-  override val reads: ComponentClassSet = setOf(GroundItemStack::class, LootProtection::class) + DamageGate.READS +
+  override val reads: ComponentClassSet = setOf(LootProtection::class) + DamageGate.READS +
     manaRelease?.reads.orEmpty()
-  override val writes: ComponentClassSet = setOf(GroundItemIntegrity::class, Dead::class)
+  override val writes: ComponentClassSet = setOf(GroundItemStack::class, GroundItemIntegrity::class, Dead::class)
 
   override fun receive(world: World, victimId: EntityId, damage: Int, element: Element): Boolean {
     if (!world.has(victimId, GroundItemStack::class)) return false
@@ -47,19 +47,18 @@ class GroundItemDamage(
 
     val stack = world.get(stackId, GroundItemStack::class) ?: return
     val integrity = world.get(stackId, GroundItemIntegrity::class) ?: return
-    if (integrity.destroyed) return
+    if (stack.isGone) return
 
     val material = itemTemplates.templateOf(stack.itemId)?.material ?: return
     val spec = materials.of(material)
 
     integrity.lost += spec.damageFrom(amount, element)
     if (integrity.lost >= spec.integrity) {
-      destroy(world, stackId, stack, integrity)
+      destroy(world, stackId, stack)
     }
   }
 
-  private fun destroy(world: World, stackId: EntityId, stack: GroundItemStack, integrity: GroundItemIntegrity) {
-    integrity.destroyed = true
+  private fun destroy(world: World, stackId: EntityId, stack: GroundItemStack) {
     manaRelease?.release(world, stackId)
     // So the vanish tells clients the stack was destroyed rather than picked up.
     world.add(stackId, Dead())
