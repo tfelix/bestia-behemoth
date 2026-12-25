@@ -138,6 +138,19 @@ class DigServiceTest {
   }
 
   @Test
+  fun `a spot high above or far below the digger is refused`() {
+    val digger = diggerBeside(cache, tool = SHOVEL)
+    val spot = spotOf(cache)
+
+    for (height in listOf(spot.z + 15_000, spot.z - 15_000, Long.MIN_VALUE)) {
+      service.begin(ecs, digger, ACCOUNT, spot.copy(z = height))
+    }
+
+    assertFalse(ecs.has(digger, Digging::class))
+    verify(exactly = 3) { messages.sendToPlayer(ACCOUNT, OperationErrorSMSG(OpError.DIG_TOO_FAR)) }
+  }
+
+  @Test
   fun `the trench climbs out toward the digger`() {
     val digger = diggerBeside(cache, tool = SHOVEL)
 

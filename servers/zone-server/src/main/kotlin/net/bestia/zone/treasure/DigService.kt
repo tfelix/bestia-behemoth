@@ -39,6 +39,7 @@ import net.bestia.zone.world.stream.ChunkStreamInbox
 import org.springframework.stereotype.Service
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -82,7 +83,8 @@ class DigService(
     val cache = registry.buriedNear(targetX, targetY, SPOT_REACH).firstOrNull { cache ->
       abs(cache.floor - target.z) <= SPOT_HEIGHT_REACH + dugMetresOf(cache)
     }
-    if (horizontalDistance(position, targetX, targetY) > REACH + (cache?.let(::dugMetresOf) ?: 0.0)) {
+    val dugMetres = cache?.let(::dugMetresOf) ?: 0.0
+    if (horizontalDistance(position, targetX, targetY) > REACH + dugMetres || !isLevel(position, target, dugMetres)) {
       return refuse(accountId, OpError.DIG_TOO_FAR)
     }
 
@@ -241,6 +243,12 @@ class DigService(
     return hypot(position.x + HALF_VOXEL - x, position.y + HALF_VOXEL - y)
   }
 
+  /** Without it a client could name any height, and the server would generate the chunk there on the tick. */
+  private fun isLevel(position: Vec3L, target: Vec3L, dugMetres: Double): Boolean {
+    val reach = VERTICAL_REACH + ceil(dugMetres).toLong()
+    return target.z in position.z - reach..position.z + reach
+  }
+
   private fun refuse(accountId: Long, code: OpError) {
     outMessageProcessor.sendToPlayer(accountId, OperationErrorSMSG(code))
   }
@@ -260,6 +268,7 @@ class DigService(
 
     /** How far from the digger a spot may be, in metres, plus however deep its trench already is. */
     const val REACH = 4.0
+    const val VERTICAL_REACH = 4L
 
     /** How far from the clicked tile a cache may lie and still be the one being dug for. */
     const val SPOT_REACH = 2.5
