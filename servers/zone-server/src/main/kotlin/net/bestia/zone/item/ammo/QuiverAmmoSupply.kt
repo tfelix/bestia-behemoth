@@ -20,6 +20,7 @@ import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.MergedWrites
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -35,6 +36,9 @@ class QuiverAmmoSupply(
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
 ) : AmmoSupply {
+
+  private val spending = MergedWrites<BagItem, Int>(asyncJobExecutor) { waiting, later -> waiting + later }
+  private val wear = MergedWrites<Long, Int>(asyncJobExecutor) { _, later -> later }
 
   override val reads: ComponentClassSet = READS
 
@@ -86,10 +90,10 @@ class QuiverAmmoSupply(
     }
 
     val owner = ItemOwner.of(world, entityId) ?: return true
-    asyncJobExecutor.submit(key = owner.masterId) {
-      val spent = inventoryService.consumeAll(owner.masterId, listOf(itemId to 1), owner.playerBestiaId)
+    spending.enqueue(owner.masterId, BagItem(owner, itemId), 1) { amount ->
+      val spent = inventoryService.consumeAll(owner.masterId, listOf(itemId to amount), owner.playerBestiaId)
       if (!spent) {
-        LOG.warn { "Master ${owner.masterId} shot ammo $itemId the database no longer holds" }
+        LOG.warn { "Master ${owner.masterId} shot ${amount}x ammo $itemId the database no longer holds" }
       }
     }
 
@@ -109,12 +113,12 @@ class QuiverAmmoSupply(
     }
 
     val owner = ItemOwner.of(world, entityId) ?: return true
-    asyncJobExecutor.submit(key = owner.masterId) {
-      if (broken) {
+    if (broken) {
+      asyncJobExecutor.submit(key = owner.masterId) {
         inventoryService.destroyInstance(owner.masterId, piece.uniqueId, owner.playerBestiaId)
-      } else {
-        inventoryService.recordWear(piece.uniqueId, durability)
       }
+    } else {
+      wear.enqueue(owner.masterId, piece.uniqueId, durability) { inventoryService.recordWear(piece.uniqueId, it) }
     }
 
     return true
@@ -140,6 +144,8 @@ class QuiverAmmoSupply(
       effect = effects.effectOf(template?.script)
     )
   }
+
+  private data class BagItem(val owner: ItemOwner, val itemId: Long)
 
   companion object {
     private val LOG = KotlinLogging.logger { }

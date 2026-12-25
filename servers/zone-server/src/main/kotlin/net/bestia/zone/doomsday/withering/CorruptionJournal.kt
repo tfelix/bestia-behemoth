@@ -5,6 +5,7 @@ import net.bestia.zone.doomsday.persistence.StoredCorruptionTile
 import net.bestia.zone.doomsday.persistence.StoredCorruptionTileRepository
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
+import net.bestia.zone.persistence.ServerJobKey
 import org.springframework.stereotype.Service
 
 /** Keeps the corruption across a restart: writes changed tiles out, and loads them at boot. */
@@ -53,6 +54,6 @@ class CorruptionJournal(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
-    const val JOB_KEY = "corruption-tiles"
+    val JOB_KEY = ServerJobKey("corruption-tiles")
   }
 }

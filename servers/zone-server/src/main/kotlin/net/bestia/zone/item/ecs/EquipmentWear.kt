@@ -13,6 +13,7 @@ import net.bestia.zone.item.enchant.AltarTier
 import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.MergedWrites
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 import java.util.Random
@@ -28,6 +29,8 @@ class EquipmentWear(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val random: Random = ThreadLocalRandomSource,
 ) : GearWear {
+
+  private val wear = MergedWrites<Long, Int>(asyncJobExecutor) { _, later -> later }
 
   override fun wearWeapon(world: World, entityId: EntityId, durability: Int) {
     val equipment = world.get(entityId, Equipment::class) ?: return
@@ -46,9 +49,9 @@ class EquipmentWear(
     }
 
     val owner = ItemOwner.of(world, entityId) ?: return
-    asyncJobExecutor.submit(key = owner.masterId) {
-      inventoryService.recordWear(worn.uniqueId, worn.durability)
-      if (worn.isBroken) {
+    wear.enqueue(owner.masterId, worn.uniqueId, worn.durability) { inventoryService.recordWear(worn.uniqueId, it) }
+    if (worn.isBroken) {
+      asyncJobExecutor.submit(key = owner.masterId) {
         inventoryService.unequip(owner.masterId, owner.playerBestiaId, EquipmentSlot.RIGHT_HAND)
       }
     }

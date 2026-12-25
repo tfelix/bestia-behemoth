@@ -23,7 +23,7 @@ interface EntitySnapshot {
     }
 
   companion object {
-    const val SHARED_WRITE_KEY = "persisted-entity-rows"
+    val SHARED_WRITE_KEY = ServerJobKey("persisted-entity-rows")
   }
 }
 

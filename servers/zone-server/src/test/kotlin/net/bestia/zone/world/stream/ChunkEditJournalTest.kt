@@ -131,6 +131,22 @@ class ChunkEditJournalTest {
     assertEquals(ChunkEditCodec.FORMAT, written.captured.deltaFormat)
   }
 
+  @Test
+  fun `a chunk whose write failed goes into the next flush`() {
+    val saved = ChunkService.SavedEdit(ChunkPos(4, 5, 1), 3, ChunkEdit.Delta(longArrayOf(water(2))))
+    every { chunkService.drainUnsaved() } returns listOf(saved)
+    every { repository.save(any()) } throws IllegalStateException("database away") andThenAnswer { firstArg() }
+
+    sut.flushDirty()
+    jobs.awaitPending(saved.chunk)
+    sut.flushDirty()
+    jobs.awaitPending(saved.chunk)
+    sut.flushDirty()
+
+    verify(exactly = 1) { chunkService.markUnsaved(listOf(saved.chunk)) }
+    verify(exactly = 2) { chunkService.markUnsaved(emptyList()) }
+  }
+
   private companion object {
     const val SHAPE = 11L
     const val PIPELINE = 22L

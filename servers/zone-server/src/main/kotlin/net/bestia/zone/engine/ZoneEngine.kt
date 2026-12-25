@@ -197,7 +197,7 @@ class ZoneEngine(
 
   /** A node that cannot prove its id simulates nothing; the time it stood still is not caught up. */
   private fun standsStill(): Boolean {
-    if (fence.state() == WriteFence.State.OPEN) return false
+    if (!fence.haltsWorld()) return false
 
     Thread.sleep(FENCED_POLL_MILLIS)
     restartClock()

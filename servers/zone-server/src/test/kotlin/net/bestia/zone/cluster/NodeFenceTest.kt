@@ -46,7 +46,22 @@ class NodeFenceTest {
   }
 
   @Test
-  fun `the node stands still before a new start may take its id`() {
+  fun `a short database hang holds back the writes, a long one the world too`() {
+    val fence = fence()
+
+    pass(Duration.ofSeconds(5))
+    assertEquals(State.PAUSED, fence.state())
+    assertFalse(fence.haltsWorld())
+
+    pass(Duration.ofSeconds(6))
+    assertTrue(fence.haltsWorld())
+
+    fence.proofRenewed()
+    assertFalse(fence.haltsWorld())
+  }
+
+  @Test
+  fun `the node stops writing before a new start may take its id`() {
     val config = ClusterConfig()
 
     assertTrue(config.fenceAfter < config.takeoverObservation)
@@ -63,6 +78,7 @@ class NodeFenceTest {
     fence.proofRenewed()
 
     assertEquals(State.LOST, fence.state())
+    assertTrue(fence.haltsWorld())
     assertEquals(1, told.get())
   }
 
