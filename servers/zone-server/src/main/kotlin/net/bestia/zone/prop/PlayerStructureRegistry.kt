@@ -68,10 +68,10 @@ data class StructureEntry(
       return totalBuildSeconds > 0f
     }
 
-  /** A queue to work off, or a crafter to let go when it is done. */
-  val hasWork: Boolean
+  /** A station with a queue that its owner works themself. */
+  val waitsForOwner: Boolean
     get() {
-      return queue.isNotEmpty() || (takesAnyCrafter && workerBestiaId != null)
+      return queue.isNotEmpty() && workerBestiaId == null && !takesAnyCrafter && !isUnderConstruction
     }
 
   val waitsForCrafter: Boolean
@@ -134,8 +134,8 @@ class PlayerStructureRegistry(
   private val byKind = StructureGroups { it.kind }
   private val byOwner = StructureGroups { it.ownerMasterId }
   private val byWorker = StructureGroups { it.workerBestiaId }
-  private val byHasWork = StructureGroups { entry -> true.takeIf { entry.hasWork } }
-  private val groups = listOf(byKind, byOwner, byWorker, byHasWork)
+  private val byAwaitedOwner = StructureGroups { entry -> entry.ownerMasterId.takeIf { entry.waitsForOwner } }
+  private val groups = listOf(byKind, byOwner, byWorker, byAwaitedOwner)
 
   val size get() = byId.size
 
@@ -152,7 +152,7 @@ class PlayerStructureRegistry(
     }
   }
 
-  /** Every wall and floor too. What looks for a few of them asks [ofKind], [ofOwner] or [stationsWithWork]. */
+  /** Every wall and floor too. What looks for a few of them asks [ofKind], [ofOwner] or [waitingForOwner]. */
   fun all(): Collection<StructureEntry> {
     return byId.values
   }
@@ -165,8 +165,9 @@ class PlayerStructureRegistry(
     return byOwner.of(masterId)
   }
 
-  fun stationsWithWork(): Collection<StructureEntry> {
-    return byHasWork.of(true)
+  /** The stations whose queue [masterId] works themself. */
+  fun waitingForOwner(masterId: Long): Collection<StructureEntry> {
+    return byAwaitedOwner.of(masterId)
   }
 
   /**

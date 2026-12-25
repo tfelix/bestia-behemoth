@@ -8,15 +8,18 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.PlayerStructureRegistry
+import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.WorkAssignment
+import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.AnchorPriority
 import net.bestia.zone.world.anchor.SimulationAnchor
 import org.springframework.stereotype.Component
 
 /**
- * Which bestia works which station, and what that does to the bestia.
+ * Who works which station, and what that does to a bestia. Which of their own stations a master works is up to
+ * [MasterWorkplaces].
  *
  * A working bestia's home is its station and it strays no further than [WORK_RADIUS], so its own AI walks it back
  * after a fight or a meal. Its anchor keeps its ground loaded while its master is away.
@@ -24,13 +27,40 @@ import org.springframework.stereotype.Component
 @Component
 class StationWorkers(
   private val structures: PlayerStructureRegistry,
+  private val connections: ConnectionInfoService,
 ) : StationClaims {
 
   /** Structure id -> the entity working it, for every station a bestia works. */
   private val byStation = HashMap<Long, EntityId>()
 
+  /** The bestia at work there, never a master. */
   fun entityOf(structureId: Long): EntityId? {
     return byStation[structureId]
+  }
+
+  /**
+   * The bestia set to work [station], or else its owner while they play. Null when neither is in the world, or
+   * while the station waits for a free crafter.
+   */
+  fun workerOf(world: World, station: StructureEntry): EntityId? {
+    if (station.workerBestiaId != null) {
+      return entityOf(station.id)?.takeIf { world.get(it, WorkAssignment::class)?.structureId == station.id }
+    }
+
+    return if (station.takesAnyCrafter) null else playingOwnerOf(station)
+  }
+
+  fun playingOwnerOf(station: StructureEntry): EntityId? {
+    val accountId = station.ownerAccountId ?: return null
+    if (!connections.isPlaying(accountId, station.ownerMasterId)) return null
+
+    return connections.getSelectedMasterEntityId(accountId)
+  }
+
+  fun isInReach(world: World, workerId: EntityId, station: StructureEntry): Boolean {
+    val at = world.get(workerId, Position::class)?.toVec3L() ?: return false
+
+    return at.distance(station.position) <= PlayerStructureService.RANGE_TILES
   }
 
   /** Sets [bestiaId] to work [station], taking it off any other station first. */
@@ -108,7 +138,7 @@ class StationWorkers(
       ?: memory?.get(BestiaDomain.MINE_AREA)?.center
       ?: world.get(bestiaId, Position::class)?.toVec3L()
     home?.let { memory?.set(BestiaDomain.HOME_POSITION, it, Blackboard.PERMANENT) }
-    memory?.set(BestiaDomain.WANDER_RADIUS, assignment.formerWanderRadius, Blackboard.PERMANENT)
+    assignment.formerWanderRadius?.let { memory?.set(BestiaDomain.WANDER_RADIUS, it, Blackboard.PERMANENT) }
 
     world.get(bestiaId, SimulationAnchor::class)?.let { anchor ->
       anchor.atRest = AnchorPriority.RESTING
