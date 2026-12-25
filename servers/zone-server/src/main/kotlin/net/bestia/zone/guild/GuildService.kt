@@ -388,6 +388,9 @@ class GuildService(
         guild, position, name, taxPercent, canInvite, canKick, canManageRanks, canUseGuildSkills, canEditMotd,
         canDeposit, canTake
       )
+      if (!GuildRankRules.mayGrant(actor, rank)) {
+        throw GuildRequestRefused("master ${actor.master.id} may not grant all permissions of the new rank")
+      }
       guild.ranks.add(rank)
       log.record(guild, GuildLogKind.RANK_ADDED, actor.master.name, detail = name)
 
@@ -397,6 +400,13 @@ class GuildService(
     val rank = guild.rank(rankId) ?: throw GuildRequestRefused("guild ${guild.id} has no rank $rankId")
     if (!GuildRankRules.mayEditRank(actor, rank)) {
       throw GuildRequestRefused("master ${actor.master.id} may not edit rank $rankId")
+    }
+    val wanted = GuildRank(
+      guild, rank.position, name, taxPercent, canInvite, canKick, canManageRanks, canUseGuildSkills, canEditMotd,
+      canDeposit, canTake
+    )
+    if (!rank.isLeaderRank && !GuildRankRules.mayGrant(actor, wanted, before = rank)) {
+      throw GuildRequestRefused("master ${actor.master.id} may not grant all permissions sent for rank $rankId")
     }
 
     rank.name = name

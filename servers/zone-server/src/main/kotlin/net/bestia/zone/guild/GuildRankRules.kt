@@ -38,6 +38,16 @@ object GuildRankRules {
 
   fun mayManageRanks(actor: GuildMember): Boolean = actor.isLeader || actor.rank.canManageRanks
 
+  /**
+   * Turning [before] into [wanted], or adding [wanted]. Nobody gives a rank a permission they lack, or an officer
+   * could put a friend on it who empties the storage for them. What the rank has already may stay.
+   */
+  fun mayGrant(actor: GuildMember, wanted: GuildRank, before: GuildRank? = null): Boolean {
+    return actor.isLeader || PERMISSIONS.all { holds ->
+      !holds(wanted) || holds(actor.rank) || (before != null && holds(before))
+    }
+  }
+
   /** Letting an expelled master be invited again: whoever may kick, since kicking is what put it there. */
   fun mayLiftExpulsion(actor: GuildMember): Boolean {
     return actor.isLeader || actor.rank.canKick
@@ -71,4 +81,14 @@ object GuildRankRules {
 
     return actor.isLeader || target.rank.position > actor.rank.position
   }
+
+  private val PERMISSIONS: List<(GuildRank) -> Boolean> = listOf(
+    GuildRank::canInvite,
+    GuildRank::canKick,
+    GuildRank::canManageRanks,
+    GuildRank::canUseGuildSkills,
+    GuildRank::canEditMotd,
+    GuildRank::canDeposit,
+    GuildRank::canTake,
+  )
 }
