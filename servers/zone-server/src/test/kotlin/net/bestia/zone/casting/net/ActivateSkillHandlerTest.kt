@@ -133,6 +133,17 @@ class ActivateSkillHandlerTest {
   }
 
   @Test
+  fun `an instant skill ends the cast that is running`() {
+    val caster = world.spawnCaster()
+    val target = world.spawnCaster()
+    handlerFor(caster, skill(castTime = 2f)).handle(world, activate(target))
+
+    handlerFor(caster, skill(castTime = 0f)).handle(world, activate(target))
+
+    assertFalse(world.has(caster, Casting::class))
+  }
+
+  @Test
   fun `a cast ends the walk under way on the tile being stepped onto`() {
     val caster = world.spawnCaster()
     val walk = world.add(caster, Path(eastwards(tiles = 6)))

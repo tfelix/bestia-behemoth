@@ -219,6 +219,9 @@ class ActivateSkillHandler(
         )
         // Suffragium shortens only the next cast bar, so the bar that used it spends it.
         statusEffects.removeEffect(this, id, StatusEffectId.SUFFRAGIUM.id, RemovalReason.CANCELLED)
+      } else {
+        // One skill at a time: a cast ends for an instant skill as it does for another cast.
+        Casting.end(this, id)
       }
 
       id
