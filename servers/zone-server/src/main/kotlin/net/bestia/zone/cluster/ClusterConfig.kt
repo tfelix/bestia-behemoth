@@ -13,8 +13,10 @@ import java.time.Duration
  * @property heartbeatInterval how often the node says it is alive.
  * @property takeoverObservation how long a starting node watches a row a crash left behind, before it takes
  *   the node id. Several heartbeats long, so a live node is sure to be seen.
- * @property fenceAfter how old this node's last written heartbeat may be before it stops its tick and its
- *   writes. Shorter than [takeoverObservation], so the node stands still before a new start may take its id.
+ * @property fenceAfter how old this node's last written heartbeat may be before it stops its writes. Shorter than
+ *   [takeoverObservation], so nothing is written any more when a new start may take its id.
+ * @property standStillAfter how old that heartbeat may be before the tick stops too. Longer than [fenceAfter], so a
+ *   database that hangs for a few seconds delays the saves and not the game.
  * @property exitWhenLost off only where several nodes share one JVM: the tests.
  * @property leaseLength how long a lease lasts in the database after its last renewal. A crashed node's jobs
  *   rest this long before another node takes them.
@@ -31,6 +33,7 @@ data class ClusterConfig(
   val heartbeatInterval: Duration = Duration.ofSeconds(2),
   val takeoverObservation: Duration = Duration.ofSeconds(6),
   val fenceAfter: Duration = Duration.ofSeconds(4),
+  val standStillAfter: Duration = Duration.ofSeconds(10),
   val exitWhenLost: Boolean = true,
   val leaseLength: Duration = Duration.ofSeconds(20),
   val leaseTrusted: Duration = Duration.ofSeconds(12),
@@ -46,6 +49,9 @@ data class ClusterConfig(
     require(fenceAfter < takeoverObservation) {
       "fenceAfter $fenceAfter must be shorter than takeoverObservation $takeoverObservation, " +
         "or a new start can take this node's id while it still writes"
+    }
+    require(standStillAfter >= fenceAfter) {
+      "standStillAfter $standStillAfter must not be shorter than fenceAfter $fenceAfter"
     }
     require(fenceAfter >= heartbeatInterval.multipliedBy(2)) {
       "fenceAfter $fenceAfter must span two heartbeats of $heartbeatInterval, or one slow heartbeat pauses the node"
