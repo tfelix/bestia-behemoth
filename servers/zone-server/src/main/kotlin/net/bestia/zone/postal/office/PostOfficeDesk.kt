@@ -185,8 +185,13 @@ class PostOfficeDesk(
     return goodsIn(connections.getActiveEntityId(accountId), lines)
   }
 
-  /** What [lines] name in the live bag of [entityId], worn gear left out. Null when any of it is not there. */
+  /**
+   * What [lines] name in the live bag of [entityId], worn gear left out. Null when any of it is not there, or when
+   * an item is named twice: so no request costs more than the bag has items.
+   */
   fun goodsIn(entityId: EntityId, lines: List<Line>): List<ParcelService.Goods>? {
+    if (lines.distinctBy { it.playerItemId }.size != lines.size) return null
+
     return world.read {
       val bag = get(entityId, Inventory::class) ?: return@read null
       val worn = get(entityId, Equipment::class)
