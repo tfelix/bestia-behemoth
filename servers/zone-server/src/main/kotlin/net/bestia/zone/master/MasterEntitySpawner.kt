@@ -50,6 +50,7 @@ import net.bestia.zone.entity.ecs.Living
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.LevelUpExperienceCalculator
+import net.bestia.zone.persistence.EntityEpoch
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
 import net.bestia.zone.util.AccountId
@@ -147,6 +148,7 @@ class MasterEntitySpawner(
         ownedBestias = OwnedBestia.ownedBy(this, masterId),
       )
 
+      EntityEpoch.resume(this, id, master.handoverEpoch)
       add(id, Account(accountId = master.account.id))
       add(id, MasterComponent(master.id, master.name))
       add(id, Position.fromVec3(master.currentPosition))

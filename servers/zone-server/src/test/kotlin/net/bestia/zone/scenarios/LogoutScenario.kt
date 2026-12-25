@@ -1,11 +1,14 @@
 package net.bestia.zone.scenarios
 
+import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.control.net.SelectEntityCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.master.net.SelectMasterCMSG
+import net.bestia.zone.persistence.EntityEpoch
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.logout.ecs.LogoutIntentComponentSMSG
@@ -38,6 +41,9 @@ class LogoutScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var world: WorldView
+
+  @Autowired
+  private lateinit var masterRepository: MasterRepository
 
   @Test
   @Order(1)
@@ -120,5 +126,23 @@ class LogoutScenario : BestiaNoSocketScenario(autoClientConnect = false) {
       assertNull(world.read { playerAOIService.positionOf(accountId) }, "a logged out player stands nowhere")
     }
     assertTrue(world.read { isAlive(bestia) }, "the bestia stays in the world")
+  }
+
+  /** The row refuses every save below its epoch, so a master that came back without it would never be saved again. */
+  @Test
+  @Order(4)
+  fun `a master that once changed nodes logs in with the epoch of its row`() {
+    val accountId = clientPlayer1.connectedPlayerId
+    val masterId = testData.account1.masterIds.first()
+    masterRepository.findByIdOrThrow(masterId).let {
+      it.handoverEpoch = 3
+      masterRepository.save(it)
+    }
+
+    clientPlayer1.connect()
+    clientPlayer1.sendMessage(SelectMasterCMSG(accountId, masterId))
+
+    val masterEntityId = connectionInfoService.getSelectedMasterEntityId(accountId)
+    assertEquals(3L, world.read { EntityEpoch.of(this, masterEntityId) })
   }
 }
