@@ -10,7 +10,6 @@ import net.bestia.zone.navigation.local.LocalWalkQuery
 import net.bestia.zone.travel.Journey
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
-import kotlin.math.abs
 
 /**
  * Walks the steps a client already walks towards the first waypoint of a move, as far as each one is valid.
@@ -146,8 +145,9 @@ class ClientLeg(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
+    /** Compared as ranges: the difference to a forged coordinate can overflow and look small. */
     private fun isAdjacent(from: Vec3L, target: Vec3L): Boolean {
-      return abs(from.x - target.x) <= 1 && abs(from.y - target.y) <= 1
+      return target.x in from.x - 1..from.x + 1 && target.y in from.y - 1..from.y + 1
     }
   }
 }

@@ -275,6 +275,24 @@ class ZoneEngineTest {
   }
 
   @Test
+  fun `an entity that cannot be encoded does not cost the others their update`() {
+    val broken = watched(world.createEntity { id ->
+      add(id, Position(0, 0, 0))
+      add(id, Path(mutableListOf(Vec3L(1, 0, 0), Vec3L(Long.MIN_VALUE + 1, 0, 0))))
+    })
+    val healthy = watched(world.createEntity { id -> add(id, Position(1, 2, 0)) })
+
+    zoneEngine.tickOnce(0.05f)
+
+    verify { outMessageProcessor.sendToPlayer(watcher, match<SMSG> { it.isAbout(healthy) && !it.isAbout(broken) }) }
+    assertEquals(1.0, meters.get("zone.anomalies").tag("kind", "sync_failure").counter().count())
+  }
+
+  private fun SMSG.isAbout(entityId: EntityId): Boolean {
+    return this is StateBatchSMSG && updates.any { it.entityId == entityId }
+  }
+
+  @Test
   fun `an entity leaving a client's view is vanished as out of sight`() {
     val entity = world.createEntity { id -> add(id, Position(1, 2, 0)) }
     entityVisibility.queued = listOf(

@@ -138,7 +138,7 @@ class SocketTraffic(registry: MeterRegistry = SimpleMeterRegistry()) {
     takeovers.increment()
   }
 
-  /** A connection was refused because its address already held the most it may. */
+  /** A connection was refused because its address held too many or opened them too fast. */
   fun refusedPerAddress() {
     refusedPerAddress.increment()
   }
@@ -180,8 +180,8 @@ class SocketTraffic(registry: MeterRegistry = SimpleMeterRegistry()) {
      * away so a reason can never mint a series.
      */
     private val DISCONNECT_REASONS = listOf(
-      "AUTH_FAILED", "RATE_LIMITED", "IDLE_TIMEOUT", "UNKNOWN_MESSAGE", "INTERNAL_SERVER_ERROR", "INBOX_OVERFLOW",
-      "OTHER_CONNECTION", "PROTOCOL_MISMATCH", "SERVER_NOT_READY", "WORLD_ENDED",
+      "AUTH_FAILED", "RATE_LIMITED", "IDLE_TIMEOUT", "UNKNOWN_MESSAGE", "UNREADABLE_BYTES", "CONNECTION_LOST",
+      "INTERNAL_SERVER_ERROR", "INBOX_OVERFLOW", "OTHER_CONNECTION", "PROTOCOL_MISMATCH", "SERVER_NOT_READY", "WORLD_ENDED",
     ) + KickReason.entries.map { it.name }
 
     private fun reasonOf(reason: String): String {
