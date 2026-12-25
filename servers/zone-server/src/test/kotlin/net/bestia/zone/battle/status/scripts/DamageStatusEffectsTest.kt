@@ -12,13 +12,18 @@ import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.battle.status.EntityAction
 import net.bestia.zone.battle.status.StatusEffectDefinitionRegistry
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.status.StatusEffectScriptRegistry
 import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.battle.status.StatusValues
 import net.bestia.zone.boot.StatusEffectImporterBootRunner
+import net.bestia.zone.ecs.core.Phase
+import net.bestia.zone.ecs.core.System
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.ecs.core.update
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
@@ -94,6 +99,31 @@ class DamageStatusEffectsTest {
     world.tick(0f)
 
     assertTrue(staged(target) > 0)
+  }
+
+  @Test
+  fun `a wound a swing opens does not replace a blow of the same tick`() {
+    val brawl = object : System {
+      lateinit var strike: (World) -> Unit
+      override val phase = Phase.COMBAT
+      override val writes = setOf(StatusEffects::class, IncomingDamage::class, Health::class)
+      override fun update(world: World, deltaTime: Float) {
+        strike(world)
+      }
+    }
+    val world = testWorld(systems = listOf(brawl))
+    val target = world.createEntity { id -> add(id, Health(1000, 1000)) }
+    service.applyEffect(world, target, StatusEffectId.BLEEDING, level = 1)
+    brawl.strike = {
+      it.defer { it.update(target, { IncomingDamage() }) { staged -> staged.add(50, sourceEntity = 99L) } }
+      service.notifyActed(it, target, EntityAction.ATTACKED)
+    }
+
+    world.tick(0.05f)
+
+    val staged = world.getOrThrow(target, IncomingDamage::class).amounts
+    assertEquals(2, staged.size)
+    assertEquals(50, staged.first { it.sourceEntityId == 99L }.amount)
   }
 
   @Test

@@ -37,10 +37,7 @@ class StatusEffectHookContext(
 
   /** Hurts the host the way [StatusEffectTickContext.dealDamage] does. */
   fun dealDamage(amount: Int) {
-    if (amount <= 0) return
-
-    val staged = world.get(hostId, IncomingDamage::class) ?: world.add(hostId, IncomingDamage())
-    staged.add(amount, effect.sourceEntityId ?: hostId)
+    passOn(hostId, amount, effect.sourceEntityId ?: hostId)
   }
 
   /**
