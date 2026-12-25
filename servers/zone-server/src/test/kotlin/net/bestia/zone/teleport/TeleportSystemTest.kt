@@ -13,10 +13,10 @@ import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.GroundHeight
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.util.EntityId
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.core.WorldConfig
@@ -241,12 +241,12 @@ class TeleportSystemTest {
   fun `a save point off the grid keeps its height and leaves grounding to the sweep`() {
     val home = Teleporting.Destination.Home().apply { savePoint = Vec3L(500, 600, 10) }
     val id = teleporting(home)
-    world.add(id, Grounded)
+    world.remove(id, Ungrounded::class)
 
     system(ground = GroundHeight { null }).update(world, 0f)
 
     assertEquals(Vec3L(500, 600, 10), positionOf(id))
-    assertFalse(world.has(id, Grounded::class))
+    assertTrue(world.has(id, Ungrounded::class))
   }
 
   @Test

@@ -5,6 +5,7 @@ import net.bestia.zone.master.ecs.MasterVisualComponentSMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.EquipmentComponentSMSG
 import net.bestia.zone.movement.ecs.SpeedSMSG
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.place.ecs.PlaceComponentSMSG
 import net.bestia.zone.message.SelfSMSG
 import net.bestia.zone.world.stream.ChunkCoords
@@ -14,7 +15,6 @@ import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualComponentSMSG
 import net.bestia.zone.entity.ecs.VisualKind
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.PositionSMSG
 import net.bestia.zone.movement.ecs.Speed
@@ -85,10 +85,10 @@ class EntityVisibilityScenario : BestiaNoSocketScenario(clearMessagesBetweenTest
     // components have stopped being dirty. That is the state the old delivery could not recover from.
     val wanderer = world.createEntity { id ->
       add(id, Position.fromVec3(playerPos.copy(x = playerPos.x + 4000)))
-      // Grounded, or ChunkStreamSystem snaps it onto the surface where it starts and then leaves it at that
+      // No longer new, or ChunkStreamSystem snaps it onto the surface where it starts and then leaves it at that
       // elevation once moved - which puts it in a different vertical slab from the player and so, correctly,
       // out of their view.
-      add(id, Grounded)
+      remove(id, Ungrounded::class)
       add(id, Speed())
       add(id, EntityVisual(VisualKind.BESTIA, 1L))
     }

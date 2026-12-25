@@ -9,8 +9,8 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.movement.ecs.GroundHeight
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.residency.ChunkResidency
 import org.junit.jupiter.api.Test
@@ -59,14 +59,23 @@ class ChunkStreamGroundingTest {
 
     system.update(world, 0.05f)
 
-    assertFalse(world.has(creature, Grounded::class))
+    assertTrue(world.has(creature, Ungrounded::class))
     assertEquals(5L, world.get(creature, Position::class)!!.z)
 
     isGroundKnown = true
     system.update(world, 0.05f)
 
-    assertTrue(world.has(creature, Grounded::class))
+    assertFalse(world.has(creature, Ungrounded::class))
     assertEquals(77L, world.get(creature, Position::class)!!.z)
+  }
+
+  @Test
+  fun `an entity that is on the ground already is not looked at again`() {
+    val creature = put { remove(it, Ungrounded::class) }
+
+    system.update(world, 0.05f)
+
+    assertEquals(5L, world.get(creature, Position::class)!!.z)
   }
 
   private fun player(): EntityId {

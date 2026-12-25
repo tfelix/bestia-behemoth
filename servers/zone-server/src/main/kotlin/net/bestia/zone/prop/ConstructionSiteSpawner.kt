@@ -31,7 +31,7 @@ class ConstructionSiteSpawner {
     require(entry.isUnderConstruction) { "Structure ${entry.id} is finished and has no site to spawn" }
 
     val configure: World.(EntityId) -> Unit = { id ->
-      // No `Grounded`: the position came off a client's raycast, so its z is a guess like every other
+      // Stays `Ungrounded`: the position came off a client's raycast, so its z is a guess like every other
       // client-supplied one, and `ChunkStreamSystem.groundNewcomers` is what settles it.
       add(id, Position.fromVec3(entry.position))
       add(id, EntityVisual(VisualKind.STRUCTURE, entry.kind.ordinal.toLong()))

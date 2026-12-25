@@ -26,7 +26,6 @@ import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.ecs.core.Phase
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
@@ -35,6 +34,7 @@ import net.bestia.zone.aoi.EntityAudience
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component as SpringComponent
 import net.bestia.zone.battle.CombatTargetPromotion
@@ -81,7 +81,7 @@ class AreaEffectSystem(
    */
   override val writes: ComponentClassSet = setOf(
     AreaEffect::class, IncomingDamage::class,
-    Position::class, Grounded::class, Health::class, CombatStats::class,
+    Position::class, Ungrounded::class, Health::class, CombatStats::class,
     // A heal closes a bleeding wound: see [Healing].
     StatusEffects::class, IsStatusValueDirty::class
   ) + areaDamageReceiver.writes
