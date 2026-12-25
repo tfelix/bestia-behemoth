@@ -12,7 +12,9 @@ import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.battle.ecs.attack.AttackCancelService
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.status.InCombat
+import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.NoActiveSessionException
@@ -90,12 +92,19 @@ class AccountEntityControlService(
    * quicker way out of a fight.
    */
   private fun leaveWithoutPlayer(world: World, masterEntityId: EntityId) {
-    if (world.has(masterEntityId, InCombat::class)) {
+    if (isFighting(world, masterEntityId)) {
       world.remove(masterEntityId, LogoutIntent::class)
       world.add(masterEntityId, DisconnectProtection(zoneConfig.logoutProtectionSeconds))
     } else {
       world.add(masterEntityId, PersistAndRemove)
     }
+  }
+
+  /** [InCombat] knows only who was hit. Somebody who attacked a player and was not hit back yet stays too. */
+  private fun isFighting(world: World, masterEntityId: EntityId): Boolean {
+    val attackedPlayer = world.get(masterEntityId, StatusEffects::class)?.hasEffect(StatusEffectId.AGGRESSOR.id) == true
+
+    return attackedPlayer || world.has(masterEntityId, InCombat::class)
   }
 
   override fun take(world: World, masterEntityId: EntityId, order: MasterOrders.Kind) {
