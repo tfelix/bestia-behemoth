@@ -49,14 +49,15 @@ class RestingSystem(
     val sitDown = ArrayList<EntityId>()
     val standUp = ArrayList<EntityId>()
 
-    world.query(Stamina::class).each { id ->
-      if (!world.has(id, Master::class) && !world.has(id, OwnedBestia::class)) return@each
-
-      val resting = !world.has(id, Dead::class) && isResting(world, id)
-      val marked = world.get(id, StatusEffects::class)?.hasEffect(StatusEffectId.RESTING.id) == true
-      when {
-        resting && !marked -> sitDown += id
-        !resting && marked -> standUp += id
+    // One query each: a wild bestia has stamina too, and there are far more of them.
+    for (playersOwn in listOf(Master::class, OwnedBestia::class)) {
+      world.query(playersOwn, Stamina::class).each { id ->
+        val resting = !world.has(id, Dead::class) && isResting(world, id)
+        val marked = world.get(id, StatusEffects::class)?.hasEffect(StatusEffectId.RESTING.id) == true
+        when {
+          resting && !marked -> sitDown += id
+          !resting && marked -> standUp += id
+        }
       }
     }
 
