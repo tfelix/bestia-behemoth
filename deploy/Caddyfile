@@ -6,10 +6,17 @@
 
 	@login path /api/v1/auth/* /api/v1/webauthn/* /api/v1/account/* /game-login* /css/* /img/login/* /js/*
 	handle @login {
+		request_body {
+			max_size 256KB
+		}
 		reverse_proxy login:8080
 	}
 
 	handle /v1/web-client/* {
+		# A bug report is the biggest: spring.servlet.multipart.max-request-size of the api-server.
+		request_body {
+			max_size 13MB
+		}
 		reverse_proxy api:8095
 	}
 
