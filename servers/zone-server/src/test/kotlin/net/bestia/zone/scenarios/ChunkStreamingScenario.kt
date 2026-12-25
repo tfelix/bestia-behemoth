@@ -508,7 +508,7 @@ class ChunkStreamingScenario : BestiaNoSocketScenario(
   @Order(10)
   fun `digging the ground out from under a standing player drops them onto the new floor`() {
     // `MoveSystem` re-derives z once per tile stepped, so anything walking corrects itself. A player standing
-    // still had nothing to correct them: `Grounded` is set once and never comes off, so they hovered over the
+    // still had nothing to correct them: only newcomers are `Ungrounded`, so they hovered over the
     // hole - and could not walk out of it either, because the rim is further than one step above the floor
     // they were now standing on.
     val entityId = connectionInfoService.getActiveEntityId(clientPlayer1.connectedPlayerId)

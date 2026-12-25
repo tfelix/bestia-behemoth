@@ -8,10 +8,10 @@ import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.movement.ecs.GroundHeight
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.world.SafeGround
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -26,7 +26,7 @@ class RespawnSystemTest {
 
   private fun World.deadBody(savePoint: Vec3L) = createEntity { eid ->
     add(eid, Position(90, 91, 92))
-    add(eid, Grounded)
+    remove(eid, Ungrounded::class)
     add(eid, Health(current = 0, max = 200))
     add(eid, TakenDamage())
     add(eid, InCombat())
@@ -72,7 +72,7 @@ class RespawnSystemTest {
     RespawnSystem(surfaceAt77).update(world, 0f)
 
     assertEquals(77L, world.get(id, Position::class)?.z)
-    assertTrue(world.has(id, Grounded::class), "nothing left for the grounding sweep to do")
+    assertFalse(world.has(id, Ungrounded::class), "nothing left for the grounding sweep to do")
   }
 
   @Test
@@ -84,7 +84,7 @@ class RespawnSystemTest {
     world.tick(0f)
 
     assertEquals(30L, world.get(id, Position::class)?.z)
-    assertFalse(world.has(id, Grounded::class))
+    assertTrue(world.has(id, Ungrounded::class))
   }
 
   @Test

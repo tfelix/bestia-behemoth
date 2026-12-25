@@ -14,10 +14,10 @@ import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.GroundHeight
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.prop.ecs.construction.ConstructionSystem
 import net.bestia.zone.respawn.ecs.RespawnSystem
 import net.bestia.zone.travel.Journey
@@ -56,7 +56,7 @@ class TeleportSystem(
 
   override val reads: ComponentClassSet = setOf(Account::class, ActivePlayer::class)
   override val writes: ComponentClassSet = setOf(
-    Teleporting::class, Position::class, Path::class, Grounded::class, Journey::class, EntityFx::class,
+    Teleporting::class, Position::class, Path::class, Ungrounded::class, Journey::class, EntityFx::class,
   )
 
   override fun update(world: World, deltaTime: Float) {
@@ -101,7 +101,7 @@ class TeleportSystem(
       // Not generated or off the grid: keep the stored height and let the grounding sweep try again, as a
       // respawn does.
       place(world, id, position, target)
-      world.remove(id, Grounded::class)
+      world.add(id, Ungrounded)
     } else {
       place(world, id, position, Vec3L(target.x, target.y, z))
     }

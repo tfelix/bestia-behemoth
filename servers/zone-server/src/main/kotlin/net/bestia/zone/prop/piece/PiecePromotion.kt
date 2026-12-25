@@ -10,8 +10,8 @@ import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticSync
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.PropKindRegistry
 import net.bestia.zone.structure.StructurePieceCatalogue
@@ -52,7 +52,8 @@ class PiecePromotion(
     world.createEntity(pieceId) { id ->
       add(id, PropPose(entry.position, entry.yaw))
       add(id, Position.fromVec3(entry.position))
-      add(id, Grounded)
+      // The piece stands where it was built, which may be a storey up.
+      remove(id, Ungrounded::class)
       add(id, Health(current = hp, max = maxHp))
       add(id, CombatStats(CombatValues.OBJECT_BASELINE))
       add(id, PlayerStructureIdentity(entry.id, entry.ownerAccountId, entry.ownerMasterId))

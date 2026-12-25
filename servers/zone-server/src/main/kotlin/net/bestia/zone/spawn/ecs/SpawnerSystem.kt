@@ -77,7 +77,7 @@ import org.springframework.stereotype.Component as SpringComponent
  * hillside is underground.
  *
  * The height fix is deliberately **not** a call to `ChunkService` from here.
- * `ChunkStreamSystem.groundNewcomers` already snaps anything without a `Grounded` marker onto the surface on
+ * `ChunkStreamSystem.groundNewcomers` already snaps every newcomer, marked `Ungrounded`, onto the surface on
  * the tick after it appears, and two mechanisms for "put this entity on the ground" is one too many. What this
  * passes instead is the **den's own z**, which `WildSpawnerService` took from the terrain when it placed the
  * den - so a creature starts within a voxel or two of its final height and is exact one tick later.
