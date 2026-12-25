@@ -34,6 +34,21 @@ class SnowflakeEntityIdGeneratorTest {
     }
   }
 
+  /** A time sync may set the clock of a running server back. */
+  @Test
+  fun `ids stay strictly increasing while the clock is behind`() {
+    var now = 1_800_000_000_000L
+    val generator = SnowflakeEntityIdGenerator(nodeId = 7, clock = { now })
+    var previous = generator.nextId()
+    now -= 3_600_000L
+
+    repeat(5_000) {
+      val id = generator.nextId()
+      assertTrue(id > previous, "id $id did not exceed its predecessor $previous")
+      previous = id
+    }
+  }
+
   /**
    * The node id has to survive the sequence rolling over, because the rollover path rewrites the
    * timestamp and the sequence and could plausibly drop it.

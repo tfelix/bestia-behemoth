@@ -10,6 +10,7 @@ import net.bestia.zone.util.EntityId
 class SnowflakeEntityIdGenerator(
   private val nodeId: Int = 1,
   private val epochMillis: Long = 1704067200000L, // 2024-01-01 as custom epoch
+  private val clock: () -> Long = java.lang.System::currentTimeMillis,
 ): EntityIdGenerator {
   init {
     require(nodeId in 0..255) { "Node ID must be between 0 and 255" }
@@ -20,11 +21,8 @@ class SnowflakeEntityIdGenerator(
 
   @Synchronized
   override fun nextId(): EntityId {
-    var currentTimestamp = java.lang.System.currentTimeMillis()
-
-    if (currentTimestamp < lastTimestamp) {
-      throw IllegalStateException("Clock moved backwards. Refusing to generate id")
-    }
+    // A clock set back does not take the ids back with it: they go on from the last one until it has caught up.
+    var currentTimestamp = maxOf(clock(), lastTimestamp)
 
     if (currentTimestamp == lastTimestamp) {
       sequence++
@@ -59,14 +57,16 @@ class SnowflakeEntityIdGenerator(
    * once per 2048 ids. A tick is fifty milliseconds.
    */
   private fun waitForNextMillis(previous: Long): Long {
-    var now = java.lang.System.currentTimeMillis()
+    var now = clock()
+    // Set back, the clock may need hours to get there.
+    if (now < previous) return previous + 1
 
-    while (now <= previous) {
+    while (now == previous) {
       Thread.onSpinWait()
-      now = java.lang.System.currentTimeMillis()
+      now = clock()
     }
 
-    return now
+    return maxOf(now, previous + 1)
   }
 
   companion object {
