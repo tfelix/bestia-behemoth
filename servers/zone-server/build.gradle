@@ -119,6 +119,29 @@ tasks.named('test') {
 }
 
 /**
+ * The whole suite with its parts side by side, each in a JVM of its own. Gradle runs tasks of one project at the same
+ * time only with the configuration cache: `./gradlew --configuration-cache --parallel :zone-server:testInParts`.
+ * Takes some 12 GB of memory.
+ */
+tasks.register('testInParts') {
+	group = 'verification'
+	description = 'Runs the whole suite as three parts, side by side with --configuration-cache --parallel.'
+}
+
+testParts.each { part ->
+	def partTask = tasks.register("test${part.capitalize()}", Test) {
+		group = 'verification'
+		description = "Runs the '$part' part of the suite."
+		testClassesDirs = sourceSets.test.output.classesDirs
+		classpath = sourceSets.test.runtimeClasspath
+		runOnly(it, part)
+		// The parts share the working directory, so each gets map tiles of its own.
+		systemProperty 'cartography.cache-dir', "$temporaryDir/map-cache"
+	}
+	tasks.named('testInParts') { dependsOn partTask }
+}
+
+/**
  * Enable resource filtering to fill in the version number
  */
 processResources {
