@@ -26,18 +26,20 @@ class BugReportController(private val intake: BugReportIntake) {
     @RequestParam(required = false) clientVersion: String?,
     request: MultipartHttpServletRequest,
   ): ResponseEntity<Void> {
-    val reportKind = kindOf(kind)
-    val submission = BugReportIntake.Submission(
-      accountId = accountId,
-      masterId = masterId,
-      kind = reportKind,
-      signature = signatureOf(reportKind, signature),
-      clientVersion = clientVersionOf(clientVersion),
-      text = textOf(text),
-      files = attachmentsOf(request),
-    )
+    val outcome = intake.submit(accountId) {
+      val reportKind = kindOf(kind)
+      BugReportIntake.Submission(
+        accountId = accountId,
+        masterId = masterId,
+        kind = reportKind,
+        signature = signatureOf(reportKind, signature),
+        clientVersion = clientVersionOf(clientVersion),
+        text = textOf(text),
+        files = attachmentsOf(request),
+      )
+    }
 
-    return when (intake.submit(submission)) {
+    return when (outcome) {
       BugReportIntake.Outcome.ACCEPTED -> ResponseEntity.accepted().build()
       BugReportIntake.Outcome.RATE_LIMITED -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
         .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS)
