@@ -18,5 +18,7 @@ COPY --from=layers /work/extracted/spring-boot-loader/ ./
 COPY --from=layers /work/extracted/snapshot-dependencies/ ./
 COPY --from=layers /work/extracted/application/ ./
 USER bestia
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# The share is of the container's memory, or of the whole host without a limit. After an OutOfMemoryError any thread may
+# be dead, so the process ends and Docker starts a new one.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

@@ -18,6 +18,8 @@ services:
     image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      # The three servers share this host's memory with the databases. The image alone would give 75 % to each.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://zone-db:3306/bestia_zone
       SPRING_DATASOURCE_PASSWORD: ${ZONE_DB_PASSWORD:?}
       ZONE_JWT_AUTH_SECRET_KEY: ${GAME_JWT_SECRET:?}
@@ -97,6 +99,7 @@ services:
     image: ghcr.io/tfelix/bestia-login-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://login-db:3306/bestia_login
       SPRING_DATASOURCE_PASSWORD: ${LOGIN_DB_PASSWORD:?}
       JWT_SECRET: ${GAME_JWT_SECRET:?}
@@ -121,6 +124,7 @@ services:
     image: ghcr.io/tfelix/bestia-api-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://api-db:3306/bestia_api
       SPRING_DATASOURCE_PASSWORD: ${API_DB_PASSWORD:?}
       WEB_CLIENT_JWT_SECRET: ${WEB_CLIENT_JWT_SECRET:?}
