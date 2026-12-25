@@ -7,7 +7,10 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.retryingTransientFailures
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -50,7 +53,7 @@ class CoinPayments(
     BagTakes.take(world, entityId, coin, amount) ?: return false
 
     asyncJobExecutor.submit(masterId) {
-      if (inventoryService.consumeAll(masterId, listOf(coin to amount))) {
+      if (takeDurably(masterId, coin, amount)) {
         this.world.read { receive() }
       } else {
         // The live bag is put right by the next login; what was paid for already happened, so it came free.
@@ -59,6 +62,52 @@ class CoinPayments(
     }
 
     return true
+  }
+
+  /**
+   * Like [pay], but for [goods] that are saved as well: they are handed over once the database took the coins, and
+   * the coins go back into the live bag when it did not.
+   */
+  fun buy(
+    world: World,
+    entityId: EntityId,
+    masterId: Long,
+    coins: Long,
+    source: CoinSource,
+    goods: List<ObtainItemIntent.CreateItemIntent>,
+  ): Boolean {
+    val coin = commodities.coinItemId() ?: return false
+    val amount = coins.toInt()
+    val taken = BagTakes.take(world, entityId, coin, amount) ?: return false
+
+    asyncJobExecutor.submit(masterId) {
+      if (takeDurably(masterId, coin, amount)) {
+        handOver(entityId, masterId, goods)
+        this.world.read { reserve.charge(-coins.toDouble(), source) }
+      } else {
+        LOG.warn { "Master $masterId could not pay $coins coins to $source and gets them back" }
+        this.world.modify(entityId) { id -> get(id, Inventory::class)?.addItems(taken) }
+      }
+    }
+
+    return true
+  }
+
+  private fun handOver(entityId: EntityId, masterId: Long, goods: List<ObtainItemIntent.CreateItemIntent>) {
+    val isQueued = world.modify(entityId) { id -> grantItems(id, goods) } != null
+    if (!isQueued) {
+      // The buyer left the world in between. The live bag catches up on the next login.
+      goods.forEach { inventoryService.grantToMaster(masterId, it.itemId, it.amount) }
+    }
+  }
+
+  private fun takeDurably(masterId: Long, coin: Long, amount: Int): Boolean {
+    return try {
+      retryingTransientFailures { inventoryService.consumeAll(masterId, listOf(coin to amount)) }
+    } catch (e: Exception) {
+      LOG.error(e) { "Taking $amount coins from master $masterId rolled back" }
+      false
+    }
   }
 
   private companion object {

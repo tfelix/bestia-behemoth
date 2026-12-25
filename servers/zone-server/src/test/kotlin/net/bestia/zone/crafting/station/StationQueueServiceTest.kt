@@ -33,6 +33,8 @@ class StationQueueServiceTest {
     every { it.grantStacksTo(any(), any(), any()) } returns true
   }
   private val profiles = mockk<CrafterProfiles>()
+  private var holdsJobs = false
+  private val heldJobs = mutableListOf<() -> Unit>()
   private val propertySpill = mockk<PropertySpill>(relaxed = true)
   private val service = StationQueueService(
     structures = fixture.structures,
@@ -45,7 +47,10 @@ class StationQueueServiceTest {
     itemTemplates = fixture.itemTemplates,
     inventoryService = inventoryService,
     asyncJobExecutor = mockk<AsyncJobExecutor> {
-      every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
+      every { submit(any<Long>(), any()) } answers {
+        val job = secondArg<() -> Unit>()
+        if (holdsJobs) heldJobs += job else job()
+      }
     },
     propertySpill = propertySpill,
     work = StationWork(),
@@ -116,6 +121,37 @@ class StationQueueServiceTest {
     assertTrue(fixture.station.held.isEmpty())
     assertEquals(4, fixture.planksIn(owner))
     assertEquals(5, fixture.planksIn(fixture.chestContents))
+  }
+
+  @Test
+  fun `an entry gives nothing back before the database took its ingredients`() {
+    val owner = fixture.givenOwner(planks = 6)
+    holdsJobs = true
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 3)
+
+    assertEquals(OpError.CRAFT_ALREADY_IN_PROGRESS, service.cancel(fixture.world, owner, STATION, index = 0))
+    assertEquals(OpError.CRAFT_ALREADY_IN_PROGRESS, service.cancelFromAfar(fixture.world, OWNER, STATION, index = 0))
+
+    heldJobs.single().invoke()
+    fixture.world.tick(0f)
+
+    assertNull(service.cancel(fixture.world, owner, STATION, index = 0))
+  }
+
+  @Test
+  fun `a refused payment takes its own entry off, not the one queued after it`() {
+    val owner = fixture.givenOwner(planks = 10)
+    holdsJobs = true
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 3)
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 1)
+    every { inventoryService.consumeAllFrom(any(), any()) } returnsMany listOf(false, true)
+
+    heldJobs.forEach { it() }
+    fixture.world.tick(0f)
+
+    assertEquals(listOf(QueueEntry(RECIPE, 1)), fixture.station.queue)
+    assertEquals(mapOf(PLANK to 2), fixture.station.held)
+    assertEquals(8, fixture.planksIn(owner))
   }
 
   @Test
