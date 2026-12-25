@@ -19,7 +19,8 @@ class FeatureStore {
   private val features = LinkedHashMap<FeatureId, VectorFeature>()
   private val producers = LinkedHashMap<FeatureId, StageId>()
 
-  private var index: FeatureIndex = FeatureIndex.empty()
+  /** Built by the first query after features were added: most stages add some, and few of the next ones query. */
+  private var builtIndex: FeatureIndex? = null
   private var frozen = false
 
   val size get() = features.size
@@ -36,21 +37,20 @@ class FeatureStore {
       features[feature.id] = feature
       producers[feature.id] = producer
     }
+    builtIndex = null
   }
 
-  /** Rebuilds the spatial index. Call after each vector-producing stage. */
-  @Synchronized
-  fun reindex() {
-    index = FeatureIndex.build(features.values)
+  private fun index(): FeatureIndex {
+    return builtIndex ?: FeatureIndex.build(features.values).also { builtIndex = it }
   }
 
   /**
-   * Rebuilds the index and closes the store for writing. After this the vector tier is immutable,
+   * Builds the index and closes the store for writing. After this the vector tier is immutable,
    * which is the property the whole distribution story depends on.
    */
   @Synchronized
   fun freeze() {
-    reindex()
+    index()
     frozen = true
   }
 
@@ -59,7 +59,7 @@ class FeatureStore {
 
   /** Unrestricted query. Chunk generation uses this; stages go through [scopedFor]. */
   @Synchronized
-  fun query(area: Aabb): List<VectorFeature> = index.query(area)
+  fun query(area: Aabb): List<VectorFeature> = index().query(area)
 
   @Synchronized
   fun all(): List<VectorFeature> = features.values.toList()
@@ -72,7 +72,7 @@ class FeatureStore {
    * test over a handful of features can tell you what they are.
    */
   @Synchronized
-  fun indexMetrics(): FeatureIndex.Metrics = index.metrics()
+  fun indexMetrics(): FeatureIndex.Metrics = index().metrics()
 
   fun scopedFor(reader: StageId, allowed: Collection<StageId>) =
     ScopedFeatureStore(this, reader, allowed.toSet())
