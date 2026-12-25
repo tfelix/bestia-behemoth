@@ -132,7 +132,7 @@ class AttackExecutionService(
     // Before the context is built, and silently: with a standing attack order this is the answer on almost
     // every tick, so it must cost one lookup and must not reach the log.
     val delay = world.get(attackerId, AttackDelay::class)
-    if (delay != null && delay.remainingSeconds > 0f) {
+    if (delay != null && !delay.isReady) {
       return AttackOutcome.NOT_READY
     }
 

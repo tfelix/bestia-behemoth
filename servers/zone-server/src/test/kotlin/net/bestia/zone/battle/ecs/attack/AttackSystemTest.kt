@@ -142,6 +142,31 @@ class AttackSystemTest {
     assertEquals(0.75f, world.getOrThrow(attacker, AttackDelay::class).remainingSeconds, 1e-4f)
   }
 
+  @Test
+  fun `a delay stays for a moment after its end and is then taken off`() {
+    val attacker = world.spawnFighter(at = Vec3L(0, 0, 0))
+    world.add(attacker, AttackDelay(TICK))
+
+    world.tick(TICK)
+    assertTrue(world.getOrThrow(attacker, AttackDelay::class).isReady)
+
+    world.tick(AttackDelay.IDLE_SECONDS + TICK)
+    assertFalse(world.has(attacker, AttackDelay::class))
+  }
+
+  @Test
+  fun `a swing on the tick the delay would go keeps it with the new time`() {
+    val attacker = world.spawnFighter(at = Vec3L(0, 0, 0))
+    val target = world.spawnFighter(at = Vec3L(1, 0, 0))
+    world.add(attacker, AttackDelay(-AttackDelay.IDLE_SECONDS))
+    world.add(attacker, AttackTarget(target))
+
+    world.tick(TICK)
+
+    assertEquals(1, world.swingsOn(target))
+    assertFalse(world.getOrThrow(attacker, AttackDelay::class).isReady)
+  }
+
   private fun World.swingsOn(target: EntityId): Int {
     return get(target, IncomingDamage::class)?.amounts?.size ?: 0
   }
