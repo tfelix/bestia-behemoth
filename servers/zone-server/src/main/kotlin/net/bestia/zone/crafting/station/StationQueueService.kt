@@ -53,6 +53,7 @@ class StationQueueService(
   private val propertySpill: PropertySpill,
   private val work: StationWork,
   private val states: StationStateSender,
+  private val masterWorkplaces: MasterWorkplaces,
 ) : StationSpill {
 
   /** How many payments the database has yet to confirm, by station. An unpaid entry must not be refunded. */
@@ -69,7 +70,10 @@ class StationQueueService(
     val bag = world.get(actorId, Inventory::class) ?: return OpError.CRAFT_NOT_POSSIBLE
 
     val payers = listOfNotNull(Payer(ItemHolder.Master, bag), chestPayerOf(station))
-    return queue(world, station, crafter, recipeId, amount, payers)
+    queue(world, station, crafter, recipeId, amount, payers)?.let { return it }
+
+    turnToOwnWork(world, actorId, structureId)
+    return null
   }
 
   /**
@@ -133,7 +137,7 @@ class StationQueueService(
       }
     }
 
-    sendState(station.id)
+    sendState(world, station.id)
     return null
   }
 
@@ -186,7 +190,7 @@ class StationQueueService(
     structures.setStationContents(structureId, station.queue.filterIndexed { i, _ -> i != index }, held)
     if (index == 0) work.forget(structureId)
 
-    sendState(structureId)
+    sendState(world, structureId)
     return null
   }
 
@@ -208,8 +212,15 @@ class StationQueueService(
     structures.setTakesAnyCrafter(structureId, false)
 
     work.forget(structureId)
-    sendState(structureId)
+    sendState(world, structureId)
+    if (workerEntityId == 0L) turnToOwnWork(world, actorId, structureId)
     return null
+  }
+
+  /** A master works the station they gave work at last, unless a bestia does. */
+  private fun turnToOwnWork(world: World, masterEntityId: EntityId, structureId: Long) {
+    val station = structures.of(structureId)?.takeIf { it.waitsForOwner } ?: return
+    masterWorkplaces.turnTo(world, masterEntityId, station)
   }
 
   /**
@@ -224,7 +235,7 @@ class StationQueueService(
     structures.setTakesAnyCrafter(structureId, true)
 
     work.forget(structureId)
-    sendState(structureId)
+    sendState(world, structureId)
     return null
   }
 
@@ -247,12 +258,12 @@ class StationQueueService(
     structures.setStationContents(structureId, station.queue.filterIndexed { i, _ -> i != index }, held)
     if (index == 0) work.forget(structureId)
 
-    sendState(structureId)
+    sendState(world, structureId)
     return null
   }
 
   /** Moves the entry at [from] to [to]. Moving the one in progress starts its item over. */
-  fun moveFromAfar(masterId: Long, structureId: Long, from: Int, to: Int): OpError? {
+  fun moveFromAfar(world: World, masterId: Long, structureId: Long, from: Int, to: Int): OpError? {
     val station = ownStation(masterId, structureId) ?: return OpError.CRAFT_NOT_POSSIBLE
     if (from !in station.queue.indices || to !in station.queue.indices) return OpError.CRAFT_NOT_POSSIBLE
 
@@ -261,7 +272,7 @@ class StationQueueService(
     structures.setStationContents(structureId, queue, station.held)
     if (from == 0 || to == 0) work.forget(structureId)
 
-    sendState(structureId)
+    sendState(world, structureId)
     return null
   }
 
@@ -286,7 +297,7 @@ class StationQueueService(
     structures.setTakesAnyCrafter(structureId, workerEntityId == null && anyFreeCrafter)
 
     work.forget(structureId)
-    sendState(structureId)
+    sendState(world, structureId)
     return null
   }
 
@@ -324,8 +335,8 @@ class StationQueueService(
     if (station.held.isNotEmpty()) LOG.info { "Station ${station.id} spilled ${station.held} at $at" }
   }
 
-  fun sendState(structureId: Long) {
-    structures.of(structureId)?.let(states::send)
+  private fun sendState(world: World, structureId: Long) {
+    structures.of(structureId)?.let { states.send(world, it) }
   }
 
   private fun ownStationNear(world: World, actorId: EntityId, structureId: Long): StructureEntry? {

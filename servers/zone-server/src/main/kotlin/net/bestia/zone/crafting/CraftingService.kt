@@ -207,7 +207,7 @@ class CraftingService(
       outMessageProcessor.sendToPlayer(accountId, window)
     }
 
-    station?.let(stationStates::send)
+    station?.let { stationStates.send(world, it) }
   }
 
   /**

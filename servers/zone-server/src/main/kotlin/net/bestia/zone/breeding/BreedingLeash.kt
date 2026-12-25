@@ -55,7 +55,7 @@ object BreedingLeash {
 
     val memory = world.get(bestiaId, AiAgent::class)?.memory
     world.get(bestiaId, Position::class)?.let { memory?.set(BestiaDomain.HOME_POSITION, it.toVec3L(), Blackboard.PERMANENT) }
-    memory?.set(BestiaDomain.WANDER_RADIUS, assignment.formerWanderRadius, Blackboard.PERMANENT)
+    assignment.formerWanderRadius?.let { memory?.set(BestiaDomain.WANDER_RADIUS, it, Blackboard.PERMANENT) }
 
     world.get(bestiaId, SimulationAnchor::class)?.let { anchor ->
       anchor.atRest = AnchorPriority.RESTING

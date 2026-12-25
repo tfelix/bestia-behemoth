@@ -13,8 +13,8 @@ import net.bestia.zone.crafting.RecipeEffect
 import net.bestia.zone.crafting.RecipeRegistry
 import net.bestia.zone.crafting.station.CrafterProfiles
 import net.bestia.zone.crafting.station.StationPause
+import net.bestia.zone.crafting.station.StationPauses
 import net.bestia.zone.crafting.station.StationQueueService
-import net.bestia.zone.crafting.station.StationWork
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.Inventory
@@ -44,7 +44,7 @@ class WorkshopCommands(
   private val crafting: CraftingService,
   private val profiles: CrafterProfiles,
   private val queues: StationQueueService,
-  private val work: StationWork,
+  private val pauses: StationPauses,
   private val chests: ChestStorages,
   private val items: ItemTemplateRegistry,
   private val playerBestias: PlayerBestiaRepository,
@@ -74,7 +74,7 @@ class WorkshopCommands(
 
   fun move(correlationId: String, accountId: Long, query: ZoneQuery.MoveAtStation): BusReply {
     return write(correlationId, accountId, query.masterId) {
-      queues.moveFromAfar(query.masterId, query.structureId, query.from, query.to)?.name
+      queues.moveFromAfar(this, query.masterId, query.structureId, query.from, query.to)?.name
     }
   }
 
@@ -121,11 +121,15 @@ class WorkshopCommands(
         .filter { it.ownerMasterId == masterId && it.kind in stationKinds && !it.isUnderConstruction }
         .sortedBy { it.id }
       val owned = devices.viewsOf(this, masterId).map { (entry, view) -> deviceOf(entry, view) }
-      ZoneAnswer.Workshop(stations.map { stationOf(it, crafter) }, owned)
+      ZoneAnswer.Workshop(stations.map { stationOf(this, it, crafter) }, owned)
     }
   }
 
-  private fun stationOf(station: StructureEntry, crafter: Crafters.Crafter?): ZoneAnswer.Workshop.StationView {
+  private fun stationOf(
+    world: World,
+    station: StructureEntry,
+    crafter: Crafters.Crafter?,
+  ): ZoneAnswer.Workshop.StationView {
     val chest = structures.chestBeside(station)
     val worker = when {
       station.workerBestiaId != null && !station.takesAnyCrafter -> "BESTIA"
@@ -144,7 +148,7 @@ class WorkshopCommands(
       },
       worker = worker,
       workerBestiaId = station.workerBestiaId,
-      pause = work.peek(station.id)?.pause?.takeIf { it != StationPause.NONE }?.name,
+      pause = pauses.of(world, station).takeIf { it != StationPause.NONE }?.name,
       hasChest = chest != null,
       affordable = if (chest != null && crafter != null) affordable(station, crafter, chests.contentsOf(chest.id)) else emptyList(),
     )
