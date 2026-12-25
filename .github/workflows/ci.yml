@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  # The zone's suite is the long one, so it runs in parts. A test belongs to one by its package, see `testPart` in
-  # servers/zone-server/build.gradle.
+  # The zone's suite is the long one, so it runs in parts. `TestPartFilter` in the zone's test sources says which test
+  # belongs to which.
   servers:
     strategy:
       fail-fast: false

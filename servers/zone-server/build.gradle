@@ -66,7 +66,8 @@ dependencies {
 	// Plain JUnit tests over imported classes (see the architecture package); not in Boot's BOM.
 	testImplementation libs.archunit
 
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	// At compile time too: `TestPartFilter` is a filter of the launcher.
+	testImplementation 'org.junit.platform:junit-platform-launcher'
 }
 
 /**
@@ -91,7 +92,15 @@ allOpen {
 	annotation 'jakarta.persistence.Embeddable'
 }
 
-tasks.named('test') {
+// The parts of the suite. `TestPartFilter` in the test sources says which test belongs to which.
+def testParts = ['cluster', 'scenarios', 'rest']
+
+def runOnly = { Test task, String part ->
+	if (!testParts.contains(part)) throw new GradleException("Unknown testPart '$part', use one of $testParts")
+	task.systemProperty 'bestia.testPart', part
+}
+
+tasks.withType(Test).configureEach {
 	useJUnitPlatform()
 
 	// Gradle's default worker heap is 512 MB, which was never a chosen number for this suite and is not enough
@@ -101,16 +110,12 @@ tasks.named('test') {
 	// test worker with it and reporting the crash against whichever unrelated test happened to be running.
 	// Every master and bestia now keeps the walk data around it resident, so each context holds more.
 	maxHeapSize = '3g'
+}
 
+tasks.named('test') {
 	// CI runs the suite in parts, one runner each: -PtestPart=cluster, scenarios or rest. Without it, all tests run.
-	def parts = [cluster: 'net.bestia.zone.cluster.*', scenarios: 'net.bestia.zone.scenarios.*']
 	def part = providers.gradleProperty('testPart').orNull
-	if (part == 'rest') {
-		parts.values().each { filter.excludeTestsMatching(it) }
-	} else if (part != null) {
-		if (!parts.containsKey(part)) throw new GradleException("Unknown testPart '$part', use ${parts.keySet()} or rest")
-		filter.includeTestsMatching(parts[part])
-	}
+	if (part != null) runOnly(it, part)
 }
 
 /**
