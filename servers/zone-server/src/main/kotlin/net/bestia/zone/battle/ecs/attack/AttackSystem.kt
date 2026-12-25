@@ -10,6 +10,7 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
@@ -46,9 +47,11 @@ class AttackSystem(
   override val writes: ComponentClassSet = setOf(AttackTarget::class) + attackExecutionService.writes
 
   override fun update(world: World, deltaTime: Float) {
-    world.query(AttackDelay::class).each { _ ->
+    world.query(AttackDelay::class).each { id ->
       val delay = get<AttackDelay>()
       delay.countDown(deltaTime + world.skippedTime)
+
+      if (delay.isIdle) dropUnlessArmedAgain(world, id, delay)
     }
 
     world.query(AttackTarget::class).each { id ->
@@ -59,6 +62,13 @@ class AttackSystem(
         // gone by the next - which is why it is safe to drop it from inside the query.
         world.remove(id, AttackTarget::class)
       }
+    }
+  }
+
+  /** Asked once more at the end of the tick: a swing later in this tick arms the same instance again. */
+  private fun dropUnlessArmedAgain(world: World, id: EntityId, delay: AttackDelay) {
+    world.defer {
+      if (delay.isIdle) world.remove(id, AttackDelay::class)
     }
   }
 
