@@ -70,6 +70,7 @@ const _PAUSE_TEXTS := {
 	"station_out": "STATION_PAUSE_STATION_OUT",
 	"cannot_craft": "STATION_PAUSE_CANNOT_CRAFT",
 	"no_free_crafter": "STATION_PAUSE_NO_FREE_CRAFTER",
+	"worker_busy": "STATION_PAUSE_WORKER_BUSY",
 }
 
 ## The worker picker's entry for any free crafter. Entity ids are positive and 0 is the master.

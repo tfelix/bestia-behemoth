@@ -14,8 +14,8 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
     [Export] public Godot.Collections.Dictionary<uint, uint> Held { get; set; } = [];
 
     /// <summary>
-    /// "none", "worker_away", "worker_offline", "bag_full", "station_out", "cannot_craft" or "no_free_crafter", so
-    /// GDScript can match without the enum.
+    /// "none", "worker_away", "worker_offline", "bag_full", "station_out", "cannot_craft", "no_free_crafter" or
+    /// "worker_busy", so GDScript can match without the enum.
     /// </summary>
     [Export] public string PauseName { get; set; } = "none";
 
@@ -40,6 +40,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
           global::Protocol.StationPause.StationOut => "station_out",
           global::Protocol.StationPause.CannotCraft => "cannot_craft",
           global::Protocol.StationPause.NoFreeCrafter => "no_free_crafter",
+          global::Protocol.StationPause.WorkerBusy => "worker_busy",
           _ => "none"
         }
       };

@@ -253,7 +253,9 @@ class AiPipelineFixture(
   val structureRegistry: PlayerStructureRegistry = mockk<PlayerStructureRegistry>().also {
     every { it.ofKind(any()) } answers { structures.filter { entry -> entry.kind == firstArg<StaticEntityKind>() } }
     every { it.ofOwner(any()) } answers { structures.filter { entry -> entry.ownerMasterId == firstArg<Long>() } }
-    every { it.stationsWithWork() } answers { structures.filter { entry -> entry.hasWork } }
+    every { it.waitingForOwner(any()) } answers {
+      structures.filter { entry -> entry.waitsForOwner && entry.ownerMasterId == firstArg<Long>() }
+    }
     every { it.of(any()) } answers { structures.firstOrNull { entry -> entry.id == firstArg<Long>() } }
     every { it.workplaceOf(any()) } answers { structures.firstOrNull { entry -> entry.workerBestiaId == firstArg<Long>() } }
     every { it.setWorker(any(), any()) } answers {
@@ -270,7 +272,7 @@ class AiPipelineFixture(
   val shaftOre: ShaftOre = mockk(relaxed = true)
 
   /** Who works which station, over [structures]. */
-  val stationWorkers = StationWorkers(structureRegistry)
+  val stationWorkers = StationWorkers(structureRegistry, ConnectionInfoService())
   private val chests: ChestStorages = mockk<ChestStorages>().also {
     every { it.contentsOf(any()) } answers { chestContents.getOrPut(firstArg()) { Inventory(mutableListOf()) } }
   }

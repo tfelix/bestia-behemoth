@@ -4,19 +4,24 @@ import net.bestia.zone.bestia.diary.BestiaHappened
 import net.bestia.zone.bestia.diary.BestiaNews
 import net.bestia.zone.prop.station.QueueEntry
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
 import io.mockk.verify
+import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.crafting.CraftingService
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.CampfireService
 import net.bestia.zone.crafting.station.StationFixture.Companion.ACCOUNT
 import net.bestia.zone.crafting.station.StationFixture.Companion.OWNER
 import net.bestia.zone.crafting.station.StationFixture.Companion.PLANK
 import net.bestia.zone.crafting.station.StationFixture.Companion.RECIPE
 import net.bestia.zone.crafting.station.StationFixture.Companion.STATION
-import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.message.SMSG
 import net.bestia.zone.prop.station.WorkAssignment
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,15 +35,20 @@ import java.time.ZoneOffset
 class StationWorkSystemTest {
 
   private val now = Instant.parse("2026-11-10T12:00:00Z")
-  private val connections = ConnectionInfoService()
+  private val clock = Clock.fixed(now, ZoneOffset.UTC)
   private val crafting = mockk<CraftingService>().also {
     every { it.craftSecondsFor(any(), any()) } returns 4f
-    every { it.produceFromStation(any(), any(), any(), any()) } returns null
+    every { it.refusalToQueue(any(), any()) } returns null
+    every { it.produceFromStation(any(), any(), any(), any()) } just runs
   }
   private val profiles = mockk<CrafterProfiles>(relaxed = true)
   private val campfires = mockk<CampfireService>(relaxed = true)
   private val work = StationWork()
   private val told = mutableListOf<BestiaHappened>()
+  private val sent = mutableListOf<StationStateSMSG>()
+  private val out = mockk<OutMessageProcessor>().also {
+    every { it.sendToPlayer(ACCOUNT, any<SMSG>()) } answers { sent += secondArg<StationStateSMSG>() }
+  }
 
   @Test
   fun `the owner next to the station makes one item at a time from what it holds`() {
@@ -66,11 +76,14 @@ class StationWorkSystemTest {
   @Test
   fun `a worker walking away pauses the queue and keeps the ingredients`() {
     val fixture = queued(amount = 2)
-    online(fixture, fixture.givenOwner(planks = 0, at = Vec3L(20, 0, 0)))
+    val owner = online(fixture, fixture.givenOwner(planks = 0))
+    system(fixture).update(fixture.world, 1f)
 
+    fixture.world.add(owner, Position.fromVec3(Vec3L(20, 0, 0)))
     system(fixture).update(fixture.world, 4f)
 
     assertEquals(StationPause.WORKER_AWAY, work.of(STATION).pause)
+    assertEquals(1f, work.of(STATION).seconds)
     assertEquals(mapOf(PLANK to 4), fixture.station.held)
   }
 
@@ -81,7 +94,8 @@ class StationWorkSystemTest {
 
     system(fixture).update(fixture.world, 4f)
 
-    assertEquals(StationPause.WORKER_OFFLINE, work.of(STATION).pause)
+    verify(exactly = 0) { crafting.produceFromStation(any(), any(), any(), any()) }
+    assertEquals(0f, work.of(STATION).seconds)
   }
 
   @Test
@@ -112,8 +126,39 @@ class StationWorkSystemTest {
 
     system(fixture).update(fixture.world, 4f)
 
-    assertEquals(StationPause.NO_FREE_CRAFTER, work.of(STATION).pause)
+    verify(exactly = 0) { crafting.produceFromStation(any(), any(), any(), any()) }
     assertEquals(mapOf(PLANK to 4), fixture.station.held)
+  }
+
+  /** Nobody asks for the station's state when a crafter claims it, so the system has to notice. */
+  @Test
+  fun `the owner hears that a free crafter started, and nothing more until something changes`() {
+    val fixture = queued(amount = 2)
+    fixture.station = fixture.station.copy(takesAnyCrafter = true)
+    val bestia = fixture.givenBestia()
+    every { profiles.crafterFor(fixture.world, bestia, OWNER) } returns
+      fixture.crafters.Crafter(Master(OWNER, "Joiner"), StationFixture.PLAYER_BESTIA, null, null)
+    states(fixture).send(fixture.world, fixture.station)
+
+    fixture.workers.claim(fixture.world, bestia, STATION)
+    val system = system(fixture)
+    repeat(3) { system.update(fixture.world, 0.5f) }
+
+    assertEquals(listOf(StationPause.NO_FREE_CRAFTER, StationPause.NONE), sent.map { it.pause })
+  }
+
+  @Test
+  fun `a master moves on when a bestia takes over the station`() {
+    val fixture = queued(amount = 2)
+    val owner = online(fixture, fixture.givenOwner(planks = 0))
+    system(fixture).update(fixture.world, 1f)
+    assertEquals(STATION, fixture.world.get(owner, WorkAssignment::class)?.structureId)
+
+    givenBestiaWorker(fixture)
+    system(fixture).update(fixture.world, 1f)
+
+    assertNull(fixture.world.get(owner, WorkAssignment::class))
+    assertEquals(2f, work.of(STATION).seconds, "only one of them works in a tick")
   }
 
   @Test
@@ -182,6 +227,21 @@ class StationWorkSystemTest {
     assertEquals(listOf("STATION_OUT"), told.map { it.reason })
   }
 
+  /** Its master's skills can go down while it works. The queue then stands still, tick after tick. */
+  @Test
+  fun `an item beyond the worker's skill stops the queue before any work, and is told once`() {
+    val fixture = queued(amount = 2)
+    givenBestiaWorker(fixture)
+    every { crafting.refusalToQueue(any(), any()) } returns OpError.CRAFT_NOT_POSSIBLE
+
+    val system = system(fixture)
+    repeat(3) { system.update(fixture.world, 4f) }
+
+    verify(exactly = 0) { crafting.produceFromStation(any(), any(), any(), any()) }
+    assertEquals(0f, work.of(STATION).seconds)
+    assertEquals(listOf("CANNOT_CRAFT"), told.map { it.reason })
+  }
+
   private fun givenBestiaWorker(fixture: StationFixture) {
     val bestia = fixture.givenBestia()
     fixture.workers.assign(fixture.world, bestia, fixture.station)
@@ -207,7 +267,7 @@ class StationWorkSystemTest {
   }
 
   private fun online(fixture: StationFixture, master: EntityId): EntityId {
-    connections.activateSession(ACCOUNT, masterId = OWNER, masterEntityId = master)
+    fixture.connections.activateSession(ACCOUNT, masterId = OWNER, masterEntityId = master)
     return master
   }
 
@@ -219,13 +279,17 @@ class StationWorkSystemTest {
       crafters = fixture.crafters,
       profiles = profiles,
       workers = fixture.workers,
+      masterWorkplaces = MasterWorkplaces(fixture.structures, fixture.workers, work, states(fixture), clock),
       itemTemplates = fixture.itemTemplates,
-      connections = connections,
       work = work,
-      states = mockk(relaxed = true),
+      states = states(fixture),
       campfires = campfires,
-      clock = Clock.fixed(now, ZoneOffset.UTC),
+      clock = clock,
       news = BestiaNews { told += it },
     )
+  }
+
+  private fun states(fixture: StationFixture): StationStateSender {
+    return StationStateSender(work, StationPauses(work, fixture.workers), fixture.workers, out, shafts = mockk())
   }
 }

@@ -32,20 +32,18 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.CampfireService
 import net.bestia.zone.prop.PlayerStructureRegistry
-import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.StructureEntry
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.SimulationAnchor
 import java.time.Clock
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
- * Works through every station's queue, one item at a time, while its worker is there to do it.
+ * Lets whoever has a [WorkAssignment] work through the queue of their station, one item at a time.
  *
- * The worker is one of the owner's bestias, which keeps working while its master is logged out, or else the owner
- * while they play. Each item rolls on its own and spends its share of the ingredients the station holds, made or
- * failed. A queue that cannot go on pauses and says why; it goes on by itself once the cause is gone.
+ * That is one of the owner's bestias, which keeps working while its master is logged out, or else the owner while
+ * they play. Each item rolls on its own and spends its share of the ingredients the station holds, made or failed.
+ * A queue that cannot go on pauses and says why; it goes on by itself once the cause is gone.
  */
 @SpringComponent
 class StationWorkSystem(
@@ -55,8 +53,8 @@ class StationWorkSystem(
   private val crafters: Crafters,
   private val profiles: CrafterProfiles,
   private val workers: StationWorkers,
+  private val masterWorkplaces: MasterWorkplaces,
   private val itemTemplates: ItemTemplateRegistry,
-  private val connections: ConnectionInfoService,
   private val work: StationWork,
   private val states: StationStateSender,
   private val campfires: CampfireService,
@@ -81,24 +79,42 @@ class StationWorkSystem(
     GainExp::class,
   )
 
+  private var secondsUntilSettling = 0f
+
   override fun update(world: World, deltaTime: Float) {
-    structures.stationsWithWork()
-      .filter { it.queue.isNotEmpty() && it.kind == StaticEntityKind.CAMPFIRE && it.workerBestiaId != null }
-      .forEach { fire -> keepBurning(world, fire) }
+    settleMasters(world, deltaTime)
 
-    structures.stationsWithWork()
-      .filter { it.queue.isNotEmpty() && !it.isUnderConstruction }
-      .forEach { station -> advance(world, station, deltaTime) }
+    // Collected first: finishing an item changes components of the worker.
+    val assignments = world.query(WorkAssignment::class).map { id -> id to get<WorkAssignment>().structureId }
+    assignments.forEach { (workerId, structureId) -> workAt(world, workerId, structureId, deltaTime) }
+  }
 
-    structures.stationsWithWork()
-      .filter { it.takesAnyCrafter && it.workerBestiaId != null && it.queue.isEmpty() }
-      .forEach { station -> releaseCrafter(world, station) }
+  private fun settleMasters(world: World, deltaTime: Float) {
+    secondsUntilSettling -= deltaTime
+    if (secondsUntilSettling > 0f) return
+
+    secondsUntilSettling = SETTLE_MASTERS_EVERY_SECONDS
+    masterWorkplaces.settle(world)
+  }
+
+  /** Shafts and breeding farms bind their bestias the same way, but have no queue. */
+  private fun workAt(world: World, workerId: EntityId, structureId: Long, deltaTime: Float) {
+    val station = structures.of(structureId) ?: return
+    if (station.isUnderConstruction || workers.workerOf(world, station) != workerId) return
+
+    if (station.queue.isNotEmpty()) {
+      keepBurning(world, workerId, station)
+      structures.of(structureId)?.let { advance(world, workerId, it, deltaTime) }
+    } else if (station.takesAnyCrafter) {
+      releaseCrafter(world, station)
+    }
   }
 
   /** A bestia at a campfire with work feeds it from the chest next to it, as its master would. */
-  private fun keepBurning(world: World, fire: StructureEntry) {
-    val workerId = workerOf(world, fire) ?: return
-    if (isNear(world, workerId, fire)) campfires.addWoodFromChest(world, fire.id)
+  private fun keepBurning(world: World, workerId: EntityId, station: StructureEntry) {
+    if (station.kind != StaticEntityKind.CAMPFIRE || station.workerBestiaId == null) return
+
+    if (workers.isInReach(world, workerId, station)) campfires.addWoodFromChest(world, station.id)
   }
 
   /** Tells a bestia worker its bag is in the way, so it carries its products to the chest. */
@@ -110,10 +126,10 @@ class StationWorkSystem(
   /** A free crafter whose station has nothing left to do moves on to another, or goes home. */
   private fun releaseCrafter(world: World, station: StructureEntry) {
     workers.unassign(world, station.id)
-    structures.of(station.id)?.let(states::send)
+    structures.of(station.id)?.let { states.send(world, it) }
   }
 
-  private fun advance(world: World, station: StructureEntry, deltaTime: Float) {
+  private fun advance(world: World, workerId: EntityId, station: StructureEntry, deltaTime: Float) {
     val progress = work.of(station.id)
     val entry = station.queue.first()
     val recipe = recipes.of(entry.recipeId)
@@ -123,22 +139,21 @@ class StationWorkSystem(
       return
     }
 
-    val workerId = workerOf(world, station)
-    val crafter = workerId?.let { crafterOf(world, it, station) }
+    val crafter = crafterOf(world, workerId, station)
     val pause = when {
-      station.waitsForCrafter -> StationPause.NO_FREE_CRAFTER
-      workerId == null || crafter == null -> StationPause.WORKER_OFFLINE
-      !isNear(world, workerId, station) -> StationPause.WORKER_AWAY
+      crafter == null -> StationPause.WORKER_OFFLINE
+      !workers.isInReach(world, workerId, station) -> StationPause.WORKER_AWAY
+      crafting.refusalToQueue(crafter, recipe) != null -> StationPause.CANNOT_CRAFT
       !station.canWorkAt(clock.instant()) -> StationPause.STATION_OUT
       !outputFits(world, workerId, recipe.output) -> StationPause.BAG_FULL
       else -> StationPause.NONE
     }
     if (pause != progress.pause) {
       progress.pause = pause
-      states.send(station)
       tellStopped(station, pause)
     }
-    if (pause == StationPause.BAG_FULL) askToEmptyBag(world, workerId!!)
+    if (pause != progress.toldPause) states.send(world, station)
+    if (pause == StationPause.BAG_FULL) askToEmptyBag(world, workerId)
     if (pause != StationPause.NONE) return
 
     val craftSeconds = crafting.craftSecondsFor(crafter!!, recipe)
@@ -146,14 +161,7 @@ class StationWorkSystem(
     progress.seconds += deltaTime
     if (progress.seconds < craftSeconds) return
 
-    val refusal = crafting.produceFromStation(world, workerId!!, crafter, recipe)
-    if (refusal != null) {
-      LOG.debug { "Station ${station.id} cannot make ${recipe.identifier} for its worker: $refusal" }
-      progress.pause = StationPause.CANNOT_CRAFT
-      states.send(station)
-      tellStopped(station, StationPause.CANNOT_CRAFT)
-      return
-    }
+    crafting.produceFromStation(world, workerId, crafter, recipe)
 
     val held = station.held.toMutableMap()
     recipe.inputTotals.forEach { (itemId, amount) -> held.merge(itemId, -amount, Int::plus) }
@@ -163,7 +171,7 @@ class StationWorkSystem(
     progress.seconds = 0f
     labour.record(workerId, craftSeconds)
     structures.setStationContents(station.id, queue, held)
-    structures.of(station.id)?.let(states::send)
+    structures.of(station.id)?.let { states.send(world, it) }
     if (queue.isEmpty()) tell(station, BestiaHappened.Kind.QUEUE_FINISHED)
   }
 
@@ -178,38 +186,16 @@ class StationWorkSystem(
     news.tell(BestiaHappened(this, station.ownerMasterId, worker, kind, place = station.kind.name, reason = reason))
   }
 
-  /** The bestia set to work here, or else the owner's master while they play it. */
-  private fun workerOf(world: World, station: StructureEntry): EntityId? {
-    if (station.workerBestiaId != null) {
-      return workers.entityOf(station.id)?.takeIf { world.get(it, WorkAssignment::class)?.structureId == station.id }
-    }
-
-    return playingMasterOf(station)
-  }
-
-  private fun playingMasterOf(station: StructureEntry): EntityId? {
-    val accountId = station.ownerAccountId ?: return null
-    if (!connections.isPlaying(accountId, station.ownerMasterId)) return null
-
-    return connections.getSelectedMasterEntityId(accountId)
-  }
-
   /**
    * Skills and blueprints are always the master's. While the master plays they come from its entity, and are kept
    * for when it logs out; a bestia of an absent master crafts with the kept copy.
    */
   private fun crafterOf(world: World, workerId: EntityId, station: StructureEntry): Crafters.Crafter? {
-    val masterEntityId = playingMasterOf(station)
+    val masterEntityId = workers.playingOwnerOf(station)
       ?: return profiles.crafterFor(world, workerId, station.ownerMasterId)
 
     profiles.remember(world, masterEntityId)
     return crafters.of(world, workerId, masterEntityId)
-  }
-
-  private fun isNear(world: World, workerId: EntityId, station: StructureEntry): Boolean {
-    val at = world.get(workerId, Position::class)?.toVec3L() ?: return false
-
-    return at.distance(station.position) <= PlayerStructureService.RANGE_TILES
   }
 
   private fun outputFits(world: World, workerId: EntityId, output: Recipe.ItemStack?): Boolean {
@@ -220,6 +206,9 @@ class StationWorkSystem(
   }
 
   private companion object {
+    /** How soon a master who walks up to a waiting station, or finishes another, starts on it. */
+    const val SETTLE_MASTERS_EVERY_SECONDS = 1f
+
     val LOG = KotlinLogging.logger { }
   }
 }

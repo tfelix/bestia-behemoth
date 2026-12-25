@@ -20,17 +20,16 @@ import net.bestia.zone.item.mining.MiningSkill
 import net.bestia.zone.item.mining.ShaftOre
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.PlayerStructureRegistry
-import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.WorkAssignment
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.SimulationAnchor
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
- * Digs the ore below every mining shaft a bestia works, while it stands at the shaft. The ore goes into its bag.
+ * Lets every bestia with a [WorkAssignment] at a mining shaft dig the ore below it, while it stands at the shaft.
+ * The ore goes into its bag.
  *
  * How deep and how fast it digs is the master's Mining. A shaft with nothing left in reach lets its miner go.
  */
@@ -39,7 +38,6 @@ class ShaftWorkSystem(
   private val structures: PlayerStructureRegistry,
   private val workers: StationWorkers,
   private val profiles: CrafterProfiles,
-  private val connections: ConnectionInfoService,
   private val mining: MiningSkill,
   private val ore: ShaftOre,
   private val shaftWindow: MiningShaftSender,
@@ -59,18 +57,38 @@ class ShaftWorkSystem(
   /** Shaft id -> seconds of labour put in towards the next carve. Below zero after a carve that took much ore. */
   private val labour = HashMap<Long, Float>()
 
-  override fun update(world: World, deltaTime: Float) {
-    val shafts = structures.ofKind(StaticEntityKind.MINING_SHAFT).filter { !it.isUnderConstruction }
-    val standing = shafts.map { it.id }.toSet()
-    labour.keys.retainAll(standing)
-    ore.keepOnly(standing)
+  private var secondsUntilForgetting = 0f
 
-    shafts.filter { it.workerBestiaId != null }.forEach { shaft -> work(world, shaft, deltaTime) }
+  override fun update(world: World, deltaTime: Float) {
+    forgetGoneShafts(deltaTime)
+
+    // Collected first: a shaft dug out takes the component off its miner.
+    val assignments = world.query(WorkAssignment::class).map { id -> id to get<WorkAssignment>().structureId }
+    assignments.forEach { (miner, structureId) ->
+      shaftWorkedBy(world, miner, structureId)?.let { shaft -> work(world, miner, shaft, deltaTime) }
+    }
   }
 
-  private fun work(world: World, shaft: StructureEntry, deltaTime: Float) {
-    val miner = workers.entityOf(shaft.id)?.takeIf { world.get(it, WorkAssignment::class)?.structureId == shaft.id }
-    if (miner == null || !isNear(world, miner, shaft)) return
+  private fun forgetGoneShafts(deltaTime: Float) {
+    secondsUntilForgetting -= deltaTime
+    if (secondsUntilForgetting > 0f) return
+
+    secondsUntilForgetting = FORGET_GONE_SHAFTS_EVERY_SECONDS
+    val standing = structures.ofKind(StaticEntityKind.MINING_SHAFT).map { it.id }.toSet()
+    labour.keys.retainAll(standing)
+    ore.keepOnly(standing)
+  }
+
+  /** Null for a worker of a station or a breeding farm, which are bound the same way. */
+  private fun shaftWorkedBy(world: World, miner: EntityId, structureId: Long): StructureEntry? {
+    val shaft = structures.of(structureId) ?: return null
+    if (shaft.kind != StaticEntityKind.MINING_SHAFT || shaft.isUnderConstruction) return null
+
+    return shaft.takeIf { workers.workerOf(world, it) == miner }
+  }
+
+  private fun work(world: World, miner: EntityId, shaft: StructureEntry, deltaTime: Float) {
+    if (!workers.isInReach(world, miner, shaft)) return
 
     val level = miningLevelOf(world, shaft) ?: return
     val reach = ShaftOre.reachAt(level)
@@ -110,22 +128,9 @@ class ShaftWorkSystem(
 
   /** The master's Mining, kept for while they are away. Null while it is still loading. */
   private fun miningLevelOf(world: World, shaft: StructureEntry): Int? {
-    playingMasterOf(shaft)?.let { profiles.remember(world, it) }
+    workers.playingOwnerOf(shaft)?.let { profiles.remember(world, it) }
 
     return profiles.knowledgeOf(shaft.ownerMasterId)?.let { mining.levelOf(it.skills) }
-  }
-
-  private fun playingMasterOf(shaft: StructureEntry): EntityId? {
-    val accountId = shaft.ownerAccountId ?: return null
-    if (!connections.isPlaying(accountId, shaft.ownerMasterId)) return null
-
-    return connections.getSelectedMasterEntityId(accountId)
-  }
-
-  private fun isNear(world: World, workerId: EntityId, shaft: StructureEntry): Boolean {
-    val at = world.get(workerId, Position::class)?.toVec3L() ?: return false
-
-    return at.distance(shaft.position) <= PlayerStructureService.RANGE_TILES
   }
 
   /** Tells a miner its bag is too full for the next carve, so it carries the ore to the chest first. */
@@ -149,6 +154,8 @@ class ShaftWorkSystem(
 
     /** Why a miner stopped, in its diary: nothing left in reach. */
     const val NO_ORE = "NO_ORE"
+
+    private const val FORGET_GONE_SHAFTS_EVERY_SECONDS = 60f
 
     /** A shaft whose owner has no account on record yet. Only what the carve is logged under. */
     private const val NO_ACCOUNT = 0L
