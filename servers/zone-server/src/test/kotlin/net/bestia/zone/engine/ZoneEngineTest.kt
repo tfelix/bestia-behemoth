@@ -6,6 +6,8 @@ import io.mockk.MockKMatcherScope
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import net.bestia.zone.battle.ecs.skill.CastingComponentSMSG
+import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.session.ConnectionInfoService
@@ -563,6 +565,27 @@ class ZoneEngineTest {
     verify {
       outMessageProcessor.sendToPlayer(accountId, batchWith(CarryCapacityComponentSMSG(entity, current = 7, max = 100)))
     }
+  }
+
+  /** Crafting and casting are one bar to the client, so the end of the old one must not close the new one. */
+  @Test
+  fun `a craft that follows the last one in the same tick keeps its bar`() {
+    val entity = world.createEntity { id ->
+      add(id, Position(1, 2, 0))
+      add(id, Crafting(recipeId = 1, targetUniqueId = 0, totalSeconds = 2f))
+    }
+    zoneEngine.tickOnce(0.05f)
+    watched(entity)
+
+    world.remove(entity, Crafting::class)
+    world.add(entity, Crafting(recipeId = 1, targetUniqueId = 0, totalSeconds = 5f))
+    zoneEngine.tickOnce(0.05f)
+
+    val sent = slot<SMSG>()
+    verify { outMessageProcessor.sendToPlayer(watcher, capture(sent)) }
+    val bars = (sent.captured as StateBatchSMSG).messages.filterIsInstance<CastingComponentSMSG>()
+    assertEquals(listOf(true, false), bars.map { it.removed })
+    assertEquals(5f, bars.last().totalSeconds)
   }
 
   @Test
