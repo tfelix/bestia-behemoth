@@ -10,5 +10,5 @@ interface GuildDisbanding {
   fun refusal(world: World, guildId: Long): OpError?
 
   /** The guild is gone. On the tick. */
-  fun disbanded(world: World, guildId: Long, guildName: String)
+  fun disbanded(world: World, guild: GuildService.Disbanded)
 }
