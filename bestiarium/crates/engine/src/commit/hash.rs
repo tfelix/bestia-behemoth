@@ -26,35 +26,36 @@ pub fn seal(random_value: &Digest) -> Digest {
 /// [`end`](Self::end) before the match and then reveals the links backwards, one per event.
 /// A revealed link is random to the opponent, and the master could not choose it any more.
 pub struct HashChain {
-    start: Digest,
-    links_left: u32,
+    /// The links not revealed yet, the next one last. All are kept, because finding one anew means
+    /// hashing from the start.
+    links: Vec<Digest>,
+    end: Digest,
 }
 
 impl HashChain {
     pub fn new(start: Digest, length: u32) -> Self {
-        HashChain {
-            start,
-            links_left: length,
-        }
+        let mut links = Vec::with_capacity(length as usize);
+        let end = (0..length).fold(start, |link, _| {
+            links.push(link);
+            chain_step(&link)
+        });
+        HashChain { links, end }
     }
 
+    /// The last link that is public: the committed end, and later the newest revealed link.
     pub fn end(&self) -> Digest {
-        link_at(&self.start, self.links_left)
+        self.end
     }
 
     /// The next link to reveal, or `None` when the chain is used up.
     pub fn reveal_next(&mut self) -> Option<Digest> {
-        self.links_left = self.links_left.checked_sub(1)?;
-        Some(link_at(&self.start, self.links_left))
+        self.end = self.links.pop()?;
+        Some(self.end)
     }
 }
 
 pub fn is_next_chain_link(revealed: &Digest, last_known: &Digest) -> bool {
     chain_step(revealed) == *last_known
-}
-
-fn link_at(start: &Digest, steps: u32) -> Digest {
-    (0..steps).fold(*start, |link, _| chain_step(&link))
 }
 
 fn chain_step(link: &Digest) -> Digest {

@@ -1,30 +1,37 @@
 use super::hash::{Digest, tagged};
 
-/// Root of the hash tree over `leaves`. A node without a neighbour moves up unchanged.
-pub(super) fn root(leaves: &[Digest]) -> Digest {
-    let mut level = leaves.to_vec();
-    while level.len() > 1 {
-        level = parents(&level);
-    }
-    level
-        .first()
-        .copied()
-        .unwrap_or_else(|| tagged("bestiarium/merkle-empty", &[]))
+/// A hash tree with all its nodes, so a path is read and not hashed again. A node without a
+/// neighbour moves up unchanged.
+pub(super) struct Tree {
+    /// From the leaves up to the root.
+    levels: Vec<Vec<Digest>>,
 }
 
-/// The neighbour hashes from the leaf at `index` up to the root.
-pub(super) fn path(leaves: &[Digest], index: usize) -> Vec<Digest> {
-    let mut level = leaves.to_vec();
-    let mut index = index;
-    let mut path = Vec::new();
-    while level.len() > 1 {
-        if let Some(neighbour) = level.get(index ^ 1) {
-            path.push(*neighbour);
+impl Tree {
+    pub fn over(leaves: Vec<Digest>) -> Tree {
+        let mut levels = vec![leaves];
+        while let Some(level) = levels.last().filter(|level| level.len() > 1) {
+            levels.push(parents(level));
         }
-        level = parents(&level);
-        index /= 2;
+        Tree { levels }
     }
-    path
+
+    pub fn root(&self) -> Digest {
+        let top = self.levels.last().and_then(|level| level.first());
+        top.copied()
+            .unwrap_or_else(|| tagged("bestiarium/merkle-empty", &[]))
+    }
+
+    /// The neighbour hashes from the leaf at `index` up to the root.
+    pub fn path(&self, index: usize) -> Vec<Digest> {
+        let neighbour_in =
+            |(height, level): (usize, &Vec<Digest>)| level.get((index >> height) ^ 1).copied();
+        self.levels
+            .iter()
+            .enumerate()
+            .filter_map(neighbour_in)
+            .collect()
+    }
 }
 
 /// The root that `leaf` at `index` and its `path` lead to, in a tree of `leaf_count` leaves.
@@ -81,12 +88,11 @@ mod tests {
     fn every_leaf_of_every_tree_size_proves_the_root() {
         for count in 1..=17 {
             let leaves = leaves(count);
-            let root = root(&leaves);
+            let tree = Tree::over(leaves.clone());
             for (index, leaf) in leaves.iter().enumerate() {
-                let path = path(&leaves, index);
                 assert_eq!(
-                    root_from_path(*leaf, index, leaves.len(), &path),
-                    Some(root)
+                    root_from_path(*leaf, index, leaves.len(), &tree.path(index)),
+                    Some(tree.root())
                 );
             }
         }
@@ -95,8 +101,8 @@ mod tests {
     #[test]
     fn a_wrong_leaf_index_or_path_does_not_prove_the_root() {
         let leaves = leaves(7);
-        let root = root(&leaves);
-        let path = path(&leaves, 2);
+        let tree = Tree::over(leaves.clone());
+        let (root, path) = (tree.root(), tree.path(2));
         assert_ne!(root_from_path([99; 32], 2, 7, &path), Some(root));
         assert_ne!(root_from_path(leaves[2], 3, 7, &path), Some(root));
         assert_eq!(root_from_path(leaves[2], 2, 7, &path[1..]), None);
