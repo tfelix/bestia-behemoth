@@ -84,7 +84,9 @@ class ZoneEngine(
   private class StateBatches {
     private val byAccount = LinkedHashMap<AccountId, MutableList<EntityUpdate>>()
 
+    /** Encodes [update] now, so one that fails throws here and not later, when it would take the whole batch along. */
     fun add(accountId: AccountId, update: EntityUpdate) {
+      update.encoded
       byAccount.getOrPut(accountId) { ArrayList() }.add(update)
     }
 
@@ -342,12 +344,8 @@ class ZoneEngine(
     val batches = StateBatches()
 
     for ((entityId, comps) in perEntity) {
-      try {
+      syncSafely(entityId) {
         sendChanges(entityId, comps, removals[entityId].orEmpty(), snapshotReceivers[entityId].orEmpty(), batches)
-      } catch (e: Exception) {
-        // One component that cannot describe itself must not cost every other entity its update.
-        tickMetrics.syncFailed()
-        syncFailureLog.emit { held -> LOG.error(e) { "Could not sync entity $entityId (+$held more)" } }
       }
     }
 
@@ -428,6 +426,16 @@ class ZoneEngine(
   }
 
   private val syncFailureLog = RateLimitedLog()
+
+  /** One entity that cannot be described or encoded must not cost every other entity its update. */
+  private inline fun syncSafely(entityId: EntityId, sync: () -> Unit) {
+    try {
+      sync()
+    } catch (e: Exception) {
+      tickMetrics.syncFailed()
+      syncFailureLog.emit { held -> LOG.error(e) { "Could not sync entity $entityId (+$held more)" } }
+    }
+  }
 
   private fun sendChanges(
     entityId: EntityId,
@@ -518,9 +526,11 @@ class ZoneEngine(
 
     for (delivery in deliveries) {
       for (entityId in delivery.appeared) {
-        val snapshot = snapshots.getOrPut(entityId) { snapshotBuilder.snapshotOf(world, entityId) }
-          .updateFor(delivery.accountId)
-        if (snapshot.messages.isNotEmpty()) batches.add(delivery.accountId, snapshot)
+        syncSafely(entityId) {
+          val snapshot = snapshots.getOrPut(entityId) { snapshotBuilder.snapshotOf(world, entityId) }
+            .updateFor(delivery.accountId)
+          if (snapshot.messages.isNotEmpty()) batches.add(delivery.accountId, snapshot)
+        }
       }
 
       for (entityId in delivery.vanished) {
