@@ -21,6 +21,7 @@ import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.retryingTransientFailures
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.StructureEntry
@@ -53,6 +54,9 @@ class StationQueueService(
   private val work: StationWork,
   private val states: StationStateSender,
 ) : StationSpill {
+
+  /** How many payments the database has yet to confirm, by station. An unpaid entry must not be refunded. */
+  private val openPayments = HashMap<Long, Int>()
 
   /**
    * Queues from next to the station, paying from the master's bag first and the rest from the chest next to it.
@@ -110,15 +114,21 @@ class StationQueueService(
     val taken = shares.mapValues { (payer, share) ->
       share.flatMap { (itemId, amount) -> checkNotNull(payer.goods.takeAcrossPiles(itemId, amount)) }
     }
-    structures.setStationContents(station.id, station.queue + QueueEntry(recipeId, count), station.held + paid)
+    val entry = QueueEntry(recipeId, count)
+    val held = station.held.toMutableMap()
+    paid.forEach { (itemId, amount) -> held.merge(itemId, amount, Int::plus) }
+    structures.setStationContents(station.id, station.queue + entry, held)
+    openPayments.merge(station.id, 1, Int::plus)
 
     val masterId = station.ownerMasterId
     asyncJobExecutor.submit(masterId) {
-      if (!payDurably(masterId, shares)) {
-        LOG.warn { "Master $masterId lost the ingredients queued at station ${station.id}; giving them back" }
-        world.post {
+      val isPaid = payDurably(masterId, shares)
+      if (!isPaid) LOG.warn { "Master $masterId lost the ingredients queued at station ${station.id}; giving them back" }
+      world.post {
+        openPayments.computeIfPresent(station.id) { _, open -> (open - 1).takeIf { it > 0 } }
+        if (!isPaid) {
           taken.forEach { (payer, items) -> payer.goods.addItems(items) }
-          unpay(station.id, paid)
+          unpay(station.id, entry, paid)
         }
       }
     }
@@ -146,7 +156,7 @@ class StationQueueService(
 
   private fun payDurably(masterId: Long, shares: Map<Payer, Map<Long, Int>>): Boolean {
     return try {
-      inventoryService.consumeAllFrom(masterId, shares.mapKeys { (payer, _) -> payer.holder })
+      retryingTransientFailures { inventoryService.consumeAllFrom(masterId, shares.mapKeys { (payer, _) -> payer.holder }) }
     } catch (e: Exception) {
       LOG.error(e) { "Paying a station's queue for master $masterId rolled back" }
       false
@@ -162,6 +172,7 @@ class StationQueueService(
   fun cancel(world: World, actorId: EntityId, structureId: Long, index: Int): OpError? {
     val station = ownStationNear(world, actorId, structureId) ?: return OpError.CRAFT_NOT_POSSIBLE
     val entry = station.queue.getOrNull(index) ?: return OpError.CRAFT_NOT_POSSIBLE
+    if (structureId in openPayments) return OpError.CRAFT_ALREADY_IN_PROGRESS
     val recipe = recipes.of(entry.recipeId)
 
     val unused = recipe?.inputTotals.orEmpty().mapValues { (itemId, each) ->
@@ -224,6 +235,7 @@ class StationQueueService(
   fun cancelFromAfar(world: World, masterId: Long, structureId: Long, index: Int): OpError? {
     val station = ownStation(masterId, structureId) ?: return OpError.CRAFT_NOT_POSSIBLE
     val entry = station.queue.getOrNull(index) ?: return OpError.CRAFT_NOT_POSSIBLE
+    if (structureId in openPayments) return OpError.CRAFT_ALREADY_IN_PROGRESS
 
     val unused = recipes.of(entry.recipeId)?.inputTotals.orEmpty()
       .mapValues { (itemId, each) -> minOf(each * entry.left, station.held[itemId] ?: 0) }
@@ -342,13 +354,15 @@ class StationQueueService(
     return fitting
   }
 
-  /** Takes the last entry and its ingredients back off a station whose durable payment failed. */
-  private fun unpay(structureId: Long, paid: Map<Long, Int>) {
+  /** Takes [entry] and its ingredients back off a station whose durable payment failed. */
+  private fun unpay(structureId: Long, entry: QueueEntry, paid: Map<Long, Int>) {
     val station = structures.of(structureId) ?: return
     val held = station.held.toMutableMap()
     paid.forEach { (itemId, amount) -> held.merge(itemId, -amount, Int::plus) }
 
-    structures.setStationContents(structureId, station.queue.dropLast(1), held)
+    // Entries of the same recipe and amount are alike, so it does not matter which of them goes.
+    val unpaid = station.queue.indexOfLast { it.recipeId == entry.recipeId && it.amount == entry.amount }
+    structures.setStationContents(structureId, station.queue.filterIndexed { i, _ -> i != unpaid }, held)
   }
 
   /** Stackable piles only, as `CraftingService` counts them: the database can only take from stacks. */
