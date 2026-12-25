@@ -6,7 +6,6 @@ import net.bestia.protocol.SelectMasterProto.SelectMasterCMSG
 import net.bestia.zone.cluster.relay.HeldClients
 import net.bestia.zone.cluster.relay.WorldHoldSMSG
 import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
-import net.bestia.zone.scenarios.ScenarioDataSetup
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import org.awaitility.Awaitility.await
@@ -51,9 +50,8 @@ class ResumedAfterSimRestartTest {
   fun start() {
     nodes = SharedNodes.twoNodes()
 
-    val player = nodes.sim.bean<ScenarioDataSetup.TestFixture>().account1
-    accountId = player.account.id
-    masterId = player.masterIds.first()
+    accountId = nodes.player.account.id
+    masterId = nodes.player.masterIds.first()
 
     clientSide.createdClientBuffer[accountId] = CopyOnWriteArrayList()
     socket.connected(accountId, Authority.entries.toSet())

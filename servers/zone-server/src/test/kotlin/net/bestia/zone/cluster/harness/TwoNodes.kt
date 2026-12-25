@@ -1,19 +1,24 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.scenarios.ScenarioDataSetup
+
 /**
  * Two zone nodes in this JVM, on one database of their own and one in-memory link.
  *
  * [sim] starts first, on an empty database: it creates the schema, the world and the scenario data, and it
  * simulates the whole world. [gateway] joins the database as it is and owns no ground.
  *
- * Test classes share a pair through [SharedNodes.twoNodes]; one that needs its own properties makes and closes one.
+ * Test classes share a pair through [SharedNodes.twoNodes].
  */
-class TwoNodes(private val gatewayProperties: List<String> = emptyList()) : AutoCloseable {
+class TwoNodes : AutoCloseable {
 
   private val cluster = TestCluster("two-nodes")
 
   var sim: ZoneNode = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=create")
     private set
+
+  /** Kept from the first start, because only that one creates the scenario data. */
+  val player: ScenarioDataSetup.TestFixture.AccountData = sim.bean<ScenarioDataSetup.TestFixture>().account1
 
   var gateway: ZoneNode = startGateway()
     private set
@@ -24,7 +29,6 @@ class TwoNodes(private val gatewayProperties: List<String> = emptyList()) : Auto
       "spring.jpa.hibernate.ddl-auto=none",
       "zone.cluster.simulates-world=false",
       "test.scenario-data=false",
-      *gatewayProperties.toTypedArray(),
     )
   }
 
