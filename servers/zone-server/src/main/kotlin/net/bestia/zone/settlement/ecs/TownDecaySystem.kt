@@ -48,7 +48,7 @@ class TownDecaySystem(
   private val owed = HashMap<Long, Double>()
 
   override fun update(world: World, deltaTime: Float) {
-    val decaying = structures.all().filter(::isDecaying)
+    val decaying = TownGrowth.FUNCTIONAL_KINDS.flatMap { structures.ofKind(it) }.filter(::isDecaying)
     if (decaying.isEmpty()) return
 
     val entityOf = HashMap<Long, EntityId>()
@@ -70,7 +70,7 @@ class TownDecaySystem(
   }
 
   private fun isDecaying(entry: StructureEntry): Boolean {
-    return entry.kind in TownGrowth.FUNCTIONAL_KINDS && !entry.isUnderConstruction && towns.standingAt(entry.position) == null
+    return !entry.isUnderConstruction && towns.standingAt(entry.position) == null
   }
 
   private fun takeWholeLoss(structureId: Long, share: Double): Int {
