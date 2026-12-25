@@ -17,8 +17,8 @@ import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.spawn.BestiaEntitySpawner
@@ -121,7 +121,7 @@ class PlayerAtTheBorder(
     world.raised(blob)
 
     val standing = world.east.bean<ChunkEntityVisibility>()
-    await().atMost(WAIT).until { world.onTick(world.east) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
+    await().atMost(WAIT).until { world.onTick(world.east) { !has(blob, Ungrounded::class) && standing.chunkHolding(blob) != null } }
 
     return blob to world.onTick(world.east) { standing.chunkHolding(blob)!! }
   }
@@ -143,7 +143,7 @@ class PlayerAtTheBorder(
     }
     world.raised(blob)
     val standing = world.west.bean<ChunkEntityVisibility>()
-    await().atMost(WAIT).until { world.onTick(world.west) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
+    await().atMost(WAIT).until { world.onTick(world.west) { !has(blob, Ungrounded::class) && standing.chunkHolding(blob) != null } }
 
     return blob
   }

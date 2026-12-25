@@ -1,6 +1,7 @@
 package net.bestia.zone.movement.ecs
 
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.ecs.core.BringsAlong
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.ecs.core.DirtyFlag
@@ -34,9 +35,14 @@ data class Position(
    * the client interpolates the sub-tile part itself, from the path and the speed.
    */
   var stepProgress: Float = 0f
-) : Component, Dirtyable, SpatiallyIndexed {
+) : Component, Dirtyable, SpatiallyIndexed, BringsAlong {
   override val dirtyFlag = DirtyFlag()
   override val movedFlag = DirtyFlag()
+
+  override val companion: Component
+    get() {
+      return Ungrounded
+    }
 
   var x: Long
     get() = _x

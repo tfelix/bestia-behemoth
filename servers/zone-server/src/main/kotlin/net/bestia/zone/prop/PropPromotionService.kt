@@ -5,13 +5,13 @@ import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.prop.piece.PiecePromotion
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
@@ -73,7 +73,8 @@ class PropPromotionService(
     if (pose.position.distance(from) > reach) return false
 
     world.add(entityId, Position.fromVec3(pose.position))
-    world.add(entityId, Grounded)
+    // The pose is where the prop stands; the sweep would move it.
+    world.remove(entityId, Ungrounded::class)
     world.add(entityId, Health(current = vitality.maxHp, max = vitality.maxHp))
     // Low but non-zero: PhysicalSkillStrategy divides the attacker's DEX/AGI by the defender's, so a defender
     // stat of exactly 0 degenerates that ratio to Infinity (clamped, not a crash, but not the intent either).
