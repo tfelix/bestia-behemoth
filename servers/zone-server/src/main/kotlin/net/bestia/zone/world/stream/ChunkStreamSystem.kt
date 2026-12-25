@@ -9,9 +9,9 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.GroundHeight
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.ChunkFanOut
@@ -78,7 +78,7 @@ class ChunkStreamSystem(
    * which writes it.
    */
   override val writes: ComponentClassSet =
-    setOf(Position::class, Path::class, Grounded::class) + carveYield.writes
+    setOf(Position::class, Path::class, Ungrounded::class) + carveYield.writes
 
   /**
    * Walk data exists for exactly the resident chunks: a chunk somebody holds is a chunk something may walk in.
@@ -173,7 +173,7 @@ class ChunkStreamSystem(
   }
 
   /**
-   * Puts every entity that has never been reconciled with the terrain onto the ground.
+   * Puts every entity whose height is still a guess onto the ground.
    *
    * This is the tick-thread half of a problem the request thread cannot solve: something has to name a `z` when
    * a master is created or a script places an entity, and the ground elevation is only knowable here. The
@@ -184,15 +184,12 @@ class ChunkStreamSystem(
    * Runs before the subscriptions for the same reason the teleport does: the manifest that follows should describe
    * where the player actually is, not where they were for the first tick of their session.
    *
-   * @see Grounded for why this is a marker rather than a "snap anything below the surface" rule
+   * @see Ungrounded for why this is a marker rather than a "snap anything below the surface" rule
    */
   private fun groundNewcomers(world: World) {
-    val ungrounded = ArrayList<EntityId>()
+    val newcomers = world.query(Ungrounded::class, Position::class).map { it }
 
-    // Left out by the query itself: this looks at every entity, every tick.
-    world.query(Position::class).without(Grounded::class).each { id -> ungrounded.add(id) }
-
-    for (entityId in ungrounded) {
+    for (entityId in newcomers) {
       val position = world.get(entityId, Position::class) ?: continue
       // A creature is often put down beyond everybody's terrain. It keeps the height its spawner gave it until
       // the ground there is known; only a player cannot wait.
@@ -202,9 +199,9 @@ class ChunkStreamSystem(
       val z = groundHeight.standingZAt(position.toVec3L())
 
       if (z == null) {
-        // Off the grid. Marked anyway: retrying every tick would ask the same unanswerable question sixty times
-        // a second, and a position outside the world is a different bug from a position at the wrong height.
-        world.add(entityId, Grounded)
+        // Off the grid, and asking again next tick gets no other answer. A position outside the world is a
+        // different bug from a position at the wrong height.
+        world.remove(entityId, Ungrounded::class)
         continue
       }
 
@@ -213,7 +210,7 @@ class ChunkStreamSystem(
         position.z = z
       }
 
-      world.add(entityId, Grounded)
+      world.remove(entityId, Ungrounded::class)
     }
   }
 
@@ -659,15 +656,15 @@ class ChunkStreamSystem(
    * Puts every entity standing in a freshly edited column back on the ground.
    *
    * `MoveSystem` re-derives an entity's `z` from the terrain once per tile stepped, so anything *walking*
-   * corrects itself the moment it moves. Anything standing still does not, and [Grounded] is a one-shot marker
-   * that never comes off - so before this, digging the floor out from under a player left them hovering over
+   * corrects itself the moment it moves. Anything standing still does not, and [Ungrounded] goes only on
+   * newcomers - so before this, digging the floor out from under a player left them hovering over
    * the hole, and unable to move: `LocalWalkQuery` resolves the step they asked for against the floor now
    * beneath them, which is further than one step down from the rim they were trying to walk onto.
    *
-   * ### Not by clearing [Grounded]
+   * ### Not by marking them [Ungrounded]
    *
-   * That marker means "has been reconciled with the terrain at least once", and its own KDoc argues against
-   * exactly the heuristic that would make it do this job - snapping anything found below the terrain, which
+   * That marker means "never reconciled with the terrain", and its own KDoc argues against exactly the
+   * heuristic that would make it do this job - snapping anything found below the terrain, which
    * teleports a cave dweller to the surface. Two concerns, two mechanisms. What makes this one safe in a cave
    * is that `ChunkWalkQuery` picks the standable surface *closest to where the entity already is*, so an
    * entity on a cave floor in a column dug elsewhere stays on its cave floor.

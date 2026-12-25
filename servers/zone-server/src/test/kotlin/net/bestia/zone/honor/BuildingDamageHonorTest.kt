@@ -3,6 +3,7 @@ package net.bestia.zone.honor
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.StaticVisual
@@ -88,6 +89,20 @@ class BuildingDamageHonorTest {
   }
 
   @Test
+  fun `what a rival broke in a war zone is not charged long after it`() {
+    swear(vandal, Faction.CHAOS)
+    warZoneCoversAll = true
+    val temple = temple(Faction.ETERNITY)
+    damage(temple, 20)
+
+    world.remove(temple, InCombat::class)
+    warZoneCoversAll = false
+    world.tick(0.1f)
+
+    assertEquals(20, globalOf(vandal))
+  }
+
+  @Test
   fun `outside a war zone even a rival pays for a temple`() {
     swear(vandal, Faction.CHAOS)
 
@@ -155,6 +170,7 @@ class BuildingDamageHonorTest {
   private fun damage(target: EntityId, amount: Int) {
     val taken = world.get(target, TakenDamage::class) ?: world.add(target, TakenDamage())
     taken.addDamage(vandal, amount)
+    world.add(target, InCombat())
     world.tick(0.1f)
   }
 

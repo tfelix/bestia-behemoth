@@ -7,6 +7,7 @@ import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Animation
 import net.bestia.zone.entity.ecs.DeadActionGuard
+import net.bestia.zone.entity.ecs.Emoting
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Path
@@ -67,7 +68,7 @@ class EmoteService(
       return
     }
 
-    animation.startEmote(kind)
+    Emoting.startEmote(world, entityId, kind)
   }
 
   companion object {

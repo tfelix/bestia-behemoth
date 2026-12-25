@@ -8,10 +8,10 @@ import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.master.net.GetSelfCMSG
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.PositionSMSG
 import net.bestia.zone.movement.ecs.Speed
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkCoords
@@ -105,7 +105,7 @@ class OwnedEntitySyncScenario : BestiaNoSocketScenario(clearMessagesBetweenTests
     val bestiaHome = world.read { get(bestia, Position::class)!!.toVec3L() }
     val stranger = world.createEntity { id ->
       add(id, Position.fromVec3(inView))
-      add(id, Grounded)
+      remove(id, Ungrounded::class)
       add(id, Speed())
       add(id, EntityVisual(VisualKind.BESTIA, 1L))
     }

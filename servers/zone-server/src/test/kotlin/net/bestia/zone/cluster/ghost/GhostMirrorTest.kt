@@ -7,6 +7,7 @@ import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,6 +27,7 @@ class GhostMirrorTest {
     assertEquals(OWNER, world.get(BLOB, Ghost::class)?.ownerNodeId)
     assertEquals(20, world.get(BLOB, Position::class)?.y)
     assertEquals(7, world.get(BLOB, Health::class)?.current)
+    assertFalse(world.has(BLOB, Ungrounded::class), "its owner puts it on the ground")
   }
 
   @Test

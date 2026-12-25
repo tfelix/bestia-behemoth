@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.attack
 
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.skill.OwnerSkills
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.movement.ecs.Facing
@@ -43,7 +44,6 @@ import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
@@ -132,7 +132,7 @@ class AttackExecutionService(
     // Before the context is built, and silently: with a standing attack order this is the answer on almost
     // every tick, so it must cost one lookup and must not reach the log.
     val delay = world.get(attackerId, AttackDelay::class)
-    if (delay != null && delay.remainingSeconds > 0f) {
+    if (delay != null && !delay.isReady) {
       return AttackOutcome.NOT_READY
     }
 
@@ -358,7 +358,7 @@ class AttackExecutionService(
 
     /** What [attack] writes: the staged damage, the attacker's delay, and a prop promoted on its first hit. */
     val WRITES: ComponentClassSet = setOf(
-      IncomingDamage::class, AttackDelay::class, Position::class, Grounded::class, Health::class,
+      IncomingDamage::class, AttackDelay::class, Position::class, Ungrounded::class, Health::class,
       CombatStats::class, Facing::class,
     )
   }

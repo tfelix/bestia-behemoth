@@ -43,6 +43,7 @@ import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -178,17 +179,30 @@ class TownService(
    * Another node's town is left alone: its buildings are not loaded here, so it would count as empty.
    */
   fun regrow(world: World) {
-    val finished = structureRegistry.all().filterNot { it.isUnderConstruction }
-
     for (town in towns.all().filter { it.isStanding && ownedCells.owns(it.sign) }) {
-      val buildings = finished.map { TownGrowth.Building(it.kind, towns.metresBetween(town.sign, it.position), it.upgrades) }
-        .filter { it.distanceMetres <= TownGrowth.MAX_RADIUS_METRES }
-      val size = TownGrowth.sizeOf(buildings)
+      val size = TownGrowth.sizeOf(finishedBuildingsAround(town.sign))
       if (size == town.size) continue
 
       towns.resize(town.id, size)
       signEntityOf[town.id]?.let { harden(world, it, size) }
     }
+  }
+
+  /** Read column by column: a town counts every wall, but only those around its own sign. */
+  private fun finishedBuildingsAround(sign: Vec3L): List<TownGrowth.Building> {
+    val chunkSize = worldService.config.chunkSize.toLong()
+    val reach = ceil(TownGrowth.MAX_RADIUS_METRES / worldService.config.voxelSize).toLong()
+    val buildings = ArrayList<TownGrowth.Building>()
+
+    for (chunkX in Math.floorDiv(sign.x - reach, chunkSize)..Math.floorDiv(sign.x + reach, chunkSize)) {
+      for (chunkY in Math.floorDiv(sign.y - reach, chunkSize)..Math.floorDiv(sign.y + reach, chunkSize)) {
+        structureRegistry.`in`(chunkX.toInt(), chunkY.toInt())
+          .filterNot { it.isUnderConstruction }
+          .mapTo(buildings) { TownGrowth.Building(it.kind, towns.metresBetween(sign, it.position), it.upgrades) }
+      }
+    }
+
+    return buildings
   }
 
   /** Damage taken stays taken: a bigger sign gains the new health, not a full heal. */
@@ -261,11 +275,8 @@ class TownService(
   fun buildingRefusal(at: Vec3L, kind: StaticEntityKind): OpError? {
     val town = towns.standingAt(at) ?: return OpError.SETTLEMENT_NEEDS_TOWN
     if (levels.of(town) < levelFor(kind)) return OpError.TOWN_LEVEL_TOO_LOW
-    val taken = structureRegistry.all().any {
-      it.kind == kind && towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres
-    }
 
-    return if (taken) OpError.SETTLEMENT_ALREADY_HAS_ONE else null
+    return if (hasBuilding(town, kind)) OpError.SETTLEMENT_ALREADY_HAS_ONE else null
   }
 
   private fun levelFor(kind: StaticEntityKind): TownLevel {
@@ -384,9 +395,11 @@ class TownService(
 
   /** Sites count: a half-built post office already belongs to the town. */
   private fun hasFunctionalBuilding(town: Town): Boolean {
-    return structureRegistry.all().any {
-      it.kind in TownGrowth.FUNCTIONAL_KINDS && towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres
-    }
+    return TownGrowth.FUNCTIONAL_KINDS.any { hasBuilding(town, it) }
+  }
+
+  private fun hasBuilding(town: Town, kind: StaticEntityKind): Boolean {
+    return structureRegistry.ofKind(kind).any { towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres }
   }
 
   private fun siteEntityOf(world: World, structureId: Long): EntityId? {

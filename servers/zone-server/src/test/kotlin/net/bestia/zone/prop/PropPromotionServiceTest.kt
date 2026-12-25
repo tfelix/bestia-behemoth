@@ -8,6 +8,7 @@ import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Ungrounded
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
 import net.bestia.zone.entity.ecs.StaticSync
@@ -70,6 +71,7 @@ class PropPromotionServiceTest {
     assertTrue(service.promoteIfNeeded(world, id, NEXT_TO_PROP, REACH))
 
     assertEquals(Vec3L(1, 2, 3), world.get(id, Position::class)?.toVec3L())
+    assertFalse(world.has(id, Ungrounded::class), "it stands where its pose says")
     assertEquals(50, world.get(id, Health::class)?.current)
     assertEquals(50, world.get(id, Health::class)?.max)
     assertSame(

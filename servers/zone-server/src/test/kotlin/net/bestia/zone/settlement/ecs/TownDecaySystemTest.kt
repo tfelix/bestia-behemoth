@@ -23,7 +23,7 @@ class TownDecaySystemTest {
 
   private val towns = mockk<TownRegistry> { every { standingAt(any()) } answers { if (standing) mockk() else null } }
   private val structures = mockk<PlayerStructureRegistry>(relaxed = true) {
-    every { all() } returns listOf(office, workbench)
+    every { ofKind(any()) } answers { listOf(office, workbench).filter { it.kind == firstArg<StaticEntityKind>() } }
   }
   private val propKinds = mockk<PropKindRegistry> {
     every { of(any()) } returns PropKindDto(kind = StaticEntityKind.POST_OFFICE, maxHp = 800)

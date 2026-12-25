@@ -42,8 +42,8 @@ class TownMapSystem(
     val signs = standing.map { town ->
       MapPoi(-town.id, MapService.TOWN, null, town.sign.x * metres, town.sign.y * metres, town.name, null, null)
     }
-    val buildings = structures.all()
-      .filter { !it.isUnderConstruction && it.kind in SERVICE_OF_KIND }
+    val buildings = SERVICE_OF_KIND.keys.flatMap { structures.ofKind(it) }
+      .filterNot { it.isUnderConstruction }
       .mapNotNull { building ->
         val town = towns.standingAt(building.position) ?: return@mapNotNull null
         MapPoi(

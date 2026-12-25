@@ -4,6 +4,7 @@ import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.damage.PlayerDeathSystem
 import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
@@ -26,6 +27,8 @@ import org.springframework.stereotype.Component
  * Charges [HonorAct.DAMAGE_BUILDING] to the master whose side has taken more than a tenth of a building's health:
  * a house of a town, a station somebody built, or an Order's temple. Once per attacker and building.
  *
+ * [InCombat] narrows it to what was hit lately: the damage itself is remembered for as long as the building stands.
+ *
  * In the death phase, after a struck temple has opened its war zone, so a rival's first blow is already inside it.
  */
 @Component
@@ -41,25 +44,25 @@ class BuildingDamageHonorSystem(
 
   override val reads: ComponentClassSet =
     setOf(
-      TakenDamage::class, Health::class, StaticVisual::class, PlayerStructureIdentity::class, GuildOwned::class,
-      FactionOwned::class, FactionMembership::class, Position::class, PropPose::class, OrderNpc::class,
+      InCombat::class, TakenDamage::class, Health::class, StaticVisual::class, PlayerStructureIdentity::class,
+      GuildOwned::class, FactionOwned::class, FactionMembership::class, Position::class, PropPose::class, OrderNpc::class,
     ) + HonorService.READS
   override val writes: ComponentClassSet = setOf(ChargedVandals::class) + HonorService.WRITES
 
   override fun update(world: World, deltaTime: Float) {
-    world.query(TakenDamage::class, Health::class, StaticVisual::class).each { building ->
+    world.query(InCombat::class, TakenDamage::class, Health::class, StaticVisual::class).each { building ->
       if (get<StaticVisual>().kind.isBuilding) {
         chargeVandals(world, building, get<TakenDamage>(), get<Health>())
       }
     }
-    world.query(TakenDamage::class, Health::class, PlayerStructureIdentity::class).each { structure ->
+    world.query(InCombat::class, TakenDamage::class, Health::class, PlayerStructureIdentity::class).each { structure ->
       // Guilds with Approval fight over guild structures by the rules of the Strongholds; it is no vandalism.
       // A temple site is charged with the Order's own rule below.
       if (!world.has(structure, GuildOwned::class) && !world.has(structure, FactionOwned::class)) {
         chargeVandals(world, structure, get<TakenDamage>(), get<Health>())
       }
     }
-    world.query(TakenDamage::class, Health::class, FactionOwned::class).each { site ->
+    world.query(InCombat::class, TakenDamage::class, Health::class, FactionOwned::class).each { site ->
       // A temple's people are no building: killing one is charged by OrderNpcKillReporter.
       if (world.has(site, OrderNpc::class)) {
         return@each
