@@ -3,6 +3,7 @@ package net.bestia.worldgen.core
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.FeatureId
 import net.bestia.worldgen.vector.FeatureIndex
+import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.VectorFeature
 
 /**
@@ -21,6 +22,7 @@ class FeatureStore {
 
   /** Built by the first query after features were added: most stages add some, and few of the next ones query. */
   private var builtIndex: FeatureIndex? = null
+  private var byKind: Map<FeatureKind, List<VectorFeature>>? = null
   private var frozen = false
 
   val size get() = features.size
@@ -38,6 +40,7 @@ class FeatureStore {
       producers[feature.id] = producer
     }
     builtIndex = null
+    byKind = null
   }
 
   private fun index(): FeatureIndex {
@@ -63,6 +66,14 @@ class FeatureStore {
 
   @Synchronized
   fun all(): List<VectorFeature> = features.values.toList()
+
+  /** The features of one kind in the order of [all], for a caller that would otherwise walk the whole world for them. */
+  @Synchronized
+  fun ofKind(kind: FeatureKind): List<VectorFeature> {
+    val grouped = byKind ?: features.values.groupBy { it.kind }.also { byKind = it }
+
+    return grouped[kind].orEmpty()
+  }
 
   /**
    * How the spatial index turned out, for the sweep to print.

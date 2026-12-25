@@ -37,27 +37,28 @@ object EconomyProbe {
    * @return null when the settlement has no economy marker - it was never founded, or is a ruin
    */
   fun summaryFor(world: World, settlement: Int): PopulationSummary? {
-    return summaryIn(world.features.all(), settlement)
+    return summaryIn(world.features::ofKind, settlement)
   }
 
   /**
    * [summaryFor] narrowed to the ground a settlement occupies.
    *
-   * The unscoped overload copies the whole feature store, three times over once the history lookups are
-   * counted. That is the right trade for tooling asking about one town and the wrong one for a server
-   * asking about every town a player walks into, so this takes the bucketed spatial query instead.
+   * The unscoped overload walks every business and every settlement of the world. That is the right trade for
+   * tooling asking about one town and the wrong one for a server asking about every town a player walks into, so
+   * this takes the bucketed spatial query instead.
    *
    * [area] has to contain the settlement's economy, history and business markers. Its graded footprint is
    * enough: the first two sit on the centre and every business sits on a building, which `TownStage` keeps
    * inside that radius.
    */
   fun summaryFor(world: World, settlement: Int, area: Aabb): PopulationSummary? {
-    return summaryIn(world.features.query(area), settlement)
+    val here = world.features.query(area).groupBy { it.kind }
+
+    return summaryIn({ here[it].orEmpty() }, settlement)
   }
 
-  private fun summaryIn(features: List<VectorFeature>, settlement: Int): PopulationSummary? {
-    val economy = features
-      .filter { it.kind == FeatureKind.SETTLEMENT_ECONOMY }
+  private fun summaryIn(featuresOf: (FeatureKind) -> List<VectorFeature>, settlement: Int): PopulationSummary? {
+    val economy = featuresOf(FeatureKind.SETTLEMENT_ECONOMY)
       .filterIsInstance<PointMarker>()
       .firstOrNull { it.attribute(EconomyChannels.INDEX).toInt() == settlement }
       ?: return null
@@ -65,8 +66,7 @@ object EconomyProbe {
     // The roster is recovered by counting the business markers rather than being stored as a list, because a
     // count per type is exactly what the markers already are - and a stored second copy would be one more
     // thing that could disagree with where the businesses actually stand.
-    val roster = features
-      .filter { it.kind == FeatureKind.BUSINESS }
+    val roster = featuresOf(FeatureKind.BUSINESS)
       .filterIsInstance<PointMarker>()
       .filter { it.attribute(BusinessChannels.SETTLEMENT).toInt() == settlement }
       .groupingBy { it.attribute(BusinessChannels.TYPE).toInt() }
@@ -75,7 +75,7 @@ object EconomyProbe {
       .sortedBy { it.key }
       .map { it.key to it.value }
 
-    val history = historyIn(features, settlement)
+    val history = historyIn(featuresOf(FeatureKind.SETTLEMENT_HISTORY), settlement)
 
     return PopulationSummary(
       settlement = settlement,
@@ -123,18 +123,14 @@ object EconomyProbe {
   }
 
   /** The history marker, which is where the present-day population and wealth live. */
-  private fun historyIn(features: List<VectorFeature>, settlement: Int): PointMarker? {
-    return features
+  private fun historyIn(histories: List<VectorFeature>, settlement: Int): PointMarker? {
+    return histories
       .filterIsInstance<PointMarker>()
-      .firstOrNull {
-        it.kind == FeatureKind.SETTLEMENT_HISTORY &&
-          it.attribute(HistoryChannels.INDEX).toInt() == settlement
-      }
+      .firstOrNull { it.attribute(HistoryChannels.INDEX).toInt() == settlement }
   }
 
   /** Where a settlement's economy marker sits, for a caller that only needs the position. */
-  fun positionOf(world: World, settlement: Int): Vec2d? = world.features.all()
-    .filter { it.kind == FeatureKind.SETTLEMENT_ECONOMY }
+  fun positionOf(world: World, settlement: Int): Vec2d? = world.features.ofKind(FeatureKind.SETTLEMENT_ECONOMY)
     .filterIsInstance<PointMarker>()
     .firstOrNull { it.attribute(EconomyChannels.INDEX).toInt() == settlement }
     ?.position
