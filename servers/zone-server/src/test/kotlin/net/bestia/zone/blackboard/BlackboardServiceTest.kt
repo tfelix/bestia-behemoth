@@ -187,6 +187,20 @@ class BlackboardServiceTest {
   }
 
   @Test
+  fun `a posting that cannot be settled does not hold up the others`() {
+    service.post(visit(), post(days = 1))
+    val broken = rows.single().questId
+    service.post(visit(), post(days = 1))
+    val next = rows.last().questId
+    every { quests.end(broken, any()) } throws IllegalStateException("broken row")
+
+    serviceAt(now.plus(Duration.ofDays(1)).plusSeconds(1)).settleDue()
+
+    verify { quests.end(next, QuestStatus.EXPIRED) }
+    assertTrue(rows.last().settled)
+  }
+
+  @Test
   fun `a hand-in mails the goods to the poster and pays the deliverer from the posting`() {
     service.post(visit(), post(amount = 10, coinsEach = 5))
     val questId = rows.single().questId

@@ -277,6 +277,34 @@ class AuctionScenarios : BestiaNoSocketScenario() {
   }
 
   @Test
+  fun `a listing of a deleted seller does not hold up the others`() {
+    listCopy("pickaxe", ItemRoll(emptyList(), sockets = 1, itemLevel = 12))
+    val orphaned = listings.findAll().single().id
+    expire(orphaned)
+    TransactionTemplate(transactionManager).execute {
+      entityManager.createQuery("UPDATE AuctionListing l SET l.sellerMasterId = :gone WHERE l.id = :id")
+        .setParameter("gone", DELETED_MASTER)
+        .setParameter("id", orphaned)
+        .executeUpdate()
+    }
+    expire(listApples(amount = 2, price = 10L))
+
+    auctionService.returnExpired()
+
+    assertEquals(0L, listings.count())
+    assertEquals(2, mailOf(player).single().first.second)
+  }
+
+  private fun expire(listingId: Long) {
+    TransactionTemplate(transactionManager).execute {
+      entityManager.createQuery("UPDATE AuctionListing l SET l.expiresAt = :past WHERE l.id = :id")
+        .setParameter("past", Instant.now().minusSeconds(60))
+        .setParameter("id", listingId)
+        .executeUpdate()
+    }
+  }
+
+  @Test
   fun `an auction goes to its highest bid when its time runs out`() {
     val apple = itemRepository.findByIdentifierOrThrow("apple").id
     val coin = commodityItems.coinItemId()!!
@@ -464,5 +492,6 @@ class AuctionScenarios : BestiaNoSocketScenario() {
     const val BOAR = 6L
     const val HARE = 7L
     const val ESSENCE_PRICE = 500L
+    const val DELETED_MASTER = 999_999L
   }
 }

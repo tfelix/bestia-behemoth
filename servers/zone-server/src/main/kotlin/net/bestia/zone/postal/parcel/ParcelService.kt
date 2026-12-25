@@ -1,5 +1,6 @@
 package net.bestia.zone.postal.parcel
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
@@ -14,6 +15,8 @@ import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.ItemProvenance
+import net.bestia.zone.persistence.afterCommit
+import net.bestia.zone.persistence.executeEach
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
@@ -283,10 +286,11 @@ class ParcelService(
 
   /**
    * Mail that needs no coach: what an auction house owes a master. [fill] puts the goods into the parcel. Call it
-   * inside the transaction that took them from where they were.
+   * inside the transaction that took them from where they were. Mail to a master who was deleted since is lost, so
+   * that it does not hold up what the others are owed.
    */
   fun postInstant(recipientMasterId: Long, senderName: String, fill: (ItemContainer) -> Unit) {
-    val recipient = masters.findByIdOrThrow(recipientMasterId)
+    val recipient = masters.findByIdOrNull(recipientMasterId) ?: return loseMailTo(recipientMasterId, fill)
     val home = offices.homeOf(recipient.homePostOffice, recipient.homeSettlementName) ?: 0
     val now = clock.instant()
 
@@ -307,39 +311,57 @@ class ParcelService(
     parcels.save(parcel)
   }
 
+  private fun loseMailTo(deletedMasterId: Long, fill: (ItemContainer) -> Unit) {
+    val container = ItemContainer(ItemContainer.Type.MAIL)
+    fill(container)
+    val lostCoins = destroy(container)
+
+    LOG.info { "Mail to the deleted master $deletedMasterId was lost, with $lostCoins coins" }
+    afterCommit { returnToReserve(lostCoins) }
+  }
+
+  /** @return the coins that were among it */
+  private fun destroy(container: ItemContainer): Long {
+    val coinId = commodityItems.coinItemId()
+
+    return inventoryService.destroyEscrow(container).filter { it.template.id == coinId }.sumOf { it.amount.toLong() }
+  }
+
+  private fun returnToReserve(lostCoins: Long) {
+    if (lostCoins > 0) world.read { reserve.charge(-lostCoins.toDouble(), CoinSource.MAIL_LOST) }
+  }
+
   /** Tells each recipient once that a parcel waits for them. */
   @Scheduled(fixedDelay = 60_000L)
   fun announceArrivals() {
     if (!leases.holds(JobLeases.DUE_DATES)) return
 
-    val arrived = transactions.execute {
-      parcels.findByAnnouncedFalseAndLatestArrivalLessThanEqual(clock.instant()).map { parcel ->
-        parcel.announced = true
-        val recipient = masters.findByIdOrThrow(parcel.recipientMasterId)
-        val office = officeName(parcel.destinationOffice)
-        ParcelArrivedEvent(recipient.account.id, recipient.id, parcel.id, parcel.senderName, office)
-      }
-    }.orEmpty()
+    val arrived = parcels.findByAnnouncedFalseAndLatestArrivalLessThanEqual(clock.instant()).map { it.id }
 
-    arrived.forEach(events::publishEvent)
+    transactions.executeEach(arrived, ::announce).forEach(events::publishEvent)
+  }
+
+  private fun announce(parcelId: Long): ParcelArrivedEvent? {
+    val parcel = parcels.findLockedById(parcelId)?.takeIf { it.hasArrived(clock.instant()) } ?: return null
+    parcel.announced = true
+    val recipient = masters.findByIdOrNull(parcel.recipientMasterId) ?: return null
+
+    return ParcelArrivedEvent(
+      recipient.account.id, recipient.id, parcel.id, parcel.senderName, officeName(parcel.destinationOffice)
+    )
   }
 
   /**
    * Mail nobody collects for [KEPT_FOR]: a master's parcel goes back to its sender. What the sender leaves again, and
-   * what the post itself sent, is lost. One transaction per parcel, so one bad row cannot hold up the others.
+   * what the post itself sent, is lost.
    */
   @Scheduled(fixedDelay = 60 * 60 * 1000L)
   fun expireUncollected() {
     if (!leases.holds(JobLeases.DUE_DATES)) return
 
-    val due = transactions.execute {
-      parcels.findBySackInstanceIdIsNullAndLatestArrivalLessThan(clock.instant().minus(KEPT_FOR)).map { it.id }
-    }.orEmpty()
+    val due = parcels.findBySackInstanceIdIsNullAndLatestArrivalLessThan(clock.instant().minus(KEPT_FOR)).map { it.id }
 
-    for (parcelId in due) {
-      val lostCoins = transactions.execute { expire(parcelId) } ?: 0L
-      if (lostCoins > 0) world.read { reserve.charge(-lostCoins.toDouble(), CoinSource.MAIL_LOST) }
-    }
+    transactions.executeEach(due, ::expire).forEach(::returnToReserve)
   }
 
   /** @return the coins the parcel held when it was lost, which go back to the reserve */
@@ -351,11 +373,10 @@ class ParcelService(
       return 0
     }
 
-    val coinId = commodityItems.coinItemId()
-    val lost = inventoryService.destroyEscrow(parcel.container)
+    val lostCoins = destroy(parcel.container)
     parcels.delete(parcel)
 
-    return lost.filter { it.template.id == coinId }.sumOf { it.amount.toLong() }
+    return lostCoins
   }
 
   private fun quoteTo(
@@ -501,5 +522,7 @@ class ParcelService(
 
     /** A master collects at the home office or at any office this close to it. */
     const val COLLECT_RANGE_KM = 10.0
+
+    private val LOG = KotlinLogging.logger { }
   }
 }
