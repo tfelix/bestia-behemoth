@@ -50,7 +50,7 @@ interface AuctionListingRepository : JpaRepository<AuctionListing, Long> {
         ))
         AND l.expiresAt > :now
         AND ((:startTowns = true AND l.houseStructureId IS NULL) OR l.houseStructureId IN :houseIds)
-      ORDER BY (l.price * 1.0 / l.amount), l.id
+      ORDER BY l.unitPrice, l.id
     """,
     countQuery = """
       SELECT COUNT(l) FROM AuctionListing l
