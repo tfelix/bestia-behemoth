@@ -1123,6 +1123,9 @@ spring:
       # scheduled jobs and bus queries. With fewer, a save would wait for somebody's inventory request.
       maximum-pool-size: 32
       minimum-idle: 8
+      # MariaDB's own default is REPEATABLE_READ. There, whoever waited for a master's lock still reads the bag as
+      # it was before the wait, and saves it over what the holder of the lock just wrote.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
 
   jpa:
     hibernate:
