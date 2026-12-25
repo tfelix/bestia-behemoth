@@ -11,6 +11,9 @@ package net.bestia.worldgen.vector
  */
 object Intersections {
 
+  /** Metres around a line's bounds in which a segment is still tested, so rounding can never hide a crossing. */
+  private const val ROUNDING_ROOM = 1.0
+
   /** One crossing: where it is, and how far along each line. */
   data class Crossing(
     val point: Vec2d,
@@ -26,16 +29,19 @@ object Intersections {
    * Brute force over segment pairs, guarded by a bounding-box test. That is adequate because the caller has
    * already narrowed the candidates - a road is tested against the rivers whose bounds it overlaps, which is
    * a handful - and because being obviously correct matters more here than being fast: a missed crossing is
-   * a road running through a river, and a spurious one is a bridge over dry land.
+   * a road running through a river, and a spurious one is a bridge over dry land. Segments of [a] that stay out
+   * of [b]'s bounds are passed over, since most of a road is nowhere near the river it crosses once.
    */
   fun of(a: Polyline, b: Polyline): List<Crossing> {
     if (!a.bbox.intersects(b.bbox)) return emptyList()
 
     val out = ArrayList<Crossing>()
+    val reach = b.bbox.expanded(ROUNDING_ROOM)
 
     for (i in 0 until a.segmentCount) {
       val a0 = a.points[i]
       val a1 = a.points[i + 1]
+      if (!reach.intersects(Aabb.around(a0, a1))) continue
 
       for (j in 0 until b.segmentCount) {
         val b0 = b.points[j]

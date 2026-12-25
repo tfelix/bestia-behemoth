@@ -40,6 +40,8 @@ data class Aabb(
   )
 
   companion object {
+    fun around(a: Vec2d, b: Vec2d) = Aabb(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y))
+
     fun around(points: Iterable<Vec2d>): Aabb {
       var minX = Double.POSITIVE_INFINITY
       var minY = Double.POSITIVE_INFINITY
