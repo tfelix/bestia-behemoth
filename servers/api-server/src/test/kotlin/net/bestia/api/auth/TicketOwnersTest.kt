@@ -11,6 +11,9 @@ import net.bestia.bus.contract.HttpTicket
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -35,6 +38,16 @@ class TicketOwnersTest {
     every { zone.ask(ACCOUNT, ZoneQuery.WhoseTicket(ticket)) } returns BusReply.of("c", BusReply.Status.NOT_FOUND)
 
     assertNull(sut.accountFor(ticket))
+  }
+
+  /** The game client takes a 401 as final and shows no map until its next login. */
+  @Test
+  fun `a busy zone does not make a ticket invalid`() {
+    every { zone.ask(any(), any()) } returns BusReply.of("c", BusReply.Status.BUSY)
+
+    val failure = assertThrows<ResponseStatusException> { sut.accountFor(HttpTicket.of(ACCOUNT, "secret")) }
+
+    assertEquals(HttpStatus.SERVICE_UNAVAILABLE, failure.statusCode)
   }
 
   @Test
