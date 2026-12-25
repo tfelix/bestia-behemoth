@@ -149,7 +149,7 @@
  - UPKEEP wave 71: TradeRangeSystem [EverySeconds(seconds=0.5)]
  - UPKEEP wave 71: TravelExpSystem [EverySeconds(seconds=5.0)]
  - UPKEEP wave 71: TreasurySystem [EverySeconds(seconds=60.0)]
- - UPKEEP wave 71: TreeRegrowthSystem [EverySeconds(seconds=60.0)]
+ - UPKEEP wave 71: TreeRegrowthSystem [EverySeconds(seconds=10.0)]
  - UPKEEP wave 71: WarZoneSystem [EverySeconds(seconds=5.0)]
  - UPKEEP wave 71: WardSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 71: WarpPortalSystem [EverySeconds(seconds=1.0)]

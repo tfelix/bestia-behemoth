@@ -158,7 +158,7 @@ class TreeRegrowthSystemTest {
     sweepAt(felledAt.plus(week))
 
     val sprouted = (0 until 100).count { divergence.of(TREE + it)?.state == DivergenceState.SAPLING }
-    assertEquals(64, sprouted)
+    assertEquals(8, sprouted)
   }
 
   private companion object {
