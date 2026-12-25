@@ -141,7 +141,7 @@ class PickupService(
 
   /** Inside a transaction: a closing house sends what waits in it to its buyers. */
   fun sendAllHome(houseStructureId: Long) {
-    for (pickup in pickups.findByHouseStructureId(houseStructureId)) {
+    for (pickup in pickups.findLockedByHouseStructureId(houseStructureId)) {
       sendHome(pickup, pickup.buyerMasterId)
     }
   }
