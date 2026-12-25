@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="BestiaResource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BestiaResource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Game/Bestia/bestia_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Bestia/DB/114_melee_guardian.jpg" id="2_portrait"]
+[ext_resource type="PackedScene" path="res://Game/Bestia/MeleeGuardian/MeleeGuardianVisual.tscn" id="3_visual"]
 
 [resource]
 script = ExtResource("1_script")
 bestia_id = 114
+bestia_visual = ExtResource("3_visual")
 name_key = "BESTIA_MELEE_GUARDIAN"
 description_key = "BESTIA_MELEE_GUARDIAN_DESC"
 placeholder_shape = 2
