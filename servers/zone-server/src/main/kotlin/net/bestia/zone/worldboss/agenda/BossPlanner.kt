@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.config.BootCompletion
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.navigation.route.GroundRoute
 import net.bestia.zone.navigation.route.GroundRoute.Point
 import net.bestia.zone.world.time.BestiaClock
@@ -34,7 +35,7 @@ class BossPlanner(
   private val random: Random = Random.Default,
 ) {
 
-  @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
+  @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS, scheduler = SchedulingConfig.PLANNING)
   fun run() {
     if (!boot.isComplete) return
 
