@@ -64,13 +64,15 @@ pub fn step(
     if state.outcome.is_some() {
         return Err(Illegal::GameOver);
     }
+    let concedes = *action == Action::Concede;
+    // Before the copy: a view tries every candidate, also for the master who has to wait.
+    if !concedes && state.awaiting.seat() != seat {
+        return Err(Illegal::NotYourMove);
+    }
     let mut next = state.clone();
-    if *action == Action::Concede {
+    if concedes {
         next.outcome = Some(crate::state::Outcome::Won(seat.other()));
         return Ok(next);
-    }
-    if state.awaiting.seat() != seat {
-        return Err(Illegal::NotYourMove);
     }
     match (state.awaiting, action) {
         (Awaiting::Mulligan(_), Action::Keep) => next.keep_hand(seat),
