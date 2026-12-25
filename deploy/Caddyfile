@@ -4,7 +4,7 @@
 {$BESTIA_HOST} {
 	encode zstd gzip
 
-	@login path /api/v1/auth/* /api/v1/webauthn/* /game-login* /css/* /img/login/* /js/*
+	@login path /api/v1/auth/* /api/v1/webauthn/* /api/v1/account/* /game-login* /css/* /img/login/* /js/*
 	handle @login {
 		reverse_proxy login:8080
 	}
