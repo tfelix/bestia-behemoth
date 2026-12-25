@@ -1,5 +1,6 @@
 package net.bestia.zone.ecs.codec
 
+import net.bestia.zone.ecs.core.BringsAlong
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
@@ -48,7 +49,18 @@ class EntityCodec(porters: List<ComponentPorter<*>>) {
         val luggage = checkNotNull(ValueCodec.decode(bytes)) { "Empty luggage for $type" }
         porterOf(type).unpack(this, id, luggage)
       }
+      removeWorkDoneBefore(id, components)
     }
+  }
+
+  /** What a component brings along is work for a new entity, and this one had it done on its old node. */
+  private fun World.removeWorkDoneBefore(id: EntityId, components: List<Component>) {
+    val carried = components.mapTo(HashSet()) { it::class }
+
+    components.filterIsInstance<BringsAlong>()
+      .map { it.companion::class }
+      .filterNot { it in carried }
+      .forEach { remove(id, it) }
   }
 
   /** Whether an entity takes this component along, as it is or packed. */

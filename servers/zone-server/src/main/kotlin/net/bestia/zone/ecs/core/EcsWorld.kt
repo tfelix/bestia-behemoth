@@ -233,7 +233,8 @@ class EcsWorld(
   @Suppress("UNCHECKED_CAST")
   private fun <T : Component> addNow(id: EntityId, component: T) {
     require(entities.isAlive(id)) { "Cannot add component to dead entity $id" }
-    store(component::class as KClass<T>).set(id, component)
+    val isNew = store(component::class as KClass<T>).set(id, component)
+    if (isNew && component is BringsAlong && !isGhostNow(id)) addNow(id, component.companion)
   }
 
   override fun <T : Component> get(id: EntityId, type: KClass<T>): T? = owner.requireOwned {
