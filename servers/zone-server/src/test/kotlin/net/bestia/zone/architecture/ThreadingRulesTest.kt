@@ -23,6 +23,7 @@ class ThreadingRulesTest {
     "persistence/AsyncJobExecutor.kt" to "database writes, ordered per owner",
     "world/stream/ChunkWorkers.kt" to "terrain encoding, which never touches the world",
     "socket/SocketServer.kt" to "the Netty server",
+    "socket/HandshakeLane.kt" to "login token checks, which ask the bus and must not block a Netty event loop",
     "cluster/NodeHeartbeat.kt" to "this node's heartbeat, which must go on while the tick is busy",
     "cluster/move/CellMove.kt" to "giving cells away, which waits for all database writes and for the other node",
     "cluster/move/CellAdoption.kt" to "loading cells another node gave, which reads the database and must not block the link",

@@ -32,6 +32,9 @@ class ClientMessageHandler(
   )
   private var closing = false
 
+  /** The login token of this connection is being checked, see [HandshakeLane]. */
+  private var authenticating = false
+
   /**
    * Called when a new connection is opened.
    */
@@ -42,6 +45,7 @@ class ClientMessageHandler(
         LOG.warn {
           "Client $connectionUuid authentication timeout after ${handlerCtx.socketConfig.authenticationTimeoutSeconds} seconds"
         }
+        closing = true
         sendDisconnectMessageAndClose(ctx.channel())
       }
     }, handlerCtx.socketConfig.authenticationTimeoutSeconds, TimeUnit.SECONDS)
@@ -90,6 +94,10 @@ class ClientMessageHandler(
       }
 
       handlerCtx.inbound.received(currentAccountId, msg)
+    } else if (authenticating) {
+      closing = true
+      LOG.info { "Client $connectionUuid sent ${msg.messageCase} before its login was answered, disconnecting" }
+      sendDisconnectMessageAndClose(ctx.channel())
     } else {
       // The only message expected before authentication is the authentication itself, and it carries the
       // login token - so this names the type and leaves the payload alone.
@@ -156,7 +164,19 @@ class ClientMessageHandler(
       return
     }
 
-    when (val result = handlerCtx.authProcessor.authenticate(msg)) {
+    authenticating = true
+    handlerCtx.handshakes.execute {
+      val result = handlerCtx.authProcessor.authenticate(msg)
+      ctx.executor().execute { finishAuthentication(ctx, result) }
+    }
+  }
+
+  private fun finishAuthentication(ctx: ChannelHandlerContext, result: AuthenticationProcessor.Authentication) {
+    // The client may have left, or run into the timeout, while its token was checked.
+    if (closing || !ctx.channel().isActive) return
+    authenticating = false
+
+    when (result) {
       is AuthenticationProcessor.AuthenticationFailed -> handleAuthenticationFailed(ctx)
       is AuthenticationProcessor.AuthenticationSuccess -> handleAuthenticationSuccess(ctx, result)
     }

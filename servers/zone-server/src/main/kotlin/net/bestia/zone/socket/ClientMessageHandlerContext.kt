@@ -19,6 +19,7 @@ class ClientMessageHandlerContext(
   @Value("\${zone.version}")
   val version: String,
   val traffic: SocketTraffic = SocketTraffic(),
+  val handshakes: HandshakeLane = HandshakeLane(threads = 0),
 ) {
 
   /** Shared with the outbound side, so one setting governs the log in both directions. */

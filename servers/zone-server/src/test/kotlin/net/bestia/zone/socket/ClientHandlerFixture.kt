@@ -15,6 +15,8 @@ import org.springframework.context.ApplicationEventPublisher
  * [onMessage] stands in for the dispatch that a received message reaches.
  */
 class ClientHandlerFixture(
+  private val handshakes: HandshakeLane = HandshakeLane(threads = 0),
+  private val whileAuthenticating: () -> Unit = {},
   private val onMessage: (MessageEnvelopeReceivedEvent) -> Unit = {},
 ) {
 
@@ -48,14 +50,17 @@ class ClientHandlerFixture(
         if (event is MessageEnvelopeReceivedEvent) onMessage(event)
       }, InlineAccountTasks, tickets),
       authProcessor = object : AuthenticationProcessor {
-        override fun authenticate(msg: EnvelopeProto.Envelope) =
-          AuthenticationProcessor.AuthenticationSuccess(ACCOUNT_ID, setOf(Authority.MAP_MOVE))
+        override fun authenticate(msg: EnvelopeProto.Envelope): AuthenticationProcessor.Authentication {
+          whileAuthenticating()
+          return AuthenticationProcessor.AuthenticationSuccess(ACCOUNT_ID, setOf(Authority.MAP_MOVE))
+        }
       },
       socketConfig = SocketServerConfig("127.0.0.1", 0, 30L, emptyList()),
       channelRegistry = registry,
       zoneReadinessService = ZoneReadinessService().apply { markReady() },
       httpTicketService = tickets,
-      version = "test"
+      version = "test",
+      handshakes = handshakes,
     )
   }
 
