@@ -5,6 +5,7 @@ import net.bestia.account.Authority
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.item.persistence.ItemRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
@@ -55,7 +56,7 @@ class ItemChatCommand(
     }
 
     world.modify(activeEntityId) { id ->
-      add(id, ObtainItemIntent.CreateItemIntent(itemId = item.id, amount = amount))
+      grantItems(id, listOf(ObtainItemIntent.CreateItemIntent(itemId = item.id, amount = amount)))
     }
 
     LOG.info { "Queued create-item intent: ${amount}x ${item.identifier} for entity $activeEntityId (player $playerId)" }

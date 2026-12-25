@@ -178,6 +178,20 @@ class StationQueueServiceTest {
   }
 
   @Test
+  fun `cancelling two entries at once gives back the ingredients of both`() {
+    val owner = fixture.givenOwner(planks = 0)
+    fixture.station = fixture.station.copy(
+      queue = listOf(QueueEntry(RECIPE, 1), QueueEntry(RECIPE, 2)), held = mapOf(PLANK to 6)
+    )
+
+    repeat(2) { assertNull(service.cancel(fixture.world, owner, STATION, index = 0)) }
+
+    val refunds = fixture.world.get(owner, ObtainItemIntent.CreateItemsIntent::class)!!.grants
+    assertEquals(listOf(2, 4), refunds.map { it.amount })
+    assertTrue(fixture.station.held.isEmpty())
+  }
+
+  @Test
   fun `what does not fit in the bag stays in the station`() {
     // Planks weigh 10 each, so a bag that carries 20 takes two of the four.
     val owner = fixture.givenOwner(planks = 0, maxWeight = 20)

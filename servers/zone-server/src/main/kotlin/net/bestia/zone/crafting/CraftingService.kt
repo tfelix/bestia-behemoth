@@ -25,6 +25,7 @@ import net.bestia.zone.economy.EconomyConfig
 import net.bestia.zone.economy.MintYield
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.persistence.ItemInstance
@@ -443,15 +444,13 @@ class CraftingService(
         val output = recipe.output ?: return
         // Through the intent rather than written here, so the grant goes through the one path that checks carry
         // capacity and persists - see the class note.
-        world.add(
-          entityId,
-          ObtainItemIntent.CreateItemIntent(
-            itemId = output.itemId,
-            amount = mint?.struck ?: output.amount,
-            roll = roll,
-            provenance = provenance
-          )
+        val crafted = ObtainItemIntent.CreateItemIntent(
+          itemId = output.itemId,
+          amount = mint?.struck ?: output.amount,
+          roll = roll,
+          provenance = provenance
         )
+        world.grantItems(entityId, listOf(crafted))
         val made = (mint?.struck ?: output.amount).toLong()
         gameLog.record(GameEvent(GameEventKind.CRAFT, masterId, itemId = output.itemId, amount = made))
 
@@ -580,7 +579,7 @@ class CraftingService(
     val grants = RecycleYield.materialsOf(breakdown, share, random)
       .map { ObtainItemIntent.CreateItemIntent(itemId = it.itemId, amount = it.amount) }
 
-    if (grants.isNotEmpty()) world.add(entityId, ObtainItemIntent.CreateItemsIntent(grants))
+    world.grantItems(entityId, grants)
     destroyTarget(inventory, masterId, playerBestiaId, target)
   }
 

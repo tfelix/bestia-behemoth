@@ -17,6 +17,7 @@ import net.bestia.zone.item.ecs.CarryCapacitySystem
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
@@ -215,10 +216,7 @@ class ShopTradeIntentSystem(
     val grants = receive.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) }
     if (grants.isEmpty()) return
 
-    val queued = world.modify(traderId) { id ->
-      val pending = get(id, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
-      add(id, ObtainItemIntent.CreateItemsIntent(pending + grants))
-    }
+    val queued = world.modify(traderId) { id -> grantItems(id, grants) }
 
     if (queued == null) {
       // The live inventory catches up on the next login; the trade itself is already paid for.
