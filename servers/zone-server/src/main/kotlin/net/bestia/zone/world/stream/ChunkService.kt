@@ -31,6 +31,7 @@ import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkStreamMetrics.BaseSource
 import org.springframework.stereotype.Service
 import java.io.ByteArrayOutputStream
+import java.util.Collections
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 
@@ -505,8 +506,10 @@ class ChunkService(
    * callers were manifest building and the occasional teleport; it is not now that [surfaceElevationAt] is on
    * `MoveSystem`'s per-step path, where a party walking together would rebuild the same block once per entity
    * per tile.
+   *
+   * Synchronized, unlike the other caches here: planners off the tick ask [surfaceElevationAt] too.
    */
-  private val columnHeights = Lru<Long, ColumnHeights>(COLUMN_HEIGHT_CAPACITY)
+  private val columnHeights: MutableMap<Long, ColumnHeights> = Collections.synchronizedMap(Lru(COLUMN_HEIGHT_CAPACITY))
 
   private fun heightsOf(column: ChunkPos): ColumnHeights {
     return columnHeights.getOrPut(heightKeyOf(column)) { sampleHeights(column) }
@@ -685,6 +688,8 @@ class ChunkService(
    *
    * Sea level is not applied here. A submarine column reports its seabed, and it is the caller's business to
    * decide whether standing there makes sense.
+   *
+   * From any thread: it reads only the immutable world and the synchronized [columnHeights].
    */
   fun surfaceElevationAt(voxelX: Long, voxelY: Long): Double? {
     val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return null
