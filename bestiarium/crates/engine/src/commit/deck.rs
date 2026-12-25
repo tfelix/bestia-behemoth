@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct ShuffledDeck {
     order: Vec<CardId>,
     salts: Vec<Digest>,
+    tree: merkle::Tree,
 }
 
 /// One deck position shown to the opponent, with the proof that it is under the committed root.
@@ -31,7 +32,7 @@ impl ShuffledDeck {
     ) -> Self {
         let seed = shuffle_seed(secret, opponent_value, beacon, shuffle_number);
         let order = shuffle(deck_list, &seed);
-        let salts = (0..order.len() as u32)
+        let salts: Vec<Digest> = (0..order.len() as u32)
             .map(|position| {
                 tagged(
                     "bestiarium/position-salt",
@@ -43,11 +44,19 @@ impl ShuffledDeck {
                 )
             })
             .collect();
-        ShuffledDeck { order, salts }
+        let leaves = (0..)
+            .zip(order.iter().zip(&salts))
+            .map(|(position, (&card, salt))| leaf(position, card, salt))
+            .collect();
+        ShuffledDeck {
+            tree: merkle::Tree::over(leaves),
+            order,
+            salts,
+        }
     }
 
     pub fn root(&self) -> Digest {
-        merkle::root(&self.leaves())
+        self.tree.root()
     }
 
     pub fn order(&self) -> &[CardId] {
@@ -64,14 +73,8 @@ impl ShuffledDeck {
             position,
             card: *self.order.get(index)?,
             salt: self.salts[index],
-            path: merkle::path(&self.leaves(), index),
+            path: self.tree.path(index),
         })
-    }
-
-    fn leaves(&self) -> Vec<Digest> {
-        (0..self.order.len())
-            .map(|i| leaf(i as u32, self.order[i], &self.salts[i]))
-            .collect()
     }
 }
 
@@ -173,7 +176,10 @@ mod tests {
     #[test]
     fn equal_cards_at_two_positions_have_different_leaves() {
         let deck = shuffled();
-        let leaves = deck.leaves();
+        let leaves: Vec<Digest> = (0..)
+            .zip(deck.order.iter().zip(&deck.salts))
+            .map(|(position, (&card, salt))| leaf(position, card, salt))
+            .collect();
         let mut unique = leaves.clone();
         unique.sort();
         unique.dedup();
