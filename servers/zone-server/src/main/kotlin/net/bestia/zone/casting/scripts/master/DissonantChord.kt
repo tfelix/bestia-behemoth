@@ -26,7 +26,7 @@ class DissonantChord : SkillStrategy {
 
   override fun execute(ctx: SkillContext): Damage? {
     val bardAt = ctx.world.positionOf(ctx.casterId) ?: return null
-    val foes = ctx.world.entitiesInCube(bardAt, REACH_TILES * 2).filter { ctx.world.isFoe(it) }
+    val foes = ctx.world.livingInCube(bardAt, REACH_TILES * 2).filter { ctx.world.isFoe(it) }
     val level = ctx.skillLevel.coerceIn(1, MAX_LEVEL)
 
     foes.forEach { ctx.world.applyStatusEffect(it, StatusEffectId.DISSONANCE.id, level) }

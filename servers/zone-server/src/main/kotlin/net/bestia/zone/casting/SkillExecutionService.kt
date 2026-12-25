@@ -269,8 +269,9 @@ class SkillExecutionService(
       world.get(casterId, Facing::class)?.turnTowards(ctx.battle.attacker.position, ctx.aimedAt)
       // Ahead of the script, so a dash is drawn from where it began and the effect precedes its damage.
       showResolved(world, strategy, ctx)
-      val result = strategy.execute(ctx)
+      // Before the script, so one that is cut off halfway cannot be cast again at once.
       if (paid) cooldowns.start(world, casterId, skill.id, cost.cooldownSeconds)
+      val result = strategy.execute(ctx)
       if (paid) plagiarism?.onCast(world, casterId, skill.id, skillLevel)
       startChannel(world, casterId, skill, skillLevel, targetEntityId, targetPosition, args)
 
@@ -285,8 +286,10 @@ class SkillExecutionService(
       // Not rolled back: the ECS has no transaction, so whatever the script already did stands. A script
       // that trips this has a bug, and the log is what surfaces it.
       LOG.error(e) { "Skill $skillId (script=${skill.script}) by $casterId overran its execution budget" }
+      return OpError.SKILL_FIZZLED
     } catch (e: Exception) {
       LOG.error(e) { "Skill $skillId (script=${skill.script}) by $casterId failed" }
+      return OpError.SKILL_FIZZLED
     }
 
     return null

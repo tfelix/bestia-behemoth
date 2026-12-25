@@ -48,7 +48,7 @@ class BestiaBuffSkill : SkillStrategy {
     val centre = ctx.world.positionOf(ctx.casterId) ?: return listOf(ctx.casterId)
     val edge = ctx.skill.mechanics.reach * 2L
 
-    return ctx.world.entitiesInCube(centre, edge).filter { it == ctx.casterId || !ctx.world.isFoe(it) }
+    return ctx.world.livingInCube(centre, edge).filter { it == ctx.casterId || !ctx.world.isFoe(it) }
   }
 
   private fun reachesAllAround(ctx: SkillContext): Boolean {

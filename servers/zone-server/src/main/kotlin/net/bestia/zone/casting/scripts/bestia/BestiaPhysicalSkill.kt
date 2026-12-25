@@ -73,7 +73,7 @@ class BestiaPhysicalSkill(
     if (mechanics.landingRadius <= 0) return
     val landing = ctx.world.positionOf(ctx.casterId) ?: return
 
-    ctx.world.entitiesInCube(landing, mechanics.landingRadius * 2L)
+    ctx.world.livingInCube(landing, mechanics.landingRadius * 2L)
       .filter { it != ctx.targetEntityId && ctx.world.isFoe(it) }
       .forEach { BestiaSkillMechanics.inflict(ctx, it) }
   }
