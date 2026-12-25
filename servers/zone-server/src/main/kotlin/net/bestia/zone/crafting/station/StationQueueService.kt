@@ -17,6 +17,7 @@ import net.bestia.zone.item.ecs.CarryCheck
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -167,11 +168,7 @@ class StationQueueService(
       minOf(each * entry.left, station.held[itemId] ?: 0)
     }
     val refunded = fitting(world, actorId, unused)
-    if (refunded.isNotEmpty()) {
-      world.add(actorId, ObtainItemIntent.CreateItemsIntent(refunded.map { (itemId, amount) ->
-        ObtainItemIntent.CreateItemIntent(itemId, amount)
-      }))
-    }
+    world.grantItems(actorId, refunded.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) })
 
     val held = station.held.toMutableMap()
     refunded.forEach { (itemId, amount) -> held.merge(itemId, -amount, Int::plus) }

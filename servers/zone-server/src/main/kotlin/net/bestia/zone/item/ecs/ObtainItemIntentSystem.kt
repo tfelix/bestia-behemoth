@@ -87,8 +87,21 @@ class ObtainItemIntentSystem(
     }
 
     world.query(ObtainItemIntent.CreateItemsIntent::class).each { entityId ->
-      get<ObtainItemIntent.CreateItemsIntent>().grants.forEach { tryCreateItem(world, entityId, it) }
+      val granted = get<ObtainItemIntent.CreateItemsIntent>().grants
+      granted.forEach { tryCreateItem(world, entityId, it) }
+      world.defer { settle(world, entityId, granted) }
+    }
+  }
+
+  /** Another system may have added to the intent since, so only what was [granted] leaves it. */
+  private fun settle(world: World, entityId: EntityId, granted: List<ObtainItemIntent.CreateItemIntent>) {
+    val due = world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants ?: return
+    val left = due - granted.toSet()
+
+    if (left.isEmpty()) {
       world.remove(entityId, ObtainItemIntent.CreateItemsIntent::class)
+    } else {
+      world.add(entityId, ObtainItemIntent.CreateItemsIntent(left))
     }
   }
 

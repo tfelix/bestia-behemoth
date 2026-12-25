@@ -110,7 +110,7 @@ class CollectPropIntentSystemTest {
   }
 
   private fun World.grantOf(collectorId: EntityId) =
-    get(collectorId, ObtainItemIntent.CreateItemIntent::class)
+    get(collectorId, ObtainItemIntent.CreateItemsIntent::class)?.grants?.single()
 
   @Test
   fun `collecting a crystal grants its item and records a terminal depletion`() {

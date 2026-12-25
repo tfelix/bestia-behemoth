@@ -13,6 +13,7 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.ecs.grantItems
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.ecs.CollectPropIntent
 import net.bestia.zone.entity.ecs.Animation
@@ -53,9 +54,9 @@ import org.springframework.stereotype.Component as SpringComponent
  *
  * ### One tick of latency, deliberately
  *
- * The [ObtainItemIntent.CreateItemIntent] added below is deferred like every other add, and
+ * The [ObtainItemIntent.CreateItemsIntent] added below is deferred like every other add, and
  * `ObtainItemIntentSystem` has already run. So the item lands on the next tick - 50 ms, invisible, and
- * the same shape `LootItemHandler` already has. `CreateItemIntent` is worth that: it brings the carry-weight
+ * the same shape `LootItemHandler` already has. The intent is worth that: it brings the carry-weight
  * check, the async persistence, the automatic `InventoryComponentSMSG`, and - the reason it is not worth
  * hand-rolling - the drop-at-your-feet fallback when the item does not fit. A collected crystal can never be
  * destroyed without yielding something, which is why there is no "inventory full" refusal.
@@ -80,13 +81,12 @@ class CollectPropIntentSystem(
   ) + gatheringExp.reads + herbs.reads
 
   /**
-   * [ObtainItemIntent.CreateItemIntent] is declared even though it is added to a *different* entity than the
+   * [ObtainItemIntent.CreateItemsIntent] is declared even though it is added to a *different* entity than the
    * one this system queries - it is what keeps this out of the same scheduler wave as `ObtainItemIntentSystem`.
    * The prop components because a removed prop may leave another in its place.
    */
   override val writes: ComponentClassSet = setOf(
-    CollectPropIntent::class, ObtainItemIntent.CreateItemIntent::class, ObtainItemIntent.CreateItemsIntent::class,
-    Animation::class
+    CollectPropIntent::class, ObtainItemIntent.CreateItemsIntent::class, Animation::class
   ) + PropRemoval.WRITES + gatheringExp.writes
 
   override fun update(world: World, deltaTime: Float) {
@@ -144,8 +144,7 @@ class CollectPropIntentSystem(
     // The claim. Synchronous in memory, which is the whole reason the race above resolves - see the class note.
     // Whether it comes back is the kind's call, which PropRemoval reads.
     removal.removed(world, propId, PropRemoval.Cause.USED_UP)
-    val intents = grants.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) }
-    world.add(collectorId, intents.singleOrNull() ?: ObtainItemIntent.CreateItemsIntent(intents))
+    world.grantItems(collectorId, grants.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) })
     grants.forEach { (itemId, amount) -> gatheringExp.award(world, collectorId, itemId, amount) }
     labour.record(collectorId, stamina.collectLabourSeconds)
     // Bends down for it, as for a stack off the ground: nothing else says who took the crystal that just vanished.
