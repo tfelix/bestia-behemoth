@@ -93,6 +93,17 @@ class ParcelServiceTest {
   }
 
   @Test
+  fun `gold that no pile can hold is refused, also when only the fees push it over`() {
+    val overflowing = 9_100_000_185_724_681_841L
+
+    for (gold in listOf(overflowing, -1L, Int.MAX_VALUE.toLong())) {
+      val outcome = service.quote(ashfen, "Mira", goods(weight = 100), gold)
+
+      assertEquals(Outcome.Refused(OpError.REQUEST_REFUSED), outcome, "$gold coins")
+    }
+  }
+
+  @Test
   fun `a parcel arrives by the coach after next plus its time on the road`() {
     val quote = assertIs<Outcome.Quoted>(service.quote(ashfen, "Mira", goods(weight = 100, amount = 2))).quote
 

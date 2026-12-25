@@ -363,13 +363,13 @@ class ParcelService(
   ): Outcome {
     val weightUnits = goods.sumOf { it.weight * it.amount }
     if (weightUnits > Freight.MAX_WEIGHT_UNITS) return Outcome.Refused(OpError.PARCEL_TOO_HEAVY)
-    // The bag holds coin as Int piles.
-    if (gold + PostNote.fee(gold) > Int.MAX_VALUE) return Outcome.Refused(OpError.REQUEST_REFUSED)
+    // The bag holds coin as Int piles. The gold is checked before the total, which it could overflow.
+    if (gold !in 0..Int.MAX_VALUE) return Outcome.Refused(OpError.REQUEST_REFUSED)
 
     val now = clock.instant()
     if (goods.isEmpty()) {
       // A note alone weighs nothing and goes by pigeon.
-      return Outcome.Quoted(Quote(recipientName, officeName(destination), 0, 0, now, gold, PostNote.fee(gold)))
+      return payable(Quote(recipientName, officeName(destination), 0, 0, now, gold, PostNote.fee(gold)))
     }
 
     val km = roads.km(origin.settlement, destination) ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
@@ -377,9 +377,11 @@ class ParcelService(
     val latestArrival = if (origin.settlement == destination) now else CoachTimetable.latestArrival(origin.level, km, now)
     val fee = Freight.fee(km, weightUnits, origin.freightFactor)
 
-    return Outcome.Quoted(
-      Quote(recipientName, officeName(destination), weightUnits, fee, latestArrival, gold, PostNote.fee(gold))
-    )
+    return payable(Quote(recipientName, officeName(destination), weightUnits, fee, latestArrival, gold, PostNote.fee(gold)))
+  }
+
+  private fun payable(quote: Quote): Outcome {
+    return if (quote.total > Int.MAX_VALUE) Outcome.Refused(OpError.REQUEST_REFUSED) else Outcome.Quoted(quote)
   }
 
   /**
