@@ -19,6 +19,7 @@ import net.bestia.zone.postal.office.PostOfficeDesk
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.stereotype.Service
 
 /**
@@ -118,16 +119,19 @@ class PostOfficeCommands(
 
   /** The master's bestias that stand at an open post office now. */
   private fun workersOf(masterId: Long): List<ZoneAnswer.Parcels.Worker> {
-    return world.read {
-      val found = mutableListOf<ZoneAnswer.Parcels.Worker>()
+    val officeOfBestia = world.read {
+      val found = LinkedHashMap<PlayerBestiaId, String>()
       query(OwnedBestia::class).each { id ->
         val bestia = get<OwnedBestia>()
         if (bestia.masterId != masterId) return@each
         val office = counters.openCounterNear(this@read, id)?.office ?: return@each
-        found += ZoneAnswer.Parcels.Worker(bestia.playerBestiaId, bestias.nameOf(bestia.playerBestiaId), office.name)
+        found[bestia.playerBestiaId] = office.name
       }
       found
     }
+
+    // After the read: a name comes from the database, and the tick waits as long as this thread holds the world.
+    return officeOfBestia.map { (bestiaId, office) -> ZoneAnswer.Parcels.Worker(bestiaId, bestias.nameOf(bestiaId), office) }
   }
 
   private fun bagOf(entityId: EntityId): List<ZoneAnswer.Parcels.BagLine> {
