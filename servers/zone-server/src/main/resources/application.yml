@@ -1120,6 +1120,11 @@ spring:
     driver-class-name: org.mariadb.jdbc.Driver
     username: bestia
     password: bestia
+    hikari:
+      # Room for every thread that may hold one at the same time: 16 + 4 for messages, 4 for saves, and the
+      # scheduled jobs and bus queries. With fewer, a save would wait for somebody's inventory request.
+      maximum-pool-size: 32
+      minimum-idle: 8
 
   jpa:
     hibernate:
