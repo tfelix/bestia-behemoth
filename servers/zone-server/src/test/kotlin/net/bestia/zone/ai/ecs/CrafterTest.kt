@@ -165,10 +165,10 @@ class CrafterTest {
     )
     val crafters = Crafters(StarterKit())
     val crafting = mockk<CraftingService>().also {
+      every { it.refusalToQueue(any(), any()) } returns null
       every { it.craftSecondsFor(any(), any()) } returns 1f
       every { it.produceFromStation(any(), any(), any(), any()) } answers {
         ai.world.getOrThrow(secondArg<EntityId>(), Inventory::class).addItem(Inventory.Item(PRODUCT, 1, weight = 6))
-        null
       }
     }
     val profiles = mockk<CrafterProfiles>().also {
