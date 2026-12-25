@@ -763,6 +763,17 @@ class ChunkService(
     return saved
   }
 
+  /** Puts [chunks] back into the next [drainUnsaved], because their write failed. */
+  fun markUnsaved(chunks: Collection<ChunkPos>) {
+    chunks.forEach(::noteUnsaved)
+  }
+
+  private fun noteUnsaved(chunk: ChunkPos) {
+    if (unsaved.isEmpty()) firstUnsavedNanos = System.nanoTime()
+    unsaved.add(chunk)
+    metrics.journal(unsaved.size, firstUnsavedNanos)
+  }
+
   /** When the oldest edit now in [unsaved] was made; meaningful only while it is not empty. */
   private var firstUnsavedNanos = 0L
 
@@ -1223,9 +1234,7 @@ class ChunkService(
    */
   private fun onChunkChanged(chunk: ChunkPos) {
     revisions[chunk] = revisionOf(chunk) + 1
-    if (unsaved.isEmpty()) firstUnsavedNanos = System.nanoTime()
-    unsaved.add(chunk)
-    metrics.journal(unsaved.size, firstUnsavedNanos)
+    noteUnsaved(chunk)
     recordEdited(chunk, track = !writingFluid)
   }
 

@@ -5,6 +5,7 @@ import net.bestia.worldgen.voxel.OreBlocks
 import net.bestia.zone.item.persistence.PersistedOreDeposit
 import net.bestia.zone.item.persistence.PersistedOreDepositRepository
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.UnwrittenKeys
 import net.bestia.zone.world.WorldRecreatedEvent
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.CarveTally
@@ -34,6 +35,7 @@ class OreDepositLedger(
 
   private val tallies = HashMap<Long, Tally>()
   private val dirty = HashSet<Long>()
+  private val unwritten = UnwrittenKeys<Long>()
   private val counting = HashSet<Long>()
 
   override fun restoreAll() {
@@ -97,8 +99,12 @@ class OreDepositLedger(
     return tallies.keys.mapNotNull(deposits::byId)
   }
 
-  /** Writes every tally changed since the last call. Rides the terrain journal, so both land together. */
+  /**
+   * Writes every tally changed since the last call, and the ones the database refused then. Rides the terrain
+   * journal, so both land together.
+   */
   override fun flushDirty(): Int {
+    dirty += unwritten.drain()
     if (dirty.isEmpty()) return 0
 
     val shapeVersion = worldService.record.shapeVersion
@@ -106,9 +112,12 @@ class OreDepositLedger(
     val rows = dirty.mapNotNull { id ->
       tallies[id]?.let { PersistedOreDeposit(id, it.mined, it.total, shapeVersion, pipelineVersion) }
     }
+    val written = dirty.toList()
     dirty.clear()
 
-    asyncJobExecutor.submit(JOB_KEY) { repository.saveAll(rows) }
+    asyncJobExecutor.submit(JOB_KEY) {
+      unwritten.rememberOnFailure(written) { repository.saveAll(rows) }
+    }
 
     return rows.size
   }

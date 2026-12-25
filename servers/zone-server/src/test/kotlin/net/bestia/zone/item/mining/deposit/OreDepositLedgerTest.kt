@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import java.time.Instant
 import java.util.concurrent.Executor
 
@@ -110,6 +111,18 @@ class OreDepositLedgerTest {
     assertEquals(1L, row.mined)
     assertEquals(WORLD.shapeVersion, row.worldShapeVersion)
     assertEquals(0, ledger.flushDirty(), "nothing changed since")
+  }
+
+  @Test
+  fun `a tally the database refused is written by the next flush`() {
+    every { repository.saveAll(any<Iterable<PersistedOreDeposit>>()) } throws
+      IllegalStateException("database away") andThenAnswer { firstArg() }
+    ledger.record(carve(ore(100, 100)))
+
+    assertThrows<IllegalStateException> { ledger.flushDirty() }
+
+    assertEquals(1, ledger.flushDirty())
+    assertEquals(0, ledger.flushDirty(), "it is written now")
   }
 
   @Test
