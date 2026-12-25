@@ -36,13 +36,39 @@ class GainExpSystemTest {
   }
 
   @Test
-  fun `every gain is handed to the write-behind, once per tick for all masters`() {
+  fun `gains are handed to the write-behind once for all masters`() {
     val first = world.masterGaining(masterId = 1L, exp = 10)
     val second = world.masterGaining(masterId = 2L, exp = 20)
 
     world.tick(0.05f)
 
     verify(exactly = 1) { writeBehind.persist(world, listOf(first, second), withStatusEffects = false) }
+  }
+
+  @Test
+  fun `gains that follow quickly are saved together`() {
+    val master = world.masterGaining(masterId = 1L, exp = 10)
+    world.tick(0.05f)
+
+    repeat(20) {
+      world.add(master, GainExp(10))
+      world.tick(0.05f)
+    }
+    verify(exactly = 1) { writeBehind.persist(any(), any(), any()) }
+
+    world.tick(5f)
+    verify(exactly = 2) { writeBehind.persist(world, listOf(master), withStatusEffects = false) }
+  }
+
+  @Test
+  fun `a level-up is saved at once`() {
+    val master = world.masterGaining(masterId = 1L, exp = 10)
+    world.tick(0.05f)
+
+    world.add(master, GainExp(1_500))
+    world.tick(0.05f)
+
+    verify(exactly = 2) { writeBehind.persist(world, listOf(master), withStatusEffects = false) }
   }
 
   @Test

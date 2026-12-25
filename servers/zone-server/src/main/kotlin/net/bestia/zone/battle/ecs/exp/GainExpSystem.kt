@@ -55,8 +55,12 @@ class GainExpSystem(
     RefillVitals::class
   )
 
+  /** Masters with EXP that is not saved yet. */
+  private val unsaved = LinkedHashSet<EntityId>()
+  private var sinceSave = SAVE_EVERY_SECONDS
+
   override fun update(world: World, deltaTime: Float) {
-    val gainedMasters = mutableListOf<EntityId>()
+    var anyLevelUp = false
 
     world.query(GainExp::class, Exp::class, Level::class).each { entityId ->
       val gainExpComp = get<GainExp>()
@@ -98,17 +102,28 @@ class GainExpSystem(
         world.add(entityId, IsStatusValueDirty)
         world.add(entityId, RefillVitals)
         announceLevelUp(world, entityId, isMaster)
+        anyLevelUp = true
       }
 
       if (isMaster) {
-        gainedMasters.add(entityId)
+        unsaved.add(entityId)
       }
     }
 
-    // Every gain is made durable, but off the tick: at most one write per master per tick.
-    if (gainedMasters.isNotEmpty()) {
-      writeBehind.persist(world, gainedMasters, withStatusEffects = false)
+    sinceSave += deltaTime
+    if (anyLevelUp || sinceSave >= SAVE_EVERY_SECONDS) {
+      save(world)
     }
+  }
+
+  /** Each save writes the whole master, so a fight against many weak creatures must not cause one per kill. */
+  private fun save(world: World) {
+    val masters = unsaved.filter(world::isAlive)
+    unsaved.clear()
+    if (masters.isEmpty()) return
+
+    sinceSave = 0f
+    writeBehind.persist(world, masters, withStatusEffects = false)
   }
 
   /** A bestia learns faster under a master with Expert Taming: `+5%/lv` of what it gains. */
@@ -140,5 +155,8 @@ class GainExpSystem(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+
+    /** How much EXP a crash may cost. A logout saves the master at once. */
+    private const val SAVE_EVERY_SECONDS = 5f
   }
 }
