@@ -80,7 +80,12 @@ class GuildService(
   /** [member] is out of [guildId], which goes on. */
   data class Departed(val guildId: Long, val member: GuildMemberRef)
 
-  data class Disbanded(val guildId: Long, val guildName: String, val members: List<GuildMemberRef>)
+  data class Disbanded(
+    val guildId: Long,
+    val guildName: String,
+    val members: List<GuildMemberRef>,
+    val leaderMasterId: Long,
+  )
 
   /**
    * The master [accountId] plays founds a guild named [rawName], spending one Founder's Seal from its bag, and
@@ -568,7 +573,7 @@ class GuildService(
 
     LOG.info { "Guild $guildId disbanded by its leader" }
 
-    return Disbanded(guildId, guildName, members)
+    return Disbanded(guildId, guildName, members, leaderMasterId = actor.master.id)
   }
 
   /** The name of the guild [masterId] leads, or null. */

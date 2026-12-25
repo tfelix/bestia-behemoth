@@ -82,6 +82,19 @@ class PlayerKillHonorTest {
     assertEquals(23, globalOf(bystander))
   }
 
+  /** Two friends could otherwise wash a murder away with a few staged fights. */
+  @Test
+  fun `the same aggressor earns a defender honor once a day`() {
+    val bystander = fixture.master(HERE + Vec3L(8, 0, 0))
+    repeat(2) {
+      hit(attacker, victim)
+      kill(bystander, attacker)
+      world.remove(attacker, Dead::class)
+    }
+
+    assertEquals(23, globalOf(bystander))
+  }
+
   @Test
   fun `killing an outlaw earns no more than they owe, once a day`() {
     val outlaw = fixture.master(HERE + Vec3L(3, 0, 0), HonorLedger(debt = 23, lastLossAt = fixture.now))

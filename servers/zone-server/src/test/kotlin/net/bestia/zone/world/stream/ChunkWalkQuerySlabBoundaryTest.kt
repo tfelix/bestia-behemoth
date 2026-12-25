@@ -37,6 +37,9 @@ class ChunkWalkQuerySlabBoundaryTest {
   /** Three voxels of sand: two voxels up from the beach, which is a wall at the default slope. */
   private val dune = Vec3L(2, 0, 3)
 
+  /** A cave floor like the [lowland], with a roof over it that can be stood on too. */
+  private val cave = Vec3L(0, 5, 0)
+
   private fun query(): ChunkWalkQuery {
     val size = world.chunkSize
     val height = world.chunkHeight
@@ -46,6 +49,7 @@ class ChunkWalkQuerySlabBoundaryTest {
     val upper = VoxelChunk(surfaceSlab, size, height)
     upper[1, 0, 0] = BlockType.SAND
     for (z in 0..2) upper[2, 0, z] = BlockType.SAND
+    for (z in 10..12) upper[0, 5, z] = BlockType.STONE
 
     val lower = VoxelChunk(slabBelow, size, height)
     for (y in 0 until size) {
@@ -86,6 +90,11 @@ class ChunkWalkQuerySlabBoundaryTest {
   @Test
   fun `the lowland is walkable across itself`() {
     assertTrue(query().canStep(lowland, Vec3L(0, 1, 0)))
+  }
+
+  @Test
+  fun `the floor of a cave is found under its roof`() {
+    assertEquals(0L, query().surfaceAt(cave))
   }
 
   @Test

@@ -23,6 +23,7 @@ import net.bestia.zone.workexp.testGatheringExp
 import net.bestia.zone.battle.ecs.skill.CastCancelService
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.fishing.ecs.Fishing
 import net.bestia.zone.fishing.ecs.FishingSystem
 import net.bestia.zone.geometry.Vec3L
@@ -117,6 +118,17 @@ class FishingTest {
   @Test
   fun `a cast without a rod in hand is refused`() {
     assertEquals(OpError.REQUEST_REFUSED, service.cast(world, angler(rodItemId = null), WATER))
+  }
+
+  @Test
+  fun `the dead cast no line, and one that is out is reeled in`() {
+    val angler = castLine()
+
+    world.add(angler, Dead())
+    world.tick(0.05f)
+
+    assertFalse(world.has(angler, Fishing::class))
+    assertEquals(OpError.REQUEST_REFUSED, service.cast(world, angler, WATER))
   }
 
   @Test

@@ -4,6 +4,7 @@ import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.geometry.Vec3L
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -121,6 +122,24 @@ class RegionGridTest {
     assertIs<RegionGrid.Way.Found>(searches.way(ORIGIN, FAR_SHORE))
     assertIs<RegionGrid.Way.Found>(searches.way(ORIGIN, FAR_SHORE), "the answer was lost once read")
     assertEquals(1, queued.size)
+  }
+
+  /** All travellers share one line, so what nobody waits for any more must not hold it up. */
+  @Test
+  fun `a search nobody asks about any more is passed over, and made when it is asked for again`() {
+    val queued = ArrayList<Runnable>()
+    var now = 0L
+    val searches = WaySearches(RegionGrid(water(::inLake)), Executor { queued.add(it) }) { now }
+    searches.way(ORIGIN, FAR_SHORE)
+
+    now += TimeUnit.SECONDS.toNanos(2)
+    queued.single().run()
+
+    assertEquals(RegionGrid.Way.Pending, searches.way(ORIGIN, FAR_SHORE))
+    assertEquals(RegionGrid.Way.Pending, searches.way(ORIGIN, FAR_SHORE))
+    queued.last().run()
+    assertEquals(2, queued.size)
+    assertIs<RegionGrid.Way.Found>(searches.way(ORIGIN, FAR_SHORE))
   }
 
   @Test

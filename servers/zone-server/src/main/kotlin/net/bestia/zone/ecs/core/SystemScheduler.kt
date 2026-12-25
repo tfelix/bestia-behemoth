@@ -64,8 +64,21 @@ class SystemScheduler(
 
     var consecutiveFailures = 0
 
-    /** Set once the system has failed [MAX_CONSECUTIVE_FAILURES] ticks in a row; it never runs again. */
+    /** Set while the system pauses after [MAX_CONSECUTIVE_FAILURES] failures in a row. */
     @Volatile override var disabled = false
+
+    /** What is left of that pause. */
+    var pauseSeconds = 0f
+
+    /** @return whether the system may run this tick */
+    fun isActiveAfter(deltaTime: Float): Boolean {
+      if (!disabled) return true
+
+      pauseSeconds -= deltaTime
+      if (pauseSeconds <= 0f) disabled = false
+
+      return !disabled
+    }
   }
 
   private val entries = ArrayList<Entry>()
@@ -141,7 +154,7 @@ class SystemScheduler(
     // Evaluate due-ness exactly once per entry (this mutates cadence counters).
     val due = HashSet<Entry>()
     for (e in entries) {
-      if (!e.disabled && isDue(e, deltaTime)) due.add(e)
+      if (e.isActiveAfter(deltaTime) && isDue(e, deltaTime)) due.add(e)
     }
     if (due.isEmpty()) return
 
@@ -191,7 +204,10 @@ class SystemScheduler(
     }
   }
 
-  /** A system that keeps failing would fill the log every tick and still do nothing useful, so it is switched off. */
+  /**
+   * A system that keeps failing would fill the log every tick, so it pauses. What it failed on may be gone after
+   * that: one broken entity must not take, say, all movement from the world until the next restart.
+   */
   private fun Entry.recordFailure(e: Throwable) {
     failures++
     consecutiveFailures++
@@ -202,7 +218,8 @@ class SystemScheduler(
     }
 
     disabled = true
-    LOG.error(e) { "System ${system.name} failed $consecutiveFailures ticks in a row and is switched off" }
+    pauseSeconds = PAUSE_SECONDS
+    LOG.error(e) { "System ${system.name} failed $consecutiveFailures times in a row and pauses for $PAUSE_SECONDS s" }
   }
 
   /**
@@ -299,6 +316,7 @@ class SystemScheduler(
     private val LOG = KotlinLogging.logger { }
 
     const val MAX_CONSECUTIVE_FAILURES = 5
+    const val PAUSE_SECONDS = 60f
 
     /** How long a [SystemStats.maxNanosLastWindow] window is: twice a scrape every five seconds, so none is missed. */
     val MAX_WINDOW_NANOS = TimeUnit.SECONDS.toNanos(10)
