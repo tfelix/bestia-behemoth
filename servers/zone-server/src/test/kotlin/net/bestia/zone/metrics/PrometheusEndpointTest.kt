@@ -18,6 +18,8 @@ class PrometheusEndpointTest {
   private val registry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
   private val endpoints = mutableListOf<PrometheusEndpoint>()
   private val http = HttpClient.newHttpClient()
+  private var now = 0L
+  private val pulse = TickPulse { now }
 
   @AfterEach
   fun stop() {
@@ -36,10 +38,23 @@ class PrometheusEndpointTest {
   }
 
   @Test
-  fun `a liveness probe is answered`() {
+  fun `the health check fails while the tick is stuck`() {
+    val port = start(MetricsProperties(port = 0)).port!!
+    assertEquals(200, get(port, "/-/ticking").statusCode(), "a world still being loaded has no tick yet")
+
+    pulse.beat()
+    now += TickPulse.STUCK_AFTER.toNanos()
+    assertEquals(503, get(port, "/-/ticking").statusCode())
+
+    pulse.beat()
+    assertEquals(200, get(port, "/-/ticking").statusCode())
+  }
+
+  @Test
+  fun `any other path is not found`() {
     val port = start(MetricsProperties(port = 0)).port!!
 
-    assertEquals(200, get(port, "/-/healthy").statusCode())
+    assertEquals(404, get(port, "/-/other").statusCode())
   }
 
   @Test
@@ -48,7 +63,7 @@ class PrometheusEndpointTest {
   }
 
   private fun start(properties: MetricsProperties): PrometheusEndpoint {
-    return PrometheusEndpoint(registry, properties).also { endpoints += it }
+    return PrometheusEndpoint(registry, properties, pulse).also { endpoints += it }
   }
 
   private fun get(port: Int, path: String): HttpResponse<String> {

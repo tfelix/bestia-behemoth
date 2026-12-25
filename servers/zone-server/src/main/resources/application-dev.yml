@@ -16,6 +16,10 @@ zone:
 metrics:
   address: 0.0.0.0
 
+world:
+  # A breakpoint stops the tick too.
+  end-after-stuck-for: 0s
+
 worldgen:
   # A build or a setting that makes another world replaces the stored one. Deletes the world, so dev only.
   on-mismatch: REGENERATE

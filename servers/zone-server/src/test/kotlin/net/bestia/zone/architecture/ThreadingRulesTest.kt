@@ -31,6 +31,7 @@ class ThreadingRulesTest {
     "cartography/tile/TileRenderPool.kt" to "map tile rendering, which never touches the world",
     "cartography/tile/TileBake.kt" to "map tile prerendering, which never touches the world",
     "navigation/region/WaySearches.kt" to "searching the water and terrain grid, which never touches the world",
+    "engine/TickWatch.kt" to "noticing a stuck tick, which may hold up every other thread",
     "engine/WorldEndRestart.kt" to "stopping the zone after a world end, which the scheduler it ran on cannot do",
   )
 

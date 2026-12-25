@@ -33,4 +33,6 @@ data class WorldRulesConfig(
   val talkPerSecond: Float = 1f,
   val talkBurst: Float = 8f,
   val undeclaredAccess: UndeclaredAccess = UndeclaredAccess.OFF,
+  /** The process ends when no tick has run for this long. Zero never ends it, for a debugger that stops the tick. */
+  val endAfterStuckFor: Duration = Duration.ofMinutes(2),
 )
