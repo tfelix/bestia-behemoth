@@ -1,6 +1,8 @@
 package net.bestia.api.bugreport
 
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import kotlin.test.assertEquals
 
 class LogScrubberTest {
@@ -21,6 +23,22 @@ class LogScrubberTest {
       """.trimIndent(),
       LogScrubber.scrub(log),
     )
+  }
+
+  @Test
+  fun `a secret glued to other text is masked too`() {
+    assertEquals("<jwt>", LogScrubber.scrub("session-eyJhbGciOiJI.eyJzdWIi.c2lnbmF0dXJl"))
+    assertEquals("mail=<email>", LogScrubber.scrub("mail=ayla@example.com"))
+  }
+
+  /** With a backtracking pattern each of these takes minutes at this size, the largest log a report may carry. */
+  @Test
+  fun `text made to be slow is scrubbed in no time`() {
+    val size = 1024 * 1024
+    val hostile = listOf("a", "a.", "eyJ-", "a@", "a@a.", "Bearer ", "1.").map { it.repeat(size / it.length) } +
+      ("Bearer" + " ".repeat(size))
+
+    assertTimeoutPreemptively(Duration.ofSeconds(10)) { hostile.forEach(LogScrubber::scrub) }
   }
 
   @Test
