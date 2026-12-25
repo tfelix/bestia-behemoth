@@ -26,6 +26,7 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.SMSG
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.stereotype.Service
 
 /**
@@ -140,16 +141,19 @@ class AuctionCommands(
 
   /** The master's bestias that stand at an auction house now. */
   private fun workersOf(masterId: Long): List<ZoneAnswer.AuctionHouse.Worker> {
-    return world.read {
-      val found = mutableListOf<ZoneAnswer.AuctionHouse.Worker>()
+    val townOfBestia = world.read {
+      val found = LinkedHashMap<PlayerBestiaId, String>()
       query(OwnedBestia::class).each { id ->
         val bestia = get<OwnedBestia>()
         if (bestia.masterId != masterId) return@each
         val house = houseNear(this@read, id)?.second ?: return@each
-        found += ZoneAnswer.AuctionHouse.Worker(bestia.playerBestiaId, bestias.nameOf(bestia.playerBestiaId), house.townName)
+        found[bestia.playerBestiaId] = house.townName
       }
       found
     }
+
+    // After the read: a name comes from the database, and the tick waits as long as this thread holds the world.
+    return townOfBestia.map { (bestiaId, town) -> ZoneAnswer.AuctionHouse.Worker(bestiaId, bestias.nameOf(bestiaId), town) }
   }
 
   private fun listingOf(row: AuctionListingsSMSG.Row): ZoneAnswer.AuctionHouse.Listing {
