@@ -51,7 +51,7 @@ class StationFixture(stationKind: StaticEntityKind = StaticEntityKind.WORKBENCH,
   /** Answers and records the way the real registry does, minus the database. */
   val structures = mockk<PlayerStructureRegistry>().also { registry ->
     every { registry.of(STATION) } answers { station }
-    every { registry.all() } answers { listOf(station) }
+    every { registry.stationsWithWork() } answers { listOf(station).filter { it.hasWork } }
     every { registry.setStationContents(STATION, any(), any()) } answers {
       station = station.copy(queue = secondArg(), held = thirdArg<Map<Long, Int>>().filterValues { it > 0 })
     }

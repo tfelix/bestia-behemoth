@@ -44,8 +44,8 @@ class CampfireSystem(
     val now = clock.instant()
     val loaded = loadedCampfires(world)
 
-    structures.all()
-      .filter { it.kind == StaticEntityKind.CAMPFIRE && !it.isUnderConstruction }
+    structures.ofKind(StaticEntityKind.CAMPFIRE)
+      .filter { !it.isUnderConstruction }
       .forEach { entry ->
         val entityId = loaded[entry.id]
 

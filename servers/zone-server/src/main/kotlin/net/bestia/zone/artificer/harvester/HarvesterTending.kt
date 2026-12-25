@@ -46,8 +46,8 @@ class HarvesterTending(
     val masterId = world.get(bestiaId, OwnedBestia::class)?.masterId ?: return emptyList()
     val at = world.get(bestiaId, Position::class)?.toVec3L() ?: return emptyList()
 
-    return structures.all()
-      .filter { it.kind == StaticEntityKind.MANA_HARVESTER && it.ownerMasterId == masterId && !it.isUnderConstruction }
+    return structures.ofOwner(masterId)
+      .filter { it.kind == StaticEntityKind.MANA_HARVESTER && !it.isUnderConstruction }
       .filter { area.contains(it.position) }
       .mapNotNull { entry ->
         val harvester = harvesters.of(entry.id)

@@ -66,7 +66,7 @@ class TheodoliteWorkSystemTest {
   }
 
   private fun surveying(remainingSeconds: Float) {
-    every { structures.all() } returns listOf(
+    every { structures.ofKind(StaticEntityKind.THEODOLITE) } returns listOf(
       StructureEntry(
         id = STRUCTURE_ID, kind = StaticEntityKind.THEODOLITE, ownerMasterId = MASTER_ID, ownerAccountId = ACCOUNT_ID,
         position = Vec3L(0, 0, 0), yaw = 0f, surveyRadiusMetres = 1000,

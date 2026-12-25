@@ -251,7 +251,9 @@ class AiPipelineFixture(
   val structures = mutableListOf<StructureEntry>()
   val chestContents = mutableMapOf<Long, Inventory>()
   val structureRegistry: PlayerStructureRegistry = mockk<PlayerStructureRegistry>().also {
-    every { it.all() } answers { structures }
+    every { it.ofKind(any()) } answers { structures.filter { entry -> entry.kind == firstArg<StaticEntityKind>() } }
+    every { it.ofOwner(any()) } answers { structures.filter { entry -> entry.ownerMasterId == firstArg<Long>() } }
+    every { it.stationsWithWork() } answers { structures.filter { entry -> entry.hasWork } }
     every { it.of(any()) } answers { structures.firstOrNull { entry -> entry.id == firstArg<Long>() } }
     every { it.workplaceOf(any()) } answers { structures.firstOrNull { entry -> entry.workerBestiaId == firstArg<Long>() } }
     every { it.setWorker(any(), any()) } answers {

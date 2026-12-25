@@ -40,8 +40,8 @@ class CampfireService(
   fun burningNear(at: Vec3L, reach: Long): StructureEntry? {
     val now = clock.instant()
 
-    return structures.all().firstOrNull {
-      it.kind == StaticEntityKind.CAMPFIRE && !it.isUnderConstruction && it.canWorkAt(now) && it.position.distance(at) <= reach
+    return structures.ofKind(StaticEntityKind.CAMPFIRE).firstOrNull {
+      !it.isUnderConstruction && it.canWorkAt(now) && it.position.distance(at) <= reach
     }
   }
 

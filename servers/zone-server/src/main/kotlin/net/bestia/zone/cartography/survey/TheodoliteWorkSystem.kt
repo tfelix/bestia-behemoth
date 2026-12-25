@@ -32,7 +32,7 @@ class TheodoliteWorkSystem(
   override val writes: ComponentClassSet = emptySet()
 
   override fun update(world: World, deltaTime: Float) {
-    val surveying = structures.all().filter(::isSurveying)
+    val surveying = structures.ofKind(StaticEntityKind.THEODOLITE).filter(::isSurveying)
     if (surveying.isEmpty()) return
 
     val workers = workerPositionsByMaster(world)
@@ -49,7 +49,7 @@ class TheodoliteWorkSystem(
   }
 
   private fun isSurveying(entry: StructureEntry): Boolean {
-    return entry.kind == StaticEntityKind.THEODOLITE && entry.surveyRadiusMetres != null && entry.surveyRemainingSeconds > 0f
+    return entry.surveyRadiusMetres != null && entry.surveyRemainingSeconds > 0f
   }
 
   /** Where every master and every owned bestia stands, by master id. */

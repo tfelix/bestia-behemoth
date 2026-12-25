@@ -40,7 +40,7 @@ class HarvesterTendingTest {
   }
   private val entries = mutableListOf<StructureEntry>()
   private val structures = mockk<PlayerStructureRegistry> {
-    every { all() } answers { entries }
+    every { ofOwner(any()) } answers { entries.filter { it.ownerMasterId == firstArg<Long>() } }
     every { of(any()) } answers { entries.firstOrNull { it.id == firstArg<Long>() } }
   }
   private val harvesters = Harvesters(mockk(relaxed = true), mockk(relaxed = true))

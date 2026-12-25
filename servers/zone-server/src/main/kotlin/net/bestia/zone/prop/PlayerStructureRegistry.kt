@@ -68,6 +68,12 @@ data class StructureEntry(
       return totalBuildSeconds > 0f
     }
 
+  /** A queue to work off, or a crafter to let go when it is done. */
+  val hasWork: Boolean
+    get() {
+      return queue.isNotEmpty() || (takesAnyCrafter && workerBestiaId != null)
+    }
+
   val waitsForCrafter: Boolean
     get() {
       return takesAnyCrafter && workerBestiaId == null
@@ -125,6 +131,12 @@ class PlayerStructureRegistry(
   /** Which column each entry was indexed under, so an update can find its list without scanning them all. */
   private val columnOf = HashMap<Long, Long>()
 
+  private val byKind = StructureGroups { it.kind }
+  private val byOwner = StructureGroups { it.ownerMasterId }
+  private val byWorker = StructureGroups { it.workerBestiaId }
+  private val byHasWork = StructureGroups { entry -> true.takeIf { entry.hasWork } }
+  private val groups = listOf(byKind, byOwner, byWorker, byHasWork)
+
   val size get() = byId.size
 
   fun `in`(chunkX: Int, chunkY: Int): List<StructureEntry> = byColumn[pack(chunkX, chunkY)] ?: emptyList()
@@ -140,8 +152,21 @@ class PlayerStructureRegistry(
     }
   }
 
+  /** Every wall and floor too. What looks for a few of them asks [ofKind], [ofOwner] or [stationsWithWork]. */
   fun all(): Collection<StructureEntry> {
     return byId.values
+  }
+
+  fun ofKind(kind: StaticEntityKind): Collection<StructureEntry> {
+    return byKind.of(kind)
+  }
+
+  fun ofOwner(masterId: Long): Collection<StructureEntry> {
+    return byOwner.of(masterId)
+  }
+
+  fun stationsWithWork(): Collection<StructureEntry> {
+    return byHasWork.of(true)
   }
 
   /**
@@ -305,16 +330,15 @@ class PlayerStructureRegistry(
 
   /** The owner's camp chest standing next to [station], which pays its queue; null without one. */
   fun chestBeside(station: StructureEntry): StructureEntry? {
-    return byId.values
-      .filter { it.kind == StaticEntityKind.CHEST && it.ownerMasterId == station.ownerMasterId }
-      .filter { !it.isUnderConstruction }
+    return ofOwner(station.ownerMasterId)
+      .filter { it.kind == StaticEntityKind.CHEST && !it.isUnderConstruction }
       .filter { it.position.distance(station.position) <= PlayerStructureService.RANGE_TILES }
       .minByOrNull { it.position.distance(station.position) }
   }
 
   /** The station [playerBestiaId] works at, if any. */
   fun workplaceOf(playerBestiaId: Long): StructureEntry? {
-    return byId.values.firstOrNull { it.workerBestiaId == playerBestiaId }
+    return byWorker.of(playerBestiaId).firstOrNull()
   }
 
   /**
@@ -355,7 +379,8 @@ class PlayerStructureRegistry(
     if (byColumn[column]?.isEmpty() == true) byColumn.remove(column)
 
     columnOf.remove(structureId)
-    if (byId.remove(structureId) == null) return
+    val removed = byId.remove(structureId) ?: return
+    regroup(removed, null)
 
     asyncJobExecutor.submit(structureId) { repository.deleteById(structureId) }
   }
@@ -363,7 +388,7 @@ class PlayerStructureRegistry(
   /** Forgets structures that stand on in another node's world. Their rows stay, unlike after [remove]. */
   fun forget(structureIds: Collection<Long>) {
     for (structureId in structureIds) {
-      byId.remove(structureId)
+      byId.remove(structureId)?.let { regroup(it, null) }
       val column = columnOf.remove(structureId) ?: continue
       byColumn[column]?.removeIf { it.id == structureId }
       if (byColumn[column]?.isEmpty() == true) byColumn.remove(column)
@@ -411,9 +436,9 @@ class PlayerStructureRegistry(
     }
   }
 
-  /** Swaps an entry for an updated copy of itself, in both maps, leaving its column unchanged. */
+  /** Swaps an entry for an updated copy of itself, in every map, leaving its column unchanged. */
   private fun reindex(entry: StructureEntry) {
-    byId[entry.id] = entry
+    regroup(byId.put(entry.id, entry), entry)
 
     val column = columnOf[entry.id] ?: return
     byColumn[column]?.replaceAll { if (it.id == entry.id) entry else it }
@@ -422,8 +447,12 @@ class PlayerStructureRegistry(
   private fun index(chunkX: Int, chunkY: Int, entry: StructureEntry) {
     val column = pack(chunkX, chunkY)
     byColumn.getOrPut(column) { mutableListOf() }.add(entry)
-    byId[entry.id] = entry
+    regroup(byId.put(entry.id, entry), entry)
     columnOf[entry.id] = column
+  }
+
+  private fun regroup(old: StructureEntry?, new: StructureEntry?) {
+    groups.forEach { it.replace(old, new) }
   }
 
   private companion object {
