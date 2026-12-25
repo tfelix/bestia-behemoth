@@ -34,7 +34,7 @@ class BrandishSpear(losService: LineOfSightService) : BasicMagicSkillStrategy(lo
 
   override fun execute(ctx: SkillContext): Damage? {
     val area = frontArea(ctx.battle.attacker.position, ctx.aimedAt)
-    val foes = ctx.world.entitiesInCube(area, AREA_EDGE).filter { ctx.world.isFoe(it) }
+    val foes = ctx.world.livingInCube(area, AREA_EDGE).filter { ctx.world.isFoe(it) }
 
     foes.forEach { ctx.world.strike(it, ctx.battle.usedAttack, atkPercent(ctx.skillLevel)) }
 

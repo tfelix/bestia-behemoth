@@ -371,6 +371,17 @@ class SkillExecutionServiceTest {
   }
 
   @Test
+  fun `a cast that is cut off halfway cools down like any other`() {
+    val runaway = TestScript(body = { ctx -> repeat(1_000) { ctx.world.positionOf(ctx.casterId) } })
+    val caster = world.spawnFighter()
+    val service = serviceFor(runaway, cooldown = 4f)
+
+    service.executeNow(world, caster, SKILL_ID, 1, world.spawnFighter(), null)
+
+    assertFalse(service.isReady(world, caster, SKILL_ID))
+  }
+
+  @Test
   fun `a skill with no script implementation is ignored rather than throwing`() {
     val caster = world.spawnFighter()
     val target = world.spawnFighter()

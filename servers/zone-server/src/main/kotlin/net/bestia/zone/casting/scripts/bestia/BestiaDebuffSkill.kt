@@ -48,6 +48,6 @@ class BestiaDebuffSkill(
 
     val centre = ctx.world.positionOf(ctx.casterId) ?: return emptyList()
 
-    return ctx.world.entitiesInCube(centre, radius * 2).filter { ctx.world.isFoe(it) }
+    return ctx.world.livingInCube(centre, radius * 2).filter { ctx.world.isFoe(it) }
   }
 }

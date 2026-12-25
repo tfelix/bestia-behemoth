@@ -33,7 +33,6 @@ import net.bestia.zone.battle.damage.DamageGate
 import net.bestia.zone.battle.damage.Heal
 import net.bestia.zone.battle.damage.Miss
 import net.bestia.zone.battle.damage.SkillFxSMSG
-import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.status.RemovalReason
 import net.bestia.zone.battle.status.HiddenNearby
@@ -125,13 +124,17 @@ class BudgetedSkillWorld(
     return world.get(entityId, GuildMembership::class)
   }
 
-  override fun entitiesInCube(centre: Vec3L, edge: Long, layers: Set<AoiLayer>): Set<EntityId> {
+  override fun livingInCube(centre: Vec3L, edge: Long): List<EntityId> {
     budget.charge()
 
-    val found = services.aoi.queryEntitiesInCube(centre, edge, layers)
-    budget.chargeQueryResults(found.size)
+    // Trees, walls and dropped items are in the index too. Only a body may take one of the limited places.
+    val nearest = services.aoi.queryEntitiesInCube(centre, edge)
+      .filter { world.has(it, Health::class) && !world.has(it, Dead::class) }
+      .sortedBy { world.get(it, Position::class)?.toVec3L()?.distance(centre) ?: Long.MAX_VALUE }
+      .take(budget.maxQueryResults)
+    budget.chargeQueryResults(nearest.size)
 
-    return found
+    return nearest
   }
 
   override fun stationNear(around: Vec3L, kind: StaticEntityKind): EntityId? {

@@ -15,7 +15,7 @@ import java.lang.management.ManagementFactory
  */
 class SkillBudget(
   private val maxOps: Int,
-  private val maxQueryResults: Int,
+  val maxQueryResults: Int,
   private val maxMillis: Long,
   private val clock: () -> Long = ::threadCpuNanos,
 ) {

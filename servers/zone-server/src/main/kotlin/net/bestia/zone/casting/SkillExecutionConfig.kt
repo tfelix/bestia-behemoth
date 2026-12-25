@@ -8,21 +8,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties
  * A script resolves on the tick thread between two ticks (see [SkillExecutionService]), so the cost it
  * imposes is tick time. These are the two ceilings on that.
  *
- * @property worldOpsPerCast world operations one cast may spend. Each is one call into the world, so this is
- *   what bounds how long a cast holds the tick. Generous against what the current scripts need (the
- *   busiest, a crafting activation, spends four) and low enough that a loop is caught long before it matters.
- * @property maxQueryResults entities one spatial query may return, charged per result on top of the query
- *   itself. Beyond this the query is refused rather than truncated, because a silently short answer is worse
- *   than a fizzled cast. Must stay below [worldOpsPerCast] or the op budget always trips first and this
- *   never reports anything - which is why the two are checked against each other here.
+ * @property worldOpsPerCast world operations one cast may spend, so this bounds how long a cast holds the tick. It
+ *   has to cover the widest honest cast: several operations for each of [maxQueryResults] bodies, once per jump of
+ *   a chain.
+ * @property maxQueryResults bodies one area skill reaches, the nearest first, and what any other query may answer
+ *   with before it is refused. Large enough for a full party with every bestia it owns.
  * @property maxMillisPerCast CPU time one cast may take, checked when an operation is charged. It catches a
  *   script looping *between* operations; it cannot interrupt one already running, so it is a runaway guard
  *   rather than the bound. [worldOpsPerCast] is what pins behaviour, and what a test should assert against.
  */
 @ConfigurationProperties("skill")
 data class SkillExecutionConfig(
-  val worldOpsPerCast: Int = 64,
-  val maxQueryResults: Int = 32,
+  val worldOpsPerCast: Int = 2048,
+  val maxQueryResults: Int = 128,
   val maxMillisPerCast: Long = 250,
 ) {
 
