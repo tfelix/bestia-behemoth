@@ -196,9 +196,7 @@ class TownKnowledge(
         // twelve losing its rarest memories to rounding.
         val wanted = ceil(share * occupants.size).toInt().coerceIn(1, occupants.size)
 
-        occupants
-          .sortedByDescending { keyOf(it, candidate.event, yearsAgo) }
-          .take(wanted)
+        winnersOf(occupants, wanted) { keyOf(it, candidate.event, yearsAgo) }
           .forEach { byHousehold.getOrPut(it.index) { ArrayList() }.add(knowledge) }
       }
 
@@ -215,9 +213,7 @@ class TownKnowledge(
 
         val wanted = ceil(share * occupants.size).toInt().coerceIn(1, occupants.size)
 
-        occupants
-          .sortedByDescending { drawKey(it, rumour.topic.toLong(), it.weightForRecent()) }
-          .take(wanted)
+        winnersOf(occupants, wanted) { drawKey(it, rumour.topic.toLong(), it.weightForRecent()) }
           .forEach { byHousehold.getOrPut(it.index) { ArrayList() }.add(rumour) }
       }
 
@@ -225,9 +221,7 @@ class TownKnowledge(
       for (legend in legends) {
         val wanted = ceil(SHARE_LESSER * occupants.size).toInt().coerceIn(1, occupants.size)
 
-        occupants
-          .sortedByDescending { drawKey(it, legend.topic.toLong(), it.weightForOldTales()) }
-          .take(wanted)
+        winnersOf(occupants, wanted) { drawKey(it, legend.topic.toLong(), it.weightForOldTales()) }
           .forEach { byHousehold.getOrPut(it.index) { ArrayList() }.add(legend) }
       }
 
@@ -338,6 +332,15 @@ class TownKnowledge(
       )
 
       return unit.pow(1.0 / weight)
+    }
+
+    /** The [wanted] households with the highest [key]. Each key is drawn once, not once per comparison. */
+    private inline fun winnersOf(occupants: List<Occupant>, wanted: Int, key: (Occupant) -> Double): List<Occupant> {
+      return occupants
+        .map { it to key(it) }
+        .sortedByDescending { (_, drawn) -> drawn }
+        .take(wanted)
+        .map { (occupant, _) -> occupant }
     }
 
     private class Candidate(val event: HistoryEvent, val locality: Locality, val own: Boolean)
