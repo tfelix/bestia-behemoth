@@ -1,7 +1,9 @@
 package net.bestia.zone.world.stream
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.UnwrittenKeys
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Service
 import net.bestia.zone.world.persistence.PersistedChunkEdit
@@ -17,6 +19,8 @@ class ChunkEditJournal(
   /** Restored and flushed with the terrain, so a crash cannot leave the tallies and the dug ground apart. */
   private val carveTally: CarveTally? = null,
 ) {
+
+  private val unwritten = UnwrittenKeys<ChunkPos>()
 
   /**
    * Restores the saved edits into [ChunkService]. At boot, before the tick runs: a chunk edited this run
@@ -96,9 +100,13 @@ class ChunkEditJournal(
     }
   }
 
-  /** Writes every chunk edited since the last call. On the tick or inside a lease; the write is a DB job. */
+  /**
+   * Writes every chunk edited since the last call, and the ones the database refused then. On the tick or inside a
+   * lease; the write is a DB job.
+   */
   fun flushDirty(): Int {
     carveTally?.flushDirty()
+    chunkService.markUnsaved(unwritten.drain())
     val edits = chunkService.drainUnsaved()
     if (edits.isEmpty()) return 0
 
@@ -107,7 +115,9 @@ class ChunkEditJournal(
 
     for (saved in edits) {
       asyncJobExecutor.submit(saved.chunk) {
-        repository.save(PersistedChunkEdit.of(saved, shapeVersion, pipelineVersion))
+        unwritten.rememberOnFailure(listOf(saved.chunk)) {
+          repository.save(PersistedChunkEdit.of(saved, shapeVersion, pipelineVersion))
+        }
       }
     }
 
