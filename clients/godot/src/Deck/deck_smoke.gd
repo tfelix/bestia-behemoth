@@ -30,7 +30,9 @@ func _run() -> void:
 		return
 	_controls = get_tree().root.find_child("DeckControls", true, false)
 	_controls.pointer.moves_system_mouse = false
-	_shots = _argument("--shot=").get_basename()
+	var shot := _argument("--shot=")
+	_shots = shot.get_basename()
+	_note_the_cues()
 
 	await _settle(3.0)
 	await _answer_the_first_start()
@@ -62,8 +64,10 @@ func _run() -> void:
 	await _settle(_UNTIL_THE_HERALD_SPEAKS_SEC)
 	await _shot("herald")
 	await _answer_by_pad(_HERALD_ANSWERS, "the Herald")
-	await _fight_until_the_fall("")
-	await _wait_for_the_main_menu()
+	# Without a file: _attack() saves the fight.
+	await _fight_until_beaten("")
+	await _die_and_rise(shot)
+	await _wait_for_the_main_menu(await _watch_the_video(shot))
 	await _settle(2.0)
 	await _shot("main-menu")
 	_finish()
@@ -212,6 +216,18 @@ func _attack(crawler: Entity) -> void:
 		return object is Visual and object.get_bestia_entity_id() == crawler.entity_id, "a crawler")
 	await _tap(JOY_BUTTON_A)
 	await _shot("fight")
+
+
+func _choose(topic: int) -> void:
+	await _answer_by_pad([topic], "the Herald")
+
+
+## As the hint tells the Deck's player: over the HUD's buttons to the skill on the bar.
+func _use_mana_eruption() -> void:
+	await _tap(JOY_BUTTON_START)
+	await _settle(0.2)
+	await _point_at(_first_slot, "Mana Eruption")
+	await _tap(JOY_BUTTON_A)
 
 
 func _chop_by_pad() -> void:
@@ -381,6 +397,11 @@ func _item_row(player_item_id: int) -> Control:
 func _hud_button(target_id: StringName) -> Control:
 	var profile: MasterProfile = get_tree().current_scene.find_child("MasterProfile", true, false)
 	return profile.tutorial_targets().get(target_id)
+
+
+func _first_slot() -> Control:
+	var shortcuts: Shortcuts = get_tree().current_scene.find_child("Shortcuts", true, false)
+	return shortcuts.find_children("*", "ShortcutContainer", true, false).front()
 
 
 func _answer_button(topic: int) -> Control:

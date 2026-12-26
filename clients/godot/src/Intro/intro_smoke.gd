@@ -122,7 +122,7 @@ func _run() -> void:
 		_fail("the Steam Deck's controls are on, on a computer that is none")
 
 	var shot := _argument("--shot=")
-	ConnectionManager.session.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void: _cues.append(cue_name))
+	_note_the_cues()
 	Engine.time_scale = maxf(1.0, _argument("--speed=").to_float())
 	await _save_shot(shot)
 	if not shot.is_empty():
@@ -174,6 +174,10 @@ func _run() -> void:
 	await _die_and_rise(shot)
 	await _wait_for_the_main_menu(await _watch_the_video(shot))
 	_finish()
+
+
+func _note_the_cues() -> void:
+	ConnectionManager.session.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void: _cues.append(cue_name))
 
 
 ## Empties the chest and eats the apple, as the player would by clicking, which opens the door.
@@ -292,14 +296,14 @@ func _fight_until_beaten(shot: String) -> void:
 	print("[smoke] the master was beaten after %d s of the fight" % waited)
 
 
-## From the Herald's blade to Mana Eruption, answering him as the player would and pressing the skill's key.
+## From the Herald's blade to Mana Eruption, answering him as the player would.
 func _die_and_rise(shot: String) -> void:
 	var shots := shot.get_basename() if not shot.is_empty() else ""
 
 	if not await _herald_waits_for(_HER_NAME):
 		return
 	_snap(shots, "-blade.png")
-	_dialog()._on_option_pressed(_HER_NAME)
+	await _choose(_HER_NAME)
 
 	await _settle(_UNTIL_THE_FIRST_THOUGHT_SEC)
 	_snap(shots, "-dying.png")
@@ -311,19 +315,28 @@ func _die_and_rise(shot: String) -> void:
 	if not await _herald_waits_for(_IT_IS_MINE):
 		return
 	_snap(shots, "-risen.png")
-	_dialog()._on_option_pressed(_IT_IS_MINE)
+	await _choose(_IT_IS_MINE)
 	if not await _comes("eruption_ready", _HERALD_TIMEOUT_SEC):
 		return
 	await _settle(1.5)
 	_snap(shots, "-held.png")
 
-	var key: InputEventKey = InputMap.action_get_events(&"shortcut_0_0")[0].duplicate()
-	key.pressed = true
-	Input.parse_input_event(key)
+	await _use_mana_eruption()
 	await _settle(_UNTIL_THE_WAVE_SEC)
 	_snap(shots, "-eruption.png")
 	if not "eruption" in _cues:
-		_fail("the key of the first slot did not use Mana Eruption")
+		_fail("the first slot did not use Mana Eruption")
+
+
+func _choose(topic: int) -> void:
+	_dialog()._on_option_pressed(topic)
+
+
+## With the key of the first slot.
+func _use_mana_eruption() -> void:
+	var key: InputEventKey = InputMap.action_get_events(&"shortcut_0_0")[0].duplicate()
+	key.pressed = true
+	Input.parse_input_event(key)
 
 
 ## True once the Herald has said the line that [param topic] answers.
