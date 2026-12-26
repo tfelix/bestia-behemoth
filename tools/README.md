@@ -72,3 +72,14 @@ blender -b --factory-startup --python tools/client/build_tree_stumps.py
 It writes `Stump_<Tree>.gltf` and `.bin` next to each tree, and `Stump_EndGrain.png`, the cut face they share.
 Each stump keeps its tree's model space, so the client scales it with the tree's natural height. Change a cut
 in `CUT_HEIGHTS`. Then run `godot --headless --import` so Godot re-imports the files.
+
+## client/build_street_torch.py
+
+Builds the street torch of the towns, model and painted texture. Runs inside Blender and needs no download:
+
+```bash
+blender -b --factory-startup --python tools/client/build_street_torch.py
+```
+
+It writes `street_torch.glb` and `street_torch_albedo.png` to `clients/godot/src/Game/World/Fixtures/StreetTorch/`.
+`client/propkit.py` holds what the next prop can use too. The skill `world-props` describes the whole way into the game.

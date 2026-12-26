@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Game/World/Fixtures/StreetTorch/street_torch_albedo.png" id="1_albedo"]
+
+[resource]
+resource_name = "street_torch"
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.2
+roughness = 0.95
