@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using BestiaBehemothClient.Game.World.Prefabs;
 using Xunit;
@@ -13,61 +12,72 @@ namespace BestiaBehemothClient.Tests
     private const float Eaves = 13f;
     private const float Tolerance = 1e-4f;
 
-    private static readonly PrefabCatalogue Catalogue =
-      PrefabCatalogue.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prefabs.json")));
+    private static readonly PrefabCatalogue Catalogue = ShippedPrefabs.Catalogue;
 
     [Fact]
     public void AGableRidgeRunsAlongTheLongSideAtHalfTheSpanTimesThePitch()
     {
       // Six across and ten long: the ridge runs along z, three in from the west wall.
       var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Gable, 100f, 200f, 6f, 10f, Eaves);
-      var triangles = PitchedRoof.Triangles(roof);
-      var ridge = Eaves + 3f * PitchedRoof.Pitch;
+      var slopes = PitchedRoof.Slopes(roof);
 
-      var top = triangles.SelectMany(t => new[] { t.A, t.B, t.C }).Where(v => Math.Abs(v.Y - ridge) < Tolerance).ToList();
-      Assert.NotEmpty(top);
-      Assert.All(top, v => Assert.Equal(103f, v.X, Tolerance));
-      Assert.Equal(200f - PitchedRoof.Overhang, top.Min(v => v.Z), Tolerance);
-      Assert.Equal(210f + PitchedRoof.Overhang, top.Max(v => v.Z), Tolerance);
+      Assert.Equal(2, slopes.Count);
+      var ridge = slopes.SelectMany(s => new[] { s.RidgeA, s.RidgeB }).ToList();
+      Assert.All(ridge, v => Assert.Equal(Eaves + PitchedRoof.Seat + 3f * PitchedRoof.Pitch, v.Y, Tolerance));
+      Assert.All(ridge, v => Assert.Equal(103f, v.X, Tolerance));
+      Assert.Equal(200f - PitchedRoof.Overhang, ridge.Min(v => v.Z), Tolerance);
+      Assert.Equal(210f + PitchedRoof.Overhang, ridge.Max(v => v.Z), Tolerance);
     }
 
     [Fact]
     public void SlopesFaceTheSkyAndGableEndsFaceAwayFromTheHouse()
     {
       var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Gable, 0f, 0f, 10f, 6f, Eaves);
-      var triangles = PitchedRoof.Triangles(roof);
 
-      Assert.Equal(4, triangles.Count(t => t.IsRoofing));
-      Assert.All(triangles.Where(t => t.IsRoofing), t => Assert.True(t.Normal.Y > 0.5f, $"{t.Normal}"));
+      Assert.All(PitchedRoof.Slopes(roof), s => Assert.True(s.Normal.Y > 0.5f, $"{s.Normal}"));
 
-      var ends = triangles.Where(t => !t.IsRoofing).ToList();
+      var ends = PitchedRoof.GableEnds(roof);
       Assert.Equal(2, ends.Count);
-      Assert.All(ends, t =>
-      {
-        var x = (t.A.X + t.B.X + t.C.X) / 3f;
-        Assert.True(Math.Sign(t.Normal.X) == Math.Sign(x - 5f), $"a gable end at x={x} faces {t.Normal}");
-      });
+      Assert.All(ends, e => Assert.True(Math.Sign(e.Outward.X) == Math.Sign(e.Apex.X - 5f), $"{e}"));
     }
 
     [Fact]
     public void AHipRoofSlopesOnAllFourSidesToAShortenedRidge()
     {
       var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Hip, 0f, 0f, 18f, 12f, Eaves);
-      var triangles = PitchedRoof.Triangles(roof);
-      var ridge = Eaves + 6f * PitchedRoof.Pitch;
+      var slopes = PitchedRoof.Slopes(roof);
 
-      Assert.Equal(6, triangles.Count);
-      Assert.All(triangles, t => Assert.True(t.IsRoofing && t.Normal.Y > 0.5f, $"{t.Normal}"));
+      Assert.Equal(4, slopes.Count);
+      Assert.All(slopes, s => Assert.True(s.Normal.Y > 0.5f, $"{s.Normal}"));
+      Assert.Empty(PitchedRoof.GableEnds(roof));
 
-      var top = triangles.SelectMany(t => new[] { t.A, t.B, t.C }).Where(v => Math.Abs(v.Y - ridge) < Tolerance).ToList();
-      Assert.Equal(6f, top.Min(v => v.X), Tolerance);
-      Assert.Equal(12f, top.Max(v => v.X), Tolerance);
+      var ridge = slopes.SelectMany(s => new[] { s.RidgeA, s.RidgeB }).ToList();
+      Assert.Equal(6f, ridge.Min(v => v.X), Tolerance);
+      Assert.Equal(12f, ridge.Max(v => v.X), Tolerance);
     }
 
     [Fact]
     public void AFlatRoofDrawsNothingOfItsOwn()
     {
-      Assert.Empty(PitchedRoof.Triangles(new PitchedRoof.Spec(PitchedRoof.Shape.Flat, 0f, 0f, 16f, 12f, Eaves)));
+      Assert.Empty(RoofShell.Of(new PitchedRoof.Spec(PitchedRoof.Shape.Flat, 0f, 0f, 16f, 12f, Eaves)));
+    }
+
+    [Theory]
+    [InlineData(PitchedRoof.Shape.Gable, 6f, 10f)]
+    [InlineData(PitchedRoof.Shape.Gable, 14f, 8f)]
+    [InlineData(PitchedRoof.Shape.Hip, 18f, 12f)]
+    [InlineData(PitchedRoof.Shape.Hip, 10f, 10f)]
+    public void EveryDrawnTriangleIsWoundClockwiseSeenFromItsNormal(PitchedRoof.Shape shape, float sizeX, float sizeZ)
+    {
+      var faces = RoofShell.Of(new PitchedRoof.Spec(shape, 0f, 0f, sizeX, sizeZ, Eaves));
+
+      Assert.NotEmpty(faces);
+      foreach (var face in faces)
+      {
+        Assert.Equal(1f, face.Normal.Length(), Tolerance);
+        Assert.All(RoofShell.TrianglesOf(face), t =>
+          Assert.True((t[1].At - t[0].At).Cross(t[2].At - t[0].At).Dot(face.Normal) < 0f, $"{face}"));
+      }
     }
 
     [Theory]

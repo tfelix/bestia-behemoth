@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
+using BestiaBehemothClient.Bnet.Message.Map;
+using BestiaBehemothClient.Game.World.Mesh;
+using Godot;
 
 namespace BestiaBehemothClient.Game.World.Prefabs
 {
@@ -16,8 +20,15 @@ namespace BestiaBehemothClient.Game.World.Prefabs
   {
     public const string ResourcePath = "res://Game/World/Prefabs/prefabs.json";
 
+    /// <summary>The look of a wall with a window in it. Only the building's face changes: it blocks like any wall.</summary>
+    public const int WindowVariant = 1;
+
+    /// <summary>The look of a doorway with an unseen wall in it: its door is shut.</summary>
+    public const int ShutVariant = 1;
+
     /// <param name="Kind">The piece's <c>StaticEntityKind</c> ordinal.</param>
-    public readonly record struct Piece(int Kind, long X, long Y, long Z, int Turns);
+    /// <param name="Variant">Which of its kind's looks it has, 0 for the plain one.</param>
+    public readonly record struct Piece(int Kind, long X, long Y, long Z, int Turns, int Variant = 0);
 
     /// <summary>One rectangle of a prefab's footprint, in its own grid. A plain house is one, an L is two.</summary>
     public readonly record struct Wing(int X, int Y, int Width, int Depth);
@@ -35,7 +46,7 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     }
 
     /// <summary>The catalogue the game ships, read the first time anything asks.</summary>
-    public static PrefabCatalogue Shared => _shared ??= Parse(Godot.FileAccess.GetFileAsString(ResourcePath));
+    public static PrefabCatalogue Shared => _shared ??= Parse(FileAccess.GetFileAsString(ResourcePath));
 
     public static PrefabCatalogue Parse(string json)
     {
@@ -64,7 +75,7 @@ namespace BestiaBehemothClient.Game.World.Prefabs
           element.GetProperty("storeys").GetInt32(),
           element.GetProperty("roof").GetString(),
           wings,
-          pieces);
+          WithWindows(pieces));
         byId[prefab.Id] = prefab;
       }
 
@@ -82,8 +93,77 @@ namespace BestiaBehemothClient.Game.World.Prefabs
       foreach (var piece in prefab.Pieces)
       {
         var (dx, dy) = Turned(piece.X, piece.Y, turns);
-        yield return new Piece(piece.Kind, originX + dx, originY + dy, floorZ + piece.Z, FloorMod(piece.Turns + turns, 4));
+        yield return piece with
+        {
+          X = originX + dx, Y = originY + dy, Z = floorZ + piece.Z, Turns = FloorMod(piece.Turns + turns, 4)
+        };
       }
+    }
+
+    /// <summary>A placed prefab's pieces as static entries, which are drawn and walked like a player's.</summary>
+    /// <remarks>
+    /// Their ids are made up and negative, which no server id is, from the building's origin and the piece's place in
+    /// the prefab: unique across the world, and nothing ever sends them back to the server.
+    /// </remarks>
+    public static IEnumerable<ChunkStaticEntitiesSMSG.Entry> EntriesOf(Prefab prefab, ChunkStructuresSMSG.PrefabPlacement placement)
+    {
+      var index = 0L;
+      foreach (var piece in Place(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns))
+      {
+        var id = -(((placement.OriginX & 0x1FFFFF) << 31) | ((placement.OriginY & 0x1FFFFF) << 10) | index++) - 1;
+        yield return new ChunkStaticEntitiesSMSG.Entry
+        {
+          EntityId = id,
+          Kind = piece.Kind,
+          // Godot's axis order: its y is the server's z.
+          Position = new Vector3I((int)piece.X, (int)piece.Z, (int)piece.Y),
+          Yaw = (float)(piece.Turns * Math.PI / 2),
+          Variant = piece.Variant,
+          Growth = global::Protocol.GrowthStage.Grown
+        };
+      }
+    }
+
+    /// <summary>
+    /// Puts a window in every second wall along a side, never next to a corner: the posts and the roof need the wall.
+    /// </summary>
+    private static List<Piece> WithWindows(List<Piece> pieces)
+    {
+      var walls = pieces.Where(p => p.Kind == StructurePieces.Wall || p.Kind == StructurePieces.Doorway).ToList();
+      var starts = walls.Select(p => (SideOf(p), StartOf(p))).ToHashSet();
+
+      return pieces.Select(piece =>
+      {
+        if (piece.Kind != StructurePieces.Wall)
+        {
+          return piece;
+        }
+
+        var side = SideOf(piece);
+        var start = StartOf(piece);
+        var first = start;
+        while (starts.Contains((side, first - PieceLength)))
+        {
+          first -= PieceLength;
+        }
+
+        var isInside = first != start && starts.Contains((side, start + PieceLength));
+        var isSecond = (start - first) / PieceLength % 2 == 1;
+        return isInside && isSecond ? piece with { Variant = WindowVariant } : piece;
+      }).ToList();
+    }
+
+    /// <summary>The line a wall stands on: its turn, how far out it is, and its storey.</summary>
+    private static (int Turns, long Line, long Z) SideOf(Piece wall)
+    {
+      var (from, _) = WallPosts.EndsOf(wall);
+      return (wall.Turns, wall.Turns % 2 == 0 ? from.X : from.Y, wall.Z);
+    }
+
+    private static long StartOf(Piece wall)
+    {
+      var (from, to) = WallPosts.EndsOf(wall);
+      return wall.Turns % 2 == 0 ? Math.Min(from.Y, to.Y) : Math.Min(from.X, to.X);
     }
 
     /// <summary>
@@ -117,6 +197,9 @@ namespace BestiaBehemothClient.Game.World.Prefabs
 
     /// <summary>A storey is three voxels: three metres of wall, and the roof stands on the last.</summary>
     private const int StoreyHeight = 3;
+
+    /// <summary>A wall or doorway is two cells long.</summary>
+    private const int PieceLength = 2;
 
     /// <summary>The pieces' rotation: one turn takes x+ to y-.</summary>
     private static (long X, long Y) Turned(long x, long y, int turns) => FloorMod(turns, 4) switch

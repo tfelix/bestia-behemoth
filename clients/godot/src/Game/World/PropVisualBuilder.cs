@@ -85,7 +85,7 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// A see-through building piece to place, drawn from its cells around the bottom centre of its first cell.
+    /// A see-through building piece to place, standing around the bottom centre of its first cell.
     /// </summary>
     /// <remarks>Its one material is kept as the <c>piece_material</c> meta, so the placement can tint it.</remarks>
     private static Node3D BuildPieceGhost(int kind)

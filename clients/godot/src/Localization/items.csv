@@ -3050,9 +3050,9 @@ RING_OF_THE_HOLLOW_KING_EFFECT,2% of the damage you deal comes back as HP.,2 % d
 RING_OF_THE_HOLLOW_KING_DRAWBACK,1% chance per hit to lose a tenth of your mana.,"1 % Chance pro Treffer, ein Zehntel deines Manas zu verlieren."
 DOORWAY_KIT,Doorway Kit,Türrahmen-Bausatz
 ROOF_KIT,Roof Kit,Dach-Bausatz
-DOORWAY_KIT_DESC,"A wall frame two metres wide with a door-wide gap left in it.
+DOORWAY_KIT_DESC,"A door frame two metres wide, with both leaves standing open.
 
-Set it where a wall would go, and it stands as a wall you can walk through.","Ein zwei Meter breiter Wandrahmen mit einer türbreiten Lücke.
+Set it where a wall would go, and it stands as a wall you can walk through.","Ein zwei Meter breiter Türrahmen mit zwei offenen Flügeln.
 
 Stell ihn dort auf, wo eine Wand hingehört, und er steht als Wand, durch die man hindurchgehen kann."
 ROOF_KIT_DESC,"Shingles nailed to thin battens, two metres square.

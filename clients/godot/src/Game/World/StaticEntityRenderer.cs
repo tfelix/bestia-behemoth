@@ -166,39 +166,30 @@ namespace BestiaBehemothClient.Game.World
     /// </remarks>
     private const float VoxelSize = (float)WorldLayout.VoxelSizeMetres;
 
-    /// <summary>How thick a wall is drawn, in voxels. It blocks its whole border either way.</summary>
-    private const float WallThickness = 0.15f;
-
-    /// <summary>
-    /// Every piece shares it: its colour comes from its instance, its kind's placeholder colour, and
-    /// <see cref="SetCutaway"/> cuts the storeys above the player out of all of them at once.
-    /// </summary>
-    private static readonly ShaderMaterial PieceMaterial = new()
-    {
-      Shader = GD.Load<Shader>("res://Game/World/Prefabs/structure_piece.gdshader")
-    };
-
     private static readonly StringName CutActive = "cut_active";
     private static readonly StringName CutCentre = "cut_centre";
     private static readonly StringName CutHeight = "cut_height";
 
-    /// <summary>Head height above the feet: what stands higher, over a player under a roof, is not drawn.</summary>
-    private const float CutAboveFeet = 2.8f;
+    /// <summary>
+    /// Half a storey: over a player under a roof, what stands higher than this above their feet is not drawn. The next
+    /// storey shows from half-way up the stairs.
+    /// </summary>
+    private const float CutAboveFeet = 1.5f;
 
     /// <summary>
-    /// Shows the inside of the building around [position] by not drawing the pieces above head height near it, or
-    /// draws everything again. Called every frame by <c>game.gd</c> with whether the player stands under a roof.
+    /// Shows the inside of the building around [position] by not drawing the storeys above it, or draws everything
+    /// again. Called every frame by <c>game.gd</c> with whether the player stands under a roof.
     /// </summary>
     public void SetCutaway(bool active, Vector3 position)
     {
-      PieceMaterial.SetShaderParameter(CutActive, active);
+      StructurePieceModels.Material.SetShaderParameter(CutActive, active);
       if (!active)
       {
         return;
       }
 
-      PieceMaterial.SetShaderParameter(CutCentre, position);
-      PieceMaterial.SetShaderParameter(CutHeight, position.Y + CutAboveFeet);
+      StructurePieceModels.Material.SetShaderParameter(CutCentre, position);
+      StructurePieceModels.Material.SetShaderParameter(CutHeight, position.Y + CutAboveFeet);
     }
 
     /// <summary>
@@ -428,73 +419,59 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// Draws a column's building pieces at their own cells, as one multimesh of tinted boxes: a box per filled cell and
-    /// a panel per wall, exactly what the server and <see cref="Mesh.WalkRules"/> walk by.
+    /// Draws a column's building pieces, one multimesh for each model: a node per piece costs about eight times as much,
+    /// and a town is thousands of pieces. Nothing here is clicked: a piece is chosen by its cell.
     /// </summary>
-    /// <remarks>
-    /// One draw for a whole street of houses, where a node per piece cost about eight per piece and a town is
-    /// thousands of pieces. A wall is written into the cells on both sides of its border, so only the x+ and y+ face
-    /// of a cell is drawn, and every wall comes out once. Nothing here is clicked: a piece is chosen by its cell.
-    /// </remarks>
-    private void AddStructurePieces(Node3D container, List<ChunkStaticEntitiesSMSG.Entry> pieces)
+    private static void AddStructurePieces(Node3D container, List<ChunkStaticEntitiesSMSG.Entry> entries)
     {
-      var boxes = new List<(Vector3 Centre, Vector3 Size, Color Colour)>();
-
-      foreach (var piece in pieces)
+      var placements = new Dictionary<string, List<Transform3D>>();
+      void Place(string model, Transform3D transform)
       {
-        var colour = PropAppearance.Of(piece.Kind).PlaceholderColour;
-        // Entry.Position is in Godot's axis order: its z is the server's y.
-        var cells = Mesh.StructurePieces.Rasterize(
-          piece.Kind, piece.Position.X, piece.Position.Z, piece.Position.Y, Mesh.StructurePieces.QuarterTurnsOf(piece.Yaw));
-
-        foreach (var cell in cells)
+        if (!placements.TryGetValue(model, out var list))
         {
-          // A cell spans [x, x + 1) across and stands on its own z, in Godot's axes.
-          var middleX = cell.X + 0.5f;
-          var middleZ = cell.Y + 0.5f;
-
-          if (cell.Fill > 0)
-          {
-            var fill = cell.Fill / 255f;
-            boxes.Add((new Vector3(middleX, cell.Z + fill / 2f, middleZ), new Vector3(1f, fill, 1f), colour));
-          }
-
-          if ((cell.Edges & Mesh.StructurePieces.EdgeXPlus) != 0)
-          {
-            boxes.Add((new Vector3(cell.X + 1f, cell.Z + 0.5f, middleZ), new Vector3(WallThickness, 1f, 1f), colour));
-          }
-
-          if ((cell.Edges & Mesh.StructurePieces.EdgeYPlus) != 0)
-          {
-            boxes.Add((new Vector3(middleX, cell.Z + 0.5f, cell.Y + 1f), new Vector3(1f, 1f, WallThickness), colour));
-          }
+          list = new List<Transform3D>();
+          placements[model] = list;
         }
+
+        list.Add(transform.ScaledLocal(Vector3.One * VoxelSize));
       }
 
-      if (boxes.Count == 0)
+      var pieces = new List<PrefabCatalogue.Piece>(entries.Count);
+      foreach (var entry in entries)
       {
-        return;
+        // Entry.Position is in Godot's axis order: its z is the server's y.
+        var (x, y, z) = (entry.Position.X, entry.Position.Z, entry.Position.Y);
+        pieces.Add(new PrefabCatalogue.Piece(entry.Kind, x, y, z, Mesh.StructurePieces.QuarterTurnsOf(entry.Yaw)));
+        Place(
+          StructurePieceModels.ModelOf(entry.Kind, entry.Variant),
+          StructurePieceVisual.TransformOf(x, y, z, entry.Yaw, VoxelSize));
       }
 
-      var multi = new MultiMesh
+      foreach (var post in WallPosts.Of(pieces))
       {
-        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-        UseColors = true,
-        Mesh = new BoxMesh { Size = Vector3.One, Material = PieceMaterial },
-        InstanceCount = boxes.Count
-      };
-
-      for (var i = 0; i < boxes.Count; i++)
-      {
-        var (centre, size, colour) = boxes[i];
-        multi.SetInstanceTransform(i, new Transform3D(Basis.FromScale(size * VoxelSize), centre * VoxelSize));
-        multi.SetInstanceColor(i, colour);
+        Place(StructurePieceModels.Post, new Transform3D(Basis.Identity, new Vector3(post.X, post.Z, post.Y) * VoxelSize));
       }
 
-      // Not in the weather overlay: an overlay is drawn as a pass of its own, and would put back the roof the
-      // cut-away leaves out.
-      var node = new MultiMeshInstance3D { Name = "Pieces", Multimesh = multi };
-      container.AddChild(node);
+      foreach (var (model, transforms) in placements)
+      {
+        var multi = new MultiMesh
+        {
+          TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+          Mesh = StructurePieceModels.MeshOf(model),
+          InstanceCount = transforms.Count
+        };
+        for (var i = 0; i < transforms.Count; i++)
+        {
+          multi.SetInstanceTransform(i, transforms[i]);
+        }
+
+        // Not in the weather overlay: an overlay is drawn as a pass of its own, and would put back the roof the
+        // cut-away leaves out.
+        container.AddChild(new MultiMeshInstance3D
+        {
+          Name = $"Pieces_{model}", Multimesh = multi, MaterialOverride = StructurePieceModels.Material
+        });
+      }
     }
 
     /// <summary>
@@ -879,37 +856,39 @@ namespace BestiaBehemothClient.Game.World
       _roofs[column] = roofs;
     }
 
+    /// <summary>Tells <c>structure_piece.gdshader</c> to cut this mesh pixel by pixel.</summary>
+    private const float RoofFlag = 1f;
+
     /// <summary>
-    /// Draws a column's pitched roofs as one mesh, in the pieces' material so the cut-away opens them too. Slopes take
-    /// the roof piece's colour, gable ends the wall's.
+    /// Draws a column's pitched roofs as one mesh, in the pieces' material so the cut-away opens them too.
     /// </summary>
-    private void AddRoofs(Node3D container, List<PitchedRoof.Spec> roofs)
+    private static void AddRoofs(Node3D container, List<PitchedRoof.Spec> roofs)
     {
-      var roofing = PropAppearance.Of(Mesh.StructurePieces.Roof).PlaceholderColour;
-      var gable = PropAppearance.Of(Mesh.StructurePieces.Wall).PlaceholderColour;
       var tool = new SurfaceTool();
       tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
 
-      var any = false;
       foreach (var roof in roofs)
       {
-        foreach (var triangle in PitchedRoof.Triangles(roof))
+        foreach (var face in RoofShell.Of(roof))
         {
-          any = true;
-          tool.SetColor(triangle.IsRoofing ? roofing : gable);
-          tool.SetNormal(triangle.Normal);
-          tool.AddVertex(triangle.A * VoxelSize);
-          tool.AddVertex(triangle.B * VoxelSize);
-          tool.AddVertex(triangle.C * VoxelSize);
+          tool.SetNormal(face.Normal);
+          tool.SetUV2(new Vector2(face.Layer, RoofFlag));
+          foreach (var triangle in RoofShell.TrianglesOf(face))
+          {
+            foreach (var corner in triangle)
+            {
+              tool.SetUV(corner.Uv);
+              tool.AddVertex(corner.At * VoxelSize);
+            }
+          }
         }
       }
 
-      if (!any)
+      tool.GenerateTangents();
+      container.AddChild(new MeshInstance3D
       {
-        return;
-      }
-
-      container.AddChild(new MeshInstance3D { Name = "Roofs", Mesh = tool.Commit(), MaterialOverride = PieceMaterial });
+        Name = "Roofs", Mesh = tool.Commit(), MaterialOverride = StructurePieceModels.Material
+      });
     }
 
     /// <summary>One of a kind's visual scenes, loaded once, or null if it could not be loaded.</summary>
