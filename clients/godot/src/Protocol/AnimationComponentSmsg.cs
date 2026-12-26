@@ -25,16 +25,17 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CjFtZXNzYWdlcy9jb21wb25lbnQvYW5pbWF0aW9uX2NvbXBvbmVudF9zbXNn",
-            "LnByb3RvEghwcm90b2NvbCJFChZBbmltYXRpb25Db21wb25lbnRTTVNHEiUK",
-            "BGtpbmQYAiABKA4yFy5wcm90b2NvbC5BbmltYXRpb25LaW5kSgQIARACKncK",
-            "DUFuaW1hdGlvbktpbmQSCAoESURMRRAAEgkKBVNMRUVQEAISCQoFQ0hFRVIQ",
-            "AxIICgRKVU1QEAQSCQoFUE9JTlQQBRIMCghGTE9VUklTSBAGEgcKA1NJVBAH",
-            "EgcKA0xJRRAIEgsKB1BJQ0tfVVAQCSIECAEQAUIyChNuZXQuYmVzdGlhLnBy",
-            "b3RvY29sQhtBbmltYXRpb25Db21wb25lbnRTTVNHUHJvdG9iBnByb3RvMw=="));
+            "LnByb3RvEghwcm90b2NvbCJbChZBbmltYXRpb25Db21wb25lbnRTTVNHEiUK",
+            "BGtpbmQYAiABKA4yFy5wcm90b2NvbC5BbmltYXRpb25LaW5kEhQKDG9uX2Vu",
+            "dGl0eV9pZBgDIAEoBEoECAEQAip3Cg1BbmltYXRpb25LaW5kEggKBElETEUQ",
+            "ABIJCgVTTEVFUBACEgkKBUNIRUVSEAMSCAoESlVNUBAEEgkKBVBPSU5UEAUS",
+            "DAoIRkxPVVJJU0gQBhIHCgNTSVQQBxIHCgNMSUUQCBILCgdQSUNLX1VQEAki",
+            "BAgBEAFCMgoTbmV0LmJlc3RpYS5wcm90b2NvbEIbQW5pbWF0aW9uQ29tcG9u",
+            "ZW50U01TR1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.AnimationKind), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.AnimationComponentSMSG), global::Protocol.AnimationComponentSMSG.Parser, new[]{ "Kind" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.AnimationComponentSMSG), global::Protocol.AnimationComponentSMSG.Parser, new[]{ "Kind", "OnEntityId" }, null, null, null, null)
           }));
     }
     #endregion
@@ -120,6 +121,7 @@ namespace Protocol {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public AnimationComponentSMSG(AnimationComponentSMSG other) : this() {
       kind_ = other.kind_;
+      onEntityId_ = other.onEntityId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -141,6 +143,21 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "on_entity_id" field.</summary>
+    public const int OnEntityIdFieldNumber = 3;
+    private ulong onEntityId_;
+    /// <summary>
+    ///* What the pose is struck on, such as the bed a body lies in. 0 is the ground it stands on. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong OnEntityId {
+      get { return onEntityId_; }
+      set {
+        onEntityId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -157,6 +174,7 @@ namespace Protocol {
         return true;
       }
       if (Kind != other.Kind) return false;
+      if (OnEntityId != other.OnEntityId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -165,6 +183,7 @@ namespace Protocol {
     public override int GetHashCode() {
       int hash = 1;
       if (Kind != global::Protocol.AnimationKind.Idle) hash ^= Kind.GetHashCode();
+      if (OnEntityId != 0UL) hash ^= OnEntityId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -187,6 +206,10 @@ namespace Protocol {
         output.WriteRawTag(16);
         output.WriteEnum((int) Kind);
       }
+      if (OnEntityId != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(OnEntityId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -201,6 +224,10 @@ namespace Protocol {
         output.WriteRawTag(16);
         output.WriteEnum((int) Kind);
       }
+      if (OnEntityId != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(OnEntityId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -213,6 +240,9 @@ namespace Protocol {
       int size = 0;
       if (Kind != global::Protocol.AnimationKind.Idle) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Kind);
+      }
+      if (OnEntityId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(OnEntityId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -228,6 +258,9 @@ namespace Protocol {
       }
       if (other.Kind != global::Protocol.AnimationKind.Idle) {
         Kind = other.Kind;
+      }
+      if (other.OnEntityId != 0UL) {
+        OnEntityId = other.OnEntityId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -252,6 +285,10 @@ namespace Protocol {
             Kind = (global::Protocol.AnimationKind) input.ReadEnum();
             break;
           }
+          case 24: {
+            OnEntityId = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -273,6 +310,10 @@ namespace Protocol {
             break;
           case 16: {
             Kind = (global::Protocol.AnimationKind) input.ReadEnum();
+            break;
+          }
+          case 24: {
+            OnEntityId = input.ReadUInt64();
             break;
           }
         }

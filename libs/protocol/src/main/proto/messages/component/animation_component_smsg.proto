@@ -42,4 +42,6 @@ enum AnimationKind {
 message AnimationComponentSMSG {
   reserved 1; // entity_id, now on EntityUpdate
   AnimationKind kind = 2;
+  /** What the pose is struck on, such as the bed a body lies in. 0 is the ground it stands on. */
+  uint64 on_entity_id = 3;
 }
