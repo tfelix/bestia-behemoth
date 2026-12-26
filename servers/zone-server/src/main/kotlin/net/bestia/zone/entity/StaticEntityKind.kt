@@ -288,7 +288,10 @@ enum class StaticEntityKind {
   FIXTURE_FALLEN_REMAINS,
 
   /** A big chest by the founder's tomb of an old house, which its heirs open, see `questgen`. */
-  HEIR_CHEST;
+  HEIR_CHEST,
+
+  /** Worldgen's FixtureKind.STREET_TORCH, appended here for the ordinal rather than beside the other fixtures. */
+  FIXTURE_STREET_TORCH;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")

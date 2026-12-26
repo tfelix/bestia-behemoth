@@ -303,6 +303,8 @@ namespace BestiaBehemothClient.Game.World
 
     private const string LanternScene = "res://Game/World/Fixtures/Lantern/Lantern.tscn";
 
+    private const string StreetTorchScene = "res://Game/World/Fixtures/StreetTorch/StreetTorch.tscn";
+
     private const string PoiDir = "res://Game/World/Poi/";
 
     private const string TempleDir = "res://Game/World/Props/Temple/";
@@ -1010,6 +1012,7 @@ namespace BestiaBehemothClient.Game.World
         Scenes = new[] { new SceneVariant { Path = HouseDir + "HeirChest.tscn", NaturalHeight = 1f } },
         PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.95f, 0.74f, 0.26f), Action = PropAction.Use
       }, // HEIR_CHEST
+      new Kind { Scenes = new[] { new SceneVariant { Path = StreetTorchScene, NaturalHeight = 2.2f } } }, // FIXTURE_STREET_TORCH
     };
 
     /// <summary>
