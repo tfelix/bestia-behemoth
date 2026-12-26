@@ -291,7 +291,10 @@ enum class StaticEntityKind {
   HEIR_CHEST,
 
   /** Worldgen's FixtureKind.STREET_TORCH, appended here for the ordinal rather than beside the other fixtures. */
-  FIXTURE_STREET_TORCH;
+  FIXTURE_STREET_TORCH,
+
+  /** A bed a body lies down in, see `BedScript`. */
+  BED;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
@@ -308,7 +311,7 @@ enum class StaticEntityKind {
   /** Nothing may break it, so nothing promotes it to a combat entity. */
   val isUnbreakable: Boolean
     get() {
-      return isLeftByMana || isTempleFurnishing || this == HEIR_CHEST
+      return isLeftByMana || isTempleFurnishing || this == HEIR_CHEST || this == BED
     }
 
   /**

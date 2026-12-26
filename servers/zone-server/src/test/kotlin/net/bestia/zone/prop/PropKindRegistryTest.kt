@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.prop.bed.BedScript
 
 /**
  * `prop-kinds.yml` describes every kind that can reach a client.
@@ -32,6 +33,18 @@ class PropKindRegistryTest {
       assertTrue(registry.of(kind).maxHp > 0, "$kind has no usable health")
       assertTrue(registry.of(kind).variants >= 1, "$kind has no mesh")
     }
+  }
+
+  /** The script is found by its class name, so a renamed class leaves a bed nobody can lie down in. */
+  @Test
+  fun `the script a kind names exists`() {
+    val registry = PropKindRegistry().also { it.load() }
+
+    assertEquals(mapOf(StaticEntityKind.BED to BedScript::class.simpleName), scriptsOf(registry))
+  }
+
+  private fun scriptsOf(registry: PropKindRegistry): Map<StaticEntityKind, String?> {
+    return StaticEntityKind.entries.associateWith { registry.of(it).script }.filterValues { it != null }
   }
 
   /**

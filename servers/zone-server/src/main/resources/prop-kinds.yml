@@ -878,3 +878,8 @@ kinds:
     max-hp: 250
     collider: { half-x: 1, half-y: 1, height: 2 }
     variants: 1
+
+  - kind: BED
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+    script: BedScript
