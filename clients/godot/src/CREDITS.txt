@@ -28,7 +28,7 @@ Author: Kay Lousberg
 Source: https://kaylousberg.itch.io/kaykit-character-animations
 License: CC0 1.0
 
-Title: Universal Animation Library (clips in Game/Master/MaleBody/male_body.glb, Game/Master/FemaleBody/female_body.glb and Game/Bestia/DrownedOne/drowned_one.glb, fitted to those bodies)
+Title: Universal Animation Library (clips in Game/Master/MaleBody/male_body.glb, Game/Master/FemaleBody/female_body.glb, Game/World/Props/Bed/bed_clips.tres and Game/Bestia/DrownedOne/drowned_one.glb, fitted to those bodies)
 Author: Quaternius
 Source: https://quaternius.itch.io/universal-animation-library
 License: CC0 1.0

@@ -58,6 +58,11 @@ const _STRIKE_BLEND_SECONDS := 0.06
 ## The clips wind up slowly; a blow has to be seen by the time its number is.
 const _STRIKE_SPEED := 1.6
 
+## From the library bed_clips.tres, which both bodies bring.
+static var _BED_CLIPS := _lasting(&"bed/Lie_Down", &"bed/Lie_Idle", &"bed/Lie_StandUp")
+## A body that walks off out of bed is still high up and lying.
+const _OUT_OF_BED_BLEND_SECONDS := 0.35
+
 ## The server's gestures - poses played once like an emote, but no player asks for them, so they are not in [EmoteDB].
 static var _GESTURE_CLIPS := {
 	"PICK_UP": _once(&"PickUp"),
@@ -67,6 +72,13 @@ static var _GESTURE_CLIPS := {
 static func _once(clip: StringName) -> EmoteClips:
 	var clips := EmoteClips.new()
 	clips.enter = clip
+	return clips
+
+
+static func _lasting(enter: StringName, loop: StringName, exit: StringName) -> EmoteClips:
+	var clips := _once(enter)
+	clips.loop = loop
+	clips.exit = exit
 	return clips
 
 
@@ -296,6 +308,8 @@ func set_dead(dead: bool) -> void:
 func update_animation(msg: AnimationComponentSMSG) -> void:
 	var emote := EmoteDB.get_instance().get_emote(msg.Kind)
 	var clips: EmoteClips = emote.clips_for(self) if emote != null else _GESTURE_CLIPS.get(msg.Kind.to_upper())
+	if Bed.find(msg.OnEntityId) != null:
+		clips = _BED_CLIPS
 	if clips != null:
 		_emote_clips = clips
 		clips.start_on(_anim_player)
@@ -312,6 +326,7 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 ## Called by [Entity] only when the pose changes, never per frame, so walking and standing have to be looping clips.
 func update_animation_from_client(animation_name: String) -> void:
 	# The heuristic only speaks once no pose is asserted, so whatever emote was showing is over.
+	var blend := _OUT_OF_BED_BLEND_SECONDS if _emote_clips == _BED_CLIPS else -1.0
 	_emote_clips = null
 	var mapped_animation := _map_animation_name(animation_name)
 	if _anim_player.current_animation == mapped_animation:
@@ -319,11 +334,11 @@ func update_animation_from_client(animation_name: String) -> void:
 
 	# A walk that cuts a pickup short must not stand back up into the Idle queued behind it.
 	_anim_player.clear_queue()
-	_play_pose(mapped_animation)
+	_play_pose(mapped_animation, blend)
 
 
-func _play_pose(clip: StringName) -> void:
-	_anim_player.play(clip, -1, _WALK_CLIP_SPEED if clip == _WALK_CLIP else 1.0)
+func _play_pose(clip: StringName, blend_seconds := -1.0) -> void:
+	_anim_player.play(clip, blend_seconds, _WALK_CLIP_SPEED if clip == _WALK_CLIP else 1.0)
 
 
 func _map_animation_name(server_anim_kind: String) -> StringName:

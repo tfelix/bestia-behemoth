@@ -194,6 +194,12 @@ func get_entity(entity_id: int) -> Entity:
 	return _entities.get(entity_id)
 
 
+## Lays the bodies that sleep in a bed into it, once it is drawn.
+func on_beds_drawn() -> void:
+	for entity: Entity in _entities.values():
+		entity.on_beds_drawn()
+
+
 ## The last health heard for [param entity_id], in view or not, or null before any arrived.
 func get_health_of(entity_id: int) -> ConditionPool:
 	var entity: Entity = _entities.get(entity_id)

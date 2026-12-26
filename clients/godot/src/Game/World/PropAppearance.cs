@@ -211,6 +211,12 @@ namespace BestiaBehemothClient.Game.World
       public bool BuiltFromPrefab { get; init; }
 
       /// <summary>
+      /// Stands in a room, maybe upstairs: it is hidden along with the storey it stands on, and clicked only from inside.
+      /// Only read for a kind with <see cref="Scenes"/>.
+      /// </summary>
+      public bool Indoors { get; init; }
+
+      /// <summary>
       /// How tall a prop of this kind stands, in metres, for the kinds that are also drawn as ordinary
       /// entities.
       /// </summary>
@@ -1017,6 +1023,11 @@ namespace BestiaBehemothClient.Game.World
         PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.95f, 0.74f, 0.26f), Action = PropAction.Use
       }, // HEIR_CHEST
       new Kind { Scenes = new[] { new SceneVariant { Path = StreetTorchScene, NaturalHeight = 2.2f } } }, // FIXTURE_STREET_TORCH
+      new Kind
+      {
+        Scenes = new[] { new SceneVariant { Path = "res://Game/World/Props/Bed/Bed.tscn", NaturalHeight = 1f } },
+        Action = PropAction.Use, Indoors = true
+      }, // BED
     };
 
     /// <summary>
