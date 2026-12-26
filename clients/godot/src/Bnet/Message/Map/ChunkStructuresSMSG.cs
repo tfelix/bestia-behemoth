@@ -45,7 +45,7 @@ namespace BestiaBehemothClient.Bnet.Message.Map
       var prefabs = new List<PrefabPlacement>(proto.Prefabs.Count);
       foreach (var prefab in proto.Prefabs)
       {
-        prefabs.Add(new PrefabPlacement((int)prefab.PrefabId, (int)prefab.Turns, prefab.OriginX, prefab.OriginY, prefab.FloorZ));
+        prefabs.Add(PlacementOf(prefab));
       }
 
       return new ChunkStructuresSMSG
@@ -53,6 +53,9 @@ namespace BestiaBehemothClient.Bnet.Message.Map
         Key = new ChunkKey(proto.Pos.X, proto.Pos.Y, proto.Pos.Z), Pieces = pieces, Unseen = unseen, Prefabs = prefabs
       };
     }
+
+    public static PrefabPlacement PlacementOf(global::Protocol.PrefabInstance prefab) =>
+      new((int)prefab.PrefabId, (int)prefab.Turns, prefab.OriginX, prefab.OriginY, prefab.FloorZ);
 
     /// <summary>One piece as a static entry, its position expanded to world voxels like the static batch does.</summary>
     public static ChunkStaticEntitiesSMSG.Entry EntryOf(global::Protocol.ChunkPos pos, global::Protocol.StructurePiece piece)

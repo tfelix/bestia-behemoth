@@ -7,6 +7,7 @@ extends Control
 
 const _BLIND_SHADER := preload("res://Game/UI/BlindVignette/blind_vignette.gdshader")
 const _FLOORBOARDS_SHADER := preload("res://Intro/floorboards.gdshader")
+const _HOUSE_FURNITURE := preload("res://Intro/HouseFurniture.tscn")
 const _ENVIRONMENT := preload("res://Game/Environment/environment.gd")
 
 ## The vignette's clear circle, in screen heights: nothing clear, and the whole screen clear.
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 	if ConnectionManager.session.intro_connector != null:
 		ConnectionManager.session.intro_connector.Cue.connect(_on_cue)
-		_lay_floorboards.call_deferred()
+		_furnish_the_house.call_deferred()
 
 
 func _on_cue(cue_name: String, at: Vector3) -> void:
@@ -106,10 +107,20 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 			_play_sound(cue_name)
 
 
-## Boards over the home's earth floor. Only drawn, a hair above the ground: the apple on the floor lies on the
-## ground and stays in sight, and clicks still land on the earth below.
-func _lay_floorboards() -> void:
-	var floor_rect: Rect2 = ConnectionManager.session.intro_connector.HouseFloor
+## The home's floor and furniture, which are only looked at. The bed and the chest come from the zone.
+func _furnish_the_house() -> void:
+	var intro: RefCounted = ConnectionManager.session.intro_connector
+	var floor_rect: Rect2 = intro.HouseFloor
+	_lay_floorboards(floor_rect, intro.GroundY)
+
+	var furniture: Node3D = _HOUSE_FURNITURE.instantiate()
+	get_tree().current_scene.add_child(furniture)
+	furniture.global_position = Vector3(floor_rect.position.x, intro.GroundY, floor_rect.position.y)
+
+
+## A hair above the ground: the apple on the floor lies on the ground and stays in sight, and clicks still land on the
+## earth below.
+func _lay_floorboards(floor_rect: Rect2, ground_y: float) -> void:
 	var mesh := PlaneMesh.new()
 	mesh.size = floor_rect.size
 	var shader_material := ShaderMaterial.new()
@@ -122,7 +133,7 @@ func _lay_floorboards() -> void:
 	boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(boards)
 	var centre := floor_rect.get_center()
-	boards.global_position = Vector3(centre.x, ConnectionManager.session.intro_connector.GroundY + 0.02, centre.y)
+	boards.global_position = Vector3(centre.x, ground_y + 0.02, centre.y)
 
 
 ## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.

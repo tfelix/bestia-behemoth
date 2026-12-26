@@ -63,6 +63,26 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void A_click_on_the_bed_lies_down_in_it_and_a_second_one_gets_up()
+    {
+      ClickOnTheBed();
+      Assert.Equal((AnimationKind.Lie, IntroHouse.BedId), MasterPose());
+
+      ClickOnTheBed();
+      Assert.Equal((AnimationKind.Idle, 0UL), MasterPose());
+    }
+
+    [Fact]
+    public void Walking_off_gets_up_from_the_bed()
+    {
+      ClickOnTheBed();
+
+      MoveSouth(2);
+
+      Assert.Equal((AnimationKind.Idle, 0UL), MasterPose());
+    }
+
+    [Fact]
     public void The_apple_lies_in_the_house_and_eating_it_heals()
     {
       var apple = _driver.ComponentsOf(IntroHouse.AppleEntityId).ToList();
@@ -118,6 +138,15 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.Equal(IntroBags.RightHandSlot, equipped.Slot);
       Assert.Equal(IntroBags.StoneHatchet.ItemId, components.Last(c => c.WornGear != null).WornGear.Items.Single().ItemId);
       Assert.True(components.Last(c => c.Inventory != null).Inventory.Items.Single(i => i.ItemId == 120).Equipped);
+    }
+
+    private void ClickOnTheBed() =>
+      _driver.Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroHouse.BedId } });
+
+    private (AnimationKind Kind, ulong OnEntityId) MasterPose()
+    {
+      var pose = _driver.ComponentsOf(IntroMaster.EntityId).Last(c => c.Animation != null).Animation;
+      return (pose.Kind, pose.OnEntityId);
     }
 
     private uint[] MasterItems() => _driver.ComponentsOf(IntroMaster.EntityId).Last(c => c.Inventory != null)

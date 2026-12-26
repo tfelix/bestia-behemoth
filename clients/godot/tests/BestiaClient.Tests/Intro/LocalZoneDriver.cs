@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>Plays the client's side of a session against a <see cref="LocalZone"/> and records the replies.</summary>
   internal sealed class LocalZoneDriver
   {
-    internal static readonly IntroMap Map = IntroMap.Build();
+    internal static readonly IntroMap Map = IntroMap.Build(ShippedPrefabs.Catalogue);
 
     internal LocalZone Zone { get; }
     internal List<Envelope> Replies { get; } = new();

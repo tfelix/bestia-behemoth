@@ -1,5 +1,6 @@
 using BestiaBehemothClient.Bnet.Message;
 using BestiaBehemothClient.Bnet.Message.Master;
+using BestiaBehemothClient.Game.World.Prefabs;
 using Godot;
 
 namespace BestiaBehemothClient.Intro
@@ -15,7 +16,7 @@ namespace BestiaBehemothClient.Intro
     [Signal]
     public delegate void CueEventHandler(string name, Vector3 at);
 
-    private readonly IntroMap _map = IntroMap.Build();
+    private readonly IntroMap _map = IntroMap.Build(PrefabCatalogue.Shared);
 
     private LocalZone _zone;
 
@@ -39,7 +40,9 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The chest in the house, so a hint can point at it.</summary>
     public long ChestEntityId => (long)IntroHouse.ChestId;
 
-    /// <summary>The apple by the desk, so a hint can point at it.</summary>
+    public long BedEntityId => (long)IntroHouse.BedId;
+
+    /// <summary>The apple by the table, so a hint can point at it.</summary>
     public long AppleEntityId => (long)IntroHouse.AppleEntityId;
 
     /// <summary>The forest tree the chopping hint points at.</summary>
