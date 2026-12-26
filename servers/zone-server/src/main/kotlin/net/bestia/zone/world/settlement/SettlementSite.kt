@@ -1,8 +1,10 @@
 package net.bestia.zone.world.settlement
 
+import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementTier
 import net.bestia.worldgen.pop.PopulationSummary
+import net.bestia.worldgen.vector.FootprintFeature
 import net.bestia.worldgen.vector.Vec2d
 
 /**
@@ -53,7 +55,23 @@ class SettlementSite(
    * Which prefab a building is, and how the town set it down: turned [turns] quarter turns about the voxel
    * ([originX], [originY]) its own cell (0, 0) went to. Worldgen's `PlacedPrefab`.
    */
-  data class Prefab(val id: Int, val turns: Int, val originX: Long, val originY: Long)
+  data class Prefab(val id: Int, val turns: Int, val originX: Long, val originY: Long) {
+
+    companion object {
+
+      /** Null for a footprint with no prefab channels: a fortification, or one built by hand in a test. */
+      fun of(footprint: FootprintFeature): Prefab? {
+        return runCatching {
+          Prefab(
+            id = footprint.attribute(BuildingChannels.PREFAB).toInt(),
+            turns = footprint.attribute(BuildingChannels.PREFAB_TURNS).toInt(),
+            originX = footprint.attribute(BuildingChannels.PREFAB_ORIGIN_X).toLong(),
+            originY = footprint.attribute(BuildingChannels.PREFAB_ORIGIN_Y).toLong()
+          )
+        }.getOrNull()
+      }
+    }
+  }
 
   private val byFunction: Map<BuildingFunction, List<Building>> = buildings.groupBy { it.function }
   private val byPropId: Map<Long, Building> = buildings.associateBy { it.propId }

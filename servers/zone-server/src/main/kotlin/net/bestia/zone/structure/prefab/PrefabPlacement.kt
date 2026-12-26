@@ -4,6 +4,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.structure.StructureCell
 import net.bestia.zone.structure.StructurePieceCatalogue
 import net.bestia.zone.structure.StructureRasterizer
+import kotlin.math.PI
 
 /**
  * Where a prefab's pieces land once its building is set down: turned by the building's quarter turns about its
@@ -34,5 +35,10 @@ object PrefabPlacement {
     }
 
     return Vec3L(origin.x + dx, origin.y + dy, origin.z + z)
+  }
+
+  /** A piece's turn as a yaw: a quarter turn takes the model's front from +x to -y, as the client draws pieces. */
+  fun yawOf(quarterTurns: Int): Float {
+    return (Math.floorMod(quarterTurns, 4) * PI / 2).toFloat()
   }
 }

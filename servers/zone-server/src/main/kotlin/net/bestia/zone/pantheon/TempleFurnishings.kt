@@ -88,7 +88,7 @@ class TempleFurnishings(
         ?: return@mapNotNull null
       val at = PrefabPlacement.pointOf(origin, anchor.x, anchor.y, anchor.z, turns)
       val god = if (anchor.kind == AnchorKind.SIDE_IDOL) second ?: patron else patron
-      siteOf(kind, at, variantOf(kind, god), quarterTurnsYaw(anchor.facing + turns))
+      siteOf(kind, at, variantOf(kind, god), PrefabPlacement.yawOf(anchor.facing + turns))
     }
   }
 
@@ -250,12 +250,7 @@ class TempleFurnishings(
 
     val BY_DOMAIN = setOf(StaticEntityKind.TEMPLE_ALTAR, StaticEntityKind.TEMPLE_IDOL, StaticEntityKind.TEMPLE_BANNER)
 
-    /** A building piece's turn: a quarter turn takes the model's front from +x to -y, as the client draws pieces. */
-    fun quarterTurnsYaw(quarterTurns: Int): Float {
-      return (Math.floorMod(quarterTurns, 4) * PI / 2).toFloat()
-    }
-
-    /** The yaw that turns the model's front towards [direction], on [quarterTurnsYaw]'s convention. */
+    /** The yaw that turns the model's front towards [direction], on [PrefabPlacement.yawOf]'s convention. */
     fun directionYaw(direction: Vec2d): Float {
       return (-atan2(direction.y, direction.x)).toFloat()
     }
