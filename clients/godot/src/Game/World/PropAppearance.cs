@@ -317,8 +317,16 @@ namespace BestiaBehemothClient.Game.World
 
     private const string HouseDir = "res://Game/World/Props/House/";
 
-    /// <summary>Models at their own size, so a kind's natural height is its <c>prop-kinds.yml</c> height.</summary>
-    private const string FurnitureDir = "res://Game/World/Props/Furniture/";
+    /// <summary>
+    /// A model at its own size: <paramref name="height"/> is its kind's in <c>prop-kinds.yml</c>, not the model's.
+    /// </summary>
+    private static SceneVariant[] FurnitureScene(string name, float height) => new[]
+    {
+      new SceneVariant { Path = $"res://Game/World/Props/Furniture/{name}.glb", NaturalHeight = height }
+    };
+
+    /// <summary>The finished part of a wooden station's construction site.</summary>
+    private static readonly Color StationWood = new(0.55f, 0.40f, 0.24f);
 
     /// <summary>A temple prop's one scene, authored at its <c>prop-kinds.yml</c> height so it is drawn unscaled.</summary>
     private static SceneVariant[] TempleScene(string name, float height) => new[]
@@ -442,7 +450,8 @@ namespace BestiaBehemothClient.Game.World
       // also drawn as an entity while it is still a construction site, where no wire height is sent.
       new Kind
       {
-        PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.55f, 0.40f, 0.24f), StructureHeight = 1f,
+        Scenes = FurnitureScene("workbench", 1f),
+        PlaceholderWidth = 1.2f, PlaceholderColour = StationWood, StructureHeight = 1f,
         Action = PropAction.Use
       }, // WORKBENCH
       new Kind
@@ -452,7 +461,8 @@ namespace BestiaBehemothClient.Game.World
       }, // FURNACE
       new Kind
       {
-        PlaceholderWidth = 1.8f, PlaceholderColour = new Color(0.36f, 0.30f, 0.30f), StructureHeight = 2f,
+        Scenes = FurnitureScene("forge", 2f),
+        PlaceholderWidth = 1.8f, PlaceholderColour = StationWood, StructureHeight = 2f,
         Action = PropAction.Use
       }, // FORGE
 
@@ -641,7 +651,7 @@ namespace BestiaBehemothClient.Game.World
       // A player's chest. PropAction.Use, because clicking it opens it. The colour is its construction site's.
       new Kind
       {
-        Scenes = new[] { new SceneVariant { Path = FurnitureDir + "chest.glb", NaturalHeight = 1f } },
+        Scenes = FurnitureScene("chest", 1f),
         PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.40f, 0.27f, 0.14f), StructureHeight = 0.7f,
         Action = PropAction.Use
       }, // CHEST
@@ -813,15 +823,17 @@ namespace BestiaBehemothClient.Game.World
         Action = PropAction.Use
       }, // BLACKBOARD
 
-      // The Alchemist's and the Miner's stations: boxes in their materials' colours until they have models.
+      // The Alchemist's and the Miner's stations. The transmutation workbench is a box until it has a model.
       new Kind
       {
-        PlaceholderWidth = 1.4f, PlaceholderColour = new Color(0.55f, 0.75f, 0.55f), StructureHeight = 2f,
+        Scenes = FurnitureScene("alchemy_laboratory", 2f),
+        PlaceholderWidth = 1.4f, PlaceholderColour = StationWood, StructureHeight = 2f,
         Action = PropAction.Use
       }, // ALCHEMY_LABORATORY
       new Kind
       {
-        PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.60f, 0.45f, 0.70f), StructureHeight = 1f,
+        Scenes = FurnitureScene("gem_cut_station", 1f),
+        PlaceholderWidth = 1.2f, PlaceholderColour = StationWood, StructureHeight = 1f,
         Action = PropAction.Use
       }, // GEM_CUT_STATION
       new Kind

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd3fn31ttn5s6"
-path.s3tc="res://.godot/imported/books_albedo.webp-773d1ae2f990ff753ead02e6a54ae8bf.s3tc.ctex"
+path.s3tc="res://.godot/imported/props_albedo.webp-25dc06d17bb3d794be9b47c8d4697024.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Game/World/Props/Furniture/books_albedo.webp"
-dest_files=["res://.godot/imported/books_albedo.webp-773d1ae2f990ff753ead02e6a54ae8bf.s3tc.ctex"]
+source_file="res://Game/World/Props/Furniture/props_albedo.webp"
+dest_files=["res://.godot/imported/props_albedo.webp-25dc06d17bb3d794be9b47c8d4697024.s3tc.ctex"]
 
 [params]
 
