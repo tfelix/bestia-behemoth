@@ -18,7 +18,7 @@ const SAVE_PATH := "user://settings.json"
 ## Build identity, sent in the authentication handshake and with bug reports. Deliberately not a setting: a client
 ## that could edit it into a user file could misreport what it is. The server only turns a client away over the
 ## protocol version, never over this.
-const VERSION := "bclient/0.5.0" # x-release-please-version
+const VERSION := "bclient/0.6.0" # x-release-please-version
 
 static var _instance: ClientSettings = null
 static var _shipped: ClientSettings = null
