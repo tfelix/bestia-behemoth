@@ -873,3 +873,8 @@ kinds:
   - kind: HEIR_CHEST
     max-hp: 1
     collider: { half-x: 1, half-y: 1, height: 1 }
+
+  - kind: FIXTURE_STREET_TORCH
+    max-hp: 250
+    collider: { half-x: 1, half-y: 1, height: 2 }
+    variants: 1
