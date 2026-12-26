@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BestiaBehemothClient.Bnet.Message;
 using BestiaBehemothClient.Bnet.Message.Entity;
 using BestiaBehemothClient.Bnet.Message.Map;
@@ -692,15 +693,23 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var drawn = new List<ChunkStaticEntitiesSMSG.Entry>(pieces.Count);
+      var shutDoors = new HashSet<(Vector3I, float)>();
       foreach (var piece in pieces.Values)
       {
         if (!undrawn.Contains(piece.EntityId))
         {
           drawn.Add(piece);
         }
+        else if (piece.Kind == StructurePieces.Wall)
+        {
+          shutDoors.Add((piece.Position, piece.Yaw));
+        }
       }
 
-      return batch.With(drawn);
+      return batch.With(drawn.Select(piece =>
+        piece.Kind == StructurePieces.Doorway && shutDoors.Contains((piece.Position, piece.Yaw))
+          ? piece with { Variant = PrefabCatalogue.ShutVariant }
+          : piece));
     }
 
     private void OnStructures(ChunkStructuresSMSG structures)
@@ -716,12 +725,16 @@ namespace BestiaBehemothClient.Game.World
       var undrawn = new HashSet<long>(structures.Unseen);
       foreach (var placement in structures.Prefabs)
       {
-        var pitched = PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab)
-          ? PrefabCatalogue.RoofsOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns)
-          : new List<PitchedRoof.Spec>();
+        if (!PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab))
+        {
+          GD.PushWarning($"No prefab {placement.PrefabId} in {PrefabCatalogue.ResourcePath}; is the client older than the server?");
+          continue;
+        }
+
+        var pitched = PrefabCatalogue.RoofsOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns);
         roofs.AddRange(pitched);
 
-        foreach (var piece in PrefabPiecesOf(placement))
+        foreach (var piece in PrefabCatalogue.EntriesOf(prefab, placement))
         {
           pieces[piece.EntityId] = piece;
           if (pitched.Count > 0 && piece.Kind == StructurePieces.Roof)
@@ -735,37 +748,6 @@ namespace BestiaBehemothClient.Game.World
       _roofs[column] = roofs;
       _undrawn[column] = undrawn;
       PiecesChanged(column, pieces);
-    }
-
-    /// <summary>
-    /// A town building's pieces, built from the client's copy of its prefab and drawn and walked like a player's.
-    /// </summary>
-    /// <remarks>
-    /// Their ids are made up and negative, which no server id is, from the building's origin and the piece's place in
-    /// the prefab: unique across the world, and nothing ever sends them back to the server.
-    /// </remarks>
-    private static IEnumerable<ChunkStaticEntitiesSMSG.Entry> PrefabPiecesOf(ChunkStructuresSMSG.PrefabPlacement placement)
-    {
-      if (!PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab))
-      {
-        GD.PushWarning($"No prefab {placement.PrefabId} in {PrefabCatalogue.ResourcePath}; is the client older than the server?");
-        yield break;
-      }
-
-      var index = 0L;
-      foreach (var piece in PrefabCatalogue.Place(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns))
-      {
-        var id = -(((placement.OriginX & 0x1FFFFF) << 31) | ((placement.OriginY & 0x1FFFFF) << 10) | index++) - 1;
-        yield return new ChunkStaticEntitiesSMSG.Entry
-        {
-          EntityId = id,
-          Kind = piece.Kind,
-          // Godot's axis order: its y is the server's z.
-          Position = new Vector3I((int)piece.X, (int)piece.Z, (int)piece.Y),
-          Yaw = (float)(piece.Turns * Math.PI / 2),
-          Growth = global::Protocol.GrowthStage.Grown
-        };
-      }
     }
 
     private void OnStructureDelta(StructureDeltaSMSG delta)

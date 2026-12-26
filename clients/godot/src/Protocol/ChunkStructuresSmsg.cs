@@ -238,7 +238,8 @@ namespace Protocol {
     /// <summary>
     ///*
     /// Walked against but not drawn. Only the client's offline intro sets it, for the walls that keep its story's
-    /// paths closed: the player is stopped there without a wall in sight. The zone never does.
+    /// paths closed: the player is stopped there without a wall in sight. In a doorway it is the shut door. The zone
+    /// never does.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
