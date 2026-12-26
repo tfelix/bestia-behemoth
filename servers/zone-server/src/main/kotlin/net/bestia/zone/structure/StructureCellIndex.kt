@@ -26,7 +26,8 @@ class StructureCellIndex(
     val localY: Int,
     val localZ: Int,
     val fill: Int,
-    val edges: Int
+    val edges: Int,
+    val frames: Int
   )
 
   private val cellsByPiece = HashMap<Long, List<LocalCell>>()
@@ -124,24 +125,42 @@ class StructureCellIndex(
     return standing.fillAt(at.localX, at.localY, at.localZ) != Occupancy.EMPTY
   }
 
-  /** Whether any of [cells] fills a cell another piece fills, or puts a wall where one already stands. */
+  /** Whether any of [cells] fills a cell another piece fills, or has a wall or frame where one already stands. */
   fun isTaken(cells: List<StructureCell>): Boolean {
-    return cells.any { cell ->
-      val local = localise(cell)
-      val standing = cellsOf(local.chunk) ?: return@any false
+    val placed = cells.map(::localise)
+    val framesByChunk = placed.mapTo(HashSet()) { it.chunk }.associateWith(::framesIn)
+
+    return placed.any { cell ->
+      val standing = cellsOf(cell.chunk) ?: return@any false
 
       val bothFilled = cell.fill != Occupancy.EMPTY &&
-          standing.fillAt(local.localX, local.localY, local.localZ) != Occupancy.EMPTY
-      val sameWall = standing.edgesAt(local.localX, local.localY, local.localZ) and cell.edges != Edges.NONE
+          standing.fillAt(cell.localX, cell.localY, cell.localZ) != Occupancy.EMPTY
+      val standingFrames = framesByChunk.getValue(cell.chunk)[positionOf(cell)] ?: Edges.NONE
+      val standingEdges = standing.edgesAt(cell.localX, cell.localY, cell.localZ) or standingFrames
 
-      bothFilled || sameWall
+      bothFilled || standingEdges and (cell.edges or cell.frames) != Edges.NONE
     }
+  }
+
+  /** The door frames in a chunk by position. Only placing a piece asks, so the walk snapshots do not carry them. */
+  private fun framesIn(chunk: ChunkPos): Map<Triple<Int, Int, Int>, Int> {
+    val built = piecesByChunk[chunk].orEmpty().flatMap(cellsByPiece::getValue)
+    val frames = HashMap<Triple<Int, Int, Int>, Int>()
+    for (cell in generated(chunk).map(::localise) + built) {
+      if (cell.chunk == chunk && cell.frames != Edges.NONE) frames.merge(positionOf(cell), cell.frames, Int::or)
+    }
+
+    return frames
+  }
+
+  private fun positionOf(cell: LocalCell): Triple<Int, Int, Int> {
+    return Triple(cell.localX, cell.localY, cell.localZ)
   }
 
   private fun localise(cell: StructureCell): LocalCell {
     val at = requireNotNull(ChunkCoords.localise(config, cell.x, cell.y, cell.z)) { "$cell is outside the world" }
 
-    return LocalCell(normalise(at.chunk), at.localX, at.localY, at.localZ, cell.fill, cell.edges)
+    return LocalCell(normalise(at.chunk), at.localX, at.localY, at.localZ, cell.fill, cell.edges, cell.frames)
   }
 
   private companion object {

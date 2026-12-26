@@ -36,8 +36,8 @@ namespace BestiaBehemothClient.Tests
         {
           var expected = turns[turn].Select(row => string.Join(",", row));
           var actual = StructurePieces.Rasterize(Kinds[name], 0, 0, 0, turn)
-            .OrderBy(c => c.X).ThenBy(c => c.Y).ThenBy(c => c.Z).ThenBy(c => c.Edges)
-            .Select(c => $"{c.X},{c.Y},{c.Z},{c.Fill},{c.Edges}");
+            .OrderBy(c => c.X).ThenBy(c => c.Y).ThenBy(c => c.Z).ThenBy(c => c.Edges).ThenBy(c => c.Frames)
+            .Select(c => $"{c.X},{c.Y},{c.Z},{c.Fill},{c.Edges},{c.Frames}");
 
           Assert.True(expected.SequenceEqual(actual), $"{name} turned {turn} times differs from the server");
         }

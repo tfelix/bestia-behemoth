@@ -78,10 +78,10 @@ namespace BestiaBehemothClient.Game.World.Mesh
           nextZ += deltaZ;
         }
 
-        if ((cells.EdgesAt(fromCellX, fromCellY, fromCellZ) & crossed) != 0)
+        if (((cells.EdgesAt(fromCellX, fromCellY, fromCellZ) | LintelsAt(cells, fromCellX, fromCellY, fromCellZ)) & crossed) != 0)
         {
           var top = fromCellZ;
-          while ((cells.EdgesAt(fromCellX, fromCellY, top + 1) & crossed) != 0)
+          while (((cells.EdgesAt(fromCellX, fromCellY, top + 1) | cells.FramesAt(fromCellX, fromCellY, top + 1)) & crossed) != 0)
           {
             top++;
           }
@@ -104,13 +104,18 @@ namespace BestiaBehemothClient.Game.World.Mesh
       return null;
     }
 
+    /// <summary>The frames whose top metre is in this cell. The ray passes under them, through the open door.</summary>
+    private static int LintelsAt(StructureCells cells, long x, long y, long z) =>
+      cells.FramesAt(x, y, z) & ~cells.FramesAt(x, y, z + 1);
+
     private static bool IsFree(
       IChunkSource source, ChunkWrap wrap, int chunkSize, int chunkHeight, StructureCells cells,
       System.Collections.Generic.List<StructurePieces.Cell> placed)
     {
       foreach (var cell in placed)
       {
-        if ((cells.EdgesAt(cell.X, cell.Y, cell.Z) & cell.Edges) != 0)
+        var standing = cells.EdgesAt(cell.X, cell.Y, cell.Z) | cells.FramesAt(cell.X, cell.Y, cell.Z);
+        if ((standing & (cell.Edges | cell.Frames)) != 0)
         {
           return false;
         }

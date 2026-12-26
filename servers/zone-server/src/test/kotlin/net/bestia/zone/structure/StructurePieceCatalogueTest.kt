@@ -35,13 +35,13 @@ class StructurePieceCatalogueTest {
     assertEquals(GOLDEN.readText().replace("\r\n", "\n"), rasterized, "run with UPDATE_GOLDEN=1, then fix the client's copy to match")
   }
 
-  /** Every piece at the origin in all four turns, as `[x, y, z, fill, edges]` rows in a stable order. */
+  /** Every piece at the origin in all four turns, as `[x, y, z, fill, edges, frames]` rows in a stable order. */
   private fun rasterizeAll(): Map<String, List<List<List<Long>>>> {
     return PIECES.associate { kind ->
       kind.name to (0..3).map { turns ->
         StructureRasterizer.rasterize(catalogue.of(kind), Vec3L(0, 0, 0), turns)
-          .map { listOf(it.x, it.y, it.z, it.fill.toLong(), it.edges.toLong()) }
-          .sortedWith(compareBy({ it[0] }, { it[1] }, { it[2] }, { it[4] }))
+          .map { listOf(it.x, it.y, it.z, it.fill.toLong(), it.edges.toLong(), it.frames.toLong()) }
+          .sortedWith(compareBy({ it[0] }, { it[1] }, { it[2] }, { it[4] }, { it[5] }))
       }
     }
   }

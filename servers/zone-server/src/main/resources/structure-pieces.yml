@@ -2,7 +2,8 @@
 #
 # Cells are 1 m voxels. `x` and `y` are across and `z` is up, with 0 the voxel the piece is placed in. `fill` is how
 # full a cell is from the bottom up, and a filled cell is floor to stand on and no headroom. `walls` are walls on
-# the cell's borders: they block a step across that border at their height, but nobody stands on them.
+# the cell's borders: they block a step across that border at their height, but nobody stands on them. `frames` are
+# open door frames on the borders: they block nothing, but no wall or other frame goes there.
 #
 # A step onto or off a built cell may rise half a metre (`AgentProfile.maxStructureStep`), so floors are half
 # cells and stairs rise half a metre per tile. A storey is three metres: a stair of six tiles.
@@ -55,14 +56,17 @@ pieces:
       - { x: 5, y: 0, z: 1, fill: 1.0 }
       - { x: 5, y: 0, z: 2, fill: 1.0 }
 
-  # A wall's frame with a one metre opening at y = 0. The opening runs to the top: a body standing on a half-metre
-  # floor reaches two and a half metres, and a lintel cell would bar it.
+  # A wall's frame, open over its whole two metres. The opening runs to the top: a body standing on a half-metre floor
+  # reaches two and a half metres, and a lintel cell would bar it.
   - kind: STRUCTURE_DOORWAY
     material: WOOD
     cells:
-      - { x: 0, y: 1, z: 0, walls: [X_PLUS] }
-      - { x: 0, y: 1, z: 1, walls: [X_PLUS] }
-      - { x: 0, y: 1, z: 2, walls: [X_PLUS] }
+      - { x: 0, y: 0, z: 0, frames: [X_PLUS] }
+      - { x: 0, y: 0, z: 1, frames: [X_PLUS] }
+      - { x: 0, y: 0, z: 2, frames: [X_PLUS] }
+      - { x: 0, y: 1, z: 0, frames: [X_PLUS] }
+      - { x: 0, y: 1, z: 1, frames: [X_PLUS] }
+      - { x: 0, y: 1, z: 2, frames: [X_PLUS] }
 
   # Two by two metres and a quarter thick: cover overhead, and thin enough to see across.
   - kind: STRUCTURE_ROOF

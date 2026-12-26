@@ -67,6 +67,15 @@ namespace BestiaBehemothClient.Tests
     }
 
     [Fact]
+    public void ADoorwayIsWalkedThroughOverItsWholeWidth()
+    {
+      var cells = Pieces((StructurePieces.Doorway, 5, 5, 40, 0f));
+
+      Assert.Equal(WalkRules.Step.Allowed, Check(cells, 5, 5, 40, 6, 5, out _));
+      Assert.Equal(WalkRules.Step.Allowed, Check(cells, 6, 6, 40, 5, 6, out _));
+    }
+
+    [Fact]
     public void AFloorOnTheGroundIsAHalfStepUp()
     {
       var cells = Pieces((StructurePieces.Floor, 6, 8, 40, 0f));

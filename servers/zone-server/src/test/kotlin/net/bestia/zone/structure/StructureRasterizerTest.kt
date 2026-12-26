@@ -30,6 +30,21 @@ class StructureRasterizerTest {
   }
 
   @Test
+  fun `a door frame is written on both sides of its border`() {
+    val frame = post.copy(
+      cells = listOf(StructurePiece.Cell(x = 0, y = 0, z = 0, fill = Occupancy.EMPTY, edges = Edges.NONE, frames = Edges.X_PLUS))
+    )
+
+    assertEquals(
+      setOf(
+        StructureCell(10, 20, 5, Occupancy.EMPTY, Edges.NONE, frames = Edges.X_PLUS),
+        StructureCell(11, 20, 5, Occupancy.EMPTY, Edges.NONE, frames = Edges.X_MINUS)
+      ),
+      StructureRasterizer.rasterize(frame, Vec3L(10, 20, 5), quarterTurns = 0).toSet()
+    )
+  }
+
+  @Test
   fun `a quarter turn takes x+ to y-, cells and walls alike, as the client turns a model`() {
     val cells = StructureRasterizer.rasterize(post, Vec3L(10, 20, 5), quarterTurns = 1)
 

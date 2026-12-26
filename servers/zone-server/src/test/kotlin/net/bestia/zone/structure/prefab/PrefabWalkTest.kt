@@ -40,20 +40,23 @@ class PrefabWalkTest {
     val walk = query(index)
 
     val door = cottage.prefab.doorX
-    val inside = PrefabPlacement.pointOf(ORIGIN, door, 0, 0, turns)
-    val doorstep = PrefabPlacement.pointOf(ORIGIN, door, -1, 0, turns)
-    assertTrue(walk.canStep(doorstep, inside), "in through the door")
-    assertTrue(walk.canStep(inside, doorstep), "out through the door")
+    for (x in door until door + DOORWAY_WIDTH) {
+      val inside = PrefabPlacement.pointOf(ORIGIN, x, 0, 0, turns)
+      val doorstep = PrefabPlacement.pointOf(ORIGIN, x, -1, 0, turns)
+      assertTrue(walk.canStep(doorstep, inside), "in through the door at $x")
+      assertTrue(walk.canStep(inside, doorstep), "out through the door at $x")
+      assertTrue(index.isFilled(inside.x, inside.y, inside.z + ROOF_HEIGHT), "a roof over the doorway's inside at $x")
+    }
 
-    val besideInside = PrefabPlacement.pointOf(ORIGIN, door + 1, 0, 0, turns)
-    val besideOutside = PrefabPlacement.pointOf(ORIGIN, door + 1, -1, 0, turns)
-    assertFalse(walk.canStep(besideOutside, besideInside), "through the wall beside the door")
+    for (x in listOf(door - 1, door + DOORWAY_WIDTH)) {
+      val besideInside = PrefabPlacement.pointOf(ORIGIN, x, 0, 0, turns)
+      val besideOutside = PrefabPlacement.pointOf(ORIGIN, x, -1, 0, turns)
+      assertFalse(walk.canStep(besideOutside, besideInside), "through the wall beside the door at $x")
+    }
 
     val back = PrefabPlacement.pointOf(ORIGIN, 1, cottage.prefab.depth - 1, 0, turns)
     val behind = PrefabPlacement.pointOf(ORIGIN, 1, cottage.prefab.depth, 0, turns)
     assertFalse(walk.canStep(behind, back), "through the back wall")
-
-    assertTrue(index.isFilled(inside.x, inside.y, inside.z + ROOF_HEIGHT), "a roof over the doorway's inside")
   }
 
   private fun query(index: StructureCellIndex): ChunkWalkQuery {
@@ -77,6 +80,9 @@ class PrefabWalkTest {
 
   private companion object {
     const val COTTAGE = 1
+
+    /** Cells across that a doorway is open. */
+    const val DOORWAY_WIDTH = 2
 
     /** Mid-chunk, so the cottage stays inside the one chunk whichever way it turns. */
     val ORIGIN = Vec3L(15, 15, 1)
