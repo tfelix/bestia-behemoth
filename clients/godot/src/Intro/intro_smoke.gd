@@ -3,7 +3,7 @@ extends Node
 ## Plays the whole intro without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
+## whole map, `<file>-bed.png` with the player lying in bed, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
 ## `<file>-pond.png` over the pond and its stream, `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
@@ -25,6 +25,11 @@ const _SNAP_TILES := 0.6
 ## IntroBags: the hatchet and the jerkin in the chest, and the apple, by player item id.
 const _CHEST_ITEMS := [102, 103]
 const _APPLE_ITEM := 101
+
+## In the house, far enough from the bed that a click on it has to walk there.
+const _ACROSS_THE_ROOM := Vector2i(210, 203)
+## Across the room and through either clip, and a little.
+const _BED_TIMEOUT_SEC := 10.0
 
 ## Just outside the house's door, which is open once the chest is empty and the apple eaten.
 const _OUTSIDE_THE_DOOR := Vector2i(206, 208)
@@ -128,8 +133,10 @@ func _run() -> void:
 	if not shot.is_empty():
 		await _save_overview(shot.get_basename() + "-overview.png")
 
+	await _lie_in_bed(shot.get_basename() + "-bed.png" if not shot.is_empty() else "")
 	await _play_the_house(shot.get_basename() + "-house.png" if not shot.is_empty() else "")
 	await _walk_to(_OUTSIDE_THE_DOOR, _OUTSIDE_THE_DOOR)
+	await _save_shot(shot.get_basename() + "-outside.png" if not shot.is_empty() else "")
 	if not shot.is_empty():
 		await _save_pond(shot.get_basename() + "-pond.png")
 	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
@@ -174,6 +181,58 @@ func _run() -> void:
 	await _die_and_rise(shot)
 	await _wait_for_the_main_menu(await _watch_the_video(shot))
 	_finish()
+
+
+## Clicks on the bed to lie down, clicks again to get up, then lies down once more and walks straight out of it.
+func _lie_in_bed(shot: String) -> void:
+	var bed := Bed.find(ConnectionManager.session.intro_connector.BedEntityId)
+	if bed == null:
+		_fail("the bed is not drawn")
+		return
+
+	var bedside := bed.lie_spot.global_position
+
+	await _walk_to(_ACROSS_THE_ROOM, _ACROSS_THE_ROOM)
+	_click_bed(bed)
+	await _wait_for_pose(&"bed/Lie_Idle", bedside)
+	await _save_shot(shot)
+
+	_click_bed(bed)
+	await _wait_for_pose(&"Idle", bedside)
+
+	_click_bed(bed)
+	await _wait_for_pose(&"bed/Lie_Idle", bedside)
+	await _walk_to(_ACROSS_THE_ROOM, _ACROSS_THE_ROOM)
+	await _wait_for_pose(&"Idle", _player().global_position)
+
+
+## Waits until the player's body shows [param clip] at [param at].
+func _wait_for_pose(clip: StringName, at: Vector3) -> void:
+	var body := _player().get_visual()
+	var waited := 0.0
+	while body._anim_player.current_animation != clip or body.global_position.distance_to(at) > 0.1:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > _BED_TIMEOUT_SEC:
+			_fail("the player plays %s at %s instead of %s at %s"
+					% [body._anim_player.current_animation, body.global_position, clip, at])
+			return
+	print("[smoke] the player plays %s" % clip)
+
+
+func _click_bed(bed: Bed) -> void:
+	var picker := _picker_under_ray_to(bed.mattress.global_position)
+	if picker == null or picker.get_parent() != bed:
+		_fail("a click on the bed does not land on the bed")
+		return
+	_click(picker, bed.global_position)
+
+
+func _click(target: Node3D, at: Vector3) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	MouseManager.get_instance().object_clicked(target, click, at)
 
 
 func _note_the_cues() -> void:
@@ -233,10 +292,7 @@ func _chop_firewood(shot: String) -> void:
 	if picker == null or picker.entity_id != tree_id:
 		_fail("a click on the tree's crown does not land on the tree")
 		return
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	MouseManager.get_instance().object_clicked(picker, click, tree)
+	_click(picker, tree)
 	await _settle(_FELLING_SEC + 1.0)
 	await _close_dialogs()
 	await _save_shot(shot)

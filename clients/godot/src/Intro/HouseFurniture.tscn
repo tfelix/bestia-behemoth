@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/barrel.glb" id="1_barrel"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/bookcase.glb" id="2_bookcase"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/books_leaning.glb" id="3_books_leaning"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/books_upright.glb" id="4_books_upright"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/cabinet.glb" id="5_cabinet"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/candlestick.glb" id="6_candlestick"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/chair.glb" id="7_chair"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/mug.glb" id="8_mug"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/stool.glb" id="9_stool"]
+[ext_resource type="PackedScene" path="res://Game/World/Props/Furniture/table.glb" id="10_table"]
+
+[node name="HouseFurniture" type="Node3D"]
+
+[node name="BedsideStool" parent="." instance=ExtResource("9_stool")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 3, 0, 0.6)
+
+[node name="Candlestick" parent="." instance=ExtResource("6_candlestick")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 3, 0.58, 0.6)
+
+[node name="Bookcase" parent="." instance=ExtResource("2_bookcase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0.43)
+
+[node name="BooksLow" parent="." instance=ExtResource("4_books_upright")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.77, 0.49)
+
+[node name="BooksHigh" parent="." instance=ExtResource("3_books_leaning")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.53, 0.49)
+
+[node name="Table" parent="." instance=ExtResource("10_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 0.8)
+
+[node name="Chair" parent="." instance=ExtResource("7_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11, 0, 1.75)
+
+[node name="BooksOnTable" parent="." instance=ExtResource("3_books_leaning")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.35, 0.81, 0.55)
+
+[node name="Mug" parent="." instance=ExtResource("8_mug")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 11.3, 0.81, 0.95)
+
+[node name="Cabinet" parent="." instance=ExtResource("5_cabinet")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 0, 4)
+
+[node name="Stool" parent="." instance=ExtResource("9_stool")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 13.2, 0, 2.6)
+
+[node name="Barrel" parent="." instance=ExtResource("1_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, 4.6)
+
+[node name="Barrel2" parent="." instance=ExtResource("1_barrel")]
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, 0.8, 0, 5.4)

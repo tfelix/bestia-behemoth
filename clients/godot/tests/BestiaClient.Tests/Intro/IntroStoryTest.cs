@@ -93,7 +93,8 @@ namespace BestiaBehemothClient.Tests.Intro
       _driver.EmptyTheChestAndEatTheApple();
       _driver.Run(1.0);
 
-      var toDoor = Line(_at, -1, 0, (int)(_at.X - IntroHouse.DoorX));
+      var east = IntroHouse.DoorX - _at.X;
+      var toDoor = Line(_at, System.Math.Sign(east), 0, (int)System.Math.Abs(east));
       var outside = Line(toDoor[^1], 0, 1, (int)(IntroHouse.Room.Bottom + 2 - _at.Y));
       var walk = DecodedPath(Move(toDoor.Concat(outside).ToList()));
       Assert.Equal(outside[^1], walk[^1]);

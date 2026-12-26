@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using BestiaBehemothClient.Game.World;
 using BestiaBehemothClient.Game.World.Mesh;
+using BestiaBehemothClient.Game.World.Prefabs;
 using Protocol;
 using L = BestiaBehemothClient.Intro.IntroLayout;
+using Structured = BestiaBehemothClient.Bnet.Message.Map.ChunkStructuresSMSG;
 
 namespace BestiaBehemothClient.Intro
 {
@@ -75,7 +77,7 @@ namespace BestiaBehemothClient.Intro
 
     public ClientChunkStore Terrain { get; }
 
-    /// <summary>The house's walls and floor, which the walk rules step against as the client's do.</summary>
+    /// <summary>The house's walls and roof, which the walk rules step against as the client's do.</summary>
     public StructureCells Structures { get; } = new();
 
     public bool HouseDoorIsOpen { get; private set; }
@@ -92,8 +94,12 @@ namespace BestiaBehemothClient.Intro
     private readonly List<ChunkKey> _keys;
     private readonly Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> _props;
 
-    private IntroMap(ClientChunkStore terrain, List<ChunkKey> keys, Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> props)
+    private readonly PrefabCatalogue _prefabs;
+
+    private IntroMap(
+      PrefabCatalogue prefabs, ClientChunkStore terrain, List<ChunkKey> keys, Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> props)
     {
+      _prefabs = prefabs;
       Terrain = terrain;
       _keys = keys;
       _props = props;
@@ -104,7 +110,7 @@ namespace BestiaBehemothClient.Intro
     /// The same valley as built: shares the terrain, which never changes and is slow to make, and copies the house and
     /// the props, which change as the player fells trees and opens the door.
     /// </summary>
-    public IntroMap Fork() => new(Terrain, _keys, _props.ToDictionary(column => column.Key, column => column.Value.Clone()));
+    public IntroMap Fork() => new(_prefabs, Terrain, _keys, _props.ToDictionary(column => column.Key, column => column.Value.Clone()));
 
     /// <summary>The tree a hint points at: in the forest, the one nearest the path into it.</summary>
     public ulong HintTreeId => _props.Values
@@ -149,9 +155,10 @@ namespace BestiaBehemothClient.Intro
     private static double DistanceToForestPath((long X, long Y) tile) =>
       Math.Abs(tile.X - L.Forest.Right) + Math.Abs(tile.Y - L.WestPath.CentreY);
 
-    public static IntroMap Build()
+    public static IntroMap Build(PrefabCatalogue prefabs)
     {
-      var map = new IntroMap(new ClientChunkStore(), new List<ChunkKey>(), new Dictionary<ChunkKey, ChunkStaticEntitiesSMSG>());
+      var map = new IntroMap(
+        prefabs, new ClientChunkStore(), new List<ChunkKey>(), new Dictionary<ChunkKey, ChunkStaticEntitiesSMSG>());
       var distances = new Distances(
         FromOpen: TilesFrom(L.IsOpen),
         FromCliff: TilesFrom((x, y) => !L.IsOpen(x, y) && !IsWater(x, y)),
@@ -189,7 +196,7 @@ namespace BestiaBehemothClient.Intro
         : new ChunkStructuresSMSG { Pos = PosOf(column) };
       batch.Pieces.Add(ClosedGateWalls().Where(wall => wall.Column.Equals(column)).Select(wall => wall.Piece));
 
-      return batch.Pieces.Count > 0 ? batch : null;
+      return batch.Pieces.Count > 0 || batch.Prefabs.Count > 0 ? batch : null;
     }
 
     public void OpenHouseDoor()
@@ -201,8 +208,12 @@ namespace BestiaBehemothClient.Intro
     private void LayHouse()
     {
       var house = IntroHouse.Structures(GroundZ, HouseDoorIsOpen);
-      Structures.ReplaceColumn(IntroHouse.Column,
-        house.Pieces.Select(piece => BestiaBehemothClient.Bnet.Message.Map.ChunkStructuresSMSG.EntryOf(house.Pos, piece)));
+      var pieces = house.Pieces.Select(piece => Structured.EntryOf(house.Pos, piece));
+      var walls = house.Prefabs.Select(Structured.PlacementOf).SelectMany(placement =>
+        _prefabs.TryGet(placement.PrefabId, out var prefab)
+          ? PrefabCatalogue.EntriesOf(prefab, placement)
+          : throw new InvalidOperationException($"no prefab {placement.PrefabId} to build the home from"));
+      Structures.ReplaceColumn(IntroHouse.Column, walls.Concat(pieces));
     }
 
     /// <summary>Takes down the wall across a gate: one change for each column it stood in.</summary>
@@ -383,7 +394,7 @@ namespace BestiaBehemothClient.Intro
         return true;
       }
 
-      if (tileX < L.Forest.CentreX || tileX > IntroHouse.DoorX + 1)
+      if (tileX < L.Forest.CentreX || tileX > IntroHouse.DoorX + 2)
       {
         return false;
       }
@@ -394,7 +405,7 @@ namespace BestiaBehemothClient.Intro
         return true;
       }
 
-      return Math.Abs(tileX - IntroHouse.DoorX) <= 1 && tileY > IntroHouse.Room.Bottom && tileY < trailY;
+      return tileX >= IntroHouse.DoorX - 1 && tileY > IntroHouse.Room.Bottom && tileY < trailY;
     }
 
     /// <summary>

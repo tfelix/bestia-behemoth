@@ -108,6 +108,8 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The story holds the master where they stand, and orders to walk are not taken.</summary>
     private bool _masterHeld;
 
+    private bool _masterLiesInBed;
+
     private (long X, long Y) _masterTileTold;
 
     /// <summary>The burning cells of each column, as indices <c>localY * size + localX</c>: what the client is told.</summary>
@@ -356,6 +358,12 @@ namespace BestiaBehemothClient.Intro
 
     private void OnInteractEntity(ulong entityId)
     {
+      if (entityId == IntroHouse.BedId)
+      {
+        LayTheMasterInBed(!_masterLiesInBed);
+        return;
+      }
+
       if (entityId != IntroHouse.ChestId)
       {
         Story.OnTalkTo(entityId);
@@ -367,6 +375,21 @@ namespace BestiaBehemothClient.Intro
         StorageOpened = new StorageOpenedSMSG { EntityId = entityId, Slots = ChestSlots, Kind = StorageKind.Chest }
       });
       SendBatch(IntroHouse.ChestId, new ComponentDelta { Inventory = _bags.ChestInventory() });
+    }
+
+    /// <summary>What the zone's <c>BedScript</c> does.</summary>
+    private void LayTheMasterInBed(bool lying)
+    {
+      if (_masterLiesInBed == lying)
+      {
+        return;
+      }
+
+      _masterLiesInBed = lying;
+      var pose = lying
+        ? new AnimationComponentSMSG { Kind = AnimationKind.Lie, OnEntityId = IntroHouse.BedId }
+        : new AnimationComponentSMSG { Kind = AnimationKind.Idle };
+      SendBatch(IntroMaster.EntityId, new ComponentDelta { Animation = pose });
     }
 
     private void OnTransferItem(TransferItemCMSG transfer)
@@ -803,7 +826,7 @@ namespace BestiaBehemothClient.Intro
     public void OpenHouseDoor()
     {
       _map.OpenHouseDoor();
-      Send(new Envelope { StructureDelta = IntroHouse.DoorOpening(IntroMap.GroundZ) });
+      Send(new Envelope { StructureDelta = IntroHouse.DoorOpening() });
     }
 
     public void OpenGate(IntroGate gate)
@@ -821,6 +844,7 @@ namespace BestiaBehemothClient.Intro
         // Walking away is how a swing is called off, as in the zone.
         _chopping = null;
         _fight?.StopAttacking();
+        LayTheMasterInBed(false);
 
         _master.Move(move);
         if (_master.RefusedAtGate != null)
