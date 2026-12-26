@@ -26,7 +26,7 @@ func refresh() -> void:
 	var is_other_question := asked_id != _question_id
 	_question_id = asked_id
 	if is_other_question or (asked == null and not added.is_empty()):
-		came_up.emit(all().back())
+		came_up.emit(_last(all()))
 
 
 func is_any_open() -> bool:
@@ -40,14 +40,12 @@ func all() -> Array[Control]:
 
 ## The one that waits for an answer, or null.
 func question() -> Control:
-	return _showing(_QUESTION_GROUP).back()
+	return _last(_showing(_QUESTION_GROUP))
 
 
-## The HUD's own panels that show right now, the row of window buttons first.
+## The row of window buttons, or null while it is hidden.
 func hud() -> Control:
-	return get_tree().get_nodes_in_group(_PANEL_GROUP).filter(
-		func(node: Node) -> bool: return node is MasterProfile and node.is_visible_in_tree()
-	).front()
+	return _last(_showing(_PANEL_GROUP).filter(func(panel: Control) -> bool: return panel is MasterProfile))
 
 
 func is_game_menu_open() -> bool:
@@ -56,7 +54,7 @@ func is_game_menu_open() -> bool:
 
 ## Closes the window opened last. False for one that has its own idea of what stepping back means, such as a dialog.
 func close_top() -> bool:
-	var window := all().back() as WidgetWindow
+	var window := _last(all()) as WidgetWindow
 	if window == null:
 		return false
 	window.hide()
@@ -70,6 +68,11 @@ func _showing(group: StringName) -> Array[Control]:
 		if window != null and window.is_visible_in_tree():
 			there.append(window)
 	return there
+
+
+## Null where there is none, which [method Array.back] would log as an error.
+func _last(panels: Array) -> Control:
+	return null if panels.is_empty() else panels.back()
 
 
 func _is_hud(panel: Control) -> bool:
