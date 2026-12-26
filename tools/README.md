@@ -73,6 +73,18 @@ It writes `Stump_<Tree>.gltf` and `.bin` next to each tree, and `Stump_EndGrain.
 Each stump keeps its tree's model space, so the client scales it with the tree's natural height. Change a cut
 in `CUT_HEIGHTS`. Then run `godot --headless --import` so Godot re-imports the files.
 
+## client/build_structure_pieces.py
+
+Builds the models of the building pieces (wall, wall with window, doorway, floor, roof, stairs, corner post) from
+the Medieval Village MegaKit in `bestia-assets/third_party/`. Needs Pillow:
+
+```bash
+python3 tools/client/build_structure_pieces.py
+```
+
+It writes `structure_pieces.glb` and two texture sheets to `clients/godot/src/Game/World/Prefabs/Pieces/`. The width
+and height of the door are `DOOR_OPENING`. Then run `godot --headless --import`.
+
 ## client/build_street_torch.py
 
 Builds the street torch of the towns, model and painted texture. Runs inside Blender and needs no download:

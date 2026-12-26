@@ -137,3 +137,8 @@ Title: Stylized Status FX (basis of aura and heal in Game/VFX/SkillFx/Scenes and
 Author: Binbun
 Source: https://binbun3d.itch.io/status-fx
 License: CC0 1.0
+
+Title: Medieval Village MegaKit (basis of the building pieces, Game/World/Prefabs/Pieces/structure_pieces.glb and its textures)
+Author: Quaternius
+Source: https://opengameart.org/content/medieval-village-megakit
+License: CC0 1.0
