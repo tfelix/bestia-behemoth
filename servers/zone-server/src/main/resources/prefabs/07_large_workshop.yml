@@ -22,4 +22,4 @@ pieces:
 anchors:
   - { kind: WORK, x: 5, y: 7 }
   - { kind: WORK, x: 2, y: 11 }
-  - { kind: BED, x: 8, y: 14 }
+  - { kind: BED, x: 8, y: 14, facing: 2 }

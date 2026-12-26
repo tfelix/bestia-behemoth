@@ -29,4 +29,4 @@ pieces:
 
 anchors:
   - { kind: COUNTER, x: 4, y: 3 }
-  - { kind: BED, x: 6, y: 1, z: 3 }
+  - { kind: BED, x: 6, y: 1, z: 3, facing: 3 }

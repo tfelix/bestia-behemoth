@@ -10,6 +10,7 @@ import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.ChunkFanOut
+import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.residency.ChunkResidency
 import net.bestia.zone.world.stream.ChunkStaticEntitiesSMSG
@@ -21,7 +22,10 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import io.mockk.every
+import io.mockk.just
+import io.mockk.Runs
 import io.mockk.mockk
+import io.mockk.slot
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import net.bestia.zone.entity.GrowthStage
@@ -101,6 +105,7 @@ class WorldObjectResidencyTest {
 
   /** No propId has ever diverged - the common case, and every test above this line assumes it. */
   private fun noDivergence(): WorldObjectDivergenceRegistry = mockk {
+    every { onDepleted(any()) } just Runs
     every { of(any()) } returns null
   }
 
@@ -438,6 +443,7 @@ class WorldObjectResidencyTest {
   fun `a terminally diverged prop is not re-materialised`() {
     val depletedPropId = (4L shl 40) or (5L shl 8) or 0L // the stub's tree 0 in chunk (4, 5)
     val divergence: WorldObjectDivergenceRegistry = mockk {
+      every { onDepleted(any()) } just Runs
       every { of(any()) } answers {
         val propId = firstArg<Long>()
         if (propId == depletedPropId) DivergenceEntry(StaticEntityKind.TREE, DivergenceState.DEPLETED, null) else null
@@ -461,6 +467,7 @@ class WorldObjectResidencyTest {
     val regrownPropId = (4L shl 40) or (5L shl 8) or 0L
     var evicted = false
     val divergence: WorldObjectDivergenceRegistry = mockk {
+      every { onDepleted(any()) } just Runs
       every { of(any()) } answers {
         val propId = firstArg<Long>()
         if (propId == regrownPropId) {
@@ -493,6 +500,7 @@ class WorldObjectResidencyTest {
     val stumpId = (4L shl 40) or (5L shl 8) or 0L
     val saplingId = (4L shl 40) or (5L shl 8) or 1L
     val divergence: WorldObjectDivergenceRegistry = mockk {
+      every { onDepleted(any()) } just Runs
       every { of(any()) } answers {
         when (firstArg<Long>()) {
           stumpId -> DivergenceEntry(StaticEntityKind.TREE, DivergenceState.STUMP, java.time.Instant.now())
@@ -610,5 +618,54 @@ class WorldObjectResidencyTest {
     assertEquals(1, removals.size, "only the real removal is announced")
   }
 
+  @Test
+  fun `furniture stands in its building with the script of its kind, and goes with it`() {
+    val lost = HashMap<Long, DivergenceEntry>()
+    val onLoss = slot<(Long, DivergenceEntry) -> Unit>()
+    val divergence: WorldObjectDivergenceRegistry = mockk {
+      every { onDepleted(capture(onLoss)) } just Runs
+      every { of(any()) } answers { lost[firstArg<Long>()] }
+    }
+    val service = WorldObjectResidencyService(
+      listOf(bedIn(HOUSE)), kindRegistry(), aoi, recordingFanOut(), worldService(), divergence, subscriptions,
+      chunkResidency, mockk(relaxed = true)
+    )
+    val world = testWorld()
+    subscriptions.markSent(1L, ChunkPos(4, 5, 0))
+    service.drain(world, budget = 8)
+    val bed = service.entitiesIn(4, 5).single()
+    assertEquals("BedScript", world.get(bed, ScriptComponent::class)?.scriptId)
+
+    val entry = DivergenceEntry(StaticEntityKind.BUILDING_RESIDENCE, DivergenceState.DEPLETED, null)
+    lost[HOUSE] = entry
+    onLoss.captured(HOUSE, entry)
+    assertEquals(1, service.pending)
+    service.drain(world, budget = 8)
+
+    assertEquals(0, service.residentEntities)
+    assertEquals(bed, removals.single().second.entityId)
+
+    subscriptions.markSent(1L, ChunkPos(6, 5, 0))
+    service.drain(world, budget = 8)
+    assertEquals(0, service.residentEntities, "nothing stands in a building that is gone")
+  }
+
+  private fun bedIn(building: Long) = object : WorldObjectSource {
+    override val kinds = setOf(StaticEntityKind.BED)
+
+    override fun sitesIn(chunk: ChunkPos): List<WorldObjectSite> {
+      return listOf(
+        WorldObjectSite(
+          kind = StaticEntityKind.BED, propId = 0, position = Vec3L(chunk.x * 32L, chunk.y * 32L, 64), variant = 0,
+          heightDm = 10, yaw = 0f, buildingId = building
+        )
+      )
+    }
+  }
+
   private fun kindRegistry() = PropKindRegistry().also { it.load() }
+
+  private companion object {
+    const val HOUSE = 77L
+  }
 }

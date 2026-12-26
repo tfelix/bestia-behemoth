@@ -29,7 +29,7 @@ pieces:
 
 anchors:
   - { kind: HEARTH, x: 9, y: 5 }
-  - { kind: BED, x: 14, y: 1, z: 3 }
-  - { kind: BED, x: 1, y: 1, z: 3 }
-  - { kind: BED, x: 14, y: 6, z: 3 }
-  - { kind: BED, x: 8, y: 1, z: 3 }
+  - { kind: BED, x: 14, y: 1, z: 3, facing: 3 }
+  - { kind: BED, x: 1, y: 1, z: 3, facing: 0 }
+  - { kind: BED, x: 14, y: 6, z: 3, facing: 3 }
+  - { kind: BED, x: 8, y: 1, z: 3, facing: 0 }

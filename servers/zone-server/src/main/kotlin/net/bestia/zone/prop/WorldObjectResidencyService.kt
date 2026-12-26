@@ -6,6 +6,7 @@ import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.GrowthStage
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.ecs.InsideBuilding
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
@@ -106,6 +107,9 @@ class WorldObjectResidencyService(
    */
   private val awaitingBatch = HashMap<Long, MutableSet<Long>>()
 
+  /** Buildings lost since the last drain, whose furniture still stands. */
+  private val lostBuildings = HashSet<Long>()
+
   init {
     subscriptions.onFirstSubscriber { chunk -> viewed.hold(columnOf(chunk)) }
     subscriptions.onLastSubscriber { chunk -> viewed.release(columnOf(chunk)) }
@@ -121,11 +125,14 @@ class WorldObjectResidencyService(
     subscriptions.onChunkSent { accountId, chunk ->
       awaitingBatch.getOrPut(columnOf(chunk)) { HashSet() }.add(accountId)
     }
+
+    divergence.onDepleted { propId, entry -> if (entry.kind.isBuilding) lostBuildings.add(propId) }
   }
 
   val residentColumns get() = viewed.resident.size + simulated.resident.keys.count { it !in viewed.resident }
   val residentEntities get() = layers.sumOf { layer -> layer.resident.values.sumOf { it.size } }
-  val pending get() = layers.sumOf { it.pendingLoad.size + it.pendingRelease.size + it.asked.size + it.answered.size }
+  val pending
+    get() = layers.sumOf { it.pendingLoad.size + it.pendingRelease.size + it.asked.size + it.answered.size } + lostBuildings.size
 
   /**
    * Columns whose holders have the terrain but have not yet been told what stands on it.
@@ -149,6 +156,7 @@ class WorldObjectResidencyService(
     var loaded = 0
     var released = 0
 
+    clearLostBuildings(world)
     for (layer in layers) {
       loaded += drainLoads(world, layer, budget)
       released += drainReleases(world, layer, budget)
@@ -167,6 +175,16 @@ class WorldObjectResidencyService(
     world.defer { flushBatches(world) }
 
     return loaded to released
+  }
+
+  private fun clearLostBuildings(world: World) {
+    if (lostBuildings.isEmpty()) return
+
+    val orphans = ArrayList<Long>()
+    world.each(InsideBuilding::class) { id, inside -> if (inside.buildingId in lostBuildings) orphans.add(id) }
+    lostBuildings.clear()
+
+    orphans.forEach { remove(world, it) }
   }
 
   private fun drainLoads(world: World, layer: Layer, budget: Int): Int {
@@ -380,6 +398,7 @@ class WorldObjectResidencyService(
 
     val chunk = ChunkPos(unpackX(column), unpackY(column), 0)
     val sites = (generated + layer.tickSources.flatMap { it.sitesIn(chunk) })
+      .filter { stageOf(it.buildingId) != null }
       .mapNotNull { site -> stageOf(site.propId)?.let { site to it } }
 
     if (sites.isEmpty()) {
@@ -423,6 +442,7 @@ class WorldObjectResidencyService(
       add(id, WorldObjectIdentity(site.propId, latticeVersion))
       // Only for something a player built, so a tree carries no half-empty second identity.
       if (site.structureId != 0L) add(id, PlayerStructureIdentity(site.structureId, site.ownerAccountId, site.ownerMasterId))
+      if (site.buildingId != 0L) add(id, InsideBuilding(site.buildingId))
       spec.script?.let { add(id, ScriptComponent(it)) }
       if (site.kind == StaticEntityKind.CHEST) chests.furnish(this, id, site.structureId)
       add(id, StaticSync)
