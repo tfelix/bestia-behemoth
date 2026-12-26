@@ -20,12 +20,17 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export]
     public string Kind { get; set; } = None;
 
+    /// <summary>What the pose is struck on, such as a bed; 0 for the ground.</summary>
+    [Export]
+    public long OnEntityId { get; set; }
+
     public static AnimationComponentSMSG FromProto(ulong entityId, global::Protocol.AnimationComponentSMSG protoAnimation)
     {
       return new AnimationComponentSMSG
       {
         EntityId = entityId,
-        Kind = KindName(protoAnimation.Kind)
+        Kind = KindName(protoAnimation.Kind),
+        OnEntityId = (long)protoAnimation.OnEntityId
       };
     }
 

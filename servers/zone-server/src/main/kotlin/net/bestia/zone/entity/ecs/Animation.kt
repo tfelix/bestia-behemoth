@@ -27,9 +27,14 @@ data class Animation(
     set(value) {
       if (_currentAnimation != value) {
         _currentAnimation = value
+        onEntityId = null
         markDirty()
       }
     }
+
+  /** What the pose is struck on, such as the bed a body lies in. Null for the ground. */
+  var onEntityId: EntityId? = null
+    private set
 
   /**
    * How much longer a once emote holds the pose, so a client that comes into range a moment late still sees it and
@@ -42,9 +47,13 @@ data class Animation(
   val isEmoting: Boolean get() = _currentAnimation.isGesture
 
   /** Plays [kind], an emote, replacing whatever pose was showing. */
-  fun startEmote(kind: AnimationKind) {
+  fun startEmote(kind: AnimationKind, onEntityId: EntityId? = null) {
     require(kind.isEmote) { "$kind is not an emote" }
     play(kind)
+    if (this.onEntityId != onEntityId) {
+      this.onEntityId = onEntityId
+      markDirty()
+    }
   }
 
   /**
@@ -105,7 +114,8 @@ data class Animation(
   override fun toEntityMessage(entityId: Long, removed: Boolean): EntitySMSG {
     return AnimationSMSG(
       entityId = entityId,
-      currentAnimation = currentAnimation
+      currentAnimation = currentAnimation,
+      onEntityId = onEntityId,
     )
   }
 

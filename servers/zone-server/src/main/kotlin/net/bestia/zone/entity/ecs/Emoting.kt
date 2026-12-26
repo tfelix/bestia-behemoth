@@ -15,8 +15,8 @@ data object Emoting : Component {
     start(world, entityId) { it.startPickUp() }
   }
 
-  fun startEmote(world: World, entityId: EntityId, kind: Animation.AnimationKind) {
-    start(world, entityId) { it.startEmote(kind) }
+  fun startEmote(world: World, entityId: EntityId, kind: Animation.AnimationKind, onEntityId: EntityId? = null) {
+    start(world, entityId) { it.startEmote(kind, onEntityId) }
   }
 
   private fun start(world: World, entityId: EntityId, pose: (Animation) -> Unit) {

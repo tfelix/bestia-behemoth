@@ -3,14 +3,17 @@ package net.bestia.zone.entity.ecs
 import net.bestia.protocol.AnimationComponentSMSGProto
 import net.bestia.protocol.StateBatchSmsgProto
 import net.bestia.zone.message.EntitySMSG
+import net.bestia.zone.util.EntityId
 
 data class AnimationSMSG(
   override val entityId: Long,
   val currentAnimation: Animation.AnimationKind,
+  val onEntityId: EntityId? = null,
 ) : EntitySMSG {
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
     val animationComp = AnimationComponentSMSGProto.AnimationComponentSMSG.newBuilder()
       .setKind(currentAnimation.toProto())
+      .setOnEntityId(onEntityId ?: 0L)
 
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setAnimation(animationComp))
   }
