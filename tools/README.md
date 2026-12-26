@@ -83,7 +83,8 @@ python3 tools/client/build_structure_pieces.py
 ```
 
 It writes `structure_pieces.glb` and two texture sheets to `clients/godot/src/Game/World/Prefabs/Pieces/`. The width
-and height of the door are `DOOR_OPENING`. Then run `godot --headless --import`.
+and height of the door are `DOOR_OPENING`. Then run `godot --headless --import`, and look at the result in
+`Dev/StructureHarness`.
 
 ## client/build_furniture.py
 
