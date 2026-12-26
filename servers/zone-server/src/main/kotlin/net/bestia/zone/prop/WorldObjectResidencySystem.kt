@@ -5,6 +5,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.ecs.InsideBuilding
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
@@ -59,6 +60,7 @@ class WorldObjectResidencySystem(
     StaticVisual::class,
     PropVitality::class,
     WorldObjectIdentity::class,
+    InsideBuilding::class,
     ScriptComponent::class,
     StaticSync::class
   )

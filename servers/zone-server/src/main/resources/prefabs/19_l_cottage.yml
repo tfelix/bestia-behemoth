@@ -41,4 +41,4 @@ pieces:
 
 anchors:
   - { kind: HEARTH, x: 2, y: 6 }
-  - { kind: BED, x: 8, y: 8 }
+  - { kind: BED, x: 8, y: 8, facing: 2 }

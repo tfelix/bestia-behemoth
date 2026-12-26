@@ -1,6 +1,8 @@
 package net.bestia.zone.prop
 
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.core.WorldConfig
@@ -30,7 +32,11 @@ class WorldObjectResidencyWorkerTest {
 
   private val residency = WorldObjectResidencyService(
     listOf(generated, placed), PropKindRegistry().also { it.load() }, EntityAOIService(), SendsNothing(), worldService(),
-    mockk { every { of(any()) } returns null }, subscriptions, chunkResidency, mockk(relaxed = true),
+    mockk {
+      every { onDepleted(any()) } just Runs
+      every { of(any()) } returns null
+    },
+    subscriptions, chunkResidency, mockk(relaxed = true),
     Clock.systemUTC(), workers
   )
 

@@ -1,6 +1,8 @@
 package net.bestia.zone.prop
 
 import io.mockk.every
+import io.mockk.just
+import io.mockk.Runs
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.worldgen.core.ChunkPos
@@ -83,6 +85,7 @@ class StructureResidencyTest {
   }
 
   private val divergence: WorldObjectDivergenceRegistry = mockk {
+    every { onDepleted(any()) } just Runs
     every { of(any()) } returns null
   }
 

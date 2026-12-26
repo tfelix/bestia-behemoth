@@ -102,6 +102,6 @@ pieces:
 
 anchors:
   - { kind: HEARTH, x: 6, y: 9 }
-  - { kind: BED, x: 12, y: 1, z: 3 }
-  - { kind: BED, x: 8, y: 1, z: 3 }
-  - { kind: BED, x: 6, y: 9, z: 3 }
+  - { kind: BED, x: 12, y: 1, z: 3, facing: 3 }
+  - { kind: BED, x: 8, y: 1, z: 3, facing: 0 }
+  - { kind: BED, x: 5, y: 10, z: 3, facing: 1 }

@@ -142,6 +142,9 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     furnishings.filterNot { clearOfWalls(prefab, it.x, it.y) && it.facing in 0..3 }
       .forEach { problems += "${it.kind} at (${it.x}, ${it.y}) stands against a wall or faces nowhere" }
 
+    furnishings.filter { it.kind == AnchorKind.BED && !canGetInto(prefab, it) }
+      .forEach { problems += "the bed at (${it.x}, ${it.y}) has no room on the side one gets in from" }
+
     if (BuildingFunction.TEMPLE in prefab.functions) {
       for (kind in listOf(AnchorKind.ALTAR, AnchorKind.IDOL, AnchorKind.SIDE_IDOL)) {
         val count = furnishings.count { it.kind == kind }
@@ -150,6 +153,18 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     }
 
     return problems
+  }
+
+  /** A bed reaches half a cell past its own, so a body beside it stands two cells away. */
+  private fun canGetInto(prefab: BuildingPrefab, bed: PrefabAnchor): Boolean {
+    val (dx, dy) = when (bed.facing) {
+      0 -> 2 to 0
+      1 -> 0 to -2
+      2 -> -2 to 0
+      else -> 0 to 2
+    }
+
+    return prefab.covers(bed.x + dx, bed.y + dy)
   }
 
   /** Whether the cell and the four beside it are all indoors, so nothing there stands in a wall's cell. */

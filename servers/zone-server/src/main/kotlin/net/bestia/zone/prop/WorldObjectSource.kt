@@ -23,6 +23,7 @@ import net.bestia.zone.entity.StaticEntityKind
  * @property structureId the row id of the [net.bestia.zone.prop.persistence.PlayerStructure] this site came from, or 0 for anything a generator
  *   produced. Nonzero and [propId] nonzero are mutually exclusive: a site is named either by the lattice cell it
  *   stands in or by the row that records somebody building it, never by both.
+ * @property buildingId the prop id of the generated building this stands inside and is lost with, or 0
  */
 data class WorldObjectSite(
   val kind: StaticEntityKind,
@@ -35,7 +36,8 @@ data class WorldObjectSite(
   val halfWidthDm: Int = 0,
   val structureId: Long = 0,
   val ownerAccountId: AccountId? = null,
-  val ownerMasterId: Long = 0
+  val ownerMasterId: Long = 0,
+  val buildingId: Long = 0
 )
 
 /**

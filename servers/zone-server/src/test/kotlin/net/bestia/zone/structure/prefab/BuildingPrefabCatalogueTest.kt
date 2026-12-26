@@ -75,6 +75,16 @@ class BuildingPrefabCatalogueTest {
   }
 
   @Test
+  fun `a bed one gets into through the wall is caught`() {
+    val cottage = catalogue.of(COTTAGE)
+    val turned = cottage.anchors.map { if (it.kind == AnchorKind.BED) it.copy(facing = 0) else it }
+
+    val problems = PrefabCheck(pieces).problemsOf(cottage.copy(anchors = turned))
+
+    assertTrue(problems.any { "no room on the side" in it }, "$problems")
+  }
+
+  @Test
   fun `the client's copy matches what the server builds`() {
     val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
     // Jackson's pretty printer breaks lines the platform's way.
