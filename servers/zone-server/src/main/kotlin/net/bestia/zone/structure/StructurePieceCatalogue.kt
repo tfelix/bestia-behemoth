@@ -7,6 +7,7 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.fasterxml.jackson.module.kotlin.kotlinModule
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
+import net.bestia.worldgen.derived.Edges
 import net.bestia.worldgen.voxel.Occupancy
 import net.bestia.zone.entity.StaticEntityKind
 import org.springframework.core.io.ClassPathResource
@@ -21,7 +22,8 @@ class StructurePieceCatalogue {
     val y: Int = 0,
     val z: Int = 0,
     val fill: Double = 0.0,
-    val walls: List<WallSide> = emptyList()
+    val walls: List<WallSide> = emptyList(),
+    val frames: List<WallSide> = emptyList()
   )
 
   private class PieceDto(
@@ -91,15 +93,18 @@ class StructurePieceCatalogue {
 
     val cells = dto.cells.map { cell ->
       require(cell.fill in 0.0..1.0) { "${dto.kind} has a cell with fill ${cell.fill}" }
-      require(cell.fill > 0.0 || cell.walls.isNotEmpty()) { "${dto.kind} has a cell with neither fill nor walls" }
+      require(cell.fill > 0.0 || cell.walls.isNotEmpty() || cell.frames.isNotEmpty()) { "${dto.kind} has an empty cell" }
 
-      val edges = cell.walls.fold(0) { edges, side -> edges or side.edge }
-      StructurePiece.Cell(cell.x, cell.y, cell.z, Occupancy.of(cell.fill), edges)
+      StructurePiece.Cell(cell.x, cell.y, cell.z, Occupancy.of(cell.fill), edgesOf(cell.walls), edgesOf(cell.frames))
     }
     val positions = cells.map { Triple(it.x, it.y, it.z) }
     require(positions.toSet().size == positions.size) { "${dto.kind} lists a cell twice" }
 
     return StructurePiece(dto.kind, cells, material)
+  }
+
+  private fun edgesOf(sides: List<WallSide>): Int {
+    return sides.fold(Edges.NONE) { edges, side -> edges or side.edge }
   }
 
   private companion object {

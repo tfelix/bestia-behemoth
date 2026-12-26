@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using BestiaBehemothClient.Bnet.Message.Map;
 using BestiaBehemothClient.Game.World;
 using BestiaBehemothClient.Game.World.Mesh;
@@ -26,8 +25,7 @@ namespace BestiaBehemothClient.Tests
     private const long OriginY = 15;
     private const long Floor = 40;
 
-    private static readonly PrefabCatalogue Catalogue =
-      PrefabCatalogue.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prefabs.json")));
+    private static readonly PrefabCatalogue Catalogue = ShippedPrefabs.Catalogue;
 
     [Theory]
     [InlineData(0)]
@@ -40,21 +38,26 @@ namespace BestiaBehemothClient.Tests
       var cells = Built(cottage, turns);
       const int doorX = 2;
 
-      var (insideX, insideY) = At(doorX, 0, turns);
-      var (stepX, stepY) = At(doorX, -1, turns);
-      Assert.Equal(WalkRules.Step.Allowed, Check(cells, stepX, stepY, insideX, insideY));
-      Assert.Equal(WalkRules.Step.Allowed, Check(cells, insideX, insideY, stepX, stepY));
+      foreach (var x in new[] { doorX, doorX + 1 })
+      {
+        var (insideX, insideY) = At(x, 0, turns);
+        var (stepX, stepY) = At(x, -1, turns);
+        Assert.Equal(WalkRules.Step.Allowed, Check(cells, stepX, stepY, insideX, insideY));
+        Assert.Equal(WalkRules.Step.Allowed, Check(cells, insideX, insideY, stepX, stepY));
+        Assert.True(cells.HasRoofOver(insideX, insideY, Floor), "indoors, under the roof");
+        Assert.False(cells.HasRoofOver(stepX, stepY, Floor), "on the doorstep, under the sky");
+      }
 
-      var (besideX, besideY) = At(doorX + 1, 0, turns);
-      var (outsideX, outsideY) = At(doorX + 1, -1, turns);
-      Assert.Equal(WalkRules.Step.Refused, Check(cells, outsideX, outsideY, besideX, besideY));
+      foreach (var x in new[] { doorX - 1, doorX + 2 })
+      {
+        var (besideX, besideY) = At(x, 0, turns);
+        var (outsideX, outsideY) = At(x, -1, turns);
+        Assert.Equal(WalkRules.Step.Refused, Check(cells, outsideX, outsideY, besideX, besideY));
+      }
 
       var (backX, backY) = At(1, cottage.Depth - 1, turns);
       var (behindX, behindY) = At(1, cottage.Depth, turns);
       Assert.Equal(WalkRules.Step.Refused, Check(cells, behindX, behindY, backX, backY));
-
-      Assert.True(cells.HasRoofOver(insideX, insideY, Floor), "indoors, under the roof");
-      Assert.False(cells.HasRoofOver(stepX, stepY, Floor), "on the doorstep, under the sky");
     }
 
     /// <summary>The prefab's pieces as a column delivers them: Godot's axis order, so the server's y is z.</summary>

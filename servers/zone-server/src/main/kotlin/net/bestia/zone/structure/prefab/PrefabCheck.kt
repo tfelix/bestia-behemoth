@@ -94,25 +94,26 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
   }
 
   /**
-   * Floods the ground floor from outside. With the door shut nothing inside may be reached; with it open the
-   * doorway must be, at every height a body fills.
+   * Floods the ground floor from outside. With the door shut nothing inside may be reached, and no cell of the open
+   * doorway may be walled at any height a body fills.
    */
   private fun groundFloorGaps(layout: BuildingPrefabLayout, cells: List<StructureCell>): List<String> {
     val prefab = layout.prefab
     val edges = HashMap<Pair<Long, Long>, Int>()
     cells.filter { it.z == 0L }.forEach { edges.merge(it.x to it.y, it.edges, Int::or) }
 
-    val door = prefab.doorX.toLong() to 0L
-    val doorstep = prefab.doorX.toLong() to -1L
+    val doorway = (prefab.doorX until prefab.doorX + DOORWAY_CELLS).map { x ->
+      Threshold(doorstep = x.toLong() to -1L, inside = x.toLong() to 0L)
+    }
     val problems = ArrayList<String>()
 
-    val reachedShut = flood(prefab.width, prefab.depth, edges, shut = doorstep to door)
+    val reachedShut = flood(prefab.width, prefab.depth, edges, shut = doorway)
     // The corner an L leaves free is outside: only a cell under the roof can leak.
     val leak = reachedShut.firstOrNull { (x, y) -> prefab.covers(x.toInt(), y.toInt()) }
     if (leak != null) problems += "the ground floor is open to the outside at $leak, not only through its door"
 
     val doorBlocked = (0 until STOREY_CELLS).any { z ->
-      cells.any { it.z == z.toLong() && blocks(it, doorstep, door) }
+      cells.any { cell -> cell.z == z.toLong() && doorway.any { blocks(cell, it.doorstep, it.inside) } }
     }
     if (doorBlocked) problems += "the door at x = ${prefab.doorX} is walled"
 
@@ -160,7 +161,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     width: Int,
     depth: Int,
     edges: Map<Pair<Long, Long>, Int>,
-    shut: Pair<Pair<Long, Long>, Pair<Long, Long>>,
+    shut: List<Threshold>,
   ): Set<Pair<Long, Long>> {
     val start = -1L to -1L
     val reached = hashSetOf(start)
@@ -172,7 +173,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
         val next = x + dx to y + dy
         if (next.first !in -1L..width.toLong() || next.second !in -1L..depth.toLong()) continue
         if (next in reached) continue
-        if ((x to y) to next == shut || next to (x to y) == shut) continue
+        if (shut.any { it.joins(x to y, next) }) continue
 
         val crossing = Edges.crossedBy(dx.toInt(), dy.toInt())
         val blocked = (edges[x to y] ?: Edges.NONE) and crossing != Edges.NONE ||
@@ -198,9 +199,20 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     return "${piece.kind.name.removePrefix("STRUCTURE_")} at (${piece.x}, ${piece.y}, ${piece.z}) turned ${piece.turns}"
   }
 
+  /** One cell's width of the doorway, by the cells on both sides of it. */
+  private data class Threshold(val doorstep: Pair<Long, Long>, val inside: Pair<Long, Long>) {
+
+    fun joins(from: Pair<Long, Long>, to: Pair<Long, Long>): Boolean {
+      return (from == doorstep && to == inside) || (from == inside && to == doorstep)
+    }
+  }
+
   private companion object {
     /** A storey is three cells: three metres of wall. */
     const val STOREY_CELLS = 3
+
+    /** A doorway is open over its whole piece. */
+    const val DOORWAY_CELLS = 2
 
     val STEPS = listOf(1L to 0L, -1L to 0L, 0L to 1L, 0L to -1L)
   }

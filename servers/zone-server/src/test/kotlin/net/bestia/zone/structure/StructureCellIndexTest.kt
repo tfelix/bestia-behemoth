@@ -76,4 +76,25 @@ class StructureCellIndexTest {
     assertFalse(index.isTaken(listOf(StructureCell(1, 1, 1, Occupancy.EMPTY, Edges.X_PLUS))), "a wall on a block")
     assertFalse(index.isTaken(listOf(block(9, 9, 9))))
   }
+
+  @Test
+  fun `a door frame takes its border without walling it`() {
+    val frame = StructureCell(5, 5, 1, Occupancy.EMPTY, Edges.NONE, frames = Edges.X_PLUS)
+    val wall = StructureCell(5, 5, 1, Occupancy.EMPTY, Edges.X_PLUS)
+    val index = index()
+    index.put(1, listOf(frame))
+
+    assertEquals(Edges.NONE, index.cellsOf(ChunkPos(0, 0, 0))!!.edgesAt(5, 5, 1))
+    assertTrue(index.isTaken(listOf(wall)))
+    assertTrue(index.isTaken(listOf(frame)))
+    assertFalse(index.isTaken(listOf(wall.copy(edges = Edges.Y_PLUS))), "another side")
+  }
+
+  @Test
+  fun `the door frame of a building the world built is taken too`() {
+    val frame = StructureCell(5, 5, 1, Occupancy.EMPTY, Edges.NONE, frames = Edges.X_PLUS)
+    val index = StructureCellIndex(world, generated = { listOf(frame) }) { it }
+
+    assertTrue(index.isTaken(listOf(StructureCell(5, 5, 1, Occupancy.EMPTY, Edges.X_PLUS))))
+  }
 }

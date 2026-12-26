@@ -19,7 +19,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     private readonly Dictionary<ChunkKey, List<long>> _piecesByColumn = new();
     private readonly Dictionary<long, List<StructurePieces.Cell>> _cellsByPiece = new();
     private readonly Dictionary<Position, List<long>> _piecesByCell = new();
-    private readonly Dictionary<Position, (int Fill, int Edges)> _merged = new();
+    private readonly Dictionary<Position, (int Fill, int Edges, int Frames)> _merged = new();
 
     public int PieceCount => _cellsByPiece.Count;
 
@@ -89,6 +89,9 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
     /// <summary>The walls on a cell's borders, as <c>StructurePieces.Edge*</c> bits.</summary>
     public int EdgesAt(long x, long y, long z) => _merged.TryGetValue(new Position(x, y, z), out var cell) ? cell.Edges : 0;
+
+    /// <summary>The open door frames on a cell's borders, as <c>StructurePieces.Edge*</c> bits.</summary>
+    public int FramesAt(long x, long y, long z) => _merged.TryGetValue(new Position(x, y, z), out var cell) ? cell.Frames : 0;
 
     /// <summary>
     /// Whether a built floor or roof is over someone whose feet are in voxel <paramref name="feet"/>: a filled cell from
@@ -174,7 +177,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
       }
     }
 
-    /// <summary>Two pieces in one cell share it, as on the server: the fuller fill wins and the walls add up.</summary>
+    /// <summary>Two pieces in one cell share it, as on the server: the fuller fill wins, walls and frames add up.</summary>
     private void Merge(Position at)
     {
       if (!_piecesByCell.TryGetValue(at, out var pieces))
@@ -185,6 +188,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
       var fill = 0;
       var edges = 0;
+      var frames = 0;
       foreach (var piece in pieces)
       {
         foreach (var cell in _cellsByPiece[piece])
@@ -196,10 +200,11 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
           fill = System.Math.Max(fill, cell.Fill);
           edges |= cell.Edges;
+          frames |= cell.Frames;
         }
       }
 
-      _merged[at] = (fill, edges);
+      _merged[at] = (fill, edges, frames);
     }
   }
 }

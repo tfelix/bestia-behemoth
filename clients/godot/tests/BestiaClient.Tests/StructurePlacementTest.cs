@@ -86,6 +86,36 @@ namespace BestiaBehemothClient.Tests
     }
 
     [Fact]
+    public void AFloorAimedAtADoorwaysLintelGoesOnTopOfIt()
+    {
+      var cells = Pieces((StructurePieces.Doorway, 5, 5, 40));
+
+      var spot = Solve(cells, StructurePieces.Floor, 8.5, 5.5, 42.6, -1, 0, 0);
+
+      Assert.Equal(new StructurePlacement.Spot(6, 5, 43, true), spot);
+    }
+
+    [Fact]
+    public void ARayLowThroughADoorwayPassesIt()
+    {
+      var cells = Pieces((StructurePieces.Doorway, 5, 5, 40), (StructurePieces.Wall, 2, 5, 40));
+
+      var spot = Solve(cells, StructurePieces.Floor, 8.5, 5.5, 40.5, -1, 0, 0);
+
+      Assert.Equal(new StructurePlacement.Spot(3, 5, 40, true), spot);
+    }
+
+    [Fact]
+    public void AWallInADoorwayIsRefused()
+    {
+      var cells = Pieces((StructurePieces.Floor, 5, 5, 40), (StructurePieces.Doorway, 5, 5, 40));
+
+      var spot = Solve(cells, StructurePieces.Wall, 5.5, 5.5, 50, 0, 0, -1);
+
+      Assert.Equal(new StructurePlacement.Spot(5, 5, 40, false), spot);
+    }
+
+    [Fact]
     public void AWallOnAFloorStandsInTheFloorsCell()
     {
       var cells = Pieces((StructurePieces.Floor, 10, 10, 40));
