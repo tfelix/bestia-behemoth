@@ -155,7 +155,8 @@ class WorldParamsTest {
     // `ErosionParams`.
     // Only the world tier moved when a bridge began to lie along its road: `SettlementParams.bridgeDiagonal`.
     // Only the world tier moved when lighthouses came to the real shore: `HistoryParams.lighthouseRange`.
-    assertEquals(4_513_530_249_434_047_760L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when torches came to the paved streets of towns: `DressingParams`.
+    assertEquals(-4_935_159_141_360_673_381L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and

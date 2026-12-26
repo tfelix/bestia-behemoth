@@ -45,6 +45,7 @@ import net.bestia.worldgen.vector.MarkerFeature
 import net.bestia.worldgen.vector.PointFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.PolylineFeature
+import net.bestia.worldgen.vector.Profiles
 import net.bestia.worldgen.vector.StationTable
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
@@ -67,6 +68,9 @@ data class DressingParams(
   /** Range of how far out of a settlement its lanterns reach, in metres. Drawn per settlement. */
   val lanternReachMin: Double = 2_000.0,
   val lanternReachMax: Double = 3_000.0,
+
+  /** Metres between torches along a paved street of a town or city. */
+  val streetTorchSpacing: Double = 26.0,
 
   /** Metres between milestones on a trunk road. */
   val milestoneSpacing: Double = 2_000.0,
@@ -108,6 +112,7 @@ data class DressingParams(
   init {
     require(lanternSpacing > 0.0) { "lanternSpacing must be positive" }
     require(lanternReachMax >= lanternReachMin && lanternReachMin >= 0.0) { "lantern reach range is inverted" }
+    require(streetTorchSpacing > 0.0) { "streetTorchSpacing must be positive" }
     require(milestoneSpacing > 0.0) { "milestoneSpacing must be positive" }
     require(cairnRelief > 0.0 && cairnReach > 0.0) { "cairn relief and reach must be positive" }
     require(outcropShare in 0.0..1.0) { "outcropShare must be in [0,1]" }
@@ -123,6 +128,7 @@ data class DressingParams(
     .put("lanternSpacing", lanternSpacing)
     .put("lanternReachMin", lanternReachMin)
     .put("lanternReachMax", lanternReachMax)
+    .put("streetTorchSpacing", streetTorchSpacing)
     .put("milestoneSpacing", milestoneSpacing)
     .put("cairnRelief", cairnRelief)
     .put("cairnReach", cairnReach)
@@ -144,8 +150,8 @@ data class DressingParams(
  *
  * Piers and boats on a waterfront, a windmill above the fields, wells on the greens, a walled cemetery at the edge
  * of every village with the chronicle's dead in it, signposts where a lane meets a road, milestones along the
- * trunk roads, lanterns lighting the last few kilometres into a settlement, cairns at the top of a trail's climb,
- * a house for every roadside inn, and rock outcrops on the hilltops of dry country.
+ * trunk roads, lanterns lighting the last few kilometres into a settlement and torches its paved streets, cairns at
+ * the top of a trail's climb, a house for every roadside inn, and rock outcrops on the hilltops of dry country.
  *
  * ### Markers here, scatters there
  *
@@ -170,7 +176,7 @@ class DressingStage(
 
   override val id = ID
 
-  override val version = 3
+  override val version = 4
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, FixtureKind.catalogueDigest())
 
@@ -200,6 +206,7 @@ class DressingStage(
       windmill(ctx, world, settlement, out)
       cemetery(ctx, world, settlement, out)
       lanterns(ctx, world, settlement, out)
+      streetTorches(ctx, world, settlement, out)
     }
     signposts(ctx, world, out)
     milestones(ctx, world, out)
@@ -783,6 +790,82 @@ class DressingStage(
   }
 
   /**
+   * Torches along the paved streets of a town or city, changing sides from one to the next.
+   *
+   * Houses stand close to the kerb, so where one is in the way the torch takes the other side, and where both sides
+   * are built up it is left out.
+   */
+  private fun streetTorches(ctx: GenContext, world: World, settlement: Settlement, out: Out) {
+    if (settlement.tier != SettlementTier.TOWN && settlement.tier != SettlementTier.CITY) return
+    val placed = ArrayList<Vec2d>()
+
+    for (street in pavedStreets(ctx, settlement)) {
+      val line = street.centerline
+      var side = if (GenRng.unit(GenRng.hash(ctx.seed, id.hash, STREET_TORCH_SALT, street.id.value)) < 0.5) 1.0 else -1.0
+      var s = min(params.streetTorchSpacing, line.length) * 0.5
+      while (s < line.length) {
+        val at = line.pointAt(s)
+        val tangent = line.tangentAt(s)
+        val normal = Vec2d(-tangent.y, tangent.x)
+        val fromMiddle = widestKerbAt(ctx, at) + STREET_TORCH_SETBACK
+        val spot = listOf(side, -side).map { at + normal * (fromMiddle * it) }.firstOrNull { spot ->
+          placed.none { it.distanceTo(spot) < params.streetTorchSpacing * STREET_TORCH_CROWDING } &&
+            world.isDry(spot) && isFreeKerb(ctx, spot)
+        }
+        if (spot != null) {
+          placed.add(spot)
+          out.fixture(
+            FixtureKind.STREET_TORCH, spot, yaw = atan2(tangent.y, tangent.x), settlement = settlement.index
+          )
+        }
+        side = -side
+        s += params.streetTorchSpacing
+      }
+    }
+  }
+
+  private fun pavedStreets(ctx: GenContext, settlement: Settlement): List<PolylineFeature> {
+    val centre = settlement.position
+    val reach = settlement.radius
+    return ctx.features.query(Aabb(centre.x - reach, centre.y - reach, centre.x + reach, centre.y + reach))
+      .filter { it.kind == FeatureKind.STREET }
+      .filterIsInstance<PolylineFeature>()
+      .filter { RoadClass.of(it) == null } // a street with a road class is an unpaved field track
+  }
+
+  /** Whether a torch has room at [spot]: off every carriageway, and clear of house walls, town walls and rivers. */
+  private fun isFreeKerb(ctx: GenContext, spot: Vec2d): Boolean {
+    val reach = CLEARANCE_QUERY
+    return ctx.features.query(Aabb(spot.x - reach, spot.y - reach, spot.x + reach, spot.y + reach)).none { feature ->
+      when (feature.kind) {
+        FeatureKind.ROAD, FeatureKind.STREET -> feature is PolylineFeature &&
+          feature.centerline.project(spot).distance < kerbOf(feature) + STREET_TORCH_RADIUS
+        FeatureKind.BUILDING -> feature is FootprintFeature && feature.within(spot.x, spot.y, STREET_TORCH_RADIUS)
+        FeatureKind.TOWN_WALL -> feature is PolylineFeature && feature.centerline.project(spot).distance < WALL_CLEARANCE
+        FeatureKind.RIVER_CHANNEL -> feature is PolylineFeature &&
+          feature.centerline.project(spot).distance < feature.corridorWidthMax * 0.5 + STREET_TORCH_RADIUS
+        else -> false
+      }
+    }
+  }
+
+  /** Metres from [middle] to where the paving ends. A main street runs on top of a road that can be wider than it. */
+  private fun widestKerbAt(ctx: GenContext, middle: Vec2d): Double {
+    return ctx.features.query(Aabb(middle.x, middle.y, middle.x, middle.y))
+      .filter { it.kind == FeatureKind.ROAD || it.kind == FeatureKind.STREET }
+      .filterIsInstance<PolylineFeature>()
+      .map { it.centerline.project(middle).distance to kerbOf(it) }
+      .filter { (offset, _) -> offset < SAME_WAY }
+      .maxOf { (offset, kerb) -> offset + kerb }
+  }
+
+  /** Metres from the middle of a road or street to where its paving ends. */
+  private fun kerbOf(road: PolylineFeature): Double {
+    val halfWidth = runCatching { road.stations.channel(Profiles.CHANNEL_HALF_WIDTH) }.getOrNull() ?: return treadOf(road)
+    return road.stations.valueAt(halfWidth, 0)
+  }
+
+  /**
    * A signpost wherever a lane ends on another road outside a settlement, naming where each way leads.
    *
    * `SettlementStage` routes a village's spur to end exactly on the nearest trunk, so a junction is a road end
@@ -1116,6 +1199,16 @@ class DressingStage(
     private const val LANTERN_BRIDGE_CLEARANCE = 25.0
     private const val STEP_INSIDE = 20.0
 
+    private const val STREET_TORCH_SETBACK = 0.7
+    private const val STREET_TORCH_RADIUS = 0.5
+
+    /** Metres between two centrelines that are still one way, not two that cross. */
+    private const val SAME_WAY = 3.0
+    private const val WALL_CLEARANCE = 4.0
+
+    /** Share of the spacing that torches of two different streets must keep, so a crossing is not crowded. */
+    private const val STREET_TORCH_CROWDING = 0.6
+
     private const val JUNCTION_SNAP = 12.0
     private const val MILESTONE_SETBACK = 1.5
     private const val CAIRN_STEP = 60.0
@@ -1157,6 +1250,7 @@ class DressingStage(
     private const val MILL_SALT = 0x4D494C4CL
     private const val CEMETERY_SALT = 0x43454D54L
     private const val LANTERN_SALT = 0x4C414E54L
+    private const val STREET_TORCH_SALT = 0x53545243L
     private const val OUTCROP_SALT = 0x4F555443L
   }
 }

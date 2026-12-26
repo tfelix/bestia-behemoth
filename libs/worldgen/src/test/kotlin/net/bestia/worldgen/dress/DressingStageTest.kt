@@ -1,5 +1,7 @@
 package net.bestia.worldgen.dress
 
+import net.bestia.worldgen.civ.SettlementChannels
+import net.bestia.worldgen.civ.SettlementTier
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -7,6 +9,7 @@ import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PointMarker
+import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.voxel.PropFlags
 import net.bestia.worldgen.voxel.PropKind
 import org.junit.jupiter.api.TestInstance
@@ -67,6 +70,32 @@ class DressingStageTest {
       val orders = lanterns.map { it.attribute(FixtureChannels.ORDER).toInt() }.sorted()
       assertTrue(orders == orders.indices.toList(), "settlement $settlement's lanterns are not numbered 0..n: $orders")
     }
+  }
+
+  @Test
+  fun `street torches light every town and stand clear of paving and houses`() {
+    val torches = fixtures.filter { kindOf(it) == FixtureKind.STREET_TORCH }
+    val lit = torches.groupingBy { it.attribute(FixtureChannels.SETTLEMENT).toInt() }.eachCount()
+    println("street torches by settlement: $lit")
+
+    val features = world.world.features.all()
+    val towns = features.filter { it.kind == FeatureKind.SETTLEMENT }.filterIsInstance<PointMarker>()
+      .filter { SettlementTier.entries[it.attribute(SettlementChannels.TIER).toInt()] <= SettlementTier.TOWN }
+      .map { it.attribute(SettlementChannels.INDEX).toInt() }
+      .filter { index -> !world.world.chronicle.settlements[index].isRuin }
+    assertTrue(towns.isNotEmpty(), "no town in the test world")
+    assertTrue(lit.keys == towns.toSet(), "towns are $towns, but torches stand in ${lit.keys}")
+
+    // The chunk tier refuses a fixture on paving or in a house, so a torch it drops was placed badly.
+    val drawn = torches.count { torch ->
+      val props = world.propsIn(world.config.chunkOf(torch.position.x), world.config.chunkOf(torch.position.y))
+      props.indices.any {
+        props.kindAt(it) == PropKind.FIXTURE && props.subKindAt(it) == FixtureKind.STREET_TORCH.ordinal &&
+          Vec2d(props.xAt(it), props.yAt(it)).distanceTo(torch.position) < 1.0
+      }
+    }
+    println("street torches drawn: $drawn of ${torches.size}")
+    assertTrue(drawn * 100 >= torches.size * 95, "only $drawn of ${torches.size} street torches survive the chunk tier")
   }
 
   @Test
