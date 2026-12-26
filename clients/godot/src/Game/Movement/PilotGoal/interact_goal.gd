@@ -15,6 +15,9 @@ extends PilotGoal
 ## bet on a slope.
 const _REACH_TILES := 2.0
 
+## For a bed: the body slides over the rest of the way as it sits down, so it should be short.
+const _BESIDE_TILES := sqrt(2)
+
 ## The node we are walking to. Freed when its chunk unloads or its entity vanishes, which is what makes
 ## is_instance_valid the whole liveness check.
 var _target: Node3D
@@ -22,6 +25,8 @@ var _target: Node3D
 var _entity_id: int
 
 var _tile_xz: Vector2
+
+var _is_bed: bool
 
 ## Walking to the centre of a building means walking through it, so arrival is counted from its walls.
 var _arrival_tiles := _REACH_TILES
@@ -33,10 +38,15 @@ func _init(target: Node3D, entity_id: int) -> void:
 
 	# Drawn at the middle of its tile, so undoing that offset is what turns where it stands into the tile
 	# coordinate the pilot steers in. See TileSpace.
-	var at := target.global_position - TileSpace.CENTRE_OFFSET
+	var bed := target.get_parent() as Bed
+	_is_bed = bed != null
+	var approached := bed.lie_spot if _is_bed else target
+	var at := approached.global_position - TileSpace.CENTRE_OFFSET
 	_tile_xz = Vector2(at.x, at.z)
 
-	if target is PropPicker:
+	if _is_bed:
+		_arrival_tiles = _BESIDE_TILES
+	elif target is PropPicker:
 		_arrival_tiles += (target as PropPicker).nearest_wall_tiles
 
 
@@ -46,6 +56,11 @@ func destination() -> Vector2:
 
 func arrival_tiles() -> float:
 	return _arrival_tiles
+
+
+## A body still on its way cannot lie down.
+func arrives_on_server_position() -> bool:
+	return _is_bed
 
 
 func is_alive() -> bool:

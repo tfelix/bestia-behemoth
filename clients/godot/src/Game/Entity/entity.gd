@@ -196,9 +196,13 @@ var _driven_pose: String = ""
 const _POSTURE_NONE = "IDLE"
 # Played once like an emote, but no player asks for it, so EmoteDB does not know it.
 const _POSTURE_PICK_UP = "PICK_UP"
+const _POSTURE_SLEEP = "SLEEP"
 var _posture: String = _POSTURE_NONE
 # The message that set _posture, replayed onto a visual that arrives later or a body that gets back up.
 var _last_animation_msg: AnimationComponentSMSG = null
+var _is_shown_in_bed: bool = false
+const _STEP_ASIDE_SECONDS: float = 0.25
+var _stepping_aside: Tween = null
 
 
 const _CORRECTION_IGNORE: float = 0.4    # metres of desync trusted as latency, not error
@@ -312,7 +316,7 @@ func _process(frame_delta: float) -> void:
 	_update_turn(delta)
 	_update_unanswered_cast()
 	_update_ground_offset(delta)
-	_update_visible_on_held_ground(delta)
+	_update_visible_on_drawn_ground(delta)
 
 	_log_jerk(delta, drawn_before, error_before, ground_before)
 	_brush_grass(drawn_before)
@@ -592,6 +596,8 @@ func _drive_pose(pose: String) -> void:
 		return
 
 	_driven_pose = pose
+	if pose == "WALK":
+		_put_visual_on(null)
 	_update_animation_from_client(pose)
 
 
@@ -645,8 +651,9 @@ func _probe_ground_offset() -> float:
 
 
 ## The player's own entities are still sent beyond the streamed terrain, so the map can show them. There the body
-## would float over empty ground, and its billboards would draw through nearer hills.
-func _update_visible_on_held_ground(delta: float) -> void:
+## would float over empty ground, and its billboards would draw through nearer hills. A body upstairs would float as
+## well while the player stands below: that storey is not drawn.
+func _update_visible_on_drawn_ground(delta: float) -> void:
 	_since_held_ground_check += delta
 	if _since_held_ground_check < _HELD_GROUND_CHECK_SECONDS:
 		return
@@ -657,9 +664,8 @@ func _update_visible_on_held_ground(delta: float) -> void:
 		visible = true
 		return
 
-	visible = stream.HoldsGroundAt(
-		_logical_position.x + TileSpace.CENTRE_OFFSET.x,
-		_logical_position.z + TileSpace.CENTRE_OFFSET.z)
+	var feet: Vector3 = _logical_position + TileSpace.CENTRE_OFFSET
+	visible = stream.HoldsGroundAt(feet.x, feet.z) and not stream.IsOnCutAwayFloor(feet)
 
 
 ## Puts the entity on the ground this frame instead of easing onto it - for teleports.
@@ -876,7 +882,7 @@ func _seed_visual(visual: Node) -> void:
 		visual.set_pickable(false)
 	# A body that comes into view sitting, or asleep, has to show it; the posture is not sent again.
 	if _posture != _POSTURE_NONE and not _is_dead and _last_animation_msg != null and visual.has_method("update_animation"):
-		visual.update_animation(_last_animation_msg)
+		_show_posture(visual)
 	if ConnectionManager.weather != null:
 		# Buildings keep a cap of snow; anything that moves only frosts over.
 		ConnectionManager.weather.ExposeToWeather(visual, not visual is StructureVisual)
@@ -1436,9 +1442,11 @@ func update_dead(msg: DeadComponentSMSG) -> void:
 	if visual != null and visual.has_method("set_dead"):
 		visual.set_dead(_is_dead)
 
+	if _is_dead:
+		_put_visual_on(null)
 	# Back up, into whatever posture was asserted while it lay there.
-	if not _is_dead and _posture != _POSTURE_NONE and _last_animation_msg != null and visual != null:
-		visual.update_animation(_last_animation_msg)
+	elif _posture != _POSTURE_NONE and _last_animation_msg != null and visual != null:
+		_show_posture(visual)
 
 
 ## Whether this entity is a body waiting to respawn.
@@ -1490,13 +1498,51 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 
 	var visual = _get_visual_for_method("update_animation")
 	if visual != null:
-		visual.update_animation(msg)
+		_show_posture(visual)
 
 	if _posture == _POSTURE_NONE:
 		# The visual has just played its way back to idle - standing up, or letting a cheer finish - so the
 		# heuristic takes over latched on IDLE rather than cutting that short. A walk still takes over at once,
 		# being a different pose. With no visual yet there is nothing to cut short, and nothing to latch.
 		_driven_pose = "IDLE" if visual != null else ""
+
+
+## Shows the posture the server asserted last, on what it is struck on.
+func _show_posture(visual: Visual) -> void:
+	var bed := _bed_lain_in()
+	_is_shown_in_bed = bed != null
+	if bed != null and _posture == _POSTURE_SLEEP:
+		_put_visual_on(bed.mattress)
+	elif bed != null:
+		_put_visual_on(bed.lie_spot)
+		turn_towards(bed.lie_spot.global_basis.z)
+	visual.update_animation(_last_animation_msg)
+
+
+func _bed_lain_in() -> Bed:
+	return Bed.under(self) if _posture == _POSTURE_SLEEP else Bed.find(_last_animation_msg.OnEntityId)
+
+
+## Beds were drawn, which may be after the body that lies in one came into view.
+func on_beds_drawn() -> void:
+	var visual := get_visual()
+	if visual == null or _is_dead or _is_shown_in_bed or _posture == _POSTURE_NONE:
+		return
+	if _bed_lain_in() != null:
+		_show_posture(visual)
+
+
+## Draws the body on [param spot] while the entity stays on its tile. Null brings it back.
+func _put_visual_on(spot: Node3D) -> void:
+	var visual := get_visual()
+	var place := to_local(spot.global_position) if spot != null else Vector3.ZERO
+	if visual == null or visual.position.is_equal_approx(place):
+		return
+	if _stepping_aside != null:
+		_stepping_aside.kill()
+	_stepping_aside = create_tween()
+	_stepping_aside.tween_property(visual, "position", place, _STEP_ASIDE_SECONDS)
+
 
 # Called from client code, not the server, when an action implies the animation (e.g. a new path).
 func _update_animation_from_client(animation_name: String) -> void:

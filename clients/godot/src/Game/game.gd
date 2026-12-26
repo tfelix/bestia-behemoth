@@ -51,6 +51,7 @@ func _ready() -> void:
 	# patch arrives, and nothing standing on that ground should be torn down when it does.
 	_props = StaticEntityRendererScript.new()
 	_props.name = "Props"
+	_props.IndoorPropsDrawn.connect($EntityManager.on_beds_drawn)
 	add_child(_props)
 
 	# The decorative grass field, which is the terrain's and not the props'. It is a sample of the ground

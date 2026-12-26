@@ -176,6 +176,22 @@ namespace BestiaBehemothClient.Game.World
     /// </summary>
     private const float CutAboveFeet = 1.5f;
 
+    /// <summary><c>cut_radius</c> of structure_piece.gdshader.</summary>
+    private const float CutRadius = 14f;
+
+    /// <summary>The top of an upper storey's floor over the voxel it is built in.</summary>
+    private const float FloorThickness = 0.5f;
+
+    /// <summary>What stands in a room, see <see cref="PropAppearance.Kind.Indoors"/>, and its click target.</summary>
+    private readonly List<(Node3D Prop, Area3D Picker)> _indoors = new();
+
+    private bool _playerIsInside;
+    private Vector3 _player;
+
+    /// <summary>A column with <see cref="PropAppearance.Kind.Indoors"/> props was drawn: a body may lie in one of them.</summary>
+    [Signal]
+    public delegate void IndoorPropsDrawnEventHandler();
+
     /// <summary>
     /// Shows the inside of the building around [position] by not drawing the storeys above it, or draws everything
     /// again. Called every frame by <c>game.gd</c> with whether the player stands under a roof.
@@ -183,6 +199,14 @@ namespace BestiaBehemothClient.Game.World
     public void SetCutaway(bool active, Vector3 position)
     {
       StructurePieceModels.Material.SetShaderParameter(CutActive, active);
+      var stays = active == _playerIsInside;
+      _playerIsInside = active;
+      _player = position;
+      if (active || !stays)
+      {
+        ShowIndoorProps();
+      }
+
       if (!active)
       {
         return;
@@ -190,6 +214,28 @@ namespace BestiaBehemothClient.Game.World
 
       StructurePieceModels.Material.SetShaderParameter(CutCentre, position);
       StructurePieceModels.Material.SetShaderParameter(CutHeight, position.Y + CutAboveFeet);
+    }
+
+    /// <summary>Whether <paramref name="position"/> is on a storey over the player that is not drawn for now.</summary>
+    public bool IsCutAway(Vector3 position) => IsAroundPlayerInside(position) && position.Y - _player.Y > CutAboveFeet;
+
+    private bool IsAroundPlayerInside(Vector3 position)
+    {
+      var offset = position - _player;
+      return _playerIsInside && new Vector2(offset.X, offset.Z).Length() < CutRadius;
+    }
+
+    /// <summary>Hides the props on the storeys that are cut away, and lets the ones on the player's own be clicked.</summary>
+    private void ShowIndoorProps()
+    {
+      _indoors.RemoveAll(indoors => !IsInstanceValid(indoors.Prop));
+      foreach (var (prop, picker) in _indoors)
+      {
+        var position = prop.GlobalPosition;
+        prop.Visible = !IsCutAway(position);
+        picker.InputRayPickable =
+          IsAroundPlayerInside(position) && Mathf.Abs(position.Y - _player.Y) <= CutAboveFeet;
+      }
     }
 
     /// <summary>
@@ -268,9 +314,18 @@ namespace BestiaBehemothClient.Game.World
         _store, Mesh.BlockAppearance.Current, _store.Shores,
         centre.X, centre.Z, entry.Position.Y, ChunkSize, ChunkHeight, _wrap);
 
-      return double.IsNaN(surface)
-        ? placed
-        : new Vector3(placed.X, (float)(surface * VoxelSize), placed.Z);
+      if (double.IsNaN(surface))
+      {
+        return placed;
+      }
+
+      // Upstairs. The floor itself cannot be asked: the building may belong to a column that is not here yet.
+      if (PropAppearance.Of(entry.Kind).Indoors && entry.Position.Y - surface > CutAboveFeet)
+      {
+        return placed + new Vector3(0f, FloorThickness, 0f);
+      }
+
+      return new Vector3(placed.X, (float)(surface * VoxelSize), placed.Z);
     }
 
     /// <summary>
@@ -290,6 +345,7 @@ namespace BestiaBehemothClient.Game.World
         return;
       }
 
+      var indoorsBefore = _indoors.Count;
       var container = new Node3D { Name = $"Chunk_{batch.Key.X}_{batch.Key.Y}" };
       AddChild(container);
       _byChunk[batch.Key] = container;
@@ -342,14 +398,17 @@ namespace BestiaBehemothClient.Game.World
         AddRoofs(container, roofs);
       }
 
-      if (batched == null)
+      if (batched != null)
       {
-        return;
+        foreach (var (kind, entries) in batched)
+        {
+          AddBatch(container, batch.Key, kind, entries);
+        }
       }
 
-      foreach (var (kind, entries) in batched)
+      if (_indoors.Count > indoorsBefore)
       {
-        AddBatch(container, batch.Key, kind, entries);
+        EmitSignal(SignalName.IndoorPropsDrawn);
       }
     }
 
@@ -413,6 +472,11 @@ namespace BestiaBehemothClient.Game.World
         }
 
         node.AddChild(picker);
+        if (appearance.Indoors)
+        {
+          picker.InputRayPickable = false;
+          _indoors.Add((node, picker));
+        }
       }
 
       Record(key, entry.EntityId, new Drawn { Node = node });
@@ -802,15 +866,22 @@ namespace BestiaBehemothClient.Game.World
     /// </summary>
     public Variant PositionOf(long entityId)
     {
+      var node = NodeOf(entityId);
+      return node != null ? node.GlobalPosition : default(Variant);
+    }
+
+    /// <summary>The node <see cref="PositionOf"/> finds, or null.</summary>
+    public Node3D NodeOf(long entityId)
+    {
       foreach (var byId in _drawn.Values)
       {
         if (byId.TryGetValue(entityId, out var drawn) && drawn.Node != null && IsInstanceValid(drawn.Node))
         {
-          return drawn.Node.GlobalPosition;
+          return drawn.Node;
         }
       }
 
-      return default;
+      return null;
     }
 
     /// <summary>Drops everything drawn for a chunk. Safe to call for a chunk that was never drawn.</summary>

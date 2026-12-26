@@ -1047,8 +1047,8 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// Godot-space y of the terrain surface under (<paramref name="worldX"/>, <paramref name="worldZ"/>), or
-    /// <c>NaN</c> if the ground there is not known.
+    /// Godot-space y of the terrain surface under (<paramref name="worldX"/>, <paramref name="worldZ"/>), or of the
+    /// floor built over it, or <c>NaN</c> if the ground there is not known.
     /// </summary>
     /// <remarks>
     /// The reason this sits on the manager rather than on <see cref="SurfaceProbe"/> where the work happens:
@@ -1083,8 +1083,28 @@ namespace BestiaBehemothClient.Game.World
         worldX / voxelSize, worldZ / voxelSize, nearY / voxelSize,
         WorldLayout.ChunkSize, WorldLayout.ChunkHeight, _wrap);
 
-      return double.IsNaN(surface) ? float.NaN : (float)(surface * voxelSize);
+      var ground = double.IsNaN(surface) ? float.NaN : (float)(surface * voxelSize);
+      var built = BuiltFloorYUnder(new Vector3(worldX, nearY, worldZ));
+
+      return float.IsNaN(ground) || built > ground ? built : ground;
     }
+
+    /// <summary>
+    /// As <see cref="BuiltFloorYAt"/>, for a body the server may have rounded up into the voxel over the floor.
+    /// </summary>
+    private float BuiltFloorYUnder(Vector3 feet)
+    {
+      var built = BuiltFloorYAt(feet);
+
+      return float.IsNaN(built) ? BuiltFloorYAt(feet + Vector3.Down * (float)WorldLayout.VoxelSizeMetres) : built;
+    }
+
+    /// <summary>
+    /// Whether a body with its feet at <paramref name="feet"/> stands on a storey that is cut away above the player. One
+    /// that stands as high on a hill beside the house does not.
+    /// </summary>
+    public bool IsOnCutAwayFloor(Vector3 feet) =>
+      StaticEntities != null && StaticEntities.IsCutAway(feet) && !float.IsNaN(BuiltFloorYUnder(feet));
 
     /// <summary>
     /// The height of the water's top over (<paramref name="worldX"/>, <paramref name="worldZ"/>), or <c>NaN</c>

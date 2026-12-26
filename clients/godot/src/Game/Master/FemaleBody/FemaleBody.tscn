@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Game/Master/Hair/Braid/braid_female.tres" id="12_braid"]
 [ext_resource type="Resource" path="res://Game/Master/Hair/Dreadlocks/dreadlocks_female.tres" id="13_dreadlocks"]
 [ext_resource type="Resource" path="res://Game/Master/Hair/Long/long_female.tres" id="14_long"]
+[ext_resource type="AnimationLibrary" path="res://Game/World/Props/Bed/bed_clips.tres" id="15_bed"]
 
 [node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
 script = ExtResource("1_body")
@@ -43,6 +44,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="AnimationPlayer" parent="Model" index="1"]
 autoplay = &"Idle"
 playback_default_blend_time = 0.15
+libraries/bed = ExtResource("15_bed")
 
 [node name="PortraitView" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.57)

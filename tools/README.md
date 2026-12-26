@@ -97,6 +97,17 @@ python3 tools/client/build_furniture.py
 It writes the models and their textures to `clients/godot/src/Game/World/Props/Furniture/`. Then run
 `godot --headless --import`.
 
+## client/build_bed_clips.py
+
+Builds the clips that lie down in the bed, idle and get up again, from clips of the master's body:
+
+```bash
+python3 tools/client/build_bed_clips.py
+```
+
+It writes `clients/godot/src/Game/World/Props/Bed/bed_clips.tres`. The clips start at the `LieSpot` of `Bed.tscn`: move
+both or neither.
+
 ## client/build_street_torch.py
 
 Builds the street torch of the towns, model and painted texture. Runs inside Blender and needs no download:
