@@ -145,8 +145,10 @@ testParts.each { part ->
  * Enable resource filtering to fill in the version number
  */
 processResources {
+	// Read here and not in the closure: the configuration cache allows no `project` while a task runs.
+	def projectVersion = project.version
 	filesMatching("**/application.yml") {
-		expand(version: project.version)
+		expand(version: projectVersion)
 	}
 	// Cargo builds the card table module, not Gradle: bestiarium/crates/table/build.sh. The build must not need a Rust
 	// toolchain, so a missing module is left out and the zone boots with card matches off.

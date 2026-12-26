@@ -59,7 +59,9 @@ tasks.named('test') {
 }
 
 processResources {
+    // Read here and not in the closure: the configuration cache allows no `project` while a task runs.
+    def projectVersion = project.version
     filesMatching("**/application.yml") {
-        expand(version: project.version)
+        expand(version: projectVersion)
     }
 }
