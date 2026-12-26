@@ -82,7 +82,10 @@ enum class FixtureKind(val heightM: Double, val readable: Boolean = false) {
    * One fallen soldier on a battlefield or at the edge of a town that fell by force. Unlike the scatter of
    * [BONES], each one is a marker of its own, so a family's heirloom quest can send a master to exactly it.
    */
-  FALLEN_REMAINS(0.5, readable = true);
+  FALLEN_REMAINS(0.5, readable = true),
+
+  /** A stone and wood torch that lights a paved street in a town or city. */
+  STREET_TORCH(2.2);
 
   companion object {
     /** Every entry's ordinal and height, for `DressingStage.paramsVersion`: retuning one moves the world. */
