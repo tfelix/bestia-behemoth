@@ -10,13 +10,14 @@ using Godot;
 namespace BestiaBehemothClient.Dev
 {
   /// <summary>
-  /// Town buildings and loose building pieces, drawn by the game's own renderer.
+  /// Town buildings, loose building pieces and crafting stations, drawn by the game's own renderer.
   /// </summary>
   /// <remarks>
   /// <c>DISPLAY=:0 godot --path clients/godot/src res://Dev/StructureHarness/StructureHarness.tscn --
-  /// [--view=street|door|inside|upstairs|roof|pieces] [--prefabs=1,2,20] [--game-light] [--out=DIR]</c>. Several views, comma
-  /// separated, are written one after the other. The green tiles in the door view are the cells the server lets a body
-  /// through. A player lies in the first bed and a resident in the second.
+  /// [--view=street|door|inside|upstairs|roof|pieces|stations|sites] [--prefabs=1,2,20] [--game-light]
+  /// [--out=DIR]</c>. Several views, comma separated, are written one after the other. The green tiles in the door view
+  /// are the cells the server lets a body through. A player lies in the first bed and a resident in the second. The
+  /// sites view has the stations half built, and in front of them as their kits show them.
   /// </remarks>
   public partial class StructureHarness : Node3D
   {
@@ -25,6 +26,14 @@ namespace BestiaBehemothClient.Dev
     /// <summary>zone-server's <c>StaticEntityKind</c> ordinal.</summary>
     private const int BedKind = 129;
     private const byte GroundBlock = 11;
+
+    /// <summary>The stations with a model, and their heights in <c>prop-kinds.yml</c>.</summary>
+    private static readonly (string Kind, float Height)[] Stations =
+    {
+      ("WORKBENCH", 1f), ("FORGE", 2f), ("GEM_CUT_STATION", 1f), ("ALCHEMY_LABORATORY", 2f)
+    };
+
+    private const int StationSpacing = 5;
 
     private readonly Dictionary<string, string> _args = new();
     private StaticEntityRenderer _renderer;
@@ -74,6 +83,12 @@ namespace BestiaBehemothClient.Dev
       {
         Draw(LoosePieces(), new List<PitchedRoof.Spec>());
         LookFrom(new Vector3(6, 6, 17), new Vector3(6, 1.2f, 3));
+        return;
+      }
+
+      if (view is "stations" or "sites")
+      {
+        ShowStations(built: view == "stations");
         return;
       }
 
@@ -134,12 +149,44 @@ namespace BestiaBehemothClient.Dev
       }
     }
 
+    private void ShowStations(bool built)
+    {
+      var builder = new PropVisualBuilder();
+      var stations = Stations.Select((station, index) => new ChunkStaticEntitiesSMSG.Entry
+      {
+        EntityId = index + 1,
+        Kind = builder.KindByName(station.Kind),
+        Position = new Vector3I(index * StationSpacing, 0, 0),
+        Height = station.Height
+      }).ToList();
+      Draw(built ? stations : new List<ChunkStaticEntitiesSMSG.Entry>(), new List<PitchedRoof.Spec>());
+
+      foreach (var station in stations)
+      {
+        var middle = new Vector3(station.Position.X + 0.5f, 0, 0.5f);
+        AddBody(middle + new Vector3(StationSpacing / 2f, 0, 0));
+        if (!built)
+        {
+          AddSite(builder, station.Kind, middle, progress: 0.5f);
+          AddSite(builder, station.Kind, middle + new Vector3(0, 0, 4), progress: 0f);
+        }
+      }
+
+      var centre = new Vector3((Stations.Length - 1) * StationSpacing / 2f + 1.5f, 0.8f, built ? 0.5f : 2f);
+      LookFrom(centre + (built ? new Vector3(0, 3.5f, 8) : new Vector3(0, 6, 9.5f)), centre);
+    }
+
+    private void AddSite(PropVisualBuilder builder, int kind, Vector3 at, float progress)
+    {
+      var site = builder.BuildConstruction(kind);
+      ((ShaderMaterial)((MeshInstance3D)site).MaterialOverride).SetShaderParameter("progress", progress);
+      site.Position += at;
+      _marks.AddChild(site);
+    }
+
     private void Draw(List<PrefabCatalogue.Piece> pieces, List<PitchedRoof.Spec> roofs)
     {
-      var batch = ChunkStaticEntitiesSMSG.FromProto(
-        new global::Protocol.ChunkStaticEntitiesSMSG { Pos = new global::Protocol.ChunkPos() });
-      _renderer.SetRoofs(batch.Key, roofs);
-      _renderer.Apply(batch.With(pieces.Select((piece, index) => new ChunkStaticEntitiesSMSG.Entry
+      Draw(pieces.Select((piece, index) => new ChunkStaticEntitiesSMSG.Entry
       {
         EntityId = index + 1,
         Kind = piece.Kind,
@@ -147,7 +194,15 @@ namespace BestiaBehemothClient.Dev
         Position = new Vector3I((int)piece.X, (int)piece.Z, (int)piece.Y),
         Yaw = piece.Turns * Mathf.Pi / 2f,
         Height = 1f
-      })));
+      }).ToList(), roofs);
+    }
+
+    private void Draw(List<ChunkStaticEntitiesSMSG.Entry> entries, List<PitchedRoof.Spec> roofs)
+    {
+      var batch = ChunkStaticEntitiesSMSG.FromProto(
+        new global::Protocol.ChunkStaticEntitiesSMSG { Pos = new global::Protocol.ChunkPos() });
+      _renderer.SetRoofs(batch.Key, roofs);
+      _renderer.Apply(batch.With(entries));
     }
 
     /// <summary>A prefab's bed spots as pieces. The server sends the beds themselves, so the catalogue leaves them out.</summary>

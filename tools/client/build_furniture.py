@@ -1,11 +1,12 @@
-"""Builds the furniture from Quaternius' Fantasy Props MegaKit.
+"""Builds the furniture and the crafting stations from Quaternius' Fantasy Props MegaKit.
 
     python3 tools/client/build_furniture.py
 
 Writes into clients/godot/src/Game/World/Props/Furniture/:
 
-- <name>.glb for each of MODELS, at the kit's own size and standing on its origin, one surface per material
-- <material>_albedo.webp and <material>_normal.webp, the kit's trim sheets, which all of them share
+- <name>.glb for each of MODELS, at the kit's own size and standing on its origin: one mesh, one surface per material
+- <material>_albedo.webp and <material>_normal.webp, the kit's trim sheets, which all of them share, and
+  props_metallic.webp
 
 A model's materials are the .tres files beside it, set in its import settings. Copy those for a new model.
 """
@@ -20,7 +21,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 KIT = raw_assets_root(REPO_ROOT) / "third_party" / "quaternius_fantasy-props-megakit_standard"
 OUT = REPO_ROOT / "clients" / "godot" / "src" / "Game" / "World" / "Props" / "Furniture"
 
+# A kit model, or several with where each stands: x, y up and z to the front, in metres.
 MODELS = {
+    "alchemy_laboratory": {
+        "Workbench": (0, 0, -0.48), "Shelf_Small_Bottles": (-0.3, 0.91, -0.95), "Potion_1": (0.45, 0.89, -0.45),
+        "Potion_2": (0.62, 0.89, -0.6), "Potion_4": (0.8, 0.89, -0.4), "Cauldron": (0, 0, 0.5)},
     "barrel": "Barrel",
     "bed": "Bed_Twin1",
     "bookcase": "Bookcase_2",
@@ -30,35 +35,39 @@ MODELS = {
     "candlestick": "CandleStick_Triple",
     "chair": "Chair_1",
     "chest": "Chest_Wood",
+    "forge": {"WeaponStand": (-1.1, 0, -0.3), "Anvil_Log": (0.45, 0, 0.1), "Bucket_Metal": (1.3, 0, 0.4)},
+    "gem_cut_station": {"Whetstone": (0, 0, -0.08)},
     "mug": "Mug",
     "stool": "Stool",
     "table": "Table_Large",
+    "workbench": {"Workbench": (0, 0, 0), "Workbench_Drawers": (0, 0, 0)},
 }
-# The books are one grey sheet that each model's vertices colour.
 SURFACES = {
     "MI_Trim_Furniture": "wood", "MI_Trim_Metal": "iron", "MI_Trim_Cloth": "cloth",
-    "MI_Trim_Props": "wax", "MI_Trim_Props_Vertex": "books"}
-COLOURED = ("books",)
-# The iron and the wax cover too little for a texture.
-TEXTURED = {"wood": "T_Trim_Furniture", "cloth": "T_Trim_Cloth", "books": "T_Trim_Props"}
+    "MI_Trim_Props": "props", "MI_Trim_Props_Vertex": "props_coloured"}
+# Drawn with the texture of the props, times the colour of the model's vertices.
+COLOURED = ("props_coloured",)
+# The iron covers too little for a texture.
+TEXTURED = {"wood": "T_Trim_Furniture", "cloth": "T_Trim_Cloth", "props": "T_Trim_Props"}
 TEXTURE_SIZE = 1024
 
 
-def surfaces_of(kit):
-    """The primitives of all the kit file's meshes by the surface they are drawn with. A chest's lid is its own mesh."""
+def parts_by_surface(models):
+    """Every primitive of the kit's models, with its file and where it stands, by the surface it is drawn with."""
     surfaces = {}
-    for mesh in kit.document["meshes"]:
-        for primitive in mesh["primitives"]:
-            material = kit.document["materials"][primitive["material"]]["name"]
-            surfaces.setdefault(SURFACES[material], []).append(primitive)
+    for kit_name, place in models.items():
+        kit = GltfFile(KIT / "Exports" / "glTF" / f"{kit_name}.gltf")
+        for mesh in kit.document["meshes"]:
+            for primitive in mesh["primitives"]:
+                material = kit.document["materials"][primitive["material"]]["name"]
+                surfaces.setdefault(SURFACES[material], []).append((kit, primitive, place))
 
     return surfaces
 
 
-def build_model(name, kit_name):
-    kit = GltfFile(KIT / "Exports" / "glTF" / f"{kit_name}.gltf")
+def build_model(name, models):
     glb = GlbWriter("build_furniture.py")
-    surfaces = surfaces_of(kit)
+    surfaces = parts_by_surface(models)
     glb.document["materials"] = [{"name": surface} for surface in surfaces]
     primitives = []
     triangles = 0
@@ -67,11 +76,12 @@ def build_model(name, kit_name):
         if surface in COLOURED:
             vertices["COLOR_0"] = []
         indices = []
-        for part in parts:
+        for kit, primitive, place in parts:
             start = len(vertices["POSITION"])
             for attribute, rows in vertices.items():
-                rows.extend(kit.read(part["attributes"][attribute]))
-            indices.extend(start + i for (i,) in kit.read(part["indices"]))
+                part = kit.read(primitive["attributes"][attribute])
+                rows.extend(moved(part, place) if attribute == "POSITION" else part)
+            indices.extend(start + i for (i,) in kit.read(primitive["indices"]))
 
         attributes = {
             attribute: glb.store_vertices(rows, bounds=attribute == "POSITION") for attribute, rows in vertices.items()}
@@ -80,22 +90,34 @@ def build_model(name, kit_name):
 
     glb.add_mesh(name, primitives)
     glb.write(OUT / f"{name}.glb")
-    print(f"{name:14s} {triangles:5d} triangles  {', '.join(surfaces)}")
+    print(f"{name:18s} {triangles:5d} triangles  {', '.join(surfaces)}")
+
+
+def moved(positions, place):
+    if not any(place):
+        return positions  # Adding 0 turns a -0.0 into 0.0, which changes the file but not the model.
+    return [tuple(axis + offset for axis, offset in zip(position, place)) for position in positions]
 
 
 def write_textures():
     for surface, texture in TEXTURED.items():
         for kind, suffix in (("BaseColor", "albedo"), ("Normal", "normal")):
-            image = Image.open(KIT / "Textures" / f"{texture}_{kind}.png").convert("RGB")
-            path = OUT / f"{surface}_{suffix}.webp"
-            image.resize((TEXTURE_SIZE, TEXTURE_SIZE), Image.LANCZOS).save(path, quality=90, method=6)
-            print(f"{path.name} {path.stat().st_size // 1024} KiB")
+            write_texture(Image.open(KIT / "Textures" / f"{texture}_{kind}.png").convert("RGB"), f"{surface}_{suffix}")
+
+    # The tools on the anvil's log are metal, the log is not, and both are on this sheet.
+    write_texture(Image.open(KIT / "Textures" / "T_Trim_Props_ORM.png").getchannel("B"), "props_metallic")
+
+
+def write_texture(image, name):
+    path = OUT / f"{name}.webp"
+    image.resize((TEXTURE_SIZE, TEXTURE_SIZE), Image.LANCZOS).save(path, quality=90, method=6)
+    print(f"{path.name} {path.stat().st_size // 1024} KiB")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, kit_name in MODELS.items():
-        build_model(name, kit_name)
+    for name, models in MODELS.items():
+        build_model(name, {models: (0, 0, 0)} if isinstance(models, str) else models)
     write_textures()
 
 

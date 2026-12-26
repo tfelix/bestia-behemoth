@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tcvaxfh0bedn"
-path.s3tc="res://.godot/imported/books_normal.webp-ec224d06e5aeba57e154df4123890ce0.s3tc.ctex"
+path.s3tc="res://.godot/imported/props_normal.webp-85ffd22278824dd05d304871ac69ad36.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Game/World/Props/Furniture/books_normal.webp"
-dest_files=["res://.godot/imported/books_normal.webp-ec224d06e5aeba57e154df4123890ce0.s3tc.ctex"]
+source_file="res://Game/World/Props/Furniture/props_normal.webp"
+dest_files=["res://.godot/imported/props_normal.webp-85ffd22278824dd05d304871ac69ad36.s3tc.ctex"]
 
 [params]
 

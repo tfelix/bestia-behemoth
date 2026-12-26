@@ -101,8 +101,8 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Scene path -> the scene, loaded once. Keyed by path because a scene kind has several.</summary>
     private readonly Dictionary<string, PackedScene> _scenes = new();
 
-    /// <summary>Scene path -> how wide its meshes stand; see <see cref="FootprintOf"/>.</summary>
-    private readonly Dictionary<string, float> _sceneFootprints = new();
+    /// <summary>Scene path -> how wide and deep its meshes stand; see <see cref="FootprintOf"/>.</summary>
+    private readonly Dictionary<string, Vector2> _sceneFootprints = new();
 
     /// <summary>Kind -> its batched art mesh, loaded once. Only holds kinds that have one.</summary>
     private readonly Dictionary<int, Godot.Mesh> _art = new();
@@ -467,8 +467,9 @@ namespace BestiaBehemothClient.Game.World
         }
         else
         {
-          var across = FootprintOf(variant.Path, node) * ScenePickShare;
-          picker = NewPicker(entry, new Vector2(across, across), variant.NaturalHeight, appearance);
+          var footprint = FootprintOf(variant.Path, node);
+          var size = appearance.StructureHeight > 0f ? footprint : Vector2.One * (WidestOf(footprint) * ScenePickShare);
+          picker = NewPicker(entry, size, variant.NaturalHeight, appearance);
         }
 
         node.AddChild(picker);
@@ -753,9 +754,9 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// How wide a scene's meshes stand, in its own units, measured once per model off its first instance.
+    /// How wide and deep a scene's meshes stand, in its own units, measured once per model off its first instance.
     /// </summary>
-    private float FootprintOf(string path, Node3D instance)
+    private Vector2 FootprintOf(string path, Node3D instance)
     {
       if (_sceneFootprints.TryGetValue(path, out var known))
       {
@@ -774,10 +775,12 @@ namespace BestiaBehemothClient.Game.World
         found = true;
       }
 
-      var footprint = found ? Mathf.Max(bounds.Size.X, bounds.Size.Z) : MinPickWidth;
+      var footprint = found ? new Vector2(bounds.Size.X, bounds.Size.Z) : new Vector2(MinPickWidth, MinPickWidth);
       _sceneFootprints[path] = footprint;
       return footprint;
     }
+
+    private static float WidestOf(Vector2 footprint) => Mathf.Max(footprint.X, footprint.Y);
 
     /// <summary>
     /// How wide the stump a prop leaves stands, in its own units, which is how wide its trunk is.
@@ -787,7 +790,7 @@ namespace BestiaBehemothClient.Game.World
     {
       if (_sceneFootprints.TryGetValue(stump.Path, out var known))
       {
-        return known;
+        return WidestOf(known);
       }
 
       var scene = SceneFor(kind, stump.Path);
@@ -798,7 +801,7 @@ namespace BestiaBehemothClient.Game.World
 
       var instance = scene.Instantiate<Node3D>();
       host.AddChild(instance);
-      var width = FootprintOf(stump.Path, instance);
+      var width = WidestOf(FootprintOf(stump.Path, instance));
       host.RemoveChild(instance);
       instance.QueueFree();
       return width;
@@ -1094,7 +1097,7 @@ namespace BestiaBehemothClient.Game.World
 
     /// <summary>
     /// How much of a model's width its pick box takes. Not all of it: a crown's rim is thin leaves over the ground,
-    /// and a click there is more often meant for the ground or the tree beside it.
+    /// and a click there is more often meant for the ground or the tree beside it. A structure takes all of its own.
     /// </summary>
     private const float ScenePickShare = 0.6f;
 
