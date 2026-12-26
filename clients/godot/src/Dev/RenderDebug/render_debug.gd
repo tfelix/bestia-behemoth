@@ -102,6 +102,10 @@ const _DRAW_NAMES: Array[String] = [
 ## The grass budget the switch took away, or -1 while the field is running on its own.
 var _saved_budget := -1
 
+## The passes the panel switched, and what the scene had each one at. The game runs without some of them, so a
+## pass that is off is not by itself worth a line in the readout.
+var _saved_gi: Dictionary[StringName, bool] = {}
+
 ## Whether the frame-time line is showing. It is the one line here that is a measurement, not a switch.
 var _stats := false
 
@@ -281,6 +285,11 @@ func _set_gi(on: bool, property: StringName, label: String) -> void:
 	var env := _environment()
 	if env == null:
 		return
+
+	if not _saved_gi.has(property):
+		_saved_gi[property] = env.get(property)
+	elif _saved_gi[property] == on:
+		_saved_gi.erase(property)
 
 	env.set(property, on)
 	print("[render debug] %s: %s" % [label, "on" if on else "off"])
@@ -534,7 +543,7 @@ func _refresh() -> void:
 	if _draw_index() != 0:
 		lines.append("view mode: %s" % _DRAW_NAMES[_draw_index()])
 
-	if env != null and not (env.sdfgi_enabled and env.ssil_enabled and env.ssao_enabled):
+	if env != null and not _saved_gi.is_empty():
 		lines.append("sdfgi %s   ssil %s   ssao %s" % [
 			_state(env.sdfgi_enabled), _state(env.ssil_enabled), _state(env.ssao_enabled)])
 
