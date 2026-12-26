@@ -11,6 +11,7 @@ import net.bestia.zone.entity.ecs.PropVitality
 import net.bestia.zone.entity.ecs.StaticSync
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
+import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.world.stream.ChunkStreamConfig
 import net.bestia.zone.world.anchor.AnchorResidencySystem
 import net.bestia.zone.world.stream.ChunkStreamSystem
@@ -58,6 +59,7 @@ class WorldObjectResidencySystem(
     StaticVisual::class,
     PropVitality::class,
     WorldObjectIdentity::class,
+    ScriptComponent::class,
     StaticSync::class
   )
 

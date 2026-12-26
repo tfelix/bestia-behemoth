@@ -15,6 +15,7 @@ import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.ChunkFanOut
 import net.bestia.zone.prop.chest.ChestStorages
+import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.residency.ChunkResidency
 import net.bestia.zone.world.stream.ChunkStaticEntitiesSMSG
@@ -422,6 +423,7 @@ class WorldObjectResidencyService(
       add(id, WorldObjectIdentity(site.propId, latticeVersion))
       // Only for something a player built, so a tree carries no half-empty second identity.
       if (site.structureId != 0L) add(id, PlayerStructureIdentity(site.structureId, site.ownerAccountId, site.ownerMasterId))
+      spec.script?.let { add(id, ScriptComponent(it)) }
       if (site.kind == StaticEntityKind.CHEST) chests.furnish(this, id, site.structureId)
       add(id, StaticSync)
     }

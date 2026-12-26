@@ -101,7 +101,9 @@ data class PropKindDto(
    */
   val collect: PropCollectDto? = null,
   /** Present on the POI kinds only, which are entities rather than props. */
-  val poi: PropPoiDto? = null
+  val poi: PropPoiDto? = null,
+  /** Simple class name of the `EntityScript` bean that runs when a player clicks this prop. A POI names its own. */
+  val script: String? = null
 )
 
 data class PropKindsDto(val kinds: List<PropKindDto> = emptyList())
