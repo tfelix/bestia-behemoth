@@ -20,13 +20,18 @@ class BuildingAnchors(
    */
   fun anchorsOf(building: SettlementSite.Building, kind: AnchorKind): List<Vec3L> {
     val placed = building.prefab ?: return emptyList()
-    val layout = prefabs.of(placed.id)
-    val floor = ChunkCoords.standingZ(worldService.config, building.floorElevation)
-    val origin = Vec3L(placed.originX, placed.originY, floor)
+    val floorZ = ChunkCoords.standingZ(worldService.config, building.floorElevation)
 
-    return layout.anchors
+    return placedIn(placed, floorZ, kind).map { it.position }
+  }
+
+  /** [prefab]'s anchors of [kind] and the way each one faces, with its ground floor at [floorZ]. */
+  fun placedIn(prefab: SettlementSite.Prefab, floorZ: Long, kind: AnchorKind): List<PlacedAnchor> {
+    val origin = Vec3L(prefab.originX, prefab.originY, floorZ)
+
+    return prefabs.of(prefab.id).anchors
       .filter { it.kind == kind }
-      .map { PrefabPlacement.pointOf(origin, it.x, it.y, it.z, placed.turns) }
+      .map { PlacedAnchor(PrefabPlacement.pointOf(origin, it.x, it.y, it.z, prefab.turns), PrefabPlacement.yawOf(it.facing + prefab.turns)) }
   }
 
   /** The first kind of anchor [building] has, in the order asked, or empty when it has none of them. */

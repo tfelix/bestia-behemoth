@@ -196,20 +196,8 @@ class SettlementSiteIndex(
       door = door,
       floorElevation = footprint.attribute(BuildingChannels.FLOOR_ELEVATION),
       businessType = tradeByPropId[propId] ?: NO_BUSINESS,
-      prefab = prefabOf(footprint)
+      prefab = SettlementSite.Prefab.of(footprint)
     )
-  }
-
-  /** Null for a footprint with no prefab channels: a fortification, or one built by hand in a test. */
-  private fun prefabOf(footprint: FootprintFeature): SettlementSite.Prefab? {
-    return runCatching {
-      SettlementSite.Prefab(
-        id = footprint.attribute(BuildingChannels.PREFAB).toInt(),
-        turns = footprint.attribute(BuildingChannels.PREFAB_TURNS).toInt(),
-        originX = footprint.attribute(BuildingChannels.PREFAB_ORIGIN_X).toLong(),
-        originY = footprint.attribute(BuildingChannels.PREFAB_ORIGIN_Y).toLong()
-      )
-    }.getOrNull()
   }
 
   companion object {
