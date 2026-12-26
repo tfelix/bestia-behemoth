@@ -142,3 +142,8 @@ Title: Medieval Village MegaKit (basis of the building pieces, Game/World/Prefab
 Author: Quaternius
 Source: https://opengameart.org/content/medieval-village-megakit
 License: CC0 1.0
+
+Title: Fantasy Props MegaKit [Standard] (models and textures in Game/World/Props/Furniture)
+Author: Quaternius
+Source: https://opengameart.org/content/fantasy-props-megakit
+License: CC0 1.0

@@ -52,8 +52,7 @@ namespace BestiaBehemothClient.Game.World
     /// into looking like different objects.
     /// <para>
     /// The shader needs the mesh's vertical extent, which it cannot see for itself, so it is read off the AABB
-    /// here. A kind drawn from a whole scene rather than a single mesh keeps its own materials - no buildable
-    /// kind is today.
+    /// here. A model counts as its one mesh; a scene of several keeps its own materials - no buildable kind is one.
     /// </para>
     /// </remarks>
     public Node3D BuildConstruction(int kind)
@@ -63,7 +62,7 @@ namespace BestiaBehemothClient.Game.World
         return BuildPieceGhost(kind);
       }
 
-      var node = Build(kind);
+      var node = OnlyMeshOf(Build(kind));
 
       if (node is not MeshInstance3D instance || instance.Mesh == null)
       {
@@ -82,6 +81,21 @@ namespace BestiaBehemothClient.Game.World
       instance.MaterialOverride = material;
 
       return node;
+    }
+
+    /// <summary>An imported model's single mesh without the scene around it, or the art itself.</summary>
+    private static Node3D OnlyMeshOf(Node3D art)
+    {
+      var meshes = art.FindChildren("*", nameof(MeshInstance3D), true, false);
+      if (art is MeshInstance3D || meshes.Count != 1)
+      {
+        return art;
+      }
+
+      var model = (MeshInstance3D)meshes[0];
+      var instance = new MeshInstance3D { Mesh = model.Mesh, Transform = TransformRelativeTo(art, model) };
+      art.Free();
+      return instance;
     }
 
     /// <summary>

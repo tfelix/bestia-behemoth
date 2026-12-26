@@ -85,6 +85,18 @@ python3 tools/client/build_structure_pieces.py
 It writes `structure_pieces.glb` and two texture sheets to `clients/godot/src/Game/World/Prefabs/Pieces/`. The width
 and height of the door are `DOOR_OPENING`. Then run `godot --headless --import`.
 
+## client/build_furniture.py
+
+Builds the furniture (bed, chest, table, bookcase and more, see `MODELS`) from the Fantasy Props MegaKit in
+`bestia-assets/third_party/`. Needs Pillow:
+
+```bash
+python3 tools/client/build_furniture.py
+```
+
+It writes the models and their textures to `clients/godot/src/Game/World/Props/Furniture/`. Then run
+`godot --headless --import`.
+
 ## client/build_street_torch.py
 
 Builds the street torch of the towns, model and painted texture. Runs inside Blender and needs no download:
