@@ -24,6 +24,8 @@ const _SOCIAL_HOTKEYS := {
 
 const _SOCIAL_ICON_WIDTH := 16
 
+const _WIDEST_GOLD := 9_999_999
+
 var _master_info: MasterInfo
 var _shown_entity_id: int = 0
 
@@ -39,6 +41,7 @@ var _shown_entity_id: int = 0
 ## Hovering it shows the exp the ring only draws.
 @onready var _portrait: Control = %Portrait
 @onready var _weight_label: Label = %WeightLabel
+@onready var _gold: Container = %Gold
 @onready var _gold_label: Label = %GoldLabel
 @onready var _profile_portrait = %ProfileImage
 @onready var _menu: Container = %Menu
@@ -62,6 +65,7 @@ func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	_name_hotkeys_in_tooltips()
 	_set_up_social_menu()
+	_reserve_gold_width()
 	# Hovering a name shows all of it, and for a bestia its individual values.
 	_master_name.mouse_filter = Control.MOUSE_FILTER_PASS
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
@@ -212,6 +216,13 @@ func _update_weight(current: int, max_weight: int) -> void:
 
 func show_gold(amount: int) -> void:
 	_gold_label.text = _group_digits(amount)
+
+
+## Keeps the profile from growing as the player gets rich.
+func _reserve_gold_width() -> void:
+	show_gold(_WIDEST_GOLD)
+	_gold.custom_minimum_size.x = _gold.get_combined_minimum_size().x
+	show_gold(0)
 
 
 ## English grouping, the only locale the client ships: 1067 reads 1,067.
