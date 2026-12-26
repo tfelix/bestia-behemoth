@@ -311,6 +311,9 @@ namespace BestiaBehemothClient.Game.World
 
     private const string HouseDir = "res://Game/World/Props/House/";
 
+    /// <summary>Models at their own size, so a kind's natural height is its <c>prop-kinds.yml</c> height.</summary>
+    private const string FurnitureDir = "res://Game/World/Props/Furniture/";
+
     /// <summary>A temple prop's one scene, authored at its <c>prop-kinds.yml</c> height so it is drawn unscaled.</summary>
     private static SceneVariant[] TempleScene(string name, float height) => new[]
     {
@@ -629,9 +632,10 @@ namespace BestiaBehemothClient.Game.World
         Action = PropAction.Use
       }, // MANA_CIRCLE
 
-      // A player's chest: a small dark box until it has a model. PropAction.Use, because clicking it opens it.
+      // A player's chest. PropAction.Use, because clicking it opens it. The colour is its construction site's.
       new Kind
       {
+        Scenes = new[] { new SceneVariant { Path = FurnitureDir + "chest.glb", NaturalHeight = 1f } },
         PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.40f, 0.27f, 0.14f), StructureHeight = 0.7f,
         Action = PropAction.Use
       }, // CHEST
