@@ -22,13 +22,6 @@ const _QUAKE_SHAKE: CameraShake = preload("res://Intro/quake_shake.tres")
 ## file does not exist yet plays silently. The Herald's voice lines are such cues.
 const _SOUND_PATH := "res://Intro/Audio/%s.ogg"
 
-## IntroStory.FireballFallSeconds: the grass catches when the zone says the ball has landed.
-const _FIREBALL_FALL_SEC := 0.9
-## Where a fireball comes from, relative to where it lands: high up and off to the north-west.
-const _FIREBALL_FROM := Vector3(-9.0, 26.0, -7.0)
-const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
-const _FIREBALL_SHAKE: CameraShake = preload("res://Intro/fireball_shake.tres")
-
 const _RIFT_VIEW_PITCH := deg_to_rad(-35.0)
 const _RIFT_VIEW_METRES := 28.0
 const _RIFT_VIEW_SEC := 2.0
@@ -100,8 +93,6 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 			var environment := _ENVIRONMENT.get_instance()
 			if environment != null:
 				environment.strike_at(at)
-		"fireball":
-			_throw_fireball(at)
 		"master_beaten":
 			AudioManager.music.play_cue(&"", _MUSIC_OUT_SEC)
 		_:
@@ -171,37 +162,6 @@ func _play_sound(sound_name: String) -> void:
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()
-
-
-## A glowing ball that falls on [param target] and shakes the ground a little where it lands.
-func _throw_fireball(target: Vector3) -> void:
-	var ball := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.45
-	mesh.height = 0.9
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = _FIREBALL_COLOUR
-	glow.emission_enabled = true
-	glow.emission = _FIREBALL_COLOUR
-	glow.emission_energy_multiplier = 6.0
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = glow
-	ball.mesh = mesh
-
-	var light := OmniLight3D.new()
-	light.light_color = _FIREBALL_COLOUR
-	light.light_energy = 4.0
-	light.omni_range = 9.0
-	ball.add_child(light)
-
-	get_tree().current_scene.add_child(ball)
-	ball.global_position = target + _FIREBALL_FROM
-
-	var fall := ball.create_tween()
-	fall.tween_property(ball, "global_position", target, _FIREBALL_FALL_SEC).set_ease(Tween.EASE_IN)
-	await fall.finished
-	ball.queue_free()
-	CameraShaker.shake_at(target, _FIREBALL_SHAKE)
 
 
 ## The great rift is taller than the usual view.

@@ -35,8 +35,11 @@ namespace BestiaBehemothClient.Intro
 
     void ShowNote();
 
-    /// <summary>An effect that lands on a tile: a bolt of lightning, or a fireball.</summary>
+    /// <summary>An effect that lands on a tile, as a bolt of lightning.</summary>
     void CueAt(string name, (int X, int Y) tile);
+
+    /// <summary>The Fire Ball skill comes down on a tile, cast by nobody.</summary>
+    void DropFireball((int X, int Y) tile);
 
     /// <summary>Sets the ground alight within <paramref name="radius"/> tiles of <paramref name="tile"/>.</summary>
     void Ignite((int X, int Y) tile, int radius);
@@ -93,7 +96,6 @@ namespace BestiaBehemothClient.Intro
       public const string Quake = "quake";
       public const string Scream = "scream";
       public const string Lightning = "lightning";
-      public const string Fireball = "fireball";
       public const string RiftOpens = "rift_opens";
       public const string FightBegins = "fight_begins";
       public const string MasterBeaten = "master_beaten";
@@ -129,14 +131,20 @@ namespace BestiaBehemothClient.Intro
     private const double AlarmThoughtDelaySeconds = 2.0;
     private const double AfterHerThoughtDelaySeconds = 1.0;
 
-    /// <summary>The arena's storm: something strikes this often, near the master but never on them.</summary>
+    /// <summary>The storm in the north: something strikes this often, near the master but never on them.</summary>
     private const double MinStrikeGapSeconds = 1.2;
     private const double MaxStrikeGapSeconds = 2.4;
     private const int StrikeMinTiles = 5;
     private const int StrikeMaxTiles = 13;
 
-    /// <summary>How long a fireball falls before it lands and the grass catches.</summary>
-    public const double FireballFallSeconds = 0.9;
+    /// <summary>
+    /// How long a Fire Ball falls before it lands and the grass catches: the height and speed of the flight in the
+    /// client's <c>fire_ball.tres</c>.
+    /// </summary>
+    public const double FireballFallSeconds = 12.0 / 20.0;
+
+    /// <summary>The master takes in what came down.</summary>
+    private const double RainingFireThoughtDelaySeconds = 0.8;
 
     /// <summary>The master stops on reaching the summoning ring.</summary>
     public const double CircleStopRadius = IntroLayout.SummoningRingRadius + 1.0;
@@ -199,6 +207,7 @@ namespace BestiaBehemothClient.Intro
     public bool HasErupted { get; private set; }
 
     private bool _noteRead;
+    private bool _inTheStorm;
     private bool _inTheArena;
     private bool _atTheCircle;
     private bool _heraldHasCome;
@@ -373,7 +382,7 @@ namespace BestiaBehemothClient.Intro
       After(AfterHerThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_AFTER_HER"));
     }
 
-    /// <summary>Where the master stands now; the arena's storm and the stop at the circle go by it.</summary>
+    /// <summary>Where the master stands now; the storm in the north and the stop at the circle go by it.</summary>
     public void OnMasterMoved((long X, long Y) tile)
     {
       _masterTile = tile;
@@ -382,10 +391,15 @@ namespace BestiaBehemothClient.Intro
         return;
       }
 
+      if (!_inTheStorm && IsUnderTheStorm(tile.X, tile.Y))
+      {
+        _inTheStorm = true;
+        _untilStrike = MinStrikeGapSeconds;
+      }
+
       if (!_inTheArena && L.Arena.Contains(tile.X, tile.Y))
       {
         _inTheArena = true;
-        _untilStrike = MinStrikeGapSeconds;
         _stage.DeepenTheDoom();
       }
 
@@ -395,10 +409,14 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
-    /// <summary>Lightning and fireballs fall around the master on the way to the circle, and the grass burns.</summary>
+    /// <summary>The arena and the path to it, from where the way north was closed.</summary>
+    private static bool IsUnderTheStorm(long x, long y) =>
+      L.Arena.Contains(x, y) || L.NorthPath.Contains(x, y) && y < ArenaPath.Tiles.Top;
+
+    /// <summary>Fireballs and lightning fall around the master on the way to the circle, and the grass burns.</summary>
     private void StrikeWhenDue(double deltaSeconds)
     {
-      if (!_inTheArena || _heraldHasCome)
+      if (!_inTheStorm || _heraldHasCome)
       {
         return;
       }
@@ -419,17 +437,22 @@ namespace BestiaBehemothClient.Intro
       var tile = target.Value;
       if (_strikes++ % 2 == 0)
       {
-        _stage.CueAt(Cues.Lightning, tile);
-        _stage.Ignite(tile, 0);
+        _stage.DropFireball(tile);
+        After(FireballFallSeconds, () => _stage.Ignite(tile, 1));
       }
       else
       {
-        _stage.CueAt(Cues.Fireball, tile);
-        After(FireballFallSeconds, () => _stage.Ignite(tile, 1));
+        _stage.CueAt(Cues.Lightning, tile);
+        _stage.Ignite(tile, 0);
+      }
+
+      if (_strikes == 1)
+      {
+        After(FireballFallSeconds + RainingFireThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_RAINING_FIRE"));
       }
     }
 
-    /// <summary>Open arena ground a few tiles from the master, or null if a few tries find none.</summary>
+    /// <summary>Open ground under the storm a few tiles from the master, or null if a few tries find none.</summary>
     private (int X, int Y)? StrikeTarget()
     {
       for (var attempt = 0; attempt < 12; attempt++)
@@ -438,7 +461,7 @@ namespace BestiaBehemothClient.Intro
         var distance = StrikeMinTiles + _random.NextDouble() * (StrikeMaxTiles - StrikeMinTiles);
         var x = (int)Math.Round(_masterTile.X + Math.Cos(angle) * distance);
         var y = (int)Math.Round(_masterTile.Y + Math.Sin(angle) * distance);
-        if (L.Arena.Contains(x, y) && L.IsOpen(x, y))
+        if (IsUnderTheStorm(x, y) && L.IsOpen(x, y))
         {
           return (x, y);
         }
