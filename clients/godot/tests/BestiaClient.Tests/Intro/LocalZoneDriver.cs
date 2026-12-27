@@ -59,7 +59,7 @@ namespace BestiaBehemothClient.Tests.Intro
     internal LocalZoneDriver EmptyTheChestAndEatTheApple()
     {
       Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroHouse.ChestId } });
-      foreach (var item in new[] { IntroBags.StoneHatchet, IntroBags.LeatherJerkin })
+      foreach (var item in new[] { IntroBags.StoneHatchet, IntroBags.NoviceDress })
       {
         Send(new Envelope
         {

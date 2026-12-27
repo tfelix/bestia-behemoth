@@ -2,10 +2,10 @@ extends TutorialTriggers
 ## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, chop firewood, and at the end use
 ## Mana Eruption.
 
-## IntroBags: the apple, the stone hatchet and the leather jerkin.
+## IntroBags: the apple, the stone hatchet and the novice dress.
 const _APPLE := 1
 const _HATCHET := 120
-const _JERKIN := 164
+const _DRESS := 1234
 const _LOG := 59
 
 var _apple_picked_up := false
@@ -48,7 +48,7 @@ func _on_entity_received(message: EntitySMSG) -> void:
 func _on_master_bag_changed(bag: InventoryComponentSMSG) -> void:
 	var held := Array(bag.Items).map(func(item) -> int: return item.ItemId)
 
-	if _HATCHET in held and _JERKIN in held and not _chest_emptied:
+	if _HATCHET in held and _DRESS in held and not _chest_emptied:
 		_chest_emptied = true
 		coach.complete(&"intro_chest")
 		coach.offer(&"intro_equip")
