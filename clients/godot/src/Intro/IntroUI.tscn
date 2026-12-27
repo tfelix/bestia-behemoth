@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaEruptionFx.tscn" id="28_eruption"]
 [ext_resource type="Resource" path="res://Intro/Rebirth/mana_filled.tres" id="29_filled"]
 [ext_resource type="Resource" path="res://Intro/Narration/opening.tres" id="30_opening"]
+[ext_resource type="PackedScene" path="res://Intro/Journey/Journey.tscn" id="31_journey"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -92,6 +93,10 @@ visible = false
 visible = false
 layout_mode = 1
 
+[node name="Journey" parent="." instance=ExtResource("31_journey")]
+visible = false
+layout_mode = 1
+
 [node name="IntroStage" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -103,10 +108,11 @@ mouse_filter = 2
 script = ExtResource("7_stage")
 opening = ExtResource("30_opening")
 
-[node name="RebirthSequence" type="Node" parent="IntroStage" node_paths=PackedStringArray("stage", "video")]
+[node name="RebirthSequence" type="Node" parent="IntroStage" node_paths=PackedStringArray("stage", "video", "journey")]
 script = ExtResource("23_rebirth")
 stage = NodePath("..")
 video = NodePath("../../IntroVideo")
+journey = NodePath("../../Journey")
 blade_scene = ExtResource("25_blade")
 dark_world_scene = ExtResource("26_dark")
 arcs_scene = ExtResource("27_arcs")

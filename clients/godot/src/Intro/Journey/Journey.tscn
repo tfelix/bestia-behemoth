@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Intro/Journey/journey.gd" id="1_journey"]
+[ext_resource type="Shader" path="res://Intro/Journey/journey.gdshader" id="2_shader"]
+[ext_resource type="Resource" path="res://Intro/Journey/journey.tres" id="3_narration"]
+[ext_resource type="Script" path="res://Intro/Journey/praise.gd" id="4_praise"]
+[ext_resource type="Shader" path="res://Intro/Journey/praise.gdshader" id="5_smoke"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="6_font"]
+
+[sub_resource type="ShaderMaterial" id="Material_journey"]
+shader = ExtResource("2_shader")
+shader_parameter/elapsed = 0.0
+shader_parameter/arrival = 0.0
+
+[sub_resource type="ShaderMaterial" id="Material_smoke"]
+shader = ExtResource("5_smoke")
+shader_parameter/smoke = 0.0
+
+[sub_resource type="LabelSettings" id="Settings_quote"]
+font = ExtResource("6_font")
+font_size = 60
+font_color = Color(1, 0.95, 0.84, 1)
+outline_size = 16
+outline_color = Color(0.06, 0.03, 0.17, 1)
+shadow_size = 24
+shadow_color = Color(0.03, 0.01, 0.1, 0.55)
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="LabelSettings" id="Settings_by"]
+font = ExtResource("6_font")
+font_size = 30
+font_color = Color(1, 0.78, 0.4, 1)
+outline_size = 12
+outline_color = Color(0.06, 0.03, 0.17, 1)
+
+[node name="Journey" type="ColorRect" node_paths=PackedStringArray("praise")]
+material = SubResource("Material_journey")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_journey")
+narration = ExtResource("3_narration")
+praise = NodePath("Praise")
+
+[node name="Praise" type="Control" parent="." node_paths=PackedStringArray("card", "card_layout", "quote", "by")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_praise")
+quotes = Array[String](["INTRO_PRAISE_1", "INTRO_PRAISE_2", "INTRO_PRAISE_3", "INTRO_PRAISE_4", "INTRO_PRAISE_5"])
+card = NodePath("Card")
+card_layout = NodePath("Card/Layout")
+quote = NodePath("Card/Layout/Lines/Quote")
+by = NodePath("Card/Layout/Lines/By")
+
+[node name="Card" type="CanvasGroup" parent="Praise"]
+material = SubResource("Material_smoke")
+fit_margin = 220.0
+clear_margin = 220.0
+use_mipmaps = true
+
+[node name="Layout" type="MarginContainer" parent="Praise/Card"]
+mouse_filter = 2
+theme_override_constants/margin_left = 160
+theme_override_constants/margin_right = 160
+
+[node name="Lines" type="VBoxContainer" parent="Praise/Card/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Quote" type="Label" parent="Praise/Card/Layout/Lines"]
+layout_mode = 2
+label_settings = SubResource("Settings_quote")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="By" type="Label" parent="Praise/Card/Layout/Lines"]
+layout_mode = 2
+label_settings = SubResource("Settings_by")
+horizontal_alignment = 1

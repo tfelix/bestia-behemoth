@@ -67,7 +67,9 @@ func _run() -> void:
 	# Without a file: _attack() saves the fight.
 	await _fight_until_beaten("")
 	await _die_and_rise(shot)
-	await _wait_for_the_main_menu(await _watch_the_video(shot))
+	await _watch_the_video(shot)
+	await _travel(shot)
+	await _wait_for_the_main_menu()
 	await _settle(2.0)
 	await _shot("main-menu")
 	_finish()
