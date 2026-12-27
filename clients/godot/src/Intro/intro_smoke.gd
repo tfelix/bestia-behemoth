@@ -4,7 +4,7 @@ extends Node
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the player has woken up, `<file>-opening.png` in the black
 ## before that, `<file>-overview.png` from above the whole map, `<file>-bed.png` with the player lying in bed, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
-## `<file>-pond.png` over the pond and its stream, `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone,
+## `<file>-pond.png` over the pond and its stream, `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone, `<file>-camera.png` with the hint about the camera,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
 ## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight,
@@ -53,6 +53,9 @@ const _HATCHET_ITEM := 102
 const _RIGHT_HAND := 5
 const _DRESS_ITEM := 103
 const _ARMOR := 2
+## Further than what intro_triggers.gd takes for a try.
+const _CAMERA_TURN := deg_to_rad(30.0)
+const _CAMERA_NOTCHES := 3.0
 ## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
 const _FIRST_LOGS := [910000, 910001]
 const _FELLING_SEC := 5.0
@@ -149,6 +152,8 @@ func _run() -> void:
 
 	await _lie_in_bed(shot.get_basename() + "-bed.png" if not shot.is_empty() else "")
 	await _play_the_house(shot.get_basename() + "-house.png" if not shot.is_empty() else "")
+	ItemRequests.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
+	ItemRequests.equip_item(_DRESS_ITEM, _ARMOR)
 	await _walk_to(_OUTSIDE_THE_DOOR, _OUTSIDE_THE_DOOR)
 	await _save_shot(shot.get_basename() + "-outside.png" if not shot.is_empty() else "")
 	if not shot.is_empty():
@@ -165,6 +170,7 @@ func _run() -> void:
 	await _walk_to(_AT_THE_HOME_EXIT, _AT_THE_HOME_EXIT)
 	await _save_shot(shot.get_basename() + "-gate-open.png" if not shot.is_empty() else "")
 	await _walk_to(_PAST_THE_HOME_EXIT, _PAST_THE_HOME_EXIT)
+	await _try_the_camera(shot.get_basename() + "-camera.png" if not shot.is_empty() else "")
 	await _chop_firewood(shot.get_basename() + "-forest.png" if not shot.is_empty() else "")
 	await _walk_to(_ON_THE_PATH, _ON_THE_PATH)
 	await _settle(3.0)
@@ -299,7 +305,26 @@ func _talk_to_doerthe(shot: String) -> void:
 	await _close_dialogs()
 
 
-## Walks up to the tree the hint points at, takes the hatchet in hand, fells the tree and picks up two logs.
+## Turns the view and zooms, as the hint on the way west asks for, and back again.
+func _try_the_camera(shot: String) -> void:
+	var coach := TutorialCoach.get_instance()
+	var rig := _player().get_camera_rig() as CameraRig
+	await _close_dialogs()
+	await _settle(0.5)
+	await _save_shot(shot)
+	if not coach.is_active(&"intro_camera"):
+		_fail("the hint about the camera does not show on the way west")
+
+	rig.turn(_CAMERA_TURN)
+	rig.zoom(_CAMERA_NOTCHES)
+	await _settle(0.2)
+	if coach.is_active(&"intro_camera"):
+		_fail("the hint about the camera stays after the player has turned the view and zoomed")
+	rig.turn(-_CAMERA_TURN)
+	rig.zoom(-_CAMERA_NOTCHES)
+
+
+## Walks up to the tree the hint points at, fells it and picks up two logs.
 func _chop_firewood(shot: String) -> void:
 	var tree_id: int = ConnectionManager.session.intro_connector.HintTreeEntityId
 	var tree = ConnectionManager.chunk_stream.StaticEntities.PositionOf(tree_id)
@@ -309,9 +334,6 @@ func _chop_firewood(shot: String) -> void:
 
 	var beside := Vector2i(floori(tree.x) + 3, floori(tree.z))
 	await _walk_to(beside, beside)
-	ItemRequests.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
-	ItemRequests.equip_item(_DRESS_ITEM, _ARMOR)
-	await _settle(0.3)
 
 	# As a player chops it: a click on its crown, which walks into reach and swings from there.
 	var picker := _picker_under_ray_to(tree + Vector3(0.0, _CROWN_METRES, 0.0))

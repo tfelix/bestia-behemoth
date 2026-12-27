@@ -96,6 +96,7 @@ namespace BestiaBehemothClient.Intro
     {
       public const string Opening = "opening";
       public const string WakeUp = "wake_up";
+      public const string WayWest = "way_west";
       public const string Quake = "quake";
       public const string Scream = "scream";
       public const string Lightning = "lightning";
@@ -210,6 +211,7 @@ namespace BestiaBehemothClient.Intro
     public bool HasErupted { get; private set; }
 
     private bool _hasWokenUp;
+    private bool _onTheWayWest;
     private bool _noteRead;
     private bool _inTheStorm;
     private bool _inTheArena;
@@ -405,10 +407,16 @@ namespace BestiaBehemothClient.Intro
       After(AfterHerThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_AFTER_HER"));
     }
 
-    /// <summary>Where the master stands now; the storm in the north and the stop at the circle go by it.</summary>
+    /// <summary>Where the master stands now; the way west, the storm in the north and the stop at the circle go by it.</summary>
     public void OnMasterMoved((long X, long Y) tile)
     {
       _masterTile = tile;
+      if (!_onTheWayWest && tile.X < HomeExit.Tiles.Left)
+      {
+        _onTheWayWest = true;
+        _stage.Cue(Cues.WayWest);
+      }
+
       if (!_noteRead)
       {
         return;

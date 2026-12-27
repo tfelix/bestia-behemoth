@@ -1,6 +1,6 @@
 extends TutorialTriggers
-## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, chop firewood, and at the end use
-## Mana Eruption.
+## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, move the camera, chop firewood, and
+## at the end use Mana Eruption.
 
 ## IntroBags: the apple, the stone hatchet and the novice dress.
 const _APPLE := 1
@@ -8,12 +8,22 @@ const _HATCHET := 120
 const _DRESS := 1234
 const _LOG := 59
 
+## The player has clearly tried the camera once the view is this far from where it was.
+const _TURNED := deg_to_rad(15.0)
+const _ZOOMED_METRES := 1.5
+
 var _apple_picked_up := false
 var _chest_emptied := false
 var _apple_eaten := false
 
+var _yaw_before := 0.0
+var _metres_before := 0.0
+var _has_turned := false
+var _has_zoomed := false
+
 
 func _on_start() -> void:
+	set_process(false)
 	# Not before the player has read the thought they wake up with: the chest would light up behind it.
 	DialogManager.all_dialogs_closed.connect(_offer_first_hints, CONNECT_ONE_SHOT)
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
@@ -28,10 +38,39 @@ func _offer_first_hints() -> void:
 
 func _on_cue(cue_name: String, _at: Vector3) -> void:
 	match cue_name:
+		"way_west":
+			coach.offer(&"intro_camera")
+			coach.offer(&"intro_chop")
+			_watch_the_camera()
 		"eruption_ready":
 			coach.offer(&"intro_eruption")
 		"eruption":
 			coach.complete(&"intro_eruption")
+
+
+func _watch_the_camera() -> void:
+	var rig := _camera_rig()
+	_yaw_before = rig.rotation.y
+	_metres_before = rig.spring_arm.spring_length
+	set_process(true)
+
+
+## Only runs while the camera hint waits for the player to turn the view and to zoom.
+func _process(_delta: float) -> void:
+	var rig := _camera_rig()
+	_has_turned = _has_turned or absf(angle_difference(_yaw_before, rig.rotation.y)) > _TURNED
+	_has_zoomed = _has_zoomed or absf(rig.spring_arm.spring_length - _metres_before) > _ZOOMED_METRES
+	if _has_turned and _has_zoomed:
+		_finish_the_camera_hint()
+
+
+func _finish_the_camera_hint() -> void:
+	set_process(false)
+	coach.complete(&"intro_camera")
+
+
+func _camera_rig() -> CameraRig:
+	return EntityManager.get_instance().get_controlled_entity().get_camera_rig() as CameraRig
 
 
 func _on_entity_received(message: EntitySMSG) -> void:
@@ -64,14 +103,10 @@ func _on_master_bag_changed(bag: InventoryComponentSMSG) -> void:
 		coach.offer(&"intro_talk")
 
 	if _LOG in held:
+		_finish_the_camera_hint()
 		coach.complete(&"intro_chop")
 
 
 func _on_conversation_received(message) -> void:
-	if message.SpeakerEntityId != ConnectionManager.session.intro_connector.DoertheEntityId:
-		return
-
-	coach.complete(&"intro_talk")
-	# Once she has asked for the wood (IntroDoerthe's lines).
-	if message.Speech.Key.begins_with("INTRO_DOERTHE_WOOD") or message.Speech.Key == "INTRO_DOERTHE_REMINDER":
-		coach.offer(&"intro_chop")
+	if message.SpeakerEntityId == ConnectionManager.session.intro_connector.DoertheEntityId:
+		coach.complete(&"intro_talk")
