@@ -9,7 +9,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>The house: what the player finds in it, and the door that opens once they are ready to go out.</summary>
   public class IntroHouseTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
     [Fact]
     public void The_house_is_sent_with_its_column_and_its_door_shut()

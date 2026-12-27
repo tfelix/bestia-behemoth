@@ -9,7 +9,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>After the fight: the Herald's blade, the master who gets up again, and Mana Eruption.</summary>
   public class IntroRebirthTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks()
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp()
       .AskTheHeraldForDoerthe().LoseTheFight();
 
     [Fact]

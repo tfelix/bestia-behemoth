@@ -55,6 +55,13 @@ namespace BestiaBehemothClient.Tests.Intro
       return this;
     }
 
+    /// <summary>The intro scene reports the opening played, which wakes the master and lets them walk.</summary>
+    internal LocalZoneDriver WakeUp()
+    {
+      Zone.OpeningPlayed();
+      return this;
+    }
+
     /// <summary>Empties the chest into the bag, then picks up the apple and eats it: what opens the house's door.</summary>
     internal LocalZoneDriver EmptyTheChestAndEatTheApple()
     {

@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>Chopping firewood: a tree falls to the hatchet, leaves its stump and drops logs to pick up.</summary>
   public class IntroForestTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
     private readonly ulong _tree = LocalZoneDriver.Map.HintTreeId;
 
     [Fact]

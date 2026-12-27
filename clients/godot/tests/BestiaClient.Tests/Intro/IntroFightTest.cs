@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>The fight at the stone circle: crawlers from the rifts, a Herald that cannot be harmed, a defeat that always comes.</summary>
   public class IntroFightTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().AskTheHeraldForDoerthe();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp().AskTheHeraldForDoerthe();
 
     [Fact]
     public void Rift_crawlers_come_out_of_the_four_small_rifts()

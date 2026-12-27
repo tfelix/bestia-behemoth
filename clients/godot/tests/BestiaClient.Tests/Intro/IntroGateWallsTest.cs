@@ -16,7 +16,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// </summary>
   public class IntroGateWallsTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
     [Fact]
     public void A_wall_stands_across_the_way_out_of_the_home_until_she_asks_for_wood()

@@ -649,9 +649,13 @@ namespace BestiaBehemothClient.Intro
         new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = 0f } });
     }
 
-    private void Unroot() => SendBatch(IntroMaster.EntityId,
-      new ComponentDelta { Effects = new StatusEffectListSMSG() },
-      new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroMaster.Speed } });
+    public void FreeMaster()
+    {
+      _masterHeld = false;
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Effects = new StatusEffectListSMSG() },
+        new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroMaster.Speed } });
+    }
 
     public void OpenRifts()
     {
@@ -668,8 +672,7 @@ namespace BestiaBehemothClient.Intro
 
     public void BeginFight()
     {
-      _masterHeld = false;
-      Unroot();
+      FreeMaster();
       _heraldsWalk = null;
       _fight = new IntroFight(this, _map);
       _fight.Start();
@@ -877,6 +880,9 @@ namespace BestiaBehemothClient.Intro
         Story.OnGateRefused(gate);
       }
     }
+
+    /// <inheritdoc cref="IntroStory.OnOpeningPlayed"/>
+    public void OpeningPlayed() => Story.OnOpeningPlayed();
 
     /// <inheritdoc cref="IntroStory.OnBladeAbsorbed"/>
     public void BladeAbsorbed() => Story.OnBladeAbsorbed();

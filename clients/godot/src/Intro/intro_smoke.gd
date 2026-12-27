@@ -2,8 +2,8 @@ extends Node
 
 ## Plays the whole intro without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
-## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, `<file>-bed.png` with the player lying in bed, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
+## `--shot=<file.png>` also saves what the screen shows once the player has woken up, `<file>-opening.png` in the black
+## before that, `<file>-overview.png` from above the whole map, `<file>-bed.png` with the player lying in bed, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
 ## `<file>-pond.png` over the pond and its stream, `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
@@ -16,6 +16,12 @@ extends Node
 ## then come too late for them.
 
 const _LOAD_TIMEOUT_SEC := 60.0
+## The opening's length, and a little.
+const _OPENING_TIMEOUT_SEC := 60.0
+## IntroStory.WakeUpThoughtDelaySeconds, and until the view has cleared.
+const _THOUGHT_COMES_SEC := 5.5
+## Into the opening's first line.
+const _INTO_THE_OPENING_SEC := 4.0
 const _WALK_SLACK_SEC := 2.0
 ## IntroMaster.Speed.
 const _TILES_PER_SECOND := 4.0
@@ -129,6 +135,7 @@ func _run() -> void:
 	var shot := _argument("--shot=")
 	_note_the_cues()
 	Engine.time_scale = maxf(1.0, _argument("--speed=").to_float())
+	await _hear_the_opening(shot.get_basename() if not shot.is_empty() else "")
 	await _save_shot(shot)
 	if not shot.is_empty():
 		await _save_overview(shot.get_basename() + "-overview.png")
@@ -181,6 +188,16 @@ func _run() -> void:
 	await _die_and_rise(shot)
 	await _wait_for_the_main_menu(await _watch_the_video(shot))
 	_finish()
+
+
+## The screen stays black, and the player where they are, until the opening has been spoken.
+func _hear_the_opening(shots: String) -> void:
+	await _settle(_INTO_THE_OPENING_SEC)
+	_snap(shots, "-opening.png")
+	if "wake_up" in _cues:
+		_fail("the player woke up during the opening")
+	await _comes("wake_up", _OPENING_TIMEOUT_SEC)
+	await _settle(_THOUGHT_COMES_SEC)
 
 
 ## Clicks on the bed to lie down, clicks again to get up, then lies down once more and walks straight out of it.

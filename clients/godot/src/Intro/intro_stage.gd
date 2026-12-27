@@ -27,6 +27,9 @@ const _RIFT_VIEW_METRES := 28.0
 const _RIFT_VIEW_SEC := 2.0
 
 const _WORDS_FONT_SIZE := 34
+## How far above the bottom of the screen words stand that go with a picture.
+const _WORDS_MARGIN := 140.0
+const _NARRATION_FADE_SEC := 0.6
 
 ## The music under the story: a quiet meadow song at home, silence once the world breaks, the fight's song at the
 ## circle. Cues of [code]music_library.tres[/code].
@@ -34,6 +37,9 @@ const _HOME_MUSIC := &"intro_home"
 const _FIGHT_MUSIC := &"battle"
 const _MUSIC_IN_SEC := 4.0
 const _MUSIC_OUT_SEC := 2.0
+
+## Spoken over the black screen, before the player wakes up.
+@export var opening: Narration
 
 var _vignette: ColorRect
 var _cover: ColorRect
@@ -61,8 +67,6 @@ func _ready() -> void:
 	_words = Label.new()
 	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_words.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_words.offset_bottom = -140.0
 	_words.add_theme_font_size_override("font_size", _WORDS_FONT_SIZE)
 	_words.add_theme_constant_override("outline_size", 8)
 	_words.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -77,6 +81,8 @@ func _ready() -> void:
 
 func _on_cue(cue_name: String, at: Vector3) -> void:
 	match cue_name:
+		"opening":
+			_play_the_opening()
 		"wake_up":
 			AudioManager.music.play_cue(_HOME_MUSIC, _MUSIC_IN_SEC, MusicPlayer.Repeat.LOOP)
 			_wake_up()
@@ -136,13 +142,23 @@ func _plant_the_field() -> void:
 	field.plant(intro.TurnipField, intro.GroundY)
 
 
-## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.
+## Black, with nothing to click behind it, until the last word is spoken.
+func _play_the_opening() -> void:
+	_cover.color = Color.BLACK
+	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	if SceneManager.is_loading_screen_up():
+		await SceneManager.loading_finished
+
+	await narrate(opening)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ConnectionManager.session.intro_connector.OpeningPlayed()
+
+
+## The dark recedes from the middle of the screen like a blindness wearing off.
 func _wake_up() -> void:
 	_vignette.material.set_shader_parameter("clear_radius", _CLOSED_RADIUS)
 	_vignette.visible = true
-
-	if SceneManager.is_loading_screen_up():
-		await SceneManager.loading_finished
+	_cover.color.a = 0.0
 	await get_tree().create_timer(_WAKE_UP_HOLD_SEC).timeout
 
 	var clearing := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -153,15 +169,18 @@ func _wake_up() -> void:
 
 func _play_sound(sound_name: String) -> void:
 	var path := _SOUND_PATH % sound_name
-	if not ResourceLoader.exists(path):
-		return
+	if ResourceLoader.exists(path):
+		var player := _play(load(path))
+		player.finished.connect(player.queue_free)
 
+
+func _play(sound: AudioStream) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.bus = AudioManager.EFFECTS
-	player.stream = load(path)
-	player.finished.connect(player.queue_free)
+	player.stream = sound
 	add_child(player)
 	player.play()
+	return player
 
 
 ## The great rift is taller than the usual view.
@@ -180,14 +199,39 @@ func cover(colour: Color, seconds: float) -> void:
 	await fade.finished
 
 
-## Shows a line at the bottom of the screen.
+## Speaks [param narration] and shows its lines, until all of it is over.
+func narrate(narration: Narration) -> void:
+	var voice := _play(narration.voice()) if narration.voice() != null else null
+	var length := narration.seconds()
+	var clock := 0.0
+	while clock < length:
+		var line := narration.line_at(clock)
+		_words.modulate.a = line.opacity_at(clock, _NARRATION_FADE_SEC) if line != null else 0.0
+		if line != null:
+			_put_words(tr(line.text_key))
+		await get_tree().process_frame
+		clock = voice.get_playback_position() if voice != null and voice.playing else clock + get_process_delta_time()
+	_words.modulate.a = 0.0
+	if voice != null:
+		voice.queue_free()
+
+
+## Shows a line until [method fall_silent].
 func say(line: String, seconds: float) -> void:
-	_words.text = line
+	_put_words(line)
 	await _fade_words(1.0, seconds)
 
 
 func fall_silent(seconds: float) -> void:
 	await _fade_words(0.0, seconds)
+
+
+## In the middle of a covered screen, and below what there is to see on an open one.
+func _put_words(line: String) -> void:
+	var is_covered := is_equal_approx(_cover.color.a, 1.0)
+	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if is_covered else VERTICAL_ALIGNMENT_BOTTOM
+	_words.offset_bottom = 0.0 if is_covered else -_WORDS_MARGIN
+	_words.text = line
 
 
 func _fade_words(alpha: float, seconds: float) -> void:

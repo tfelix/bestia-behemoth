@@ -47,9 +47,11 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The doom grows: the sky darkens further over the arena.</summary>
     void DeepenTheDoom();
 
-    /// <summary>The master is held where they stand under the immobilized debuff: until the fight begins, and for
-    /// good once it is lost.</summary>
+    /// <summary>The master is held where they stand under the immobilized debuff: while the screen is still black, until
+    /// the fight begins, and for good once it is lost.</summary>
     void RootMaster();
+
+    void FreeMaster();
 
     void OpenRifts();
 
@@ -92,6 +94,7 @@ namespace BestiaBehemothClient.Intro
   {
     public static class Cues
     {
+      public const string Opening = "opening";
       public const string WakeUp = "wake_up";
       public const string Quake = "quake";
       public const string Scream = "scream";
@@ -120,7 +123,7 @@ namespace BestiaBehemothClient.Intro
     /// <summary>Every gate, closed until the story opens it.</summary>
     public static readonly IntroGate[] Gates = { HomeExit, ArenaPath };
 
-    /// <summary>Long enough for the loading screen to go and the screen to start clearing.</summary>
+    /// <summary>Long enough for the screen to start clearing.</summary>
     public const double WakeUpThoughtDelaySeconds = 2.5;
 
     private const double HouseDoorThoughtDelaySeconds = 0.6;
@@ -206,6 +209,7 @@ namespace BestiaBehemothClient.Intro
 
     public bool HasErupted { get; private set; }
 
+    private bool _hasWokenUp;
     private bool _noteRead;
     private bool _inTheStorm;
     private bool _inTheArena;
@@ -234,10 +238,29 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
+    /// <summary>The screen is black and the opening is spoken, which is the intro scene's to play.</summary>
     public void OnMasterArrived()
     {
+      _stage.RootMaster();
+      _stage.Cue(Cues.Opening);
+    }
+
+    /// <summary>The intro scene has played the opening, however long its recording is.</summary>
+    public void OnOpeningPlayed()
+    {
+      if (_hasWokenUp)
+      {
+        return;
+      }
+
+      _hasWokenUp = true;
+      _stage.FreeMaster();
       _stage.Cue(Cues.WakeUp);
-      After(WakeUpThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_WAKE"));
+      After(WakeUpThoughtDelaySeconds, () =>
+      {
+        _stage.Think("INTRO_THOUGHT_WAKE");
+        _stage.Think("INTRO_THOUGHT_GET_DRESSED");
+      });
     }
 
     /// <summary>The gate that keeps the master off this tile, or null if the story lets them step there.</summary>
