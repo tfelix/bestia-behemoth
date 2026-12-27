@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/LootGlowHarness/loot_glow_harness.gd" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.33, 0.43, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(400, 400)
+
+[node name="LootGlowHarness" type="Node3D"]
+script = ExtResource("1_harness")
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 50.0
