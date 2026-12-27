@@ -41,7 +41,7 @@ func _slope() -> Vector2:
 
 
 func _rise_towards(offset: Vector3) -> float:
-	var stream := ConnectionManager.chunk_stream
+	var stream: Node = ConnectionManager.chunk_stream
 	if stream == null:
 		return 0.0
 	var at := global_position + offset
