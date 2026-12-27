@@ -1,0 +1,545 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/LevelUp/level_up_fx.gd" id="1_level_up_fx"]
+[ext_resource type="Resource" path="res://Game/VFX/LevelUp/level_up_glow.tres" id="2_level_up_glow"]
+[ext_resource type="Resource" path="res://Game/VFX/LevelUp/level_up_palette.tres" id="3_level_up_palette"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="4_area_noise"]
+[ext_resource type="Shader" path="res://Game/VFX/LevelUp/light_shaft.gdshader" id="5_light_shaft"]
+[ext_resource type="Shader" path="res://Game/VFX/LevelUp/radiance.gdshader" id="6_radiance"]
+[ext_resource type="Shader" path="res://Game/VFX/LevelUp/light_wings.gdshader" id="7_light_wings"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/LevelUp/Models/wings.glb" id="8_wings"]
+[ext_resource type="Shader" path="res://Game/VFX/LevelUp/light_crown.gdshader" id="9_light_crown"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/LevelUp/Models/crown.glb" id="10_crown"]
+[ext_resource type="Shader" path="res://Game/VFX/LevelUp/light_feather.gdshader" id="11_light_feather"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/LevelUp/Models/feather.glb" id="12_feather"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/four_point_star.gdshader" id="13_four_point_star"]
+[ext_resource type="Texture2D" path="res://Game/VFX/LevelUp/feather_circle.svg" id="14_feather_circle"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="15_AreaMark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="16_area_mark"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pillar"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("5_light_shaft")
+shader_parameter/noise_texture = ExtResource("4_area_noise")
+shader_parameter/emission = 1.0
+shader_parameter/rays = 4.0
+shader_parameter/ray_contrast = 0.7
+shader_parameter/flare = 1.1
+shader_parameter/turn = 0.04
+shader_parameter/fades_from = 0.05
+shader_parameter/front = 0.15
+shader_parameter/opacity = 0.45
+shader_parameter/fade_amount = 0.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 40
+rings = 8
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_radiance"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("6_radiance")
+shader_parameter/emission = 1.0
+shader_parameter/glow = 0.6
+shader_parameter/falloff = 2.4
+shader_parameter/rays = 0.55
+shader_parameter/many_rays = 9
+shader_parameter/few_rays = 5
+shader_parameter/ray_sharpness = 2.0
+shader_parameter/turn = 0.35
+shader_parameter/ground_softness = 0.8
+shader_parameter/fade_amount = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_radiance"]
+size = Vector2(6.5, 6.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wings"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_light_wings")
+shader_parameter/emission = 1.0
+shader_parameter/gilded_tips = 0.6
+shader_parameter/sheer_tips = 0.45
+shader_parameter/outline = 0.5
+shader_parameter/open_amount = 0.0
+shader_parameter/beat = 0.0
+shader_parameter/gleam_at = -0.5
+shader_parameter/fade_amount = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crown"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("9_light_crown")
+shader_parameter/emission = 1.0
+shader_parameter/hot_tips = 0.15
+shader_parameter/outline = 0.6
+shader_parameter/open_amount = 0.0
+shader_parameter/ray_length = 0.0
+shader_parameter/gleam_at = -0.5
+shader_parameter/fade_amount = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crownglow"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_radiance")
+shader_parameter/emission = 1.0
+shader_parameter/glow = 0.55
+shader_parameter/falloff = 2.0
+shader_parameter/rays = 0.0
+shader_parameter/many_rays = 9
+shader_parameter/few_rays = 5
+shader_parameter/ray_sharpness = 2.0
+shader_parameter/turn = 0.35
+shader_parameter/ground_softness = 0.3
+shader_parameter/fade_amount = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_crownglow"]
+size = Vector2(1.17, 1.17)
+
+[sub_resource type="Curve" id="Curve_feathers_burst"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.12, 0.75), 0.0, 0.0, 0, 0, Vector2(0.35, 0.16), 0.0, 0.0, 0, 0, Vector2(1, 0.03), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_feathers_burst"]
+width = 64
+curve = SubResource("Curve_feathers_burst")
+
+[sub_resource type="Curve" id="Curve_feathers_swell"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.1, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_feathers_swell"]
+width = 64
+curve = SubResource("Curve_feathers_swell")
+
+[sub_resource type="Gradient" id="Gradient_feathers_fade"]
+offsets = PackedFloat32Array(0, 0.06, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_feathers_fade"]
+width = 64
+gradient = SubResource("Gradient_feathers_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_feathers"]
+gravity = Vector3(0, -0.6, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.8
+emission_ring_radius = 0.9
+emission_ring_inner_radius = 0.315
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 0, 1)
+spread = 25.0
+initial_velocity_min = 0.0
+initial_velocity_max = 0.6
+radial_velocity_min = 2.2
+radial_velocity_max = 6.4
+radial_velocity_curve = SubResource("CurveTexture_feathers_burst")
+damping_min = 0.6
+damping_max = 1.0
+scale_min = 0.3575
+scale_max = 0.6875
+scale_curve = SubResource("CurveTexture_feathers_swell")
+color_ramp = SubResource("GradientTexture1D_feathers_fade")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 2.5
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.05
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feathers"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("11_light_feather")
+shader_parameter/emission = 1.0
+shader_parameter/rocking = 2.2
+shader_parameter/roll = 0.75
+
+[sub_resource type="Curve" id="Curve_sparkles_swell"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.45, 0.45), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="CurveTexture" id="CurveTexture_sparkles_swell"]
+width = 64
+curve = SubResource("Curve_sparkles_swell")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparkles"]
+gravity = Vector3(0, 0.4, 0)
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.8
+damping_min = 0.4
+damping_max = 0.9
+scale_min = 0.35
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_sparkles_swell")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.5
+emission_ring_cone_angle = 90.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sparkles"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("13_four_point_star")
+shader_parameter/emission = 1.3
+shader_parameter/star_shape = 0.62
+shader_parameter/star_smoothness = 0.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_sparkles"]
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sigil"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("16_area_mark")
+shader_parameter/noise_texture = ExtResource("4_area_noise")
+shader_parameter/emission = 1.1
+shader_parameter/ring = 0.9
+shader_parameter/ring_reach = 0.35
+shader_parameter/fill = 0.0
+shader_parameter/picture = ExtResource("14_feather_circle")
+shader_parameter/picture_strength = 0.95
+shader_parameter/picture_turn = 0.3
+
+[sub_resource type="Animation" id="Animation_play"]
+length = 2.6
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sigil")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1.6),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"stop"
+}]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.35, 1.6, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.9, 1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Facing/Wings:material_override:shader_parameter/open_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.58, 0.86, 1.1, 1.7, 2.45),
+"transitions": PackedFloat32Array(1, 0.45, -1.6, -1.6, 1, 1.8, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.12, 0.97, 1.0, 1.0, 0.72]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Facing/Wings:material_override:shader_parameter/beat")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.58, 1, 1.6, 2.4),
+"transitions": PackedFloat32Array(1, 0.45, -1.6, -1.6, -1.6, 1),
+"update": 0,
+"values": [-0.3, -0.3, 0.18, -0.06, 0.1, -0.1]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Facing/Wings:material_override:shader_parameter/fade_amount")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.14, 1.75, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Facing/Wings:material_override:shader_parameter/gleam_at")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.5, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [-0.4, 1.5]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Facing/Wings:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(0.35, 1),
+"update": 0,
+"values": [Vector3(1.2, 1.2, 1.2), Vector3(2.25, 2.25, 2.25)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Head/Crown:scale")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.38, 0.75, 0.95, 1.8, 2.4),
+"transitions": PackedFloat32Array(0.4, -1.6, 1, 2, 1),
+"update": 0,
+"values": [Vector3(0.091, 0.091, 0.091), Vector3(0.1378, 0.1378, 0.1378), Vector3(0.13, 0.13, 0.13), Vector3(0.1326, 0.1326, 0.1326), Vector3(0.1456, 0.1456, 0.1456)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Head/Crown:material_override:shader_parameter/open_amount")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0.42, 0.84, 1.05),
+"transitions": PackedFloat32Array(0.45, -1.6, 1),
+"update": 0,
+"values": [0.0, 1.07, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Head/Crown:material_override:shader_parameter/ray_length")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0.38, 0.62, 1.8, 2.4),
+"transitions": PackedFloat32Array(0.4, 1, 2, 1),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 1.25]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Head/Crown:material_override:shader_parameter/gleam_at")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0.85, 1.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [-0.4, 1.5]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Head/Crown:material_override:shader_parameter/fade_amount")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0.36, 0.44, 1.8, 2.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Head/CrownGlow:material_override:shader_parameter/fade_amount")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0.4, 0.6, 1, 1.8, 2.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.7, 0.22, 0.18, 0.0]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Facing/Radiance:scale")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8, 2.5),
+"transitions": PackedFloat32Array(0.3, -1.6, 1, 1),
+"update": 0,
+"values": [Vector3(0.15, 0.15, 0.15), Vector3(1.1, 1.1, 1.1), Vector3(0.9, 0.9, 0.9), Vector3(1.0, 1.0, 1.0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Facing/Radiance:material_override:shader_parameter/fade_amount")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.65, 1.7, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.95, 0.3, 0.28, 0.0]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Pillar:material_override:shader_parameter/fade_amount")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.45, 0.75, 1.4, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.0, 0.9, 0.5, 0.45, 0.0]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Pillar:scale")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.4, 2.2),
+"transitions": PackedFloat32Array(0.35, 1, 1),
+"update": 0,
+"values": [Vector3(0.1, 6.5, 0.1), Vector3(0.95, 6.5, 0.95), Vector3(0.8, 6.5, 0.8)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Facing/Feathers:emitting")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Sparkles:emitting")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 0.15),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_play"]
+_data = {
+&"play": SubResource("Animation_play")
+}
+
+[node name="LevelUpWings" type="Node3D" node_paths=PackedStringArray("facing", "behind_head", "animation", "light")]
+script = ExtResource("1_level_up_fx")
+body_look = ExtResource("2_level_up_glow")
+facing = NodePath("Facing")
+behind_head = NodePath("Head")
+tips_back = 0.55
+palette = ExtResource("3_level_up_palette")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Light")
+
+[node name="Facing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.32, 0)
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.68, 0)
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, 0, 0, 0, 6.5, -0, 0, 0, 0.95, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_pillar")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="Radiance" type="MeshInstance3D" parent="Facing"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.5, -0.7)
+material_override = SubResource("ShaderMaterial_radiance")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_radiance")
+
+[node name="Wings" type="MeshInstance3D" parent="Facing"]
+transform = Transform3D(2.25, 0, 0, 0, 2.25, -0, 0, 0, 2.25, 0, 0, -0.3)
+material_override = SubResource("ShaderMaterial_wings")
+cast_shadow = 0
+mesh = ExtResource("8_wings")
+
+[node name="Crown" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_crown")
+cast_shadow = 0
+mesh = ExtResource("10_crown")
+
+[node name="CrownGlow" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, -0.05)
+material_override = SubResource("ShaderMaterial_crownglow")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_crownglow")
+
+[node name="Feathers" type="GPUParticles3D" parent="Facing"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("ShaderMaterial_feathers")
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 2.5
+one_shot = true
+explosiveness = 0.9
+randomness = 0.2
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_feathers")
+draw_pass_1 = ExtResource("12_feather")
+visibility_aabb = AABB(-6, -6, -6, 12, 12, 12)
+
+[node name="Sparkles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.2, 0)
+material_override = SubResource("ShaderMaterial_sparkles")
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.25
+randomness = 0.5
+fixed_fps = 60
+transform_align = 1
+process_material = SubResource("ParticleProcessMaterial_sparkles")
+draw_pass_1 = SubResource("QuadMesh_sparkles")
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+
+[node name="Sigil" parent="." instance=ExtResource("15_AreaMark")]
+width = 3.6
+look = SubResource("ShaderMaterial_sigil")
+speed = 1.4
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.6, 0.9)
+light_color = Color(1, 0.88, 0.6, 1)
+light_energy = 0.0
+omni_range = 7.0
+omni_attenuation = 1.3
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_play")
