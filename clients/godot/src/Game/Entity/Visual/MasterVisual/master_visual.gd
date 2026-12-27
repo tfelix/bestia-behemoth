@@ -150,8 +150,10 @@ func _apply_worn_gear() -> void:
 			light = item
 		# By the slot it is worn in, not the item's own: a second sword goes into the left hand.
 		in_hand[_worn_gear.Slots[i]] = item
-	_body.wear(parts, hide_hair)
-	if _body.held_gear.hold(in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND)):
+	var parts_changed := _body.wear(parts, hide_hair)
+	var hands_changed := _body.held_gear.hold(
+		in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND))
+	if parts_changed or hands_changed:
 		meshes_changed.emit()
 	_carry_light(light)
 	_glow = LuminanceGlow.shown_on(self, _glow, _worn_gear.GlowMetres)
