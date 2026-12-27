@@ -343,7 +343,8 @@ namespace BestiaBehemothClient.Intro
 
       SendBatch(IntroDoerthe.EntityId,
         new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroDoerthe.Tile) } },
-        new ComponentDelta { MasterVisual = IntroDoerthe.Visual() });
+        new ComponentDelta { MasterVisual = IntroDoerthe.Visual() },
+        new ComponentDelta { WornGear = IntroDoerthe.WornGear() });
 
       SendBatch(IntroHouse.AppleEntityId,
         new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHouse.AppleTile) } },

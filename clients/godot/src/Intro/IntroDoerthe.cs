@@ -67,5 +67,13 @@ namespace BestiaBehemothClient.Intro
       SkinColor = new Color { R = 236, G = 196, B = 160 },
       HairColor = new Color { R = 176, G = 96, B = 44 }
     };
+
+    /// <summary>The same clothes the player finds in the chest.</summary>
+    public static WornGearComponentSMSG WornGear()
+    {
+      var gear = new WornGearComponentSMSG();
+      gear.Items.Add(new WornItem { Slot = IntroBags.ArmorSlot, ItemId = IntroBags.NoviceDress.ItemId });
+      return gear;
+    }
   }
 }
