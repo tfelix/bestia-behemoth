@@ -21,6 +21,16 @@ func apply_visual(msg: MasterVisualComponentSMSG) -> void:
 		_render_once()
 
 
+## The clothes alone: a torch would colour the whole picture with its light.
+func apply_worn_gear(msg: WornGearComponentSMSG) -> void:
+	var clothes := WornGearComponentSMSG.new()
+	clothes.ItemIds = msg.ItemIds
+	clothes.Slots = msg.Slots
+	_master_visual.update_worn_gear(clothes)
+	if _bestia_visual == null:
+		_render_once()
+
+
 func show_master() -> void:
 	_drop_bestia_visual()
 	_master_visual.visible = true

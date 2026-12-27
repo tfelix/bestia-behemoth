@@ -165,10 +165,12 @@ func _is_own_master(entity_id: int) -> bool:
 
 ## Keeps the self portrait dressed as the master is, as the profile portrait is kept.
 func _on_entity_received(msg: EntitySMSG) -> void:
-	var entity_manager := EntityManager.get_instance()
-	if msg is MasterVisualComponentSMSG and entity_manager != null \
-			and msg.EntityId == entity_manager.get_owned_master_entity_id():
+	if not _is_own_master(msg.EntityId):
+		return
+	if msg is MasterVisualComponentSMSG:
 		_self_portrait.apply_visual(msg)
+	elif msg is WornGearComponentSMSG:
+		_self_portrait.apply_worn_gear(msg)
 
 
 func _on_confirmed() -> void:

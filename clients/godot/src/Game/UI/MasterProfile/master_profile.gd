@@ -168,6 +168,9 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 	if msg is MasterVisualComponentSMSG and msg.EntityId == _owned_master_entity_id():
 		_profile_portrait.apply_visual(msg)
 		return
+	if msg is WornGearComponentSMSG and msg.EntityId == _owned_master_entity_id():
+		_profile_portrait.apply_worn_gear(msg)
+		return
 	if msg is FactionBadgeComponentSMSG and msg.EntityId == _owned_master_entity_id():
 		_set_social_available(_Social.ORDER, OrderBadgeLine.of(msg) != OrderBadgeLine.NONE)
 		return
