@@ -79,6 +79,7 @@ func _ready() -> void:
 	if ConnectionManager.session.intro_connector != null:
 		ConnectionManager.session.intro_connector.Cue.connect(_on_cue)
 		_furnish_the_house.call_deferred()
+		_plant_the_field.call_deferred()
 
 
 func _on_cue(cue_name: String, at: Vector3) -> void:
@@ -134,6 +135,14 @@ func _lay_floorboards(floor_rect: Rect2, ground_y: float) -> void:
 	get_tree().current_scene.add_child(boards)
 	var centre := floor_rect.get_center()
 	boards.global_position = Vector3(centre.x, ground_y + 0.02, centre.y)
+
+
+func _plant_the_field() -> void:
+	var intro: RefCounted = ConnectionManager.session.intro_connector
+	var field := TurnipField.new()
+	field.name = "TurnipField"
+	get_tree().current_scene.add_child(field)
+	field.plant(intro.TurnipField, intro.GroundY)
 
 
 ## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.
