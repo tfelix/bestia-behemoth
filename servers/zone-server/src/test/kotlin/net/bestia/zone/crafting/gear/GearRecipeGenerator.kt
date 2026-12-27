@@ -75,7 +75,8 @@ object GearRecipeGenerator {
   const val THROWN_BATCH = 10
 
   fun craftable(item: ItemYamlDto): Boolean {
-    return (item.type.uppercase() == "EQUIP" || isThrown(item)) && item.id >= CATALOGUE_FIRST_ID && item.identifier !in FeastStall.GOODS
+    return (item.type.uppercase() == "EQUIP" || isThrown(item)) && item.id >= CATALOGUE_FIRST_ID
+      && item.identifier !in FeastStall.GOODS && !item.noviceOnly
   }
 
   /** Thrown ammo is forged like the weapons it used to be, with the THROWN kit. */

@@ -64,7 +64,7 @@ class ItemStatImportTest {
   /** Holds the generated catalogue to what the docs' equipment design page promises. */
   @Test
   fun `the equipment catalogue keeps its min levels within the guideline`() {
-    val catalogue = items.filter { it.id >= CATALOGUE_FIRST_ID && it.type.uppercase() == "EQUIP" }
+    val catalogue = items.filter { it.id >= CATALOGUE_FIRST_ID && it.type.uppercase() == "EQUIP" && !it.noviceOnly }
 
     // The 347 pieces less the ten thrown piles, which are ammunition now, plus the five feast charms.
     assertEquals(342, catalogue.size)

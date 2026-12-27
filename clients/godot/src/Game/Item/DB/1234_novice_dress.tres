@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Item/DB/1234_novice_dress.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 1234
+icon = ExtResource("2_icon")
+name_key = "NOVICE_DRESS"
+description_key = "NOVICE_DRESS_DESC"
+weight = 80
+type = 1
+equip_slot = 3
+armor_type = 1
+worn_part = "Gear_NoviceDress"
