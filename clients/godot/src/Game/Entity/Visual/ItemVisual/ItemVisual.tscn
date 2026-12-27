@@ -5,9 +5,10 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ah5xf"]
 vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.78, 0.25, 1)
 emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 3.0
+emission = Color(1, 0.78, 0.25, 1)
+emission_energy_multiplier = 2.5
 billboard_mode = 3
 billboard_keep_scale = true
 particles_anim_h_frames = 1
@@ -33,7 +34,7 @@ gravity = Vector3(0, 0.1, 0)
 scale_curve = SubResource("CurveTexture_g6xyw")
 
 [sub_resource type="QuadMesh" id="QuadMesh_iygyh"]
-size = Vector2(0.2, 0.2)
+size = Vector2(0.08, 0.08)
 
 [sub_resource type="Animation" id="Animation_gmycm"]
 resource_name = "appear"
@@ -46,11 +47,12 @@ _data = {
 [node name="ItemVisual" type="Node3D"]
 script = ExtResource("1_oy7wx")
 
-[node name="Sparkles" type="GPUParticles3D" parent="."]
+[node name="ClaimGlitter" type="GPUParticles3D" parent="."]
+visible = false
 material_override = SubResource("StandardMaterial3D_ah5xf")
 cast_shadow = 0
-amount = 6
-lifetime = 1.5
+emitting = false
+amount = 24
 process_material = SubResource("ParticleProcessMaterial_n0gxs")
 draw_pass_1 = SubResource("QuadMesh_iygyh")
 

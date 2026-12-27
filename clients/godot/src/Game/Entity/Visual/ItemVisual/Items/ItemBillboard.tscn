@@ -14,9 +14,8 @@ shader = ExtResource("2_shader")
 [node name="ItemBillboard" node_paths=PackedStringArray("icon_billboard") instance=ExtResource("1_base")]
 icon_billboard = NodePath("Icon")
 
-[node name="Sparkles" parent="." index="0"]
+[node name="ClaimGlitter" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-lifetime = 2.0
 
 [node name="CountdownRing" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
