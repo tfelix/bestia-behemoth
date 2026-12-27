@@ -263,7 +263,7 @@ func _travel_to_the_next_world() -> void:
 	await journey.set_out()
 	await stage.narrate(journey.narration)
 	SceneManager.add_child(ArrivalLight.new())
-	ConnectionManager.session.disconnect_to_main_menu()
+	ConnectionManager.session.finish_intro()
 
 
 func _master() -> Entity:

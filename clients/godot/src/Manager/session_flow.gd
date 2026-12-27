@@ -45,6 +45,7 @@ const _GAME_SCENE := "res://Game/Game.tscn"
 const _INTRO_SCENE := "res://Intro/IntroGame.tscn"
 const _MAIN_SCENE := "res://Menu/Main/Main.tscn"
 const _MASTER_SELECT_SCENE := "res://Menu/MasterSelect/MasterSelect.tscn"
+const _CREATE_MASTER_SCENE := "res://Menu/CreateNewMaster/CreateNewMaster.tscn"
 const _REBIRTH_SCENE := "res://Menu/Rebirth/Rebirth.tscn"
 
 # A socket that drops in the world is reopened without asking: the node may have restarted, or the login server may
@@ -59,6 +60,12 @@ var _login_token: String = ""
 
 ## True while the intro runs against the zone inside the client.
 var _in_intro: bool = false
+
+## The intro ends in the creation of a master. Stays set until a login gets there, as that may take a passkey first.
+var _creates_master_next: bool = false
+
+## The stored session is being resumed straight from the intro, with no menu on screen to hear of a failure.
+var _resuming_from_intro: bool = false
 
 # Set while we deliberately drop the connection (logout to main menu) so the close routes to the main menu instead of
 # the "connection lost" screen.
@@ -152,6 +159,13 @@ func start_intro() -> void:
 	_enter_world(intro_connector.Master(), _INTRO_SCENE)
 
 
+## Leaves the intro for the creation of the player's own master, by way of the main menu if they have to sign in.
+func finish_intro() -> void:
+	_creates_master_next = true
+	_resuming_from_intro = has_stored_session()
+	disconnect_to_main_menu()
+
+
 ## Enters the world as [param master_info].
 func select_bestia_master(master_info: MasterInfo) -> void:
 	_enter_world(master_info, _GAME_SCENE)
@@ -212,8 +226,10 @@ func _enter_world(master_info: MasterInfo, scene_path: String) -> void:
 func _accept_login_token(token: String) -> void:
 	_login_token = token
 	if not _reconnecting:
-		# Master select stays blocked until the zone confirms the login.
-		SceneManager.goto_scene(_MASTER_SELECT_SCENE, true)
+		# The next scene stays blocked until the zone confirms the login.
+		SceneManager.goto_scene(_CREATE_MASTER_SCENE if _creates_master_next else _MASTER_SELECT_SCENE, true)
+		_creates_master_next = false
+		_resuming_from_intro = false
 		# A real round trip to the zone, and nothing about it is measurable from here - so a caption and no figure.
 		# Taken down again in _on_authenticated, which unblocks the transition.
 		SceneManager.show_loading("SESSION_SIGNING_IN")
@@ -270,7 +286,10 @@ func _on_closed(reason: String, was_authenticated: bool) -> void:
 		_intentional_disconnect = false
 		_reconnecting = false
 		_reconnect_attempts = 0
-		SceneManager.goto_scene(_MAIN_SCENE)
+		if _resuming_from_intro:
+			resume_session()
+		else:
+			SceneManager.goto_scene(_MAIN_SCENE)
 	elif _should_reconnect(reason, was_in_world):
 		_reconnect_or_give_up()
 	elif reason == "PROTOCOL_MISMATCH":
@@ -341,12 +360,21 @@ func _on_passkey_login_failed(reason: String) -> void:
 		# The login server may be restarting too.
 		_reconnect_or_give_up()
 		return
+	if _resuming_from_intro:
+		_resuming_from_intro = false
+		SceneManager.goto_scene(_MAIN_SCENE)
+		Notices.error(reason, "MAIN_MENU_SIGN_IN_FAILED")
+		return
 	passkey_login_failed.emit(reason)
 
 
 func _on_passkey_resume_unavailable() -> void:
 	if _reconnecting:
 		_give_up_reconnect()
+		return
+	if _resuming_from_intro:
+		_resuming_from_intro = false
+		SceneManager.goto_scene(_MAIN_SCENE)
 		return
 	session_resume_unavailable.emit()
 
@@ -356,6 +384,7 @@ func _on_passkey_stored_session_refused() -> void:
 
 
 func _on_passkey_world_rebirth() -> void:
+	_resuming_from_intro = false
 	_reconnecting = false
 	_reconnect_attempts = 0
 	world_rebirth_underway.emit()

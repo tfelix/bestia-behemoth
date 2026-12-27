@@ -102,6 +102,11 @@ layout_mode = 2
 theme_type_variation = &"PageTitle"
 text = "CREATE_MASTER_LOOK_TITLE"
 
+[node name="Vessel" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/LookPageHeading"]
+layout_mode = 2
+text = "CREATE_MASTER_LOOK_VESSEL"
+autowrap_mode = 3
+
 [node name="Hint" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/LookPageHeading"]
 layout_mode = 2
 text = "CREATE_MASTER_LOOK_HINT"
