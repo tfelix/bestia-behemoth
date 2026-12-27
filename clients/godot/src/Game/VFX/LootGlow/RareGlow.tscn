@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/VFX/LootGlow/LootGlow.tscn" id="1_base"]
+
+[node name="RareGlow" instance=ExtResource("1_base")]
+primary_color = Color(0.638, 1, 0.964, 1)
+secondary_color = Color(0, 0.399, 0.504, 1)
+
+[node name="Ring" parent="." index="0"]
+instance_shader_parameters/density = 0.4
+
+[node name="UpperRing" parent="." index="1"]
+instance_shader_parameters/density = 0.4
+
+[node name="Flare" parent="." index="2"]
+transform = Transform3D(1.2, 0, 0, 0, 0, 1, 0, -1.3, 0, 0, 0.05, 0)
+instance_shader_parameters/ring = 1.0
+
+[node name="WideFlare" parent="." index="3"]
+transform = Transform3D(0, -1.56, 0, 0, 0, 1, -1.44, 0, 0, 0, 0.05, 0)
+instance_shader_parameters/ring = 1.0
+
+[node name="Core" parent="." index="4"]
+transform = Transform3D(0.8, 0, 0, 0, 0.75, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Pillar" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1.4, 0, 0, 0, 1, 0, 0.4, 0)
+instance_shader_parameters/density = 0.4
+
+[node name="WidePillar" parent="." index="6"]
+transform = Transform3D(1.4142, 0, -1.4142, 0, 1, 0, 1.4142, 0, 1.4142, 0, 0.3, 0)
+instance_shader_parameters/density = 0.4
+
+[node name="Stars" parent="." index="8"]
+visible = false
+
+[node name="Light" parent="." index="9"]
+visible = false

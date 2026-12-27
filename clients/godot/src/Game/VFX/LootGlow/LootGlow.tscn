@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/LootGlow/loot_glow.gd" id="1_glow"]
+[ext_resource type="Shader" path="res://Game/VFX/LootGlow/Shader/loot_tube.gdshader" id="2_tube"]
+[ext_resource type="Shader" path="res://Game/VFX/LootGlow/Shader/loot_flare.gdshader" id="3_flare"]
+[ext_resource type="Shader" path="res://Game/VFX/LootGlow/Shader/loot_core.gdshader" id="4_core"]
+[ext_resource type="Shader" path="res://Game/VFX/LootGlow/Shader/loot_star.gdshader" id="5_star"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_glow"]
+frequency = 0.1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_glow"]
+width = 64
+height = 64
+noise = SubResource("FastNoiseLite_glow")
+seamless = true
+seamless_blend_skirt = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ring"]
+shader = ExtResource("2_tube")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_glow")
+shader_parameter/direction = Vector2(1, 0)
+shader_parameter/scroll = 1.0
+shader_parameter/shine_along = false
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.35
+outer_radius = 0.55
+rings = 32
+ring_segments = 8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flare"]
+shader = ExtResource("3_flare")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_glow")
+
+[sub_resource type="QuadMesh" id="QuadMesh_flare"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_core"]
+shader = ExtResource("4_core")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_glow")
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+height = 0.6
+radial_segments = 32
+rings = 16
+is_hemisphere = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pillar"]
+shader = ExtResource("2_tube")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_glow")
+shader_parameter/direction = Vector2(0, 1)
+shader_parameter/scroll = 0.0
+shader_parameter/shine_along = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 1.0
+radial_segments = 32
+rings = 0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_star"]
+shader = ExtResource("5_star")
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 0), 0.0, 11.3, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.7, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_fade"]
+texture_mode = 1
+curve = SubResource("Curve_fade")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0), 0.0, 2.65, 0, 0, Vector2(1, 1), 0.05, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_streaks"]
+particle_flag_rotate_y = true
+emission_shape_scale = Vector3(1, 0, 1)
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+gravity = Vector3(0, 0.3, 0)
+radial_accel_min = 0.3
+radial_accel_max = 0.3
+scale_min = 0.1
+scale_max = 0.2
+scale_curve = SubResource("CurveTexture_grow")
+alpha_curve = SubResource("CurveTexture_fade")
+
+[sub_resource type="QuadMesh" id="QuadMesh_streak"]
+size = Vector2(0.15, 0.6)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_stars"]
+particle_flag_rotate_y = true
+emission_shape_scale = Vector3(1, 0, 1)
+emission_shape = 1
+emission_sphere_radius = 0.4
+gravity = Vector3(0, 0.3, 0)
+radial_accel_min = 0.3
+radial_accel_max = 0.3
+scale_min = 0.8
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_grow")
+alpha_curve = SubResource("CurveTexture_fade")
+
+[sub_resource type="QuadMesh" id="QuadMesh_star"]
+size = Vector2(0.15, 0.15)
+
+[node name="LootGlow" type="Node3D" groups=["stays_dry"]]
+script = ExtResource("1_glow")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("ShaderMaterial_ring")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="UpperRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 0.9, 0, 0.9, 0, -0.9, 0, 0, 0, 0.3, 0)
+material_override = SubResource("ShaderMaterial_ring")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="Flare" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, 0, 1, 0, -1.6, 0, 0, 0.05, 0)
+material_override = SubResource("ShaderMaterial_flare")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_flare")
+
+[node name="WideFlare" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1.92, 0, 0, 0, 1, -1.92, 0, 0, 0, 0.05, 0)
+material_override = SubResource("ShaderMaterial_flare")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_flare")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_core")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_core")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = SubResource("ShaderMaterial_pillar")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="WidePillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.4142, 0, -1.4142, 0, 1.2, 0, 1.4142, 0, 1.4142, 0, 0.4, 0)
+material_override = SubResource("ShaderMaterial_pillar")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="Streaks" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_star")
+cast_shadow = 0
+transform_align = 3
+process_material = SubResource("ParticleProcessMaterial_streaks")
+draw_pass_1 = SubResource("QuadMesh_streak")
+
+[node name="Stars" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_star")
+cast_shadow = 0
+transform_align = 1
+process_material = SubResource("ParticleProcessMaterial_stars")
+draw_pass_1 = SubResource("QuadMesh_star")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+light_energy = 3.0
+light_specular = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
+omni_range = 3.0
