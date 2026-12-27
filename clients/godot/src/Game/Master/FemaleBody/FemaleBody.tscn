@@ -16,11 +16,12 @@
 [ext_resource type="Resource" path="res://Game/Master/Hair/Long/long_female.tres" id="14_long"]
 [ext_resource type="AnimationLibrary" path="res://Game/World/Props/Bed/bed_clips.tres" id="15_bed"]
 
-[node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
+[node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "skeleton", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
 script = ExtResource("1_body")
 anim_player = NodePath("Model/AnimationPlayer")
 held_gear = NodePath("HeldGear")
 left_hand = NodePath("Model/Rig/Skeleton3D/LeftHand")
+skeleton = NodePath("Model/Rig/Skeleton3D")
 portrait_view = NodePath("PortraitView")
 skin_meshes = [NodePath("Model/Rig/Skeleton3D/base_female"), NodePath("Model/Rig/Skeleton3D/scalp_bald")]
 scalp = NodePath("Model/Rig/Skeleton3D/scalp_bald")

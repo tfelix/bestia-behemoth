@@ -15,12 +15,15 @@ static var _tinted_materials: Dictionary = {}
 @export var anim_player: AnimationPlayer
 @export var held_gear: HeldGear
 @export var left_hand: Node3D
+@export var skeleton: Skeleton3D
 ## Everything that shows skin: the body with the eyes on it first, and the scalp.
 @export var skin_meshes: Array[MeshInstance3D]
 ## Bald in the model. A hairstyle takes its place.
 @export var scalp: MeshInstance3D
 ## In proto Hairstyle order from the second one on, as the first is bald.
 @export var hairstyles: Array[HairstyleModel]
+## By [member ItemResource.worn_part]: a model of one mesh, skinned to this body's bones.
+@export var worn_parts: Dictionary[String, PackedScene]
 @export var blink_timer: Timer
 ## Where a camera with a 50 degree view stands for a picture of the head.
 @export var portrait_view: Node3D
@@ -31,6 +34,8 @@ var blinks := true
 var _face_row := 0
 var _eyes_closed := false
 var _is_mid_blink := false
+## By part, the mesh that shows it.
+var _worn: Dictionary[String, MeshInstance3D] = {}
 
 @onready var _bald_mesh := scalp.mesh
 @onready var _bald_skin := scalp.skin
@@ -69,9 +74,33 @@ func _hairstyle(hair: int) -> HairstyleModel:
 	return hairstyles[hair - 1] if hair > 0 else null
 
 
-## [param _parts] are the parts of the worn items. No armour is modelled for the bodies yet.
-func wear(_parts: Array[String], _hide_hair: bool) -> void:
-	pass
+## Shows exactly these parts, less those not modelled for this body yet. Returns whether anything changed.
+## No headgear is modelled yet, so [param _hide_hair] hides nothing.
+func wear(parts: Array[String], _hide_hair: bool) -> bool:
+	var modelled := parts.filter(func(part: String) -> bool: return part in worn_parts)
+	var taken_off := _worn.keys().filter(func(part: String) -> bool: return part not in modelled)
+	var put_on := modelled.filter(func(part: String) -> bool: return part not in _worn)
+	for part: String in taken_off:
+		# Out of the tree at once, so effects bound right after this no longer find it.
+		skeleton.remove_child(_worn[part])
+		_worn[part].queue_free()
+		_worn.erase(part)
+	for part: String in put_on:
+		_worn[part] = _dress_in(worn_parts[part])
+	return not taken_off.is_empty() or not put_on.is_empty()
+
+
+func _dress_in(model: PackedScene) -> MeshInstance3D:
+	var scene := model.instantiate()
+	var modelled: MeshInstance3D = scene.find_children("*", "MeshInstance3D")[0]
+	var worn := MeshInstance3D.new()
+	worn.name = modelled.name
+	worn.mesh = modelled.mesh
+	worn.skin = modelled.skin
+	skeleton.add_child(worn)
+	worn.skeleton = worn.get_path_to(skeleton)
+	scene.free()
+	return worn
 
 
 ## Keeps the eyes shut, as on a dead body, until they are opened again.
