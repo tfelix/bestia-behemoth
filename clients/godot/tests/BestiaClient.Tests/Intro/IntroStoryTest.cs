@@ -99,6 +99,19 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void The_way_west_begins_once_the_master_has_left_the_home()
+    {
+      LeaveTheHouse();
+      _driver.AgreeToFetchWoodForDoerthe();
+      Assert.DoesNotContain(IntroStory.Cues.WayWest, _driver.Cues);
+
+      var west = WalkWestAlongThePath(L.NorthPath.CentreX);
+      _driver.Run(west.Count / IntroMaster.Speed + 1.0);
+
+      Assert.Single(_driver.Cues, c => c == IntroStory.Cues.WayWest);
+    }
+
+    [Fact]
     public void Firewood_comes_before_the_way_north()
     {
       LeaveTheHouse();

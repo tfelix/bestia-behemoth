@@ -102,6 +102,9 @@ TUTORIAL_INTRO_TALK_TITLE,Dörthe,Dörthe
 TUTORIAL_INTRO_TALK_TEXT_1,Dörthe works by the field. Click her to talk to her.,"Dörthe arbeitet am Feld. Klicke sie an, um mit ihr zu reden."
 TUTORIAL_INTRO_TALK_TEXT_1_DECK,Dörthe works by the field. Walk up to her and talk to her with {pad:a}.,"Dörthe arbeitet am Feld. Geh zu ihr und rede mit {pad:a} mit ihr."
 TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe,Dörthe
+TUTORIAL_INTRO_CAMERA_TITLE,Look Around,Umsehen
+TUTORIAL_INTRO_CAMERA_TEXT_1,Hold the right mouse button and move the mouse to turn the camera. Scroll the mouse wheel to zoom in and out.,"Halte die rechte Maustaste gedrückt und bewege die Maus, um die Kamera zu drehen. Mit dem Mausrad zoomst du heran und heraus."
+TUTORIAL_INTRO_CAMERA_TEXT_1_DECK,Push {pad:stick_r} left or right to turn the camera. Push it up or down to zoom.,"Drücke {pad:stick_r} nach links oder rechts, um die Kamera zu drehen. Nach oben oder unten zoomst du."
 TUTORIAL_INTRO_CHOP_TITLE,Firewood,Feuerholz
 TUTORIAL_INTRO_CHOP_TEXT_1,"With the hatchet in your hand, click a tree to chop it. Then click the logs it drops to pick them up.","Klicke mit dem Beil in der Hand auf einen Baum, um ihn zu fällen. Klicke dann auf die Baumstämme, die er fallen lässt, um sie aufzuheben."
 TUTORIAL_INTRO_CHOP_TEXT_1_DECK,"With the hatchet in your hand, stand by a tree and chop it with {pad:a}. Then pick up the logs it drops with {pad:x}.","Stelle dich mit dem Beil in der Hand an einen Baum und fälle ihn mit {pad:a}. Hebe dann die Baumstämme, die er fallen lässt, mit {pad:x} auf."

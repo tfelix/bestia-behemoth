@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://Intro/Rebirth/mana_filled.tres" id="29_filled"]
 [ext_resource type="Resource" path="res://Intro/Narration/opening.tres" id="30_opening"]
 [ext_resource type="PackedScene" path="res://Intro/Journey/Journey.tscn" id="31_journey"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_camera.tres" id="32_camera_hint"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -124,7 +125,7 @@ eruption_words = "INTRO_ERUPTION_WORDS"
 
 [node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
 layout_mode = 1
-hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint"), ExtResource("18_talk_hint"), ExtResource("19_chop_hint"), ExtResource("22_eruption_hint")])
+hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint"), ExtResource("18_talk_hint"), ExtResource("32_camera_hint"), ExtResource("19_chop_hint"), ExtResource("22_eruption_hint")])
 
 [node name="IntroTriggers" type="Node" parent="TutorialCoach"]
 script = ExtResource("17_triggers")
