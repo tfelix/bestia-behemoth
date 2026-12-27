@@ -147,3 +147,8 @@ Title: Fantasy Props MegaKit [Standard] (models and textures in Game/World/Props
 Author: Quaternius
 Source: https://opengameart.org/content/fantasy-props-megakit
 License: CC0 1.0
+
+Title: Loot VFX (basis of Game/VFX/LootGlow and its shaders)
+Author: Binbun
+Source: https://binbun3d.itch.io/loot-vfx
+License: CC0 1.0

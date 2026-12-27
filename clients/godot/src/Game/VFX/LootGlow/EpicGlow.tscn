@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/VFX/LootGlow/LootGlow.tscn" id="1_base"]
+
+[node name="EpicGlow" instance=ExtResource("1_base")]
+primary_color = Color(1, 0.693, 0.609, 1)
+secondary_color = Color(0.841, 0, 0.091, 1)
+emission = 3.0
+hue_variation = 0.0
+
+[node name="Ring" parent="." index="0"]
+instance_shader_parameters/shine_direction = Vector2(0.5, 2)
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="UpperRing" parent="." index="1"]
+instance_shader_parameters/shine_direction = Vector2(0.5, 2)
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="Flare" parent="." index="2"]
+instance_shader_parameters/rays = 40.0
+instance_shader_parameters/ring = 1.0
+instance_shader_parameters/strength = 0.35
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="WideFlare" parent="." index="3"]
+instance_shader_parameters/rays = 40.0
+instance_shader_parameters/ring = 1.0
+instance_shader_parameters/strength = 0.35
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="Pillar" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 2.4, 0, 0, 0, 1, 0, 0.6, 0)
+instance_shader_parameters/shine_direction = Vector2(0.5, 2)
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="WidePillar" parent="." index="6"]
+transform = Transform3D(1.4142, 0, -1.4142, 0, 1.3, 0, 1.4142, 0, 1.4142, 0, 0.4, 0)
+instance_shader_parameters/shine_direction = Vector2(0.5, 2)
+instance_shader_parameters/edge_hardness = 0.3
+
+[node name="Streaks" parent="." index="7"]
+amount = 32
+
+[node name="Stars" parent="." index="8"]
+amount = 32

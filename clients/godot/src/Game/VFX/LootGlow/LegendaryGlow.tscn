@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/VFX/LootGlow/LootGlow.tscn" id="1_base"]
+
+[node name="LegendaryGlow" instance=ExtResource("1_base")]
+primary_color = Color(0.976, 0.922, 0.718, 1)
+secondary_color = Color(0.914, 0.584, 0, 1)
+hue_variation = 0.05
+
+[node name="Ring" parent="." index="0"]
+instance_shader_parameters/shine_direction = Vector2(0, 1.5)
+
+[node name="UpperRing" parent="." index="1"]
+instance_shader_parameters/shine_direction = Vector2(0, 1.5)
+
+[node name="Flare" parent="." index="2"]
+instance_shader_parameters/rays = 20.0
+
+[node name="WideFlare" parent="." index="3"]
+instance_shader_parameters/rays = 20.0
+
+[node name="Pillar" parent="." index="5"]
+instance_shader_parameters/shine_direction = Vector2(0, 1.5)
+
+[node name="WidePillar" parent="." index="6"]
+instance_shader_parameters/shine_direction = Vector2(0, 1.5)
+
+[node name="Streaks" parent="." index="7"]
+amount = 16
+lifetime = 1.5
+
+[node name="Stars" parent="." index="8"]
+amount = 16
+lifetime = 1.5
