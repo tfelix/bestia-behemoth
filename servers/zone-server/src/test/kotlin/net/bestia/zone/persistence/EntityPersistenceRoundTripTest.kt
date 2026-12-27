@@ -8,6 +8,7 @@ import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.item.ecs.GroundItemDecay
 import net.bestia.zone.item.ecs.GroundItemIntegrity
 import net.bestia.zone.movement.ecs.Position
@@ -173,6 +174,25 @@ class EntityPersistenceRoundTripTest {
 
     reloadWorld.read {
       assertEquals(7, getOrThrow(entityId, GroundItemIntegrity::class).lost)
+    }
+  }
+
+  /** Only the bag it fell from knew a copy's own level, so nothing can work it out again after a restart. */
+  @Test
+  fun `ground item is reloaded with the level of its copy`() {
+    val spawnWorld = newWorld()
+    val entityId = lootItemEntitySpawner.spawnLootItem(
+      spawnWorld, itemId = 1L, amount = 1, pos = Vec3L(4, 5, 6), uniqueId = 9L, itemLevel = 62,
+    )
+
+    val snapshot = spawnWorld.read { lootItemEntityPersister.snapshot(this, entityId) }
+    lootItemEntityPersister.persist(listOf(assertNotNull(snapshot)))
+
+    val reloadWorld = newWorld()
+    lootItemEntityPersister.load(reloadWorld, CellSet.All)
+
+    reloadWorld.read {
+      assertEquals(62, getOrThrow(entityId, EntityVisual::class).itemLevel)
     }
   }
 

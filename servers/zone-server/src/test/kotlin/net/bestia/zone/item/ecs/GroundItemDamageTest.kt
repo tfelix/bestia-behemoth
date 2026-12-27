@@ -28,6 +28,7 @@ import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import net.bestia.zone.item.stat.ItemStatCatalog
 import org.junit.jupiter.api.Test
 import net.bestia.zone.world.mana.ManaEmission
 import net.bestia.zone.world.mana.ManaEmissionConfig
@@ -58,7 +59,7 @@ class GroundItemDamageTest {
     ),
   )
 
-  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true))
+  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true), ItemStatCatalog())
 
   private fun EcsWorld.stackOf(item: Item): EntityId {
     return spawner.spawnLootItem(this, itemId = item.id, amount = 5, pos = Vec3L(0, 0, 0))

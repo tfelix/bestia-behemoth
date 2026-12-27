@@ -19,7 +19,7 @@ enum VisualKind {
 }
 
 /**
- * What an entity looks like: a kind plus an id into the matching client catalogue, and nothing else.
+ * What an entity looks like: a kind plus an id into the matching client catalogue.
  *
  * MasterVisualComponentSMSG stays a message of its own because a master's appearance is a set of
  * parameters (hair colour and the like) rather than a single catalogue id.
@@ -28,4 +28,8 @@ message VisualComponent {
   reserved 1; // entity_id, now on EntityUpdate
   VisualKind kind = 2;
   uint64 id = 3;
+
+  // For an ITEM, the level of this copy, which sets how its drop glows. A roll or a stored copy can lie above
+  // the catalogue's level. 0 for every other kind.
+  uint32 item_level = 4;
 }

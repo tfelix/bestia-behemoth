@@ -37,7 +37,7 @@ class ChestStoragesTest {
   }
   private val propertySpill = PropertySpill(
     { master -> if (master == OWNER_MASTER) OWNER_LEVEL else 0 }, inlineJobs, world,
-    LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)), ItemStatCatalog(),
+    LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true), ItemStatCatalog()), ItemStatCatalog(),
   )
   private val sut = ChestStorages(structures, mockk(), ItemStatCatalog(), propertySpill)
 

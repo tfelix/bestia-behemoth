@@ -195,7 +195,7 @@ class TransportCommissions(
       spilled.goods.forEach { item ->
         val lying = lootItems.spawnLootItem(
           this, itemId = item.template.id, amount = item.amount, pos = at, uniqueId = item.instance?.id ?: 0L,
-          provenance = item.instance?.provenance ?: item.provenance,
+          provenance = item.instance?.provenance ?: item.provenance, itemLevel = item.instance?.itemLevel,
         )
         add(lying, SpilledProperty(spilled.cargoLevel, ownerAccountId = spilled.ownerAccountId))
       }

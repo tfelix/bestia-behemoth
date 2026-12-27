@@ -324,7 +324,7 @@ class CourierService(
       spilled.goods.forEach { goods ->
         val lying = lootItems.spawnLootItem(
           this, itemId = goods.itemId, amount = goods.amount, pos = at, uniqueId = goods.uniqueId,
-          provenance = goods.provenance,
+          provenance = goods.provenance, itemLevel = goods.itemLevel,
         )
         // No owner: the post already paid the senders back, so taking their goods back is stealing too.
         add(lying, SpilledProperty(goods.itemLevel, ownerHonorableCitizen = goods.senderHonorableCitizen))

@@ -6,6 +6,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.persistence.PersistedEntityDeletionQueue
+import net.bestia.zone.item.stat.ItemStatCatalog
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Duration
@@ -34,6 +35,7 @@ class GroundItemDecaySystemTest {
   private val spawner = LootItemEntitySpawner(
     WorldRulesConfig(tickRate = 20, groundItemDespawnAfter = Duration.ofDays(7)),
     mockk(relaxed = true),
+    ItemStatCatalog(),
     clock
   )
 

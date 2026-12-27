@@ -28,13 +28,17 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
 
     [Export] public ulong VisualId { get; set; } = 0;
 
+    /// <summary>Of the copy an item visual shows; 0 for every other kind.</summary>
+    [Export] public uint ItemLevel { get; set; } = 0;
+
     public static VisualComponentSMSG FromProto(ulong entityId, global::Protocol.VisualComponent protoVisual)
     {
       return new VisualComponentSMSG
       {
         EntityId = entityId,
         Kind = MapKindFromProto(protoVisual.Kind),
-        VisualId = protoVisual.Id
+        VisualId = protoVisual.Id,
+        ItemLevel = protoVisual.ItemLevel
       };
     }
 

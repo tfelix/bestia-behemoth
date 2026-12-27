@@ -111,6 +111,7 @@ class DropItemHandler(
         pos = dropped,
         uniqueId = removed.uniqueId,
         provenance = held.provenance,
+        itemLevel = held.itemLevel.takeIf { it > 0 },
         // On the ground an endow can be dispelled, and its strength is still the endower's Potency.
         enchantments = held.enchantments.filterNot { it.hasEnded(Instant.now()) },
       )
