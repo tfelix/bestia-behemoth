@@ -10,8 +10,8 @@ extends Node
 ## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight,
 ## `<file>-blade.png` with the Herald's blade over the beaten player, `<file>-dying.png` in the player's last thoughts,
 ## `<file>-grip.png` with their hands on the blade, `<file>-absorbed.png` with it pushed in, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
-## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, and `<file>-video.png` once there is a video. The
-## intro then ends in the main menu by itself.
+## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, `<file>-video.png` once there is a video, and
+## `<file>-praise.png` and `<file>-journey.png` on the way to the next world. The intro then ends in the main menu by itself.
 ## `--speed=<n>` runs everything up to the end of the fight n times as fast. Above 10 the walks fail: the zone's answers
 ## then come too late for them.
 
@@ -96,8 +96,12 @@ const _RISING_TIMEOUT_SEC := 20.0
 const _UNTIL_THE_WAVE_SEC := 0.55
 ## From Mana Eruption until the video's first line.
 const _INTO_THE_VIDEO_SEC := 5.0
-## From Mana Eruption until the intro has faded out and left for the main menu, with no video to play.
-const _UNTIL_THE_END_SEC := 15.0
+## From Mana Eruption, or the video's end, until the first praise stands on the screen, and from there until the master
+## speaks.
+const _INTO_THE_JOURNEY_SEC := 10.5
+const _UNTIL_THE_MASTER_SPEAKS_SEC := 24.0
+## From there until the intro has left for the main menu.
+const _UNTIL_THE_END_SEC := 30.0
 
 var _cues: PackedStringArray = []
 ## In the home, west of the house.
@@ -188,7 +192,9 @@ func _run() -> void:
 	await _fight_until_beaten(shot)
 	Engine.time_scale = 1.0
 	await _die_and_rise(shot)
-	await _wait_for_the_main_menu(await _watch_the_video(shot))
+	await _watch_the_video(shot)
+	await _travel(shot)
+	await _wait_for_the_main_menu()
 	_finish()
 
 
@@ -512,26 +518,36 @@ func _walk_to(click: Vector2i, expected: Vector2i, stray := 0) -> void:
 		print("[smoke] clicked %s, stopped on %s" % [click, reached])
 
 
-## How many seconds the video runs; 0 while there is none.
-func _watch_the_video(shot: String) -> float:
+## Until its end; returns at once while there is none.
+func _watch_the_video(shot: String) -> void:
 	var video: IntroVideo = get_tree().current_scene.find_child("IntroVideo", true, false)
 	if not video.exists():
-		return 0.0
+		return
 	await _settle(_INTO_THE_VIDEO_SEC)
 	_snap(shot.get_basename() if not shot.is_empty() else "", "-video.png")
-	return video.player.get_stream_length()
+	await video.player.finished
 
 
-func _wait_for_the_main_menu(video_seconds: float) -> void:
+func _travel(shot: String) -> void:
+	await _settle(_INTO_THE_JOURNEY_SEC)
+	_snap(shot.get_basename() if not shot.is_empty() else "", "-praise.png")
+	await _settle(_UNTIL_THE_MASTER_SPEAKS_SEC)
+	_snap(shot.get_basename() if not shot.is_empty() else "", "-journey.png")
+	var journey: Journey = get_tree().current_scene.find_child("Journey", true, false)
+	if not journey.visible:
+		_fail("the journey to the next world did not begin")
+
+
+func _wait_for_the_main_menu() -> void:
 	var waited := 0.0
-	while waited < _UNTIL_THE_END_SEC + video_seconds:
+	while waited < _UNTIL_THE_END_SEC:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		var scene := get_tree().current_scene
 		if scene != null and scene.scene_file_path == _MAIN_MENU:
 			print("[smoke] the intro ended in the main menu")
 			return
-	_fail("the intro did not end in the main menu within %d s of Mana Eruption" % _UNTIL_THE_END_SEC)
+	_fail("the intro did not end in the main menu within %d s of the journey" % _UNTIL_THE_END_SEC)
 
 
 func _player() -> Entity:

@@ -2,10 +2,11 @@ class_name RebirthSequence
 extends Node
 
 ## The end of the intro, as the story cues it: the Herald's blade, the last thoughts of the master it strikes, who pushes
-## it into their own chest and gets up again, Mana Eruption, and the video that leads into the new world.
+## it into their own chest and gets up again, Mana Eruption, the video, and the journey to the next world.
 
 @export var stage: IntroStage
 @export var video: IntroVideo
+@export var journey: Journey
 
 @export var blade_scene: PackedScene
 @export var dark_world_scene: PackedScene
@@ -252,7 +253,16 @@ func _erupt() -> void:
 	if video.exists():
 		stage.cover(Color(_FLASH, 0.0), _OUT_SEC)
 		await video.play()
-	await stage.cover(_BLACK, _OUT_SEC)
+		await stage.cover(_FLASH, _OUT_SEC)
+		video.hide()
+	await _travel_to_the_next_world()
+
+
+func _travel_to_the_next_world() -> void:
+	stage.cover(Color(_FLASH, 0.0), _OUT_SEC)
+	await journey.set_out()
+	await stage.narrate(journey.narration)
+	SceneManager.add_child(ArrivalLight.new())
 	ConnectionManager.session.disconnect_to_main_menu()
 
 
