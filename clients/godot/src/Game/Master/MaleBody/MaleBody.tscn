@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://Game/Master/Hair/Dreadlocks/dreadlocks_male.tres" id="13_dreadlocks"]
 [ext_resource type="Resource" path="res://Game/Master/Hair/Long/long_male.tres" id="14_long"]
 [ext_resource type="AnimationLibrary" path="res://Game/World/Props/Bed/bed_clips.tres" id="15_bed"]
+[ext_resource type="PackedScene" path="res://Game/Master/Gear/NoviceDress/novice_dress_male.glb" id="16_dress"]
 
 [node name="MaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "skeleton", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
 script = ExtResource("1_body")
@@ -26,6 +27,9 @@ portrait_view = NodePath("PortraitView")
 skin_meshes = [NodePath("Model/Rig/Skeleton3D/base_male"), NodePath("Model/Rig/Skeleton3D/scalp_bald")]
 scalp = NodePath("Model/Rig/Skeleton3D/scalp_bald")
 hairstyles = Array[HairstyleModel]([ExtResource("4_undercut"), ExtResource("5_mohawk"), ExtResource("6_slickback"), ExtResource("7_spikes"), ExtResource("8_topknot"), ExtResource("9_bob"), ExtResource("10_ponytail"), ExtResource("11_pigtails"), ExtResource("12_braid"), ExtResource("13_dreadlocks"), ExtResource("14_long")])
+worn_parts = Dictionary[String, PackedScene]({
+"Gear_NoviceDress": ExtResource("16_dress")
+})
 blink_timer = NodePath("BlinkTimer")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

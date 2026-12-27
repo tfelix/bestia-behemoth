@@ -119,3 +119,17 @@ blender -b --factory-startup --python tools/client/build_street_torch.py
 
 It writes `street_torch.glb` and `street_torch_albedo.png` to `clients/godot/src/Game/World/Fixtures/StreetTorch/`.
 `client/propkit.py` holds what the next prop can use too. The skill `world-props` describes the whole way into the game.
+
+## client/build_novice_dress.py
+
+Builds the novice dress, a shirt and a pair of jeans, for both master bodies: the skinned models and their painted
+textures. The cloth is cut from the body models, so run it again when one of them changes. Runs inside Blender and
+needs no download:
+
+```bash
+blender -b --factory-startup --python tools/client/build_novice_dress.py
+```
+
+It writes `novice_dress_<body>.glb` and `novice_dress_<body>_albedo.png` to
+`clients/godot/src/Game/Master/Gear/NoviceDress/`. Where the cloth ends on a body is in `FITS`, its colours in
+`COLOURS`. Then run `godot --headless --import`.
