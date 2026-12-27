@@ -60,6 +60,12 @@ namespace BestiaBehemothClient.Intro
     /// <summary>status_effects.yml's <c>IMMOBILIZED</c>.</summary>
     public const uint ImmobilizedEffectId = 28;
 
+    /// <summary>zone-server's id of the Fire Ball skill, which the client knows how to draw.</summary>
+    public const uint FireBallSkillId = 2028;
+
+    /// <summary>One ball for every level, so a few come down together.</summary>
+    private const uint FireBallLevel = 3;
+
     /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
     private const uint ChestSlots = 8;
 
@@ -570,6 +576,11 @@ namespace BestiaBehemothClient.Intro
     };
 
     public void CueAt(string name, (int X, int Y) tile) => _cue(new IntroCue(name, tile));
+
+    public void DropFireball((int X, int Y) tile) => Send(new Envelope
+    {
+      SkillFx = new SkillFxSMSG { SkillId = FireBallSkillId, SkillLevel = FireBallLevel, At = TileAt(tile) }
+    });
 
     public void Ignite((int X, int Y) tile, int radius)
     {

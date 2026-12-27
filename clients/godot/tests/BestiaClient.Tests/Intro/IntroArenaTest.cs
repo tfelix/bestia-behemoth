@@ -23,17 +23,33 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
-    public void The_storm_strikes_around_the_master_in_the_arena_and_the_grass_burns()
+    public void The_storm_strikes_around_the_master_on_the_way_north_and_the_grass_burns()
     {
       Assert.Equal(4, _driver.Replies.Last(r => r.Weather != null).Weather.DoomLevel);
 
       _driver.Run(6.0);
 
-      var strikes = _driver.CuesOnTiles.Where(c => c.Tile != null).ToList();
-      Assert.Contains(strikes, c => c.Name == IntroStory.Cues.Lightning);
-      Assert.Contains(strikes, c => c.Name == IntroStory.Cues.Fireball);
-      Assert.All(strikes, c => Assert.True(L.Arena.Contains(c.Tile!.Value.X, c.Tile.Value.Y)));
+      var lightning = _driver.CuesOnTiles.Where(c => c.Name == IntroStory.Cues.Lightning)
+        .Select(c => (X: (long)c.Tile!.Value.X, Y: (long)c.Tile.Value.Y)).ToList();
+      var fireballs = _driver.Replies.Where(r => r.SkillFx != null).Select(r => r.SkillFx).ToList();
+      Assert.NotEmpty(lightning);
+      Assert.NotEmpty(fireballs);
+      Assert.All(fireballs, f => Assert.Equal(LocalZone.FireBallSkillId, f.SkillId));
+      Assert.All(lightning.Concat(fireballs.Select(f => (f.At.X, f.At.Y))), tile => Assert.True(
+        L.Arena.Contains(tile.X, tile.Y) || L.NorthPath.Contains(tile.X, tile.Y)));
       Assert.Contains(_driver.Replies, r => r.ChunkGroundOverlay?.Burning.Any(b => b != 0) == true);
+    }
+
+    [Fact]
+    public void The_first_fireball_falls_on_the_path_north_and_reminds_the_master_of_the_dream()
+    {
+      var fire = _driver.IndexOf(r => r.SkillFx != null);
+      var arena = _driver.IndexOf(r => r.Weather?.DoomLevel == 4);
+      var thought = _driver.IndexOf(r => r.Conversation?.Speech.Key == "INTRO_THOUGHT_RAINING_FIRE");
+
+      Assert.InRange(fire, 0, arena);
+      Assert.True(thought > fire);
+      Assert.Single(_driver.SpokenKeys, key => key == "INTRO_THOUGHT_RAINING_FIRE");
     }
 
     [Fact]
