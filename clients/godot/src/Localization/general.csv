@@ -2415,6 +2415,7 @@ CREATE_MASTER_STEP_HOME,Home,Heimat
 CREATE_MASTER_STEP_NAME,Name,Name
 CREATE_MASTER_DRAG_TO_TURN,Drag to turn,Ziehen zum Drehen
 CREATE_MASTER_LOOK_TITLE,Choose your look,Wähle dein Aussehen
+CREATE_MASTER_LOOK_VESSEL,Choose your bodily vessel to enter the next physical world.,"Wähle deine leibliche Hülle, um die nächste stoffliche Welt zu betreten."
 CREATE_MASTER_LOOK_HINT,You can't change your look after you create your master.,Nach dem Erstellen deines Meisters kannst du sein Aussehen nicht mehr ändern.
 CREATE_MASTER_GENDER,Gender,Geschlecht
 CREATE_MASTER_GENDER_MALE,Male,Männlich

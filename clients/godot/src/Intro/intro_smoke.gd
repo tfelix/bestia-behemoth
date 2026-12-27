@@ -11,7 +11,8 @@ extends Node
 ## `<file>-blade.png` with the Herald's blade over the beaten player, `<file>-dying.png` in the player's last thoughts,
 ## `<file>-grip.png` with their hands on the blade, `<file>-absorbed.png` with it pushed in, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
 ## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, `<file>-video.png` once there is a video, and
-## `<file>-praise.png` and `<file>-journey.png` on the way to the next world. The intro then ends in the main menu by itself.
+## `<file>-praise.png` and `<file>-journey.png` on the way to the next world. The intro then ends in the main menu by itself, because nobody is
+## signed in who could create a master.
 ## `--speed=<n>` runs everything up to the end of the fight n times as fast. Above 10 the walks fail: the zone's answers
 ## then come too late for them.
 

@@ -42,10 +42,13 @@ const PRESETS := {
 const CUSTOM_PRESET := "CREATE_MASTER_PRESET_CUSTOM"
 const CUSTOM_HELP := "CREATE_MASTER_PRESET_CUSTOM_HELP"
 
+## For whoever opens this screen without a slot picked, as the end of the intro does.
+const FIRST_FREE_SLOT := -1
+
 ## The account slot, counted from 0, the character is created in. Set by the empty slot that opens this
-## screen, which is the only way in: SceneManager.goto_scene hands a scene no arguments. The server pins the
+## screen, because SceneManager.goto_scene hands a scene no arguments. The server pins the
 ## character to it, and refuses one the account does not have or that already holds a character.
-static var slot_to_fill := 0
+static var slot_to_fill := FIRST_FREE_SLOT
 
 # Mirrors the proto OpSuccess / OpError enum values (see operation_success.proto / operation_error.proto).
 const OP_SUCCESS_MASTER_CREATED := 0
@@ -185,6 +188,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	slot_to_fill = FIRST_FREE_SLOT
 	if ConnectionManager.on(OperationSuccess).is_connected(_on_operation_success):
 		ConnectionManager.on(OperationSuccess).disconnect(_on_operation_success)
 	if ConnectionManager.on(OperationError).is_connected(_on_operation_error):
@@ -196,6 +200,12 @@ func _exit_tree() -> void:
 ## Shows a card per home on offer and pre-selects one at random, marked as suggested, so a player who
 ## does not care where they start can just go on.
 func _on_master_info_received(message: MasterSMSG) -> void:
+	if slot_to_fill == FIRST_FREE_SLOT:
+		slot_to_fill = _first_free_slot(message)
+		if slot_to_fill == FIRST_FREE_SLOT:
+			SceneManager.goto_scene(MASTER_SELECT_SCENE)
+			return
+
 	for card in _home_cards.get_children():
 		_home_cards.remove_child(card)
 		card.queue_free()
@@ -213,6 +223,15 @@ func _on_master_info_received(message: MasterSMSG) -> void:
 
 	_home_loading.visible = candidates.is_empty()
 	_refresh_navigation()
+
+
+## [constant FIRST_FREE_SLOT] again if every slot holds a character.
+func _first_free_slot(message: MasterSMSG) -> int:
+	var taken: Array = message.Masters.map(func(master: MasterInfo) -> int: return int(master.Slot))
+	for slot in int(message.MaxAvailableMasterSlots):
+		if slot not in taken:
+			return slot
+	return FIRST_FREE_SLOT
 
 
 func _select_home(chosen: HomeCard) -> void:
