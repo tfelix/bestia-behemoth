@@ -53,6 +53,11 @@ namespace BestiaBehemothClient.Intro
       IntroHouse.Room.Left, IntroHouse.Room.Top,
       IntroHouse.Room.Right - IntroHouse.Room.Left + 1, IntroHouse.Room.Bottom - IntroHouse.Room.Top + 1);
 
+    /// <summary>The field Dörthe works on, in Godot's x and z, for the intro scene to plant.</summary>
+    public Rect2 TurnipField => new(
+      IntroLayout.Field.Left, IntroLayout.Field.Top,
+      IntroLayout.Field.Right - IntroLayout.Field.Left + 1, IntroLayout.Field.Bottom - IntroLayout.Field.Top + 1);
+
     /// <summary>The height of all open ground, the home's earth floor among it.</summary>
     public float GroundY => IntroMap.GroundZ;
 
