@@ -22,7 +22,7 @@ const _TILES_PER_SECOND := 4.0
 ## How far a walk may move away from its goal in one go before it counts as snapped back, in tiles.
 const _SNAP_TILES := 0.6
 
-## IntroBags: the hatchet and the jerkin in the chest, and the apple, by player item id.
+## IntroBags: the hatchet and the dress in the chest, and the apple, by player item id.
 const _CHEST_ITEMS := [102, 103]
 const _APPLE_ITEM := 101
 
@@ -41,10 +41,10 @@ const _DOERTHE_ANSWERS := [1, 2, 4]
 const _PAST_THE_HOME_EXIT := Vector2i(130, 205)
 ## Where a walk west stops while the way out is still closed: one tile short of IntroStory.HomeExit.
 const _AT_THE_HOME_EXIT := Vector2i(140, 205)
-## IntroBags and its slots: the stone hatchet in the right hand, the leather jerkin as armour.
+## IntroBags and its slots: the stone hatchet in the right hand, the novice dress as armour.
 const _HATCHET_ITEM := 102
 const _RIGHT_HAND := 5
-const _JERKIN_ITEM := 103
+const _DRESS_ITEM := 103
 const _ARMOR := 2
 ## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
 const _FIRST_LOGS := [910000, 910001]
@@ -284,7 +284,7 @@ func _chop_firewood(shot: String) -> void:
 	var beside := Vector2i(floori(tree.x) + 3, floori(tree.z))
 	await _walk_to(beside, beside)
 	ItemRequests.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
-	ItemRequests.equip_item(_JERKIN_ITEM, _ARMOR)
+	ItemRequests.equip_item(_DRESS_ITEM, _ARMOR)
 	await _settle(0.3)
 
 	# As a player chops it: a click on its crown, which walks into reach and swings from there.

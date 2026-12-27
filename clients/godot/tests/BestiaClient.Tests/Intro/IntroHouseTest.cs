@@ -51,7 +51,7 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
-    public void The_chest_opens_with_a_hatchet_and_a_jerkin_in_it()
+    public void The_chest_opens_with_a_hatchet_and_the_novice_dress_in_it()
     {
       _driver.Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroHouse.ChestId } });
 
@@ -59,7 +59,7 @@ namespace BestiaBehemothClient.Tests.Intro
       var chest = _driver.ComponentsOf(IntroHouse.ChestId).Last(c => c.Inventory != null).Inventory;
       Assert.Equal(IntroHouse.ChestId, opened.EntityId);
       Assert.Equal(StorageKind.Chest, opened.Kind);
-      Assert.Equal(new uint[] { 120, 164 }, chest.Items.Select(i => i.ItemId).OrderBy(id => id));
+      Assert.Equal(new uint[] { 120, 1234 }, chest.Items.Select(i => i.ItemId).OrderBy(id => id));
     }
 
     [Fact]

@@ -27,17 +27,17 @@ namespace BestiaBehemothClient.Intro
     /// <summary>Room for the gear and a few logs, which weigh nine kilos each.</summary>
     public const uint CarryLimit = 6000;
 
-    /// <summary>items.yml: an apple, a stone hatchet and a leather jerkin. Templates: each bag holds its own copy.</summary>
+    /// <summary>items.yml: an apple, a stone hatchet and the novice dress. Templates: each bag holds its own copy.</summary>
     public static readonly IntroItem Apple = new(1, 101, 0, 15);
     public static readonly IntroItem StoneHatchet = new(120, 102, 1002, 180, 60, RightHandSlot);
-    public static readonly IntroItem LeatherJerkin = new(164, 103, 1003, 150, 160, ArmorSlot);
+    public static readonly IntroItem NoviceDress = new(1234, 103, 1003, 80, 100, ArmorSlot);
     public static readonly IntroItem Log = new(59, 104, 0, 900);
 
     /// <summary>Dörthe's note: a parchment, read as it is picked up.</summary>
     public static readonly IntroItem Note = new(234, 105, 0, 3);
 
     private readonly List<IntroItem> _master = new();
-    private readonly List<IntroItem> _chest = new() { StoneHatchet with { }, LeatherJerkin with { } };
+    private readonly List<IntroItem> _chest = new() { StoneHatchet with { }, NoviceDress with { } };
 
     public bool ChestIsEmpty => _chest.Count == 0;
 
