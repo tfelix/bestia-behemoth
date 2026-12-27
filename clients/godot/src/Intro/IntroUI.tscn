@@ -112,7 +112,9 @@ dark_world_scene = ExtResource("26_dark")
 arcs_scene = ExtResource("27_arcs")
 eruption_scene = ExtResource("28_eruption")
 filled_fx = ExtResource("29_filled")
-thoughts = Array[String](["INTRO_THOUGHT_DYING_1", "INTRO_THOUGHT_DYING_2", "INTRO_THOUGHT_DYING_3", "INTRO_THOUGHT_DYING_4"])
+dark_thoughts = Array[String](["INTRO_THOUGHT_DYING_1", "INTRO_THOUGHT_DYING_2"])
+undying_words = "INTRO_THOUGHT_UNDYING"
+eruption_words = "INTRO_ERUPTION_WORDS"
 
 [node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
 layout_mode = 1

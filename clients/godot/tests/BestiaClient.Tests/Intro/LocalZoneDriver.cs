@@ -150,7 +150,7 @@ namespace BestiaBehemothClient.Tests.Intro
     internal LocalZoneDriver TakeTheBlade()
     {
       Run(IntroStory.BeatenToHeraldSeconds + IntroHerald.ApproachSeconds + IntroStory.BladeToSpeechSeconds + 1.5);
-      AnswerTheHerald(IntroHerald.HerNameTopic);
+      AnswerTheHerald(IntroHerald.GroanTopic);
       Run(IntroStory.StabToBodySeconds + 0.2);
       return this;
     }

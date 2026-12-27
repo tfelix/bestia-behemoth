@@ -1,8 +1,8 @@
 class_name RebirthSequence
 extends Node
 
-## The end of the intro, as the story cues it: the Herald's blade, the last thoughts of the master it strikes, who
-## absorbs its mana and gets up again, Mana Eruption, and the video that leads into the new world.
+## The end of the intro, as the story cues it: the Herald's blade, the last thoughts of the master it strikes, who pushes
+## it into their own chest and gets up again, Mana Eruption, and the video that leads into the new world.
 
 @export var stage: IntroStage
 @export var video: IntroVideo
@@ -15,9 +15,13 @@ extends Node
 @export var filled_fx: EntityFxDef
 
 @export_group("Texts")
-## The master's last thoughts, one after the other. The blade is gone with the last one.
-@export var thoughts: Array[String] = []
+## Thought one after the other in the black, before the player sees the master lie there.
+@export var dark_thoughts: Array[String] = []
 @export var thought_seconds := 3.2
+## With these the master pushes the blade into their chest.
+@export var undying_words := ""
+## Thrown at the Herald with Mana Eruption.
+@export var eruption_words := ""
 
 const _THOUGHT_FADE_SEC := 0.7
 
@@ -44,6 +48,21 @@ const _BODY_APPEARS_SEC := 2.0
 const _WOUND_METRES := 0.18
 const _FILLED_FX := &"mana_filled"
 
+## Closer and from the side, where the blade hides neither the face nor the hands on it.
+const _GRIP_VIEW_PITCH := deg_to_rad(-28.0)
+const _GRIP_VIEW_METRES := 2.5
+const _GRIP_VIEW_TURN := deg_to_rad(55.0)
+## The middle of the picture: between the chest and the hands.
+const _GRIP_VIEW_ABOVE_METRES := 0.2
+const _GRIP_VIEW_SEC := 1.9
+## Where the lower hand takes the blade, from its tip.
+const _GRIP_METRES := 0.62
+const _REACH_SEC := 1.3
+const _HOLD_SEC := 0.8
+const _PUSH_METRES := 0.3
+const _PUSH_SEC := 0.7
+const _ABSORB_SEC := 1.6
+
 ## Behind the risen master and a little to the side, looking up to the Herald and the rift behind him in the north.
 const _RISEN_VIEW_PITCH := deg_to_rad(-9.0)
 const _RISEN_VIEW_METRES := 9.0
@@ -52,14 +71,18 @@ const _RISEN_VIEW_SEC := 2.4
 const _FLASH := Color(0.86, 0.8, 1.0)
 const _FLASH_SEC := 0.7
 
+const _ERUPTION_WORDS_SEC := 0.12
 const _WHITEOUT_AFTER_SEC := 0.75
 const _WHITEOUT_SEC := 0.45
-const _WHITE_HOLD_SEC := 0.8
+## Long enough to read the words to the end.
+const _WHITE_HOLD_SEC := 1.6
 const _OUT_SEC := 1.5
 
 var _blade: ManaBlade
 var _dark_world: DarkWorld
 var _arcs: ManaArcs
+## Where the camera's pivot sits on the master, while it is on the blade instead.
+var _pivot_on_master: Vector3
 ## The player may move the last thoughts on.
 var _is_thinking := false
 var _next_thought := false
@@ -121,6 +144,7 @@ func _stab() -> void:
 	await _blade.thrust(_chest_of(_master()), _THRUST_SEC)
 	await stage.cover(_BLACK, _BLACK_SEC)
 	await _wait(_BLACK_HOLD_SEC)
+	await _think_in_the_dark()
 
 	var master := _master()
 	_dark_world = dark_world_scene.instantiate()
@@ -141,22 +165,52 @@ func _stab() -> void:
 	_dark_world.shine_on(chest)
 	await stage.cover(Color(_BLACK, 0.0), _BODY_APPEARS_SEC)
 
-	await _think()
-	_blade.queue_free()
+	await _push_the_blade_in()
 	ConnectionManager.session.intro_connector.BladeAbsorbed()
 
 
-## With every thought the blade sinks deeper into the chest and more of its mana is the master's.
-func _think() -> void:
-	_master().fx.sustain(_FILLED_FX, filled_fx)
+func _think_in_the_dark() -> void:
 	_is_thinking = true
-	for i in thoughts.size():
+	for thought in dark_thoughts:
 		_next_thought = false
-		_blade.be_absorbed(1.0 - float(i + 1) / thoughts.size(), thought_seconds)
-		await stage.say(tr(thoughts[i]), _THOUGHT_FADE_SEC)
+		await stage.say(tr(thought), _THOUGHT_FADE_SEC)
 		await _wait_for_the_reader(thought_seconds)
 		await stage.fall_silent(_THOUGHT_FADE_SEC)
 	_is_thinking = false
+
+
+## The master opens their eyes, takes the blade in both hands and pushes it in. All its mana is theirs then.
+func _push_the_blade_in() -> void:
+	var master := _master()
+	(master.get_visual() as MasterVisual).open_eyes()
+	var rig := _rig()
+	rig.frame(_GRIP_VIEW_PITCH, _GRIP_VIEW_METRES, rig.rotation.y + _GRIP_VIEW_TURN, _GRIP_VIEW_SEC)
+	_pivot_on_master = rig.position
+	var to_the_blade := create_tween().set_trans(Tween.TRANS_SINE)
+	to_the_blade.tween_property(rig, "global_position", _chest_of(master) + Vector3.UP * _GRIP_VIEW_ABOVE_METRES, _GRIP_VIEW_SEC)
+
+	var grip := ShardGrip.new()
+	grip.blade = _blade
+	grip.height = _GRIP_METRES
+	grip.influence = 0.0
+	_skeleton_of(master).add_child(grip)
+	stage.say(tr(undying_words), _THOUGHT_FADE_SEC)
+	await _move_hands(grip, 1.0, _REACH_SEC)
+	await _wait(_HOLD_SEC)
+
+	master.fx.sustain(_FILLED_FX, filled_fx)
+	await _blade.sink(_PUSH_METRES, _PUSH_SEC)
+	await _blade.be_absorbed(_ABSORB_SEC)
+	stage.fall_silent(_THOUGHT_FADE_SEC)
+	await _move_hands(grip, 0.0, _REACH_SEC)
+	grip.queue_free()
+	_blade.queue_free()
+
+
+func _move_hands(grip: ShardGrip, influence: float, seconds: float) -> void:
+	var moving := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	moving.tween_property(grip, "influence", influence, seconds)
+	await moving.finished
 
 
 func _wait_for_the_reader(seconds: float) -> void:
@@ -171,6 +225,7 @@ func _rise() -> void:
 	await _wait(0.1)
 	_dark_world.light_the_rift()
 	_master().turn_towards(Vector3.FORWARD)
+	_rig().position = _pivot_on_master
 	_rig().frame(_RISEN_VIEW_PITCH, _RISEN_VIEW_METRES, _RISEN_VIEW_YAW, _RISEN_VIEW_SEC)
 	await stage.cover(Color(_FLASH, 0.0), _FLASH_SEC)
 
@@ -183,6 +238,7 @@ func _hold_the_herald() -> void:
 
 
 func _erupt() -> void:
+	stage.say(tr(eruption_words), _ERUPTION_WORDS_SEC)
 	_arcs.queue_free()
 	var eruption: Node3D = eruption_scene.instantiate()
 	_dark_world.add_child(eruption)
@@ -191,6 +247,7 @@ func _erupt() -> void:
 	await _wait(_WHITEOUT_AFTER_SEC)
 	await stage.cover(_FLASH, _WHITEOUT_SEC)
 	await _wait(_WHITE_HOLD_SEC)
+	await stage.fall_silent(_THOUGHT_FADE_SEC)
 
 	if video.exists():
 		stage.cover(Color(_FLASH, 0.0), _OUT_SEC)
@@ -213,11 +270,12 @@ func _rig() -> CameraRig:
 
 ## Where it is right now, so it also holds for a body on the ground.
 func _chest_of(master: Entity) -> Vector3:
-	for skeleton: Skeleton3D in master.get_visual().find_children("*", "Skeleton3D", true, false):
-		var chest := skeleton.find_bone("chest")
-		if chest >= 0:
-			return skeleton.global_transform * skeleton.get_bone_global_pose(chest).origin
-	return master.global_position + Vector3.UP
+	var skeleton := _skeleton_of(master)
+	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"chest")).origin
+
+
+func _skeleton_of(master: Entity) -> Skeleton3D:
+	return master.get_visual().find_children("*", "Skeleton3D", true, false)[0]
 
 
 func _wait(seconds: float) -> void:
