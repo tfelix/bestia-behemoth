@@ -93,6 +93,7 @@ var _last_offer_msg: BlackboardOfferComponentSMSG
 
 # Base level, 0 until the first push. Sent for everything in range, so a stranger's mob shows it on hover too.
 var _level: int = 0
+var _level_up_fx: LevelUpFx = null
 
 # True while lying dead awaiting respawn (player bodies only; mobs vanish). Gates the walk/idle pose.
 var _is_dead: bool = false
@@ -234,6 +235,7 @@ const _LOOK_AHEAD_SECONDS: float = 0.18
 const _VISUAL_NODE_NAME = "Visual"
 const _GRASS_MARGIN_METRES := 0.35  # a blade is as wide as this and gives way before the body is on its root
 const _LEVEL_UP_SOUND: AudioStream = preload("res://Manager/AudioManager/audio/fx/level_up.wav")
+const _LEVEL_UP_FX: PackedScene = preload("res://Game/VFX/LevelUp/LevelUpWings.tscn")
 const _WARDED_EFFECT_ID: int = 10  # the server's StatusEffectId.WARDED
 const _SPELL_BINDING_GLYPH_EFFECT_ID: int = 18  # the server's SpellBindingGlyphs.GLYPH_VISUAL_ID
 
@@ -1595,8 +1597,10 @@ func update_mana(msg: ManaComponentSMSG) -> void:
 
 func update_level(msg: LevelComponentSMSG) -> void:
 	# The first level after a spawn is not news, only a rise from a known one.
-	if _level > 0 and msg.Level > _level and _is_owned_master():
-		_play_level_up_sound()
+	if _level > 0 and msg.Level > _level:
+		_play_level_up_fx()
+		if _is_owned_master():
+			_play_level_up_sound()
 	_level = msg.Level
 	var visual = get_node_or_null(_VISUAL_NODE_NAME)
 	if visual != null and visual.has_method("set_level"):
@@ -1611,6 +1615,16 @@ func get_level() -> int:
 func _is_owned_master() -> bool:
 	var entities := EntityManager.get_instance()
 	return entities != null and entities.get_owned_master_entity_id() == entity_id
+
+
+## Everybody nearby sees it. Several levels in a row share one, or their light would add up.
+func _play_level_up_fx() -> void:
+	if is_instance_valid(_level_up_fx):
+		return
+	_level_up_fx = _LEVEL_UP_FX.instantiate()
+	_level_up_fx.fit(effect_scale(), fx.body_height())
+	add_child(_level_up_fx)
+	fx.play(_level_up_fx.body_look)
 
 
 ## A one-shot on the Effects bus that frees itself, like the weather's thunder.
