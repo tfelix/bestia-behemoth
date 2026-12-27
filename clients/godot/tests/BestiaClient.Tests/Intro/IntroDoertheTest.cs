@@ -24,6 +24,16 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void She_wears_the_same_dress_that_lies_in_the_players_chest()
+    {
+      var gear = _driver.ComponentsOf(IntroDoerthe.EntityId).Single(c => c.WornGear != null).WornGear;
+
+      var worn = Assert.Single(gear.Items);
+      Assert.Equal(IntroBags.NoviceDress.ItemId, worn.ItemId);
+      Assert.Equal(IntroBags.ArmorSlot, worn.Slot);
+    }
+
+    [Fact]
     public void She_greets_the_master_and_asks_about_the_night_then_for_wood()
     {
       _driver.Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroDoerthe.EntityId } });
