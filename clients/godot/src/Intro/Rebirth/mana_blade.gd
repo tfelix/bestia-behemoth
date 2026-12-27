@@ -15,6 +15,8 @@ extends Node3D
 ## The mana that streams off it.
 @export var motes: GPUParticles3D
 
+const _FLARE := 2.5
+
 @onready var _light_energy := light.light_energy
 
 ## 1 as the Herald forms it, 0 once all its mana is gone.
@@ -51,6 +53,13 @@ func thrust(target: Vector3, seconds: float) -> void:
 	await flight.finished
 
 
+## Goes [param metres] deeper, with a jolt at the start and against more and more resistance.
+func sink(metres: float, seconds: float) -> void:
+	var sinking := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	sinking.tween_property(self, "global_position", global_position - global_basis.y * metres, seconds)
+	await sinking.finished
+
+
 ## Stands in a chest at [param wound], leaning with [param direction].
 func stick_in(wound: Vector3, direction: Vector3) -> void:
 	aim(direction)
@@ -58,8 +67,10 @@ func stick_in(wound: Vector3, direction: Vector3) -> void:
 	crystal.scale = Vector3.ONE
 
 
-## The chest draws it in: what is left of it is [param remaining], from 1 down to 0.
-func be_absorbed(remaining: float, seconds: float) -> void:
-	var sinking := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	sinking.tween_property(crystal, "scale", Vector3(lerpf(0.4, 1.0, remaining), maxf(remaining, 0.001), lerpf(0.4, 1.0, remaining)), seconds)
-	sinking.tween_property(self, "glow", remaining, seconds)
+## The chest draws in what is left of it, from the broken end down. It flares up first.
+func be_absorbed(seconds: float) -> void:
+	var absorbing := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	absorbing.tween_property(crystal, "scale", Vector3(0.4, 0.001, 0.4), seconds)
+	absorbing.tween_property(self, "glow", _FLARE, seconds * 0.4)
+	absorbing.chain().tween_property(self, "glow", 0.0, seconds * 0.25)
+	await absorbing.finished

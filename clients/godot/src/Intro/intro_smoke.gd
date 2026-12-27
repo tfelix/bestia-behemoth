@@ -8,8 +8,8 @@ extends Node
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
 ## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight,
-## `<file>-blade.png` with the Herald's blade over the beaten player, `<file>-dying.png` and `<file>-absorbed.png` early
-## and late in the player's last thoughts, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
+## `<file>-blade.png` with the Herald's blade over the beaten player, `<file>-dying.png` in the player's last thoughts,
+## `<file>-grip.png` with their hands on the blade, `<file>-absorbed.png` with it pushed in, `<file>-risen.png` as the Herald sees them stand again, `<file>-held.png` with
 ## Mana Eruption on the bar, `<file>-eruption.png` as it goes off, and `<file>-video.png` once there is a video. The
 ## intro then ends in the main menu by itself.
 ## `--speed=<n>` runs everything up to the end of the fight n times as fast. Above 10 the walks fail: the zone's answers
@@ -84,12 +84,14 @@ const _CRAWLERS := 8
 ## IntroFight.FinishingBlowSeconds, and a little.
 const _FIGHT_TIMEOUT_SEC := 95.0
 ## IntroHerald: Dörthe's name, and whose mana it is.
-const _HER_NAME := 13
+const _GROAN := 13
 const _IT_IS_MINE := 14
 const _HERALD_TIMEOUT_SEC := 10.0
-## rebirth_sequence.gd: from the stab until the first thought is on screen, and from there to the last.
-const _UNTIL_THE_FIRST_THOUGHT_SEC := 7.0
-const _UNTIL_THE_LAST_THOUGHT_SEC := 11.0
+## rebirth_sequence.gd: from the stab until the first thought is on screen, from there until the hands hold the blade,
+## and from there until it is pushed in.
+const _UNTIL_THE_FIRST_THOUGHT_SEC := 6.0
+const _UNTIL_THE_GRIP_SEC := 12.0
+const _UNTIL_THE_PUSH_SEC := 1.4
 const _RISING_TIMEOUT_SEC := 20.0
 const _UNTIL_THE_WAVE_SEC := 0.55
 ## From Mana Eruption until the video's first line.
@@ -373,14 +375,16 @@ func _fight_until_beaten(shot: String) -> void:
 func _die_and_rise(shot: String) -> void:
 	var shots := shot.get_basename() if not shot.is_empty() else ""
 
-	if not await _herald_waits_for(_HER_NAME):
+	if not await _herald_waits_for(_GROAN):
 		return
 	_snap(shots, "-blade.png")
-	await _choose(_HER_NAME)
+	await _choose(_GROAN)
 
 	await _settle(_UNTIL_THE_FIRST_THOUGHT_SEC)
 	_snap(shots, "-dying.png")
-	await _settle(_UNTIL_THE_LAST_THOUGHT_SEC)
+	await _settle(_UNTIL_THE_GRIP_SEC)
+	_snap(shots, "-grip.png")
+	await _settle(_UNTIL_THE_PUSH_SEC)
 	_snap(shots, "-absorbed.png")
 	if not await _comes("master_rises", _RISING_TIMEOUT_SEC):
 		return

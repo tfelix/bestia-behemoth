@@ -30,7 +30,7 @@ namespace BestiaBehemothClient.Tests.Intro
       _driver.Run(IntroStory.BladeToSpeechSeconds + 0.1);
       var words = _driver.Conversations.Last();
       Assert.Equal((IntroHerald.EntityId, "INTRO_HERALD_LAST_WORDS"), (words.SpeakerEntityId, words.Speech.Key));
-      Assert.Equal(IntroHerald.HerNameTopic, words.Options.Single().TopicId);
+      Assert.Equal(IntroHerald.GroanTopic, words.Options.Single().TopicId);
     }
 
     [Fact]

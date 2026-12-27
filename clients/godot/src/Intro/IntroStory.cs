@@ -517,7 +517,7 @@ namespace BestiaBehemothClient.Intro
         _stage.Cue(Cues.FightBegins);
         _stage.BeginFight();
       }
-      else if (topicId == IntroHerald.HerNameTopic && MasterIsBeaten && !MasterHasFallen)
+      else if (topicId == IntroHerald.GroanTopic && MasterIsBeaten && !MasterHasFallen)
       {
         Stab();
       }

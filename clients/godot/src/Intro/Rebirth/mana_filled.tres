@@ -12,7 +12,7 @@ point_count = 2
 
 [resource]
 script = ExtResource("1_def")
-duration = 16.0
+duration = 3.0
 glow = SubResource("Curve_glow")
 rim = SubResource("Curve_rim")
 glow_colour = Color(0.55, 0.32, 1, 1)

@@ -305,6 +305,11 @@ func set_dead(dead: bool) -> void:
 	_anim_player.play(_DEATH_CLIP if dead else _IDLE_CLIP)
 
 
+## Until it is dead anew. For a body that still lies there, but not for long.
+func open_eyes() -> void:
+	_body.set_eyes_closed(false)
+
+
 ## A master's server poses are emotes and gestures like a pickup; IDLE ends the one showing, through its way back
 ## up, and lets a once clip still playing finish.
 func update_animation(msg: AnimationComponentSMSG) -> void:

@@ -66,7 +66,7 @@ namespace BestiaBehemothClient.Intro
 
     public const int WhoAreYouTopic = 11;
     public const int WhereIsDoertheTopic = 12;
-    public const int HerNameTopic = 13;
+    public const int GroanTopic = 13;
     public const int ItIsMineTopic = 14;
 
     public static readonly IntroTalk Greeting = new("INTRO_HERALD_GREETING",
@@ -77,7 +77,7 @@ namespace BestiaBehemothClient.Intro
 
     /// <summary>Over the beaten master. The answer is what he stabs at.</summary>
     public static readonly IntroTalk LastWords = new("INTRO_HERALD_LAST_WORDS",
-      new[] { new IntroAnswer(HerNameTopic, "INTRO_HERALD_ANSWER_HER_NAME", OptionKind.End) }, "herald_3");
+      new[] { new IntroAnswer(GroanTopic, "INTRO_HERALD_ANSWER_GROAN", OptionKind.End) }, "herald_3");
 
     /// <summary>To the master who stands again with his mana in them.</summary>
     public static readonly IntroTalk Surprise = new("INTRO_HERALD_SURPRISE",
