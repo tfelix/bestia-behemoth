@@ -25,4 +25,6 @@ data class LootSnapshot(
   val enchantments: List<ActiveItemEnchantment> = emptyList(),
   val enchantedSince: Instant? = null,
   val heldWeight: Int? = null,
+  /** Null for rows written before drops told their level. */
+  val itemLevel: Int? = null,
 ) : EntitySnapshot

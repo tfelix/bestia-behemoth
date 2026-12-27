@@ -286,7 +286,7 @@ class CourierServiceTest {
 
     service.spill(555L, Vec3L(1, 2, 3))
 
-    verify { lootItems.spawnLootItem(any(), APPLE, 4, Vec3L(1, 2, 3), 0L, provenance = null) }
+    verify { lootItems.spawnLootItem(any(), APPLE, 4, Vec3L(1, 2, 3), 0L, provenance = null, itemLevel = 3) }
     verify { readWorld.add(any(), SpilledProperty(3, ownerHonorableCitizen = SENDER_HONORABLE_CITIZEN)) }
     verify { parcelService.postInstant(SENDER, CourierService.POST, any()) }
     verify { reserve.charge(40.0, CoinSource.FREIGHT) }

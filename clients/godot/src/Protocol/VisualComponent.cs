@@ -25,15 +25,15 @@ namespace Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiltZXNzYWdlcy9jb21wb25lbnQvdmlzdWFsX2NvbXBvbmVudC5wcm90bxII",
-            "cHJvdG9jb2wiRwoPVmlzdWFsQ29tcG9uZW50EiIKBGtpbmQYAiABKA4yFC5w",
-            "cm90b2NvbC5WaXN1YWxLaW5kEgoKAmlkGAMgASgESgQIARACKj0KClZpc3Vh",
-            "bEtpbmQSCgoGQkVTVElBEAASCAoESVRFTRABEgoKBkVGRkVDVBACEg0KCVNU",
-            "UlVDVFVSRRADQisKE25ldC5iZXN0aWEucHJvdG9jb2xCFFZpc3VhbENvbXBv",
-            "bmVudFByb3RvYgZwcm90bzM="));
+            "cHJvdG9jb2wiWwoPVmlzdWFsQ29tcG9uZW50EiIKBGtpbmQYAiABKA4yFC5w",
+            "cm90b2NvbC5WaXN1YWxLaW5kEgoKAmlkGAMgASgEEhIKCml0ZW1fbGV2ZWwY",
+            "BCABKA1KBAgBEAIqPQoKVmlzdWFsS2luZBIKCgZCRVNUSUEQABIICgRJVEVN",
+            "EAESCgoGRUZGRUNUEAISDQoJU1RSVUNUVVJFEANCKwoTbmV0LmJlc3RpYS5w",
+            "cm90b2NvbEIUVmlzdWFsQ29tcG9uZW50UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.VisualKind), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.VisualComponent), global::Protocol.VisualComponent.Parser, new[]{ "Kind", "Id" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.VisualComponent), global::Protocol.VisualComponent.Parser, new[]{ "Kind", "Id", "ItemLevel" }, null, null, null, null)
           }));
     }
     #endregion
@@ -60,7 +60,7 @@ namespace Protocol {
   #region Messages
   /// <summary>
   ///*
-  /// What an entity looks like: a kind plus an id into the matching client catalogue, and nothing else.
+  /// What an entity looks like: a kind plus an id into the matching client catalogue.
   ///
   /// MasterVisualComponentSMSG stays a message of its own because a master's appearance is a set of
   /// parameters (hair colour and the like) rather than a single catalogue id.
@@ -102,6 +102,7 @@ namespace Protocol {
     public VisualComponent(VisualComponent other) : this() {
       kind_ = other.kind_;
       id_ = other.id_;
+      itemLevel_ = other.itemLevel_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -135,6 +136,22 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "item_level" field.</summary>
+    public const int ItemLevelFieldNumber = 4;
+    private uint itemLevel_;
+    /// <summary>
+    /// For an ITEM, the level of this copy, which sets how its drop glows. A roll or a stored copy can lie above
+    /// the catalogue's level. 0 for every other kind.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ItemLevel {
+      get { return itemLevel_; }
+      set {
+        itemLevel_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -152,6 +169,7 @@ namespace Protocol {
       }
       if (Kind != other.Kind) return false;
       if (Id != other.Id) return false;
+      if (ItemLevel != other.ItemLevel) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -161,6 +179,7 @@ namespace Protocol {
       int hash = 1;
       if (Kind != global::Protocol.VisualKind.Bestia) hash ^= Kind.GetHashCode();
       if (Id != 0UL) hash ^= Id.GetHashCode();
+      if (ItemLevel != 0) hash ^= ItemLevel.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -187,6 +206,10 @@ namespace Protocol {
         output.WriteRawTag(24);
         output.WriteUInt64(Id);
       }
+      if (ItemLevel != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ItemLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -205,6 +228,10 @@ namespace Protocol {
         output.WriteRawTag(24);
         output.WriteUInt64(Id);
       }
+      if (ItemLevel != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ItemLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -220,6 +247,9 @@ namespace Protocol {
       }
       if (Id != 0UL) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Id);
+      }
+      if (ItemLevel != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ItemLevel);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -238,6 +268,9 @@ namespace Protocol {
       }
       if (other.Id != 0UL) {
         Id = other.Id;
+      }
+      if (other.ItemLevel != 0) {
+        ItemLevel = other.ItemLevel;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -266,6 +299,10 @@ namespace Protocol {
             Id = input.ReadUInt64();
             break;
           }
+          case 32: {
+            ItemLevel = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -291,6 +328,10 @@ namespace Protocol {
           }
           case 24: {
             Id = input.ReadUInt64();
+            break;
+          }
+          case 32: {
+            ItemLevel = input.ReadUInt32();
             break;
           }
         }

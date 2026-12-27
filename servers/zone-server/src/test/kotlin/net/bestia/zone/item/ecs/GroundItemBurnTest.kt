@@ -26,6 +26,7 @@ import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import net.bestia.zone.item.stat.ItemStatCatalog
 import org.junit.jupiter.api.Test
 
 /** An Ember patch over items on the ground, with the real area effect, damage and protection systems. */
@@ -56,7 +57,7 @@ class GroundItemBurnTest {
     )
   )
 
-  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true))
+  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true), ItemStatCatalog())
 
   private fun onTheGround(item: Item, lootOwner: Long? = null): EntityId {
     return spawner.spawnLootItem(world, itemId = item.id, amount = 3, pos = CENTER, lootOwner = lootOwner)

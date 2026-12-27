@@ -20,12 +20,15 @@ import net.bestia.zone.util.EntityId
  */
 data class EntityVisual(
   val kind: VisualKind,
-  val id: Long
+  val id: Long,
+
+  /** Of the copy a [VisualKind.ITEM] shows; 0 for every other kind. */
+  val itemLevel: Int = 0,
 ) : Component, Dirtyable {
   override val dirtyFlag = DirtyFlag()
 
   override fun toEntityMessage(entityId: Long, removed: Boolean): EntitySMSG {
-    return VisualComponentSMSG(entityId, kind, id)
+    return VisualComponentSMSG(entityId, kind, id, itemLevel)
   }
 
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets = SyncTargets.PublicInRange

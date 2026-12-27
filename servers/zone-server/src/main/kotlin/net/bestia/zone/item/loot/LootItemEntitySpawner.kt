@@ -2,6 +2,7 @@ package net.bestia.zone.item.loot
 
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.stat.ItemRoll
+import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.core.World
@@ -29,6 +30,7 @@ import java.time.Instant
 class LootItemEntitySpawner(
   private val zoneConfig: WorldRulesConfig,
   private val enchantmentScripts: ItemEnchantmentScripts,
+  private val itemStats: ItemStatCatalog,
   private val clock: Clock = Clock.systemUTC()
 ) {
 
@@ -55,6 +57,8 @@ class LootItemEntitySpawner(
     lootClaims: List<LootClaim> = emptyList(),
     provenance: ItemProvenance? = null,
     roll: ItemRoll? = null,
+    /** Of a copy that has its own. Null: what its roll or its item says. */
+    itemLevel: Int? = null,
     enchantments: List<ActiveItemEnchantment> = emptyList(),
     enchantedSince: Instant? = null,
     heldWeight: Int? = null,
@@ -63,7 +67,7 @@ class LootItemEntitySpawner(
   ): EntityId {
     val configure: World.(EntityId) -> Unit = { id ->
       add(id, Position.fromVec3(pos))
-      add(id, EntityVisual(VisualKind.ITEM, itemId))
+      add(id, EntityVisual(VisualKind.ITEM, itemId, itemLevel ?: roll?.itemLevel ?: itemStats.itemLevelOf(itemId)))
       add(
         id,
         GroundItemStack(

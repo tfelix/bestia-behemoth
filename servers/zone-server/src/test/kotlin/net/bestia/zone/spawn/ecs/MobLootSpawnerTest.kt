@@ -6,6 +6,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.FixedRandom
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.item.ecs.GroundItemDecay
 import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.LootClaim
@@ -46,7 +47,7 @@ class MobLootSpawnerTest {
     )
   }
 
-  private val lootItems = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true))
+  private val lootItems = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true), itemStats)
 
   // Near 1: every slot rolls, at top quality, so the cap alone decides the value.
   private val sut = MobLootSpawner(
@@ -135,6 +136,7 @@ class MobLootSpawnerTest {
     assertTrue(weakStr >= 1, "a level 15 mob still rolls the stat")
     assertTrue(strongStr > weakStr, "level 60 rolled STR $strongStr, level 15 rolled $weakStr")
     assertTrue(strongRoll.itemLevel > 10, "the rolled stat raises the item level above its base")
+    assertEquals(strongRoll.itemLevel, world.get(strong, EntityVisual::class)?.itemLevel, "the client sees the rolled level")
   }
 
   private companion object {

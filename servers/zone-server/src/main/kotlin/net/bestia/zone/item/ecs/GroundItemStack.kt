@@ -9,7 +9,7 @@ import net.bestia.zone.item.stat.ItemRoll
  * [net.bestia.zone.item.persistence.ItemInstance] backs it.
  *
  * Server-only, and separate from [net.bestia.zone.entity.ecs.EntityVisual] on purpose - the client
- * needs the item id to pick a mesh and nothing else, while picking the stack up needs the amount and
+ * needs the item id and level to draw it and nothing else, while picking the stack up needs the amount and
  * the instance identity. Those were one component while the visual was item-specific.
  */
 data class GroundItemStack(

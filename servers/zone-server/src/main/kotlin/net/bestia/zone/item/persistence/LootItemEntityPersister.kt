@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.item.ecs.GroundItemDecay
 import net.bestia.zone.item.ecs.GroundItemIntegrity
 import net.bestia.zone.item.ecs.GroundItemStack
@@ -43,7 +44,10 @@ class LootItemEntityPersister(
   override val loadsAtStartup = true
 
   override val reads: ComponentClassSet =
-    setOf(GroundItemStack::class, Position::class, GroundItemDecay::class, GroundItemIntegrity::class, ItemEnchantments::class)
+    setOf(
+      GroundItemStack::class, EntityVisual::class, Position::class, GroundItemDecay::class, GroundItemIntegrity::class,
+      ItemEnchantments::class,
+    )
 
   override fun supports(world: World, id: EntityId): Boolean =
     world.has(id, GroundItemStack::class)
@@ -66,6 +70,7 @@ class LootItemEntityPersister(
       enchantments = enchanted?.enchantments.orEmpty(),
       enchantedSince = enchanted?.since,
       heldWeight = stack.heldWeight,
+      itemLevel = world.get(id, EntityVisual::class)?.itemLevel,
     )
   }
 
@@ -117,6 +122,7 @@ class LootItemEntityPersister(
       enchantments = snap.enchantments,
       enchantedSince = snap.enchantedSince,
       heldWeight = snap.heldWeight,
+      itemLevel = snap.itemLevel,
     )
   }
 

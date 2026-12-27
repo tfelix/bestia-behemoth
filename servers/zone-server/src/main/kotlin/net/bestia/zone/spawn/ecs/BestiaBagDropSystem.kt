@@ -97,7 +97,8 @@ class BestiaBagDropSystem(
           pos = fellAt,
           uniqueId = item.uniqueId,
           lootOwner = killer,
-          provenance = item.provenance
+          provenance = item.provenance,
+          itemLevel = item.itemLevel,
         )
       }
     }
@@ -110,7 +111,7 @@ class BestiaBagDropSystem(
   }
 
   private fun ItemContainer.DetachedItem.toDropped(amount: Int): DroppedItem {
-    return DroppedItem(template.id, amount, instance?.id ?: 0L, instance?.provenance ?: provenance)
+    return DroppedItem(template.id, amount, instance?.id ?: 0L, instance?.provenance ?: provenance, instance?.itemLevel)
   }
 
   private data class DroppedItem(
@@ -118,6 +119,7 @@ class BestiaBagDropSystem(
     val amount: Int,
     val uniqueId: Long,
     val provenance: ItemProvenance?,
+    val itemLevel: Int?,
   )
 
   companion object {

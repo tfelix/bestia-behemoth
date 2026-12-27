@@ -53,11 +53,12 @@ class PropertySpill(
       val level = ownerLevel.levelOf(ownerMasterId)
       worldView.post {
         piles.forEach { pile ->
+          val itemLevel = itemLevelOf(pile)
           val lying = lootItems.spawnLootItem(
             this, itemId = pile.itemId, amount = pile.amount, pos = at, uniqueId = pile.uniqueId,
-            provenance = pile.provenance,
+            provenance = pile.provenance, itemLevel = itemLevel,
           )
-          add(lying, SpilledProperty(itemLevelOf(pile), ownerAccountId, level))
+          add(lying, SpilledProperty(itemLevel, ownerAccountId, level))
         }
       }
     }

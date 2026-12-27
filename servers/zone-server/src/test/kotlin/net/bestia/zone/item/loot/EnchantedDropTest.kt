@@ -12,6 +12,7 @@ import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.enchant.ItemEnchantmentScript
 import net.bestia.zone.item.enchant.ItemEnchantmentScripts
+import net.bestia.zone.item.stat.ItemStatCatalog
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -26,7 +27,7 @@ class EnchantedDropTest {
 
   private val script = mockk<ItemEnchantmentScript>(relaxed = true)
   private val scripts = mockk<ItemEnchantmentScripts> { every { of(ItemEnchantmentId.POSTAL_SEAL) } returns script }
-  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), scripts, Clock.fixed(now, ZoneOffset.UTC))
+  private val spawner = LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), scripts, ItemStatCatalog(), Clock.fixed(now, ZoneOffset.UTC))
   private val world = testWorld()
 
   @Test
