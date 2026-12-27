@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>Dörthe at the field: how she looks, what she says, and the way out of the home she opens.</summary>
   public class IntroDoertheTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
     [Fact]
     public void She_works_at_the_field_with_a_womans_body_and_her_name()

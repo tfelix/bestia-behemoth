@@ -34,7 +34,7 @@ func _run() -> void:
 	_shots = shot.get_basename()
 	_note_the_cues()
 
-	await _settle(3.0)
+	await _hear_the_opening("")
 	await _answer_the_first_start()
 	await _read_on()
 	await _empty_the_chest()

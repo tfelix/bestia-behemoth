@@ -5,7 +5,7 @@ extends Control
 
 ## Godot plays Ogg Theora only.
 @export_file("*.ogv") var video_path := "res://Intro/Video/rebirth.ogv"
-@export var subtitles: Array[VideoSubtitle] = []
+@export var subtitles: Array[TimedLine] = []
 
 @export var frame: AspectRatioContainer
 @export var player: VideoStreamPlayer
@@ -41,6 +41,6 @@ func _process(_delta: float) -> void:
 
 func _line_at(seconds: float) -> String:
 	for subtitle in subtitles:
-		if seconds >= subtitle.from_sec and seconds < subtitle.to_sec:
+		if subtitle.is_shown_at(seconds):
 			return tr(subtitle.text_key)
 	return ""

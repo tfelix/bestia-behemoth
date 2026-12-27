@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Tests.Intro
   /// <summary>The world breaks once the firewood is gathered: the sky, the quake, the scream, and Dörthe's note.</summary>
   public class IntroDoomsdayTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
     [Fact]
     public void The_sky_turns_to_doom_under_a_thunderstorm_once_the_firewood_is_gathered()
@@ -31,7 +31,7 @@ namespace BestiaBehemothClient.Tests.Intro
 
       _driver.Run(2.1);
 
-      Assert.Equal(new[] { IntroStory.Cues.Quake, IntroStory.Cues.Scream }, _driver.Cues.Skip(1));
+      Assert.Equal(new[] { IntroStory.Cues.Quake, IntroStory.Cues.Scream }, _driver.Cues.SkipWhile(c => c != IntroStory.Cues.Quake));
       Assert.Equal("INTRO_THOUGHT_WHATS_HAPPENING", _driver.SpokenKeys.Last());
     }
 

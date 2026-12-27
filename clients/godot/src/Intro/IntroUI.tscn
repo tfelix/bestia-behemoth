@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaArcs.tscn" id="27_arcs"]
 [ext_resource type="PackedScene" path="res://Intro/Rebirth/ManaEruptionFx.tscn" id="28_eruption"]
 [ext_resource type="Resource" path="res://Intro/Rebirth/mana_filled.tres" id="29_filled"]
+[ext_resource type="Resource" path="res://Intro/Narration/opening.tres" id="30_opening"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -100,6 +101,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("7_stage")
+opening = ExtResource("30_opening")
 
 [node name="RebirthSequence" type="Node" parent="IntroStage" node_paths=PackedStringArray("stage", "video")]
 script = ExtResource("23_rebirth")

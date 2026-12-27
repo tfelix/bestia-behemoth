@@ -29,6 +29,9 @@ namespace BestiaBehemothClient.Intro
     /// <inheritdoc cref="LocalZone.WalkInto"/>
     public void WalkInto(Vector2I tile) => _zone?.WalkInto(tile.X, tile.Y);
 
+    /// <inheritdoc cref="IntroStory.OnOpeningPlayed"/>
+    public void OpeningPlayed() => _zone?.OpeningPlayed();
+
     /// <inheritdoc cref="IntroStory.OnBladeAbsorbed"/>
     public void BladeAbsorbed() => _zone?.BladeAbsorbed();
 

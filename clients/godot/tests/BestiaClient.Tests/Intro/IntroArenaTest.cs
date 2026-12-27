@@ -12,7 +12,7 @@ namespace BestiaBehemothClient.Tests.Intro
     private static readonly Vec3 InTheArena = new() { X = L.NorthPath.CentreX, Y = L.Arena.Bottom - 10, Z = IntroMap.GroundZ };
     private static readonly Vec3 PastTheRing = new() { X = L.CircleCentreX, Y = L.CircleCentreY, Z = IntroMap.GroundZ };
 
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
     public IntroArenaTest()
     {

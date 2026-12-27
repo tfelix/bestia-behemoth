@@ -46,7 +46,7 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void The_master_is_announced_after_self_and_after_the_ground_under_it()
     {
-      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
       var self = driver.IndexOf(r => r.Self != null);
       var master = driver.IndexOf(r => r.StateBatch != null);
@@ -63,7 +63,7 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void The_master_arrives_with_what_the_client_needs_to_draw_and_walk_it()
     {
-      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
       var update = driver.Replies.Where(r => r.StateBatch != null).SelectMany(r => r.StateBatch.Updates)
         .First(u => u.EntityId == IntroMaster.EntityId);
@@ -79,7 +79,7 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void Every_announced_chunk_decodes_to_the_map()
     {
-      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
 
       var announced = driver.Replies.Single(r => r.ChunkManifest != null).ChunkManifest;
       var served = driver.Replies.Where(r => r.ChunkData != null).Select(r => r.ChunkData).ToList();
@@ -117,7 +117,7 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void A_logout_removes_the_master()
     {
-      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
       var before = driver.Replies.Count;
 
       driver.Send(new Envelope { RequestLogout = new RequestLogoutCMSG() });

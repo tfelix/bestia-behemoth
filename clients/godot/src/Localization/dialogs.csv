@@ -940,7 +940,12 @@ TALK_OFFERING_NOT_HELD,You no longer carry that.,Das trägst du nicht mehr bei d
 TALK_OFFERING_REMEMBER,Offer {item} for {forgotten}.,{item} für {forgotten} opfern.
 TALK_OFFERING_REMEMBERED,"We name {forgotten} in this temple again, for the first time in long years. The offering is kept.","Wir nennen {forgotten} in diesem Tempel wieder, zum ersten Mal seit vielen Jahren. Das Opfer ist dargebracht."
 TALK_OFFERING_REMEMBERED_ALL,That was the last offering we were asked for. {forgotten} is remembered in every temple near the shrine now.,"Das war das letzte Opfer, um das wir gebeten wurden. {forgotten} wird jetzt in jedem Tempel nahe dem Schrein gedacht."
-INTRO_THOUGHT_WAKE,"Oh, what a strange dream… wait, where is my girlfriend?","Oh, was für ein seltsamer Traum … Moment, wo ist meine Freundin?"
+INTRO_OPENING_1,"Once it starts, the bleeding never stops…","Wenn es einmal beginnt, hört das Bluten nie auf …"
+INTRO_OPENING_2,The world is bleeding…,Die Welt blutet …
+INTRO_OPENING_3,It bleeds…,Sie blutet …
+INTRO_OPENING_4,IT NEVER STOPS.,ES HÖRT NIE AUF.
+INTRO_THOUGHT_WAKE,What… this dream again… what a strange dream… where is my girlfriend?,Was … schon wieder dieser Traum … was für ein seltsamer Traum … wo ist meine Freundin?
+INTRO_THOUGHT_GET_DRESSED,"Oh, she is probably already on the field… let me get dressed…","Ach, sie ist bestimmt schon auf dem Feld … ich ziehe mich erst mal an …"
 INTRO_THOUGHT_DOERTHE_FIRST,"Well, I should talk to Dörthe first…","Na, ich sollte zuerst mit Dörthe reden …"
 INTRO_THOUGHT_FIREWOOD_FIRST,Firewood comes first. We can walk to the town later.,Erst das Feuerholz. In die Stadt können wir später laufen.
 INTRO_THOUGHT_FIND_HER,"There, the door is open. Maybe she is out in the field already.","Da, die Tür ist offen. Vielleicht ist sie schon draußen auf dem Feld."

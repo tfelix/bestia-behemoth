@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Intro/Video/intro_video.gd" id="1_video"]
-[ext_resource type="Script" path="res://Intro/Video/video_subtitle.gd" id="2_subtitle"]
+[ext_resource type="Script" path="res://Intro/Narration/timed_line.gd" id="2_subtitle"]
 
 [sub_resource type="Resource" id="Subtitle_1"]
 script = ExtResource("2_subtitle")

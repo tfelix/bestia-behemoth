@@ -10,22 +10,49 @@ namespace BestiaBehemothClient.Tests.Intro
 {
   public class IntroStoryTest
   {
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks().WakeUp();
     private Vec3 _at = IntroMaster.SpawnTile();
 
     [Fact]
     public void The_master_wakes_up_and_thinks_of_their_girlfriend()
     {
-      Assert.Equal(new[] { IntroStory.Cues.WakeUp }, _driver.Cues);
+      Assert.Equal(new[] { IntroStory.Cues.Opening, IntroStory.Cues.WakeUp }, _driver.Cues);
       Assert.Empty(_driver.SpokenKeys);
 
       _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
 
-      var thought = _driver.Replies.Single(r => r.Conversation != null).Conversation;
-      Assert.Equal("INTRO_THOUGHT_WAKE", thought.Speech.Key);
+      Assert.Equal(new[] { "INTRO_THOUGHT_WAKE", "INTRO_THOUGHT_GET_DRESSED" }, _driver.SpokenKeys);
+      var thought = _driver.Conversations.First();
       Assert.Equal(IntroMaster.EntityId, thought.SpeakerEntityId);
       Assert.Equal(IntroMaster.Name, thought.SpeakerName);
       Assert.Empty(thought.Options);
+    }
+
+    [Fact]
+    public void Until_the_opening_has_played_the_master_neither_walks_nor_thinks()
+    {
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      driver.Run(60.0);
+      driver.WalkTo(_at.X - 2, _at.Y, seconds: 2);
+
+      Assert.Equal(new[] { IntroStory.Cues.Opening }, driver.Cues);
+      Assert.Empty(driver.SpokenKeys);
+      Assert.DoesNotContain(driver.ComponentsOf(IntroMaster.EntityId), c => c.Path?.Path != null);
+
+      driver.WakeUp();
+      driver.WalkTo(_at.X - 2, _at.Y, seconds: 2);
+
+      Assert.Contains(driver.ComponentsOf(IntroMaster.EntityId), c => c.Path?.Path != null);
+    }
+
+    [Fact]
+    public void The_master_wakes_up_only_once()
+    {
+      _driver.WakeUp();
+      _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
+
+      Assert.Single(_driver.Cues, c => c == IntroStory.Cues.WakeUp);
+      Assert.Single(_driver.SpokenKeys, key => key == "INTRO_THOUGHT_WAKE");
     }
 
     [Fact]

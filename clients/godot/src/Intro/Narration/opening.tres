@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Narration" format=3]
+
+[ext_resource type="Script" path="res://Intro/Narration/narration.gd" id="1_narration"]
+[ext_resource type="Script" path="res://Intro/Narration/timed_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+from_sec = 2.0
+to_sec = 6.0
+text_key = "INTRO_OPENING_1"
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+from_sec = 7.0
+to_sec = 10.0
+text_key = "INTRO_OPENING_2"
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+from_sec = 11.0
+to_sec = 13.5
+text_key = "INTRO_OPENING_3"
+
+[sub_resource type="Resource" id="Line_4"]
+script = ExtResource("2_line")
+from_sec = 14.5
+to_sec = 17.5
+text_key = "INTRO_OPENING_4"
+
+[resource]
+script = ExtResource("1_narration")
+voice_path = "res://Intro/Audio/opening.ogg"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3"), SubResource("Line_4")])
