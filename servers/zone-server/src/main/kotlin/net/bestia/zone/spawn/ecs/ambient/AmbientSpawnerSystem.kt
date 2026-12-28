@@ -12,6 +12,7 @@ import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.AnchorPositions
@@ -75,17 +76,17 @@ class AmbientSpawnerSystem(
   override val writes: ComponentClassSet = setOf(Ambient::class, AiThrottleable::class)
 
   /** Cell to the creature standing in it. The single record of what this system has stocked. */
-  private val live = HashMap<Long, EntityId>()
+  private val live = HashMap<CellKey, EntityId>()
 
   /** Stocked cells with no player near them, and the [elapsed] stamp at which that became true. */
-  private val idleSince = HashMap<Long, Float>()
+  private val idleSince = HashMap<CellKey, Float>()
 
   /**
    * Cells whose creature died, and when. Keeps a killed site empty for the respawn delay.
    *
    * Unlike [live] and [idleSince], nothing about a player's position bounds this - see the prune in [update].
    */
-  private val emptiedAt = HashMap<Long, Float>()
+  private val emptiedAt = HashMap<CellKey, Float>()
 
   /** Simulated seconds since boot, for `Schedule.EverySeconds`' own determinism under test. */
   private var elapsed = 0f
@@ -102,7 +103,7 @@ class AmbientSpawnerSystem(
     emptiedAt.entries.removeIf { elapsed - it.value >= config.respawnDelaySeconds }
 
     val players = AnchorPositions.of(world, distant)
-    val wanted = HashSet<Long>()
+    val wanted = HashSet<CellKey>()
     val groups = groupedByLatticeCell(players)
     for (neighbours in groups) {
       collectSitesNear(neighbours, wanted)
@@ -126,7 +127,7 @@ class AmbientSpawnerSystem(
    */
   private fun groupedByLatticeCell(players: List<Vec3L>): Collection<List<Vec3L>> {
     val lattice = resolver.lattice
-    return players.groupBy { AmbientSiteLattice.pack(lattice.cellXOf(it.x), lattice.cellYOf(it.y)) }.values
+    return players.groupBy { lattice.cellOf(it.x, it.y) }.values
   }
 
   /**
@@ -135,13 +136,14 @@ class AmbientSpawnerSystem(
    * Horizontal distance only, as `SpawnerSystem.withinActivation` is and for its reason: height is the wrong
    * axis for "can this be seen".
    */
-  private fun collectSitesNear(players: List<Vec3L>, into: MutableSet<Long>) {
+  private fun collectSitesNear(players: List<Vec3L>, into: MutableSet<CellKey>) {
     val radius = config.activationRadiusTiles
     resolver.lattice.forEachCellNearBox(
       players.minOf { it.x }, players.minOf { it.y }, players.maxOf { it.x }, players.maxOf { it.y }, radius
     ) { cellX, cellY ->
-      if (AmbientSiteLattice.pack(cellX, cellY) in into) return@forEachCellNearBox
-      val site = resolver.siteAt(cellX, cellY) ?: return@forEachCellNearBox
+      val cell = CellKey(cellX, cellY)
+      if (cell in into) return@forEachCellNearBox
+      val site = resolver.siteAt(cell) ?: return@forEachCellNearBox
       if (players.any { isWithin(radius, it, site.position) }) into.add(site.cell)
     }
   }
@@ -158,7 +160,7 @@ class AmbientSpawnerSystem(
    * Only for cells still wanted: one that is out of range goes down the ordinary idle path, and stamping it
    * as recently emptied would hold a respawn delay against ground nobody is near.
    */
-  private fun reapDead(world: World, wanted: Set<Long>) {
+  private fun reapDead(world: World, wanted: Set<CellKey>) {
     val gone = live.entries.filter { !world.isAlive(it.value) }
     for ((cell, _) in gone) {
       live.remove(cell)
@@ -172,7 +174,7 @@ class AmbientSpawnerSystem(
     return (config.spawnsPerPass + groups - 1).coerceAtMost(maxOf(config.maxSpawnsPerPass, config.spawnsPerPass))
   }
 
-  private fun stock(world: World, wanted: Set<Long>, spawns: Int) {
+  private fun stock(world: World, wanted: Set<CellKey>, spawns: Int) {
     var budget = spawns
     idleSince.keys.removeAll(wanted)
 
@@ -186,10 +188,7 @@ class AmbientSpawnerSystem(
         emptiedAt.remove(cell)
       }
 
-      val site = resolver.siteAt(
-        AmbientSiteLattice.unpackX(cell),
-        AmbientSiteLattice.unpackY(cell)
-      ) ?: continue
+      val site = resolver.siteAt(cell) ?: continue
 
       live[cell] = spawn(world, site)
       budget--
@@ -212,7 +211,7 @@ class AmbientSpawnerSystem(
     // creature is born, teardown is driven by `live` rather than by the marker, and an agent has not
     // perceived anything yet so a tick at full cadence costs nothing. This is why `spawnMob` takes `den` as
     // a parameter instead - that one has to be on before the persistence sweep can see the entity.
-    world.add(id, Ambient(site.cell))
+    world.add(id, Ambient(site.cell.packed))
     if (site.throttleable) world.add(id, AiThrottleable)
 
     return id

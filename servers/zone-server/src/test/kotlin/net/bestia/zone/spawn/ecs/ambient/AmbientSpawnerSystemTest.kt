@@ -8,6 +8,7 @@ import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.PersistedEntityDeletionQueue
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.anchor.SimulationAnchor
@@ -51,11 +52,12 @@ class AmbientSpawnerSystemTest {
 
   init {
     every { resolver.lattice } returns lattice
-    every { resolver.siteAt(any(), any()) } answers {
-      val cellX = firstArg<Long>()
-      val cellY = secondArg<Long>()
+    every { resolver.siteAt(any()) } answers {
+      val cell = firstArg<CellKey>()
+      val cellX = cell.x.toLong()
+      val cellY = cell.y.toLong()
       AmbientSite(
-        cell = AmbientSiteLattice.pack(cellX, cellY),
+        cell = cell,
         bestiaId = 1L,
         position = Vec3L(lattice.siteX(cellX, cellY), lattice.siteY(cellX, cellY), 0),
         throttleable = true
@@ -90,7 +92,7 @@ class AmbientSpawnerSystemTest {
 
     tick(FIRST_PASS_SECONDS)
 
-    verify(atMost = 1) { resolver.siteAt(0, 0) }
+    verify(atMost = 1) { resolver.siteAt(CellKey(0, 0)) }
   }
 
   @Test

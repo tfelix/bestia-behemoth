@@ -2,6 +2,7 @@ package net.bestia.zone.spawn.ecs.ambient
 
 import net.bestia.worldgen.civ.SettlementSpawnPoints
 import net.bestia.zone.bestia.persistence.Bestia
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.spawn.ecs.WildSpawnConfig
 import net.bestia.zone.world.GeneratedWorlds
 import net.bestia.zone.world.WorldGenConfig
@@ -155,7 +156,7 @@ class AmbientSpawnDensityTest {
 
     for (cellY in firstY..lastY) {
       for (cellX in firstX..lastX) {
-        AmbientSiteResolver.resolve(state, cellX, cellY, tally)?.let { sites.add(it) }
+        AmbientSiteResolver.resolve(state, CellKey(cellX, cellY), tally)?.let { sites.add(it) }
       }
     }
     return sites

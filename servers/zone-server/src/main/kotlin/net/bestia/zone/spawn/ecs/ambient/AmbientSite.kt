@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs.ambient
 
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.geometry.Vec3L
 
 /**
@@ -9,7 +10,7 @@ import net.bestia.zone.geometry.Vec3L
  * [AmbientSiteResolver] memoise it and what makes a creature come back to the same tile after a reboot.
  */
 data class AmbientSite(
-  val cell: Long,
+  val cell: CellKey,
   val bestiaId: Long,
   val position: Vec3L,
 

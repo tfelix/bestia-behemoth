@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs.ambient
 
+import net.bestia.zone.geometry.CellKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -94,17 +95,6 @@ class AmbientSiteLatticeTest {
   }
 
   @Test
-  fun `packing round-trips negative cells`() {
-    for (x in listOf(-1L, -70_000L, 0L, 1L, 70_000L, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())) {
-      for (y in listOf(-1L, -70_000L, 0L, 1L, 70_000L)) {
-        val cell = AmbientSiteLattice.pack(x, y)
-        assertEquals(x, AmbientSiteLattice.unpackX(cell), "x of ($x,$y)")
-        assertEquals(y, AmbientSiteLattice.unpackY(cell), "y of ($x,$y)")
-      }
-    }
-  }
-
-  @Test
   fun `separate salts keep jitter and thinning uncorrelated`() {
     // Same cell, so a shared stream would make these three equal or trivially related.
     val x = sut.siteX(4, 9)
@@ -119,8 +109,8 @@ class AmbientSiteLatticeTest {
   @Test
   fun `forEachCellNear covers every cell whose site is within the radius`() {
     val radius = 100L
-    val visited = HashSet<Long>()
-    sut.forEachCellNear(0, 0, radius) { cx, cy -> visited.add(AmbientSiteLattice.pack(cx, cy)) }
+    val visited = HashSet<CellKey>()
+    sut.forEachCellNear(0, 0, radius) { cx, cy -> visited.add(CellKey(cx, cy)) }
 
     for (cellX in -10L..10L) {
       for (cellY in -10L..10L) {
@@ -129,7 +119,7 @@ class AmbientSiteLatticeTest {
         if (x * x + y * y > radius * radius) continue
 
         assertTrue(
-          AmbientSiteLattice.pack(cellX, cellY) in visited,
+          CellKey(cellX, cellY) in visited,
           "cell ($cellX,$cellY) holds a site at ($x,$y) inside the radius but was not offered"
         )
       }
