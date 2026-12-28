@@ -304,19 +304,23 @@ class EcsWorld(
 
   // ------------------------------------------------------------------ queries
   override fun query(vararg types: KClass<out Component>): Query = owner.requireOwned {
-    queryOf(types, excluded = if (Ghost::class in types) emptyList() else listOf(ghosts))
+    queryOf(types, excluded = if (Ghost::class in types) NO_STORES else onlyGhosts)
   }
 
   override fun queryWithGhosts(vararg types: KClass<out Component>): Query = owner.requireOwned {
-    queryOf(types, excluded = emptyList())
+    queryOf(types, excluded = NO_STORES)
   }
 
-  private fun queryOf(types: Array<out KClass<out Component>>, excluded: List<ComponentStore<out Component>>): Query {
-    types.forEach { checkDeclared(it) }
-    val byType = LinkedHashMap<KClass<out Component>, ComponentStore<out Component>>(types.size)
-    for (type in types) byType[type] = storeErased(type)
+  private fun queryOf(types: Array<out KClass<out Component>>, excluded: Array<ComponentStore<out Component>>): Query {
+    val joined = Array(types.size) { declaredStoreOf(types[it]) }
 
-    return Query(byType, isolateFailures = iterating, storeOf = { checkDeclared(it); storeErased(it) }, excluded = excluded)
+    return Query(joined, excluded, isolateFailures = iterating, storeOf = declaredStoreOf)
+  }
+
+  /** A field, so that all queries share one function object. */
+  private val declaredStoreOf: (KClass<out Component>) -> ComponentStore<out Component> = { type ->
+    checkDeclared(type)
+    storeErased(type)
   }
 
   /**
@@ -324,6 +328,7 @@ class EcsWorld(
    * comes and goes between ticks only.
    */
   private val ghosts: ComponentStore<Ghost> by lazy { store(Ghost::class) }
+  private val onlyGhosts: Array<ComponentStore<out Component>> by lazy { arrayOf(ghosts) }
 
   override fun isGhost(id: EntityId): Boolean = owner.requireOwned {
     isGhostNow(id)
@@ -473,5 +478,6 @@ class EcsWorld(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+    private val NO_STORES = emptyArray<ComponentStore<out Component>>()
   }
 }
