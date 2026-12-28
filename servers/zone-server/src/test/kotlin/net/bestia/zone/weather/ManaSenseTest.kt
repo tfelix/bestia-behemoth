@@ -30,7 +30,7 @@ class ManaSenseTest {
     val reading = sut.read(ORIGIN, weatherSenseLevel = 2)!!
 
     assertEquals(0.0, reading.stronger!!.directionRadians, 1e-9)
-    assertEquals(500.0, reading.stronger!!.distanceMetres)
+    assertEquals(500.0, reading.stronger.distanceMetres)
     assertEquals(Math.PI, reading.weaker!!.directionRadians, 1e-9)
   }
 

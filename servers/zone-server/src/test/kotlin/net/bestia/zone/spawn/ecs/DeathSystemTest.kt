@@ -126,7 +126,7 @@ class DeathSystemTest {
 
     sut.update(world, 0f)
 
-    verify { lootSpawner.spawnLoot(any(), 7L, Vec3L(1, 2, 3), match { it?.leadAccount == 42L }) }
+    verify { lootSpawner.spawnLoot(any(), 7L, Vec3L(1, 2, 3), match { it.leadAccount == 42L }) }
   }
 
   @Test

@@ -33,7 +33,7 @@ class GroundBloodRegistryTest {
 
     val worldService = mockk<WorldService> {
       every { config } returns mockk {
-        every { this@mockk.chunkSize } returns this@GroundBloodRegistryTest.chunkSize
+        every { chunkSize } returns this@GroundBloodRegistryTest.chunkSize
       }
       every { record } returns mockk {
         every { shapeVersion } returns 1L

@@ -67,7 +67,7 @@ class TradeScenarios : BestiaNoSocketScenario() {
   private val player2 get() = clientPlayer2.connectedPlayerId
 
   private fun entityOf(accountId: Long): EntityId =
-    connectionInfoService.getSelectedMasterEntityId(accountId)!!
+    connectionInfoService.getSelectedMasterEntityId(accountId)
 
   private fun appleId(): Long = itemRepository.findByIdentifierOrThrow("apple").id
 

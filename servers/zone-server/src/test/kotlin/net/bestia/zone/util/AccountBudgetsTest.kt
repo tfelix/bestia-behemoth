@@ -21,7 +21,9 @@ class AccountBudgetsTest {
 
   @Test
   fun `one account's budget is not another's`() {
-    while (budgets.spend(ACCOUNT)) Unit
+    do {
+      val hadBudget = budgets.spend(ACCOUNT)
+    } while (hadBudget)
 
     assertTrue(budgets.spend(ACCOUNT + 1))
     assertFalse(budgets.spend(ACCOUNT))

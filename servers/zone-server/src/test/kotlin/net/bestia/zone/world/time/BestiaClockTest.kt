@@ -17,7 +17,7 @@ class BestiaClockTest {
 
   /** A world whose row claims it was created at [createdAt]. Nothing else about it is read. */
   private fun worldCreatedAt(createdAt: Instant): WorldService = mockk {
-    every { record } returns mockk<PersistedWorld> { every { this@mockk.createdAt } returns createdAt }
+    every { record } returns mockk<PersistedWorld> record@{ every { this@record.createdAt } returns createdAt }
   }
 
   @Test

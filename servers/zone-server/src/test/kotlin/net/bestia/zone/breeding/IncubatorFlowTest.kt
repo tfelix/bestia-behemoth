@@ -11,7 +11,6 @@ import net.bestia.zone.breeding.ecs.IncubatorSystem
 import net.bestia.zone.breeding.persistence.BestiaEgg
 import net.bestia.zone.breeding.persistence.BestiaEggRepository
 import net.bestia.zone.breeding.persistence.IncubatorRowRepository
-import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
@@ -80,11 +79,7 @@ class IncubatorFlowTest {
   private val hatching = mockk<Hatching>(relaxed = true)
   private val ownedBestias = mockk<OwnedBestiasPublisher>(relaxed = true)
 
-  private lateinit var world: EcsWorld
-  private val worldView = mockk<WorldView> {
-    every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) }
-    every { modify<Any?>(any(), any()) } answers { secondArg<World.(EntityId) -> Any?>().invoke(world, firstArg()) }
-  }
+  private val worldView = mockk<WorldView>()
 
   private val service = IncubatorService(
     structures, incubators, skills, itemTemplates, inventoryService, eggs, async, worldView, mockk(relaxed = true), clock,
@@ -94,8 +89,11 @@ class IncubatorFlowTest {
     clock,
   )
 
+  private val world = testWorld(systems = listOf(system))
+
   init {
-    world = testWorld(systems = listOf(system))
+    every { worldView.post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) }
+    every { worldView.modify<Any?>(any(), any()) } answers { secondArg<World.(EntityId) -> Any?>().invoke(world, firstArg()) }
   }
 
   private val owner = world.createEntity { id ->

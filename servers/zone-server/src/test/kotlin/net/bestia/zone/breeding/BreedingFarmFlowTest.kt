@@ -14,7 +14,6 @@ import net.bestia.zone.bestia.Sex
 import net.bestia.zone.breeding.ecs.BreedingFarmSystem
 import net.bestia.zone.breeding.persistence.BestiaEggRepository
 import net.bestia.zone.breeding.persistence.BreedingFarmRowRepository
-import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
@@ -84,11 +83,7 @@ class BreedingFarmFlowTest {
   private val eggLaying = mockk<EggLaying> { every { lay(any(), any(), any()) } returns laidEgg }
   private val lootItems = mockk<LootItemEntitySpawner>(relaxed = true)
 
-  private lateinit var world: EcsWorld
-  private val worldView = mockk<WorldView> {
-    every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) }
-    every { modify<Any?>(any(), any()) } answers { secondArg<World.(EntityId) -> Any?>().invoke(world, firstArg()) }
-  }
+  private val worldView = mockk<WorldView>()
 
   private val service = BreedingFarmService(
     structures, farms, journeys, skills, itemTemplates, inventoryService, async, worldView, mockk(relaxed = true),
@@ -98,8 +93,11 @@ class BreedingFarmFlowTest {
     itemTemplates, lootItems, async, worldView, clock,
   )
 
+  private val world = testWorld(systems = listOf(system))
+
   init {
-    world = testWorld(systems = listOf(system))
+    every { worldView.post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) }
+    every { worldView.modify<Any?>(any(), any()) } answers { secondArg<World.(EntityId) -> Any?>().invoke(world, firstArg()) }
   }
 
   private val owner = world.createEntity { id ->

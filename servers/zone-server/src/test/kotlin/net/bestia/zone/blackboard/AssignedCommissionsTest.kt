@@ -75,7 +75,7 @@ class AssignedCommissionsTest {
     every { postInstant(any(), any(), any()) } answers {
       val recipient = firstArg<Long>()
       val parcel = mockk<ItemContainer>(relaxed = true) {
-        every { addStackable(any(), any(), any()) } answers { mailed.merge(recipient, secondArg(), Int::plus); Unit }
+        every { addStackable(any(), any(), any()) } answers { mailed.merge(recipient, secondArg(), Int::plus) }
       }
       thirdArg<(ItemContainer) -> Unit>().invoke(parcel)
     }

@@ -62,9 +62,9 @@ class GroundFireServiceTest {
     config: GroundFireConfig = GroundFireConfig(),
   ): GroundFireService {
     val worldService = mockk<WorldService>(relaxed = true) {
-      every { this@mockk.config } returns mockk { every { this@mockk.chunkSize } returns 32 }
+      every { this@mockk.config } returns mockk { every { chunkSize } returns 32 }
       every { record } returns mockk {
-        every { this@mockk.seed } returns this@GroundFireServiceTest.seed
+        every { seed } returns this@GroundFireServiceTest.seed
         every { shapeVersion } returns 1L
         every { pipelineVersion } returns 1L
       }

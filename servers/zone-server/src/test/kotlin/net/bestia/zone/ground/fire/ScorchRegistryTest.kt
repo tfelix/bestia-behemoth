@@ -46,7 +46,7 @@ class ScorchRegistryTest {
     }
 
     val worldService = mockk<WorldService> {
-      every { config } returns mockk { every { this@mockk.chunkSize } returns this@ScorchRegistryTest.chunkSize }
+      every { config } returns mockk { every { chunkSize } returns this@ScorchRegistryTest.chunkSize }
       every { record } returns mockk {
         every { shapeVersion } returns shape
         every { pipelineVersion } returns pipeline

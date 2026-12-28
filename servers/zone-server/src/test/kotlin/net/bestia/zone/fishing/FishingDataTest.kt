@@ -37,7 +37,7 @@ class FishingDataTest {
 
   @Test
   fun `every bait can be had, crafted or foraged`() {
-    val foraged = read("forage.yml")["biomes"].fields().asSequence()
+    val foraged = read("forage.yml")["biomes"].properties().asSequence()
       .flatMap { (_, yields) -> yields.map { it["item"].asText() } }
       .toSet()
 

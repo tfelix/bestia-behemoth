@@ -103,7 +103,7 @@ class PartySyncScenarios : BestiaNoSocketScenario() {
     await {
       val player1 = clientPlayer2.tryGetLastReceived(PartyInfoSMSG::class)?.member?.firstOrNull { it.masterId == masterId }
       assertNotNull(player1?.onlineData)
-      assertNull(player1!!.onlineData?.activeBestia)
+      assertNull(player1.onlineData.activeBestia)
     }
     assertEquals(setOf(account), world.read { entityAudience.ownerAndParty(this, bestia) }, "a bestia left behind is its owner's alone")
   }

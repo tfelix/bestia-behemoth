@@ -61,7 +61,7 @@ class AlphaRisesEventTest {
 
     val started = sut.start(signals)!!
 
-    assertEquals(EventCreature("AlphaRises", started.subjectId!!), world.get(started.subjectId!!, EventCreature::class))
+    assertEquals(EventCreature("AlphaRises", started.subjectId!!), world.get(started.subjectId, EventCreature::class))
     verify { spawner.spawnMob(world, wolf.id, Vec3L(1_000, 1_000, 10), homePosition = Vec3L(1_200, 1_000, 10), level = 22 + 8) }
     verify { rumours.post(RumourKind.ALPHA_PROWLS, 1_200, 1_000, any()) }
     assertFalse(sut.fits(signals), "the alpha took the pack's surplus")

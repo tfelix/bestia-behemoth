@@ -82,7 +82,7 @@ class RareBestiaEventTest {
     val started = sut.start(signals)!!
 
     assertEquals(marshGround, started.at)
-    assertEquals(EventCreature("RareBestia", started.subjectId!!), world.get(started.subjectId!!, EventCreature::class))
+    assertEquals(EventCreature("RareBestia", started.subjectId!!), world.get(started.subjectId, EventCreature::class))
     verify { spawner.spawnMob(world, 117L, marshGround, homePosition = marshGround) }
     verify { rumours.post(RumourKind.RARE_BESTIA_SEEN, 1_000, 1_000, any(), mapOf("rare" to Knowledge.Slot.Token("BESTIA_STORM_HERON"))) }
   }

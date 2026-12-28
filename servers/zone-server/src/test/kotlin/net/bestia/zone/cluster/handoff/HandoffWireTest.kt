@@ -63,7 +63,7 @@ class HandoffWireTest {
     assertEquals(session.sent, received.sent)
     assertEquals(99L, received.moveId)
     assertEquals(31, received.masterCopy!!.ownerNodeId)
-    assertContentEquals(byteArrayOf(1, 2, 3), received.masterCopy!!.image)
+    assertContentEquals(byteArrayOf(1, 2, 3), received.masterCopy.image)
   }
 
   @Test

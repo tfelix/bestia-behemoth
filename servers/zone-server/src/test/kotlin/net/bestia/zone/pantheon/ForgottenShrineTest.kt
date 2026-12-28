@@ -45,7 +45,7 @@ class ForgottenShrineTest {
   private val generated = mockk<GeneratedWorld> {
     every { world } returns mockk<World> {
       every { features } returns real.world.features
-      every { this@mockk.chronicle } returns this@ForgottenShrineTest.chronicle
+      every { chronicle } returns this@ForgottenShrineTest.chronicle
     }
     every { base } returns real.base
     every { config } returns real.config

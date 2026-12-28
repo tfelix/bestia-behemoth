@@ -97,7 +97,7 @@ class MapWaterTest {
             if (!rivers.surfaceAt(worldX, worldY).isNaN()) continue
 
             val block = surface.blockAt(lx, ly)
-            val real = block == BlockType.WATER.id.toInt() || block == BlockType.ICE.id.toInt()
+            val real = block == BlockType.WATER.id || block == BlockType.ICE.id
             val drawn = terrain.shore[terrain.index(px, py)] > 0.0
 
             compared++
