@@ -64,4 +64,8 @@ data class Account(
    */
   @Column(nullable = true, length = 32, unique = true)
   var displayName: String? = null
+
+  /** [net.bestia.login.terms.TermsOfUse.VERSION] at the sign-up. Null for the same accounts as [displayName]. */
+  @Column(nullable = true, length = 10)
+  var acceptedTermsVersion: String? = null
 }

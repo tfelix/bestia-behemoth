@@ -73,6 +73,8 @@ class WebAuthnController(
   data class RegisterOptionsRequest(
     val sessionId: String,
     val displayName: String,
+    /** The version of the terms the player was shown and ticked. */
+    val acceptedTermsVersion: String? = null,
     val altcha: String? = null
   )
 
@@ -194,7 +196,11 @@ class WebAuthnController(
 
     return handle(CeremonyStep.REGISTER_OPTIONS) {
       val session = browserLogin.requireUsable(request.sessionId, browserBinding)
-      val started = registrationService.startAccountRegistration(request.displayName, session.idHash)
+      val started = registrationService.startAccountRegistration(
+        displayName = request.displayName,
+        acceptedTermsVersion = request.acceptedTermsVersion,
+        loginSessionIdHash = session.idHash
+      )
 
       OptionsResponse(
         ceremonyId = started.ceremonyId,
@@ -438,6 +444,10 @@ class WebAuthnController(
       LOG.info { "WebAuthn ceremony rejected: ${e.message}" }
       metrics.ceremony(step, CeremonyResult.REJECTED)
       ResponseEntity.status(HttpStatus.BAD_REQUEST).body(WebAuthnFailure(RECOVERY_PENDING_ERROR))
+    } catch (e: TermsNotAcceptedException) {
+      LOG.info { "WebAuthn ceremony rejected: ${e.message}" }
+      metrics.ceremony(step, CeremonyResult.REJECTED)
+      ResponseEntity.status(HttpStatus.BAD_REQUEST).body(WebAuthnFailure(TERMS_NOT_ACCEPTED_ERROR))
     } catch (e: UnknownCredentialException) {
       LOG.warn(e) { "WebAuthn ceremony rejected" }
       metrics.ceremony(step, CeremonyResult.UNKNOWN_CREDENTIAL)
@@ -467,6 +477,7 @@ class WebAuthnController(
     private const val UNKNOWN_CREDENTIAL_ERROR = "unknown_credential"
     private const val RECOVERY_PENDING_ERROR = "recovery_pending"
     private const val PROOF_OF_WORK_ERROR = "proof_of_work"
+    private const val TERMS_NOT_ACCEPTED_ERROR = "terms_not_accepted"
     private const val REQUESTS_PER_WINDOW = 30
     private val WINDOW: Duration = Duration.ofMinutes(1)
     private val DAY: Duration = Duration.ofDays(1)

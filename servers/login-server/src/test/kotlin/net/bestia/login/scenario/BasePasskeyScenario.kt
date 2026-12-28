@@ -8,6 +8,7 @@ import net.bestia.login.account.DisplayNames
 import net.bestia.login.jwt.JwtConfig
 import net.bestia.login.ratelimit.RateLimiter
 import net.bestia.login.recovery.PendingRecoveryService
+import net.bestia.login.terms.TermsOfUse
 import net.bestia.login.util.SecureTokens
 import net.bestia.login.webauthn.VirtualAuthenticator
 import net.bestia.login.webauthn.WebAuthnConfig
@@ -82,7 +83,7 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
 
     val options = post(
       "/api/v1/webauthn/register/options",
-      mapOf("session_id" to session.sessionId, "display_name" to displayName),
+      signUpBody(session, displayName),
       session.cookie
     )
 
@@ -96,6 +97,15 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
       verifier = session.verifier,
       userHandle = userHandle,
       recoveryCode = verified.get("recovery_code").asText()
+    )
+  }
+
+  /** What the page sends once the player picked a name and agreed to the terms. */
+  protected fun signUpBody(session: StartedSession, displayName: String = uniqueDisplayName()): Map<String, String> {
+    return mapOf(
+      "session_id" to session.sessionId,
+      "display_name" to displayName,
+      "accepted_terms_version" to TermsOfUse.VERSION
     )
   }
 

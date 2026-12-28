@@ -64,6 +64,10 @@ class WebAuthnCeremony(
   @Column(nullable = true, length = 64)
   val pendingHandle: ByteArray? = null,
 
+  /** Parked like [pendingName]. Not read again at the end, because a new version may be deployed in between. */
+  @Column(nullable = true, length = 10)
+  val pendingTermsVersion: String? = null,
+
   /** Set only when an existing account is adding another credential. */
   @Column(nullable = true)
   val accountId: Long? = null,

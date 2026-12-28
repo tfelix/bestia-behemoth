@@ -23,6 +23,7 @@ import net.bestia.login.account.security.SecurityEventType
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.recovery.RecoveryCodeService
+import net.bestia.login.terms.TermsOfUse
 import net.bestia.login.util.SecureTokens
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -49,7 +50,15 @@ class WebAuthnRegistrationService(
    * credential verifies would make this an unauthenticated way to fill the table with names.
    */
   @Transactional
-  fun startAccountRegistration(displayName: String, loginSessionIdHash: String?): StartedCeremony {
+  fun startAccountRegistration(
+    displayName: String,
+    acceptedTermsVersion: String?,
+    loginSessionIdHash: String?
+  ): StartedCeremony {
+    if (acceptedTermsVersion != TermsOfUse.VERSION) {
+      throw TermsNotAcceptedException(acceptedTermsVersion)
+    }
+
     val name = DisplayNames.normalizeOrNull(displayName)
       ?: throw WebAuthnException(
         "Display name must be ${DisplayNames.MIN_LENGTH}-${DisplayNames.MAX_LENGTH} ASCII letters, digits, spaces, _ or -"
@@ -68,6 +77,7 @@ class WebAuthnRegistrationService(
       loginSessionIdHash = loginSessionIdHash,
       pendingName = name,
       pendingHandle = userHandle,
+      pendingTermsVersion = acceptedTermsVersion,
       accountId = null
     )
 
@@ -152,7 +162,10 @@ class WebAuthnRegistrationService(
         ?: throw WebAuthnException("Registration ceremony has a pending name but no handle")
 
       account = accounts.save(
-        Account(role = accountConfig.signUpRole).apply { displayName = pendingName }
+        Account(role = accountConfig.signUpRole).apply {
+          displayName = pendingName
+          acceptedTermsVersion = ceremony.pendingTermsVersion
+        }
       )
 
       if (accountConfig.signUpRole != Role.USER) {

@@ -6,6 +6,7 @@ import org.springframework.http.ResponseCookie
 import org.springframework.http.HttpHeaders
 import jakarta.servlet.http.HttpServletResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.login.terms.TermsOfUse
 import net.bestia.login.webauthn.WebAuthnConfig
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -55,6 +56,7 @@ class GameLoginPageController(
     model.addAttribute("rpName", webAuthnConfig.rpName)
     model.addAttribute("intent", session.intent.name.lowercase())
     model.addAttribute("client", session.client.name.lowercase())
+    model.addAttribute("termsVersion", TermsOfUse.VERSION)
 
     return "game-login"
   }

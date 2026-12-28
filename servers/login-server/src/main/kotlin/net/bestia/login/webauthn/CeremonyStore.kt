@@ -31,7 +31,8 @@ class CeremonyStore(
     loginSessionIdHash: String?,
     pendingName: String?,
     pendingHandle: ByteArray?,
-    accountId: Long?
+    accountId: Long?,
+    pendingTermsVersion: String? = null
   ): String {
     val id = SecureTokens.randomToken()
 
@@ -43,6 +44,7 @@ class CeremonyStore(
         loginSessionIdHash = loginSessionIdHash,
         pendingName = pendingName,
         pendingHandle = pendingHandle,
+        pendingTermsVersion = pendingTermsVersion,
         accountId = accountId,
         reissueRecoveryCodes = type == CeremonyType.RECOVERY,
         expiresAt = LocalDateTime.now().plusSeconds(config.ceremonyTtlSeconds)

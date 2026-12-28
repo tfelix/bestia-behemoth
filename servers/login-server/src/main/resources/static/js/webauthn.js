@@ -383,7 +383,7 @@
     try {
       const result = await createCredential(
         '/api/v1/webauthn/register/options',
-        { session_id: sessionId, display_name: displayName },
+        { session_id: sessionId, display_name: displayName, accepted_terms_version: app.dataset.termsVersion },
         '/api/v1/webauthn/register/verify',
         true
       );
@@ -784,6 +784,11 @@
 
     if (e && e.message === 'proof_of_work') {
       setError('The bot check did not pass. Please try again.');
+      return;
+    }
+
+    if (e && e.message === 'terms_not_accepted') {
+      setError('The terms have changed since you opened this page. Reload it, then read and accept them again.');
       return;
     }
 

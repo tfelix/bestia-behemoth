@@ -13,7 +13,7 @@ class DisplayNameScenario : BasePasskeyScenario() {
 
     val response = rawPost(
       "/api/v1/webauthn/register/options",
-      mapOf("session_id" to session.sessionId, "display_name" to "А" + uniqueDisplayName()),
+      signUpBody(session, "А" + uniqueDisplayName()),
       session.cookie
     )
 
