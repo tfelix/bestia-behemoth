@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Service
@@ -33,7 +34,7 @@ import org.springframework.stereotype.Service
 @Service
 class SpawnerCellIndex {
 
-  private val buckets = HashMap<Long, MutableList<EntityId>>()
+  private val buckets = HashMap<CellKey, MutableList<EntityId>>()
 
   init {
     require(CELL_SIZE >= SpawnerSystem.MAX_ACTIVATION_RANGE) {
@@ -74,13 +75,15 @@ class SpawnerCellIndex {
 
     for (dx in -1..1) {
       for (dy in -1..1) {
-        val bucket = buckets[key(cx + dx, cy + dy)] ?: continue
+        val bucket = buckets[CellKey(cx + dx, cy + dy)] ?: continue
         into.addAll(bucket)
       }
     }
   }
 
-  private fun keyOf(x: Long, y: Long): Long = key(cell(x), cell(y))
+  private fun keyOf(x: Long, y: Long): CellKey {
+    return CellKey(cell(x), cell(y))
+  }
 
   /**
    * The cell a world coordinate falls in.
@@ -91,9 +94,6 @@ class SpawnerCellIndex {
    * kind of wrong that never looks like a bug.
    */
   private fun cell(coordinate: Long): Long = coordinate shr CELL_SHIFT
-
-  /** Two cell coordinates packed into one key, so a lookup is a single probe with nothing allocated. */
-  private fun key(cellX: Long, cellY: Long): Long = (cellX shl 32) or (cellY and 0xFFFFFFFFL)
 
   companion object {
     private const val CELL_SHIFT = 10
