@@ -365,7 +365,7 @@ class PlayerBestiaEntitySpawner(
           essences = slot.essences,
           enchantments = slot.enchantments(now)
         )
-      }.toMutableMap(),
+      },
       quiver = playerBestia.container.quiver.toMutableList()
     )
   }
