@@ -31,9 +31,6 @@ dependencies {
     // Self-hosted proof of work against bots. No third party is called, so no player data leaves the server.
     implementation libs.altcha
 
-    implementation 'org.flywaydb:flyway-core'
-    implementation 'org.flywaydb:flyway-mysql'
-
     runtimeOnly libs.jjwt.impl
     runtimeOnly libs.jjwt.jackson
     runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'

@@ -33,14 +33,10 @@ spring:
 
   jpa:
     hibernate:
-      # Flyway owns the schema. Hibernate only checks that the entities still match it.
-      ddl-auto: validate
+      # The entities are the schema. `update` only adds what is missing: it never drops, renames or retypes a column.
+      ddl-auto: update
     show-sql: false
     open-in-view: false
-
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
 
 springdoc:
   # Only the REST API. The sign-in pages the browser shows are Thymeleaf views, not part of it.

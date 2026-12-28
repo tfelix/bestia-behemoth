@@ -9,7 +9,7 @@ import org.testcontainers.utility.DockerImageName
 import org.testcontainers.utility.MountableFile
 import java.nio.file.Path
 
-/** A real MariaDB for the Flyway schema, and a real Valkey running the zone's own ACL file. */
+/** A real MariaDB for the schema Hibernate generates, and a real Valkey running the zone's own ACL file. */
 @TestConfiguration(proxyBeanMethods = false)
 class ApiTestContainers {
 
