@@ -223,9 +223,12 @@ class EcsWorld(
   }
 
   // -------------------------------------------------------------- components
+  /** Reads first, because the capturing lambda below is a new object on every call, whether the store exists or not. */
   @Suppress("UNCHECKED_CAST")
-  internal fun <T : Component> store(type: KClass<T>): ComponentStore<T> =
-    stores.computeIfAbsent(type) { ComponentStore(type, dirtyLog = dirtyLog) } as ComponentStore<T>
+  internal fun <T : Component> store(type: KClass<T>): ComponentStore<T> {
+    val store = stores[type] ?: stores.computeIfAbsent(type) { ComponentStore(type, dirtyLog = dirtyLog) }
+    return store as ComponentStore<T>
+  }
 
   override fun <T : Component> add(id: EntityId, component: T): T = owner.requireOwned {
     checkDeclaredFor(id, component::class)
