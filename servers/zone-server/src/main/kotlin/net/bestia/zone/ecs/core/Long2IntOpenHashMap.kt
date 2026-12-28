@@ -1,5 +1,7 @@
 package net.bestia.zone.ecs.core
 
+import net.bestia.zone.util.mixedHash
+
 /**
  * A dependency-free primitive `long -> int` open-addressing hash map (linear
  * probing with backward-shift deletion). It backs the sparse index of every
@@ -28,7 +30,7 @@ class Long2IntOpenHashMap(
   internal val tableSize: Int get() = keys.size
 
   private fun slotFor(key: Long): Int {
-    var i = spread(key) and mask
+    var i = mixedHash(key) and mask
     while (used[i] && keys[i] != key) i = (i + 1) and mask
     return i
   }
@@ -67,7 +69,7 @@ class Long2IntOpenHashMap(
     var last = start
     var pos = (start + 1) and mask
     while (used[pos]) {
-      val slot = spread(keys[pos]) and mask
+      val slot = mixedHash(keys[pos]) and mask
       val canMove = if (last <= pos) (last >= slot || slot > pos) else (last >= slot && slot > pos)
       if (canMove) {
         keys[last] = keys[pos]
@@ -112,15 +114,6 @@ class Long2IntOpenHashMap(
       var n = 2
       while (n < capacity) n = n shl 1
       return n
-    }
-
-    /** murmur3 fmix64 finalizer — good avalanche for snowflake-shaped keys. */
-    private fun spread(key: Long): Int {
-      var h = key
-      h = (h xor (h ushr 33)) * (0xff51afd7ed558ccdUL).toLong()
-      h = (h xor (h ushr 33)) * (0xc4ceb9fe1a85ec53UL).toLong()
-      h = h xor (h ushr 33)
-      return h.toInt()
     }
   }
 }
