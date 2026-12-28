@@ -18,6 +18,7 @@ import java.time.LocalDateTime
 @Table(
   name = "authorization_code",
   indexes = [
+    Index(name = "idx_authorization_code_account", columnList = "account_id"),
     Index(name = "idx_authorization_code_expires", columnList = "expires_at")
   ]
 )

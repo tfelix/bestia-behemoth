@@ -6,9 +6,13 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import jakarta.persistence.UniqueConstraint
 
 @Entity
-@Table(name = "bug_report_file")
+@Table(
+  name = "bug_report_file",
+  uniqueConstraints = [UniqueConstraint(name = "uk_bug_report_file_name", columnNames = ["report_id", "name"])],
+)
 class BugReportFile(
   @Column(name = "report_id", nullable = false)
   val reportId: Long,

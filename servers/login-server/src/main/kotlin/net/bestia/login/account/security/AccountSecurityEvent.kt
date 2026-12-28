@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.Index
 import jakarta.persistence.Table
 import net.bestia.login.gamelogin.LoginClient
 import org.hibernate.annotations.JdbcTypeCode
@@ -14,7 +15,13 @@ import org.hibernate.type.SqlTypes
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "account_security_event")
+@Table(
+  name = "account_security_event",
+  indexes = [
+    Index(name = "idx_account_security_event_account", columnList = "account_id, created_at"),
+    Index(name = "idx_account_security_event_created", columnList = "created_at")
+  ]
+)
 class AccountSecurityEvent(
   @Column(name = "account_id", nullable = false)
   val accountId: Long,

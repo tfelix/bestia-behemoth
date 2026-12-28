@@ -36,6 +36,8 @@ class WebAuthnCredential(
   /**
    * Unique across the whole table rather than per account: a credential already claimed by one
    * account must never become registrable against a second one.
+   *
+   * The spec allows up to 1023 bytes, but MariaDB cannot index that. Real ones stay well under 255.
    */
   @Column(nullable = false, unique = true, length = 255)
   val credentialId: ByteArray,
