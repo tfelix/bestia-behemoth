@@ -11,13 +11,15 @@ class RelyingPartyFactory {
 
   /**
    * `RelyingPartyV2` rather than `RelyingParty`: the V1 interface assumes every account has a
-   * username, which this one does not - a player never types anything to log in.
+   * username, which this one does not - a player never types anything to log in. Yubico still calls V2
+   * experimental and marks all of it `@Deprecated`; nothing replaces it, so the warning is suppressed.
    *
    * Attestation is left untrusted on purpose. Requiring a verifiable attestation statement would
    * lock out most synced passkey providers, and for a game it buys nothing: we care that the player
    * holds the private key, not which brand of hardware is holding it.
    */
   @Bean
+  @Suppress("DEPRECATION")
   fun relyingParty(
     credentialRepository: BestiaCredentialRepository,
     config: WebAuthnConfig

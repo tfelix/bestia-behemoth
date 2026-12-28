@@ -14,6 +14,8 @@ import com.yubico.webauthn.data.ByteArray as WebAuthnBytes
  * read. [credentialRowId] carries the row identity back out of a finished assertion so the counter
  * and backup state can be written without a second lookup.
  */
+// Yubico marks its experimental API as deprecated. See [RelyingPartyFactory] for why it is used.
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 class StoredCredential(
   val credentialRowId: Long,
   val accountId: Long,
