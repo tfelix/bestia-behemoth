@@ -88,6 +88,24 @@ const HAIRSTYLE_LABELS := [
 	"CREATE_MASTER_HAIR_LONG",
 ]
 
+## Ten to a row, as the grid shows them. The server takes any colour, so a new one only has to be added here.
+const HAIR_COLORS: Array[Color] = [
+	# Natural: black, browns, reds, three blondes, grey and white.
+	Color("1e1a18"), Color("462d1e"), Color("7d4e2d"), Color("8c3723"), Color("cd692d"),
+	Color("c08a3e"), Color("e9bd52"), Color("ebcd8c"), Color("96938f"), Color("ebebe8"),
+	# Strong, around the colour wheel.
+	Color("a5281e"), Color("ff7a1a"), Color("ffe600"), Color("9be022"), Color("22a347"),
+	Color("12b5a6"), Color("2ea3ff"), Color("2747d6"), Color("7a35d6"), Color("ff2f92"),
+	# Pastel, then three deep ones.
+	Color("ff9ec4"), Color("ffb399"), Color("a6f0c0"), Color("98e8f0"), Color("a6c6ff"),
+	Color("c6adff"), Color("eba6f2"), Color("174a34"), Color("1c2660"), Color("5c1c4c"),
+]
+const SKIN_COLORS: Array[Color] = [
+	Color("ffe4ce"), Color("fad6b8"), Color("f0c2a0"), Color("e2ac82"), Color("cd9469"),
+	Color("b07852"), Color("915f3f"), Color("734a30"), Color("583825"), Color("422a1d"),
+]
+const SWATCH_SIZE := Vector2(32, 32)
+
 @onready var _gender_button: OptionButton = %GenderButton
 @onready var _gender_left: Button = %GenderButtonLeft
 @onready var _gender_right: Button = %GenderButtonRight
@@ -148,8 +166,8 @@ var _create_in_flight: bool = false
 
 
 func _ready() -> void:
-	_setup_color_grid(_hair_color_grid, true)
-	_setup_color_grid(_skin_color_grid, false)
+	_setup_color_grid(_hair_color_grid, HAIR_COLORS, true)
+	_setup_color_grid(_skin_color_grid, SKIN_COLORS, false)
 
 	_populate_body_for_gender()
 
@@ -454,25 +472,21 @@ func _step_option(option: OptionButton, direction: int, on_change: Callable) -> 
 	on_change.call()
 
 
-func _setup_color_grid(grid: GridContainer, is_hair: bool) -> void:
-	var border := _make_border()
+func _setup_color_grid(grid: GridContainer, colors: Array[Color], is_hair: bool) -> void:
 	if is_hair:
-		_hair_border = border
+		_hair_border = _make_border()
 	else:
-		_skin_border = border
+		_skin_border = _make_border()
 
-	var first_swatch: ColorRect = null
-	for child in grid.get_children():
-		if child is ColorRect:
-			var swatch: ColorRect = child
-			# Guarantee the swatch reacts to clicks regardless of the scene default.
-			swatch.mouse_filter = Control.MOUSE_FILTER_STOP
-			swatch.gui_input.connect(_on_swatch_input.bind(swatch, is_hair))
-			if first_swatch == null:
-				first_swatch = swatch
+	for color in colors:
+		var swatch := ColorRect.new()
+		swatch.color = color
+		swatch.custom_minimum_size = SWATCH_SIZE
+		swatch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		swatch.gui_input.connect(_on_swatch_input.bind(swatch, is_hair))
+		grid.add_child(swatch)
 
-	if first_swatch != null:
-		_select_swatch(first_swatch, is_hair)
+	_select_swatch(grid.get_child(0), is_hair)
 
 
 func _on_swatch_input(event: InputEvent, swatch: ColorRect, is_hair: bool) -> void:
@@ -609,14 +623,16 @@ func _show_status(text: String, is_error: bool) -> void:
 	_status_box.visible = true
 
 
-## Creates a reusable selection outline shown on the currently selected color swatch.
+## Creates a reusable selection outline shown around the currently selected color swatch. The gap keeps it visible
+## on a swatch of nearly the same color.
 func _make_border() -> Panel:
 	var panel := Panel.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0)
-	style.set_border_width_all(3)
+	style.set_border_width_all(2)
+	style.set_expand_margin_all(4)
 	style.border_color = Color("#5dcaa5")
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
