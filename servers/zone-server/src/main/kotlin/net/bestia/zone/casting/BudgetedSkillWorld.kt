@@ -816,7 +816,8 @@ class BudgetedSkillWorld(
   override fun pitchStall(maxListings: Int, seconds: Int): OpError? {
     budget.charge(SPAWN_OPS)
 
-    val refusal = services.stalls?.pitch(world, casterId, maxListings, seconds) ?: OpError.REQUEST_REFUSED
+    val stalls = services.stalls
+    val refusal = if (stalls == null) OpError.REQUEST_REFUSED else stalls.pitch(world, casterId, maxListings, seconds)
     refusal?.let(::tellCaster)
 
     return refusal
