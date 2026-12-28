@@ -4,13 +4,17 @@ import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.ecs.codec.ComponentCodec
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.item.enchant.ActiveItemEnchantment
+import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.EquipmentSlots
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.world.time.BestiaDateTime
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -52,6 +56,82 @@ class WornGearSystemTest {
   }
 
   @Test
+  fun `unchanged gear is not worked out again`() {
+    val enchantments = CountingList<ActiveItemEnchantment>()
+    val entity = createWearer()
+    world.get(entity, Equipment::class)!!
+      .equip(EquipmentSlot.HEAD_UPPER, Equipment.EquippedItem(IRON_HELMET, uniqueId = 7, enchantments = enchantments))
+    world.tick(0.1f)
+    val readsOfFirstTick = enchantments.reads
+
+    repeat(3) { world.tick(0.1f) }
+
+    assertTrue(readsOfFirstTick > 0)
+    assertEquals(readsOfFirstTick, enchantments.reads)
+  }
+
+  @Test
+  fun `a new enchantment on a worn item shows`() {
+    val helmet = Equipment.EquippedItem(itemId = IRON_HELMET, uniqueId = 7)
+    val entity = createWearer()
+    val equipment = world.get(entity, Equipment::class)!!
+    equipment.equip(EquipmentSlot.HEAD_UPPER, helmet)
+    world.tick(0.1f)
+
+    val luminance = ActiveItemEnchantment(ItemEnchantmentId.LUMINANCE, strength = 4)
+    equipment.replace(EquipmentSlot.HEAD_UPPER, helmet.copy(enchantments = listOf(luminance)))
+    world.tick(0.1f)
+
+    assertEquals(4, wornGear(entity).glowMetres)
+  }
+
+  /** The sync clears the dirty flags at the end of a tick, also of what the last systems of that tick changed. */
+  @Test
+  fun `a change shows although its dirty flag is cleared`() {
+    val entity = createWearer()
+    val equipment = world.get(entity, Equipment::class)!!
+    world.tick(0.1f)
+
+    equipment.equip(EquipmentSlot.HEAD_UPPER, Equipment.EquippedItem(itemId = IRON_HELMET, uniqueId = 7))
+    equipment.clearDirty()
+    world.tick(0.1f)
+
+    assertEquals(mapOf(EquipmentSlot.HEAD_UPPER to IRON_HELMET), wornGear(entity).itemIds)
+  }
+
+  @Test
+  fun `a wearer that came from another node still follows its equipment`() {
+    val original = createWearer()
+    world.get(original, Equipment::class)!!
+      .equip(EquipmentSlot.HEAD_UPPER, Equipment.EquippedItem(itemId = IRON_HELMET, uniqueId = 7))
+    world.tick(0.1f)
+    val bytes = listOf(Equipment::class, WornGear::class).map { ComponentCodec.encode(world.get(original, it)!!) }
+
+    val arrived = world.createEntity { id -> bytes.forEach { add(id, ComponentCodec.decode(it)) } }
+    assertEquals(mapOf(EquipmentSlot.HEAD_UPPER to IRON_HELMET), wornGear(arrived).itemIds)
+
+    world.get(arrived, Equipment::class)!!.unequip(EquipmentSlot.HEAD_UPPER)
+    world.tick(0.1f)
+
+    assertEquals(emptyMap<EquipmentSlot, Long>(), wornGear(arrived).itemIds)
+  }
+
+  /** Every neighbour node gets this component, and what the gear is made of is no business of a passer-by. */
+  @Test
+  fun `the worn items themselves are not sent to other nodes`() {
+    val helmet = Equipment.EquippedItem(itemId = IRON_HELMET, uniqueId = 7)
+    val upgraded = helmet.copy(uniqueId = 8, upgradeLevel = 9)
+
+    val images = listOf(helmet, upgraded).map { item ->
+      val wornGear = WornGear()
+      wornGear.show(mapOf(EquipmentSlot.HEAD_UPPER to item), dark = false, gearGlow = 0)
+      ComponentCodec.encode(wornGear)
+    }
+
+    assertArrayEquals(images[0], images[1])
+  }
+
+  @Test
   fun `a worn light is shown lit in the dark only`() {
     val entity = createWearer()
     world.get(entity, Equipment::class)!!
@@ -90,6 +170,14 @@ class WornGearSystemTest {
     world.tick(0.1f)
 
     assertEquals(6, wornGear(entity).glowMetres)
+
+    world.get(entity, CombatStats::class)!!.values = CombatValues.OBJECT_BASELINE.copy(glowMetres = 9)
+    world.tick(0.1f)
+    assertEquals(9, wornGear(entity).glowMetres)
+
+    now = NOON
+    world.tick(0.1f)
+    assertEquals(0, wornGear(entity).glowMetres)
   }
 
   private fun createWearer(): EntityId {
@@ -101,6 +189,22 @@ class WornGearSystemTest {
 
   private fun wornGear(entity: EntityId): WornGear {
     return world.get(entity, WornGear::class)!!
+  }
+
+  /** An empty list that counts how often someone looks through it. */
+  private class CountingList<T> : AbstractList<T>() {
+    var reads = 0
+      private set
+
+    override val size: Int
+      get() {
+        reads++
+        return 0
+      }
+
+    override fun get(index: Int): T {
+      throw IndexOutOfBoundsException(index)
+    }
   }
 
   companion object {

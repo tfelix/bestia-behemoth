@@ -5,15 +5,14 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.item.enchant.ItemEnchantmentId
-import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.LightSourceRules
 import net.bestia.zone.world.time.BestiaClock
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
- * Mirrors [Equipment] into [WornGear] every tick, the way [CarryCapacitySystem] mirrors the inventory. Equip,
- * unequip and revalidation all change [Equipment] alone; this one place makes each of them visible to others.
+ * Mirrors [Equipment] into [WornGear]. Equip, unequip and revalidation all change [Equipment] alone; this one place
+ * makes each of them visible to others. [WornGear.show] skips a wearer with nothing new. The dirty flag of [Equipment]
+ * cannot say so: a system later in the tick sets it, and the sync clears it before this one runs again.
  *
  * Whether a worn light is lit follows [LightSourceRules], the rule [LightSourceSystem] burns it by; so does the glow
  * of gear like a lamp helm, while a Luminance enchantment glows by day too.
@@ -32,18 +31,8 @@ class WornGearSystem(
 
     world.query(WornGear::class).each { id ->
       val equipment = world.get(id, Equipment::class) ?: return@each
-      val lightLit = dark && equipment.get(EquipmentSlot.LIGHT_SOURCE) != null
       val gearGlow = if (dark) world.get(id, CombatStats::class)?.values?.glowMetres ?: 0 else 0
-      val glow = maxOf(glowOf(equipment), gearGlow)
-      get<WornGear>().show(equipment.getWorn().mapValues { (_, item) -> item.itemId }, lightLit, glow)
+      get<WornGear>().show(equipment.getWorn(), dark, gearGlow)
     }
-  }
-
-  /** A Luminance enchantment glows 1 m a point; two accessories with it glow as far as the brighter. */
-  private fun glowOf(equipment: Equipment): Int {
-    return equipment.getWorn().values
-      .flatMap { it.enchantments }
-      .filter { it.enchantment == ItemEnchantmentId.LUMINANCE }
-      .maxOfOrNull { it.strength } ?: 0
   }
 }
