@@ -9,6 +9,7 @@ import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ElementModifier
 import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.battle.gear.ArmorType
+import net.bestia.zone.item.Wearable
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.util.requireValidIdentifier
@@ -22,7 +23,7 @@ import net.bestia.zone.util.requireValidIdentifier
 )
 class Item(
   @Id
-  var id: Long = 0,
+  override var id: Long = 0,
 
   val identifier: String,
   /**
@@ -34,7 +35,7 @@ class Item(
    * because it is the only place a kilogram is ever displayed.
    */
   var weight: Int,
-  var type: ItemType,
+  override var type: ItemType,
 
   /**
    * Whether fresh grants of this item merge into a single stack. Items that carry per-instance
@@ -56,7 +57,7 @@ class Item(
    */
   @Enumerated(EnumType.STRING)
   @Column(nullable = true)
-  var equipSlot: EquipmentSlot? = null,
+  override var equipSlot: EquipmentSlot? = null,
 
   /**
    * The tier this item belongs to before any stat on it is counted: what it takes to have anything to do with it.
@@ -86,7 +87,7 @@ class Item(
    * says why some items stray from it.
    */
   @Column(name = "min_level", nullable = false)
-  var minLevel: Int = 1,
+  override var minLevel: Int = 1,
 
   /**
    * How much wear a fresh [net.bestia.zone.item.persistence.ItemInstance] of this template can take, or
@@ -108,7 +109,7 @@ class Item(
    * than a permanent floor under every build.
    */
   @Column(name = "novice_only", nullable = false)
-  var noviceOnly: Boolean = false,
+  override var noviceOnly: Boolean = false,
 
   /** Never leaves its holder's bag by hand: not dropped, traded, sold or sent. A mail sack is one. */
   @Column(nullable = false)
@@ -120,7 +121,7 @@ class Item(
    */
   @Enumerated(EnumType.STRING)
   @Column(name = "armor_type", nullable = true, length = 16)
-  var armorType: ArmorType? = null,
+  override var armorType: ArmorType? = null,
 
   /**
    * What the item is made of, which decides how it fares lying on the ground. Every catalogue item names one.
@@ -147,11 +148,11 @@ class Item(
   /** What kind of weapon this is, for profession and skill checks; null for anything that is not a weapon. */
   @Enumerated(EnumType.STRING)
   @Column(name = "weapon_type", nullable = true, length = 16)
-  var weaponType: WeaponType? = null,
+  override var weaponType: WeaponType? = null,
 
   /** A weapon that needs both hands: nothing may be worn in [EquipmentSlot.LEFT_HAND] beside it. */
   @Column(name = "two_handed", nullable = false)
-  var twoHanded: Boolean = false,
+  override var twoHanded: Boolean = false,
 
   /** For [ItemType.AMMO], the kind of ammunition it is. For a ranged weapon, the kind it fires. */
   @Enumerated(EnumType.STRING)
@@ -183,7 +184,7 @@ class Item(
   /** The mob species a Bestiarium card shows, for a species card that drops from its mob only. */
   @Column(name = "card_species", nullable = true, length = 64)
   var cardSpecies: String? = null
-) {
+) : Wearable {
 
   init {
     requireValidIdentifier(identifier)
@@ -198,22 +199,6 @@ class Item(
    * upgrade level would be a stat bonus and nothing else.
    */
   fun effectiveLevel(upgradeLevel: Int): Int = baseLevel + upgradeLevel
-
-  /**
-   * Whether this item may be worn in [slot]. An accessory declares [EquipmentSlot.ACCESSORY_1] and fits
-   * [EquipmentSlot.ACCESSORY_2] too, so a master can wear two rings, and a dual-wieldable weapon fits the left hand
-   * as a second weapon. Every other item has exactly one slot. Whether the wearer may hold a second weapon is the
-   * equip rules' question, see `EquipmentService`.
-   */
-  fun isWornIn(slot: EquipmentSlot): Boolean {
-    if (type != ItemType.EQUIP) {
-      return false
-    }
-
-    return equipSlot == slot ||
-      (equipSlot == EquipmentSlot.ACCESSORY_1 && slot == EquipmentSlot.ACCESSORY_2) ||
-      (slot == EquipmentSlot.LEFT_HAND && weaponType?.isDualWieldable == true)
-  }
 
   /**
    * The invariants tying [type] to [script] and [equipSlot].

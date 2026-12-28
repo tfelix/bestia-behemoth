@@ -1,11 +1,11 @@
 package net.bestia.zone.item.equip
 
 import net.bestia.zone.battle.gear.ArmorType
+import net.bestia.zone.item.Wearable
 import net.bestia.zone.item.profession.GearAllowance
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.persistence.Item
 import org.springframework.stereotype.Service
 
 /**
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service
  *
  * Two kinds of rule: the structural item/slot ones, which only [checkEquip] asks, and the ones about the
  * *wearer* - their level against the item's min level, and their novicehood against
- * [net.bestia.zone.item.persistence.Item.noviceOnly] - which are split into [checkStillWearable] because they are the
+ * [Wearable.noviceOnly] - which are split into [checkStillWearable] because they are the
  * ones that can stop holding for gear already worn. Callers must handle a [Denial] by re-sending the
  * authoritative [Equipment] component
  * (see [net.bestia.zone.item.net.EquipItemHandler]) so a client that optimistically moved the item locally
@@ -77,7 +77,7 @@ class EquipmentService(
   fun checkEquip(
     equipment: Equipment,
     inventory: Inventory,
-    item: Item,
+    item: Wearable,
     slot: EquipmentSlot,
     heldUniqueId: Long,
     wearerLevel: Int,
@@ -124,12 +124,12 @@ class EquipmentService(
     return checkStillWearable(item, wearerLevel, wearerIsNovice, allowance)
   }
 
-  private fun isSecondWeapon(item: Item, slot: EquipmentSlot): Boolean {
+  private fun isSecondWeapon(item: Wearable, slot: EquipmentSlot): Boolean {
     return slot == EquipmentSlot.LEFT_HAND && item.equipSlot != EquipmentSlot.LEFT_HAND
   }
 
   /** Refused rather than taking the other hand off, so nothing leaves a slot the player did not touch. */
-  private fun wouldOverfillHands(equipment: Equipment, item: Item, slot: EquipmentSlot): Boolean {
+  private fun wouldOverfillHands(equipment: Equipment, item: Wearable, slot: EquipmentSlot): Boolean {
     if (item.twoHanded) {
       return equipment.get(EquipmentSlot.LEFT_HAND) != null
     }
@@ -147,7 +147,7 @@ class EquipmentService(
    * be worn" would drift, and the one that drifted would be the one nobody tested.
    */
   fun checkStillWearable(
-    item: Item,
+    item: Wearable,
     wearerLevel: Int,
     wearerIsNovice: Boolean,
     allowance: GearAllowance? = null,
