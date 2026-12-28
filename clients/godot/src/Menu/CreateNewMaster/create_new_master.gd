@@ -65,9 +65,11 @@ const GENDER_BODIES := {
 	2: [{"label": "CREATE_MASTER_GENDER_MALE", "body": 0}, {"label": "CREATE_MASTER_GENDER_FEMALE", "body": 1}], # Diverse
 }
 
-## How many faces and hairstyles are modelled for each proto BodyType, counted from the first proto value. Mirrors
-## BodyType on the server, which refuses any other look.
-const BODY_FACE_COUNTS := [1, 1]
+## The one proto Face value modelled so far, for every body. The server refuses any other.
+const ONLY_FACE := 0
+
+## How many hairstyles are modelled for each proto BodyType, counted from the first proto value. Mirrors BodyType on
+## the server, which refuses any other look.
 const BODY_HAIRSTYLE_COUNTS := [12, 12]
 
 ## One label per proto Hairstyle value.
@@ -93,10 +95,6 @@ const HAIRSTYLE_LABELS := [
 @onready var _body_button: OptionButton = %BodyButton
 @onready var _body_left: Button = %BodyButtonLeft
 @onready var _body_right: Button = %BodyButtonRight
-
-@onready var _face_button: OptionButton = %FaceButton
-@onready var _face_left: Button = %FaceButtonLeft
-@onready var _face_right: Button = %FaceButtonRight
 
 @onready var _hair_button: OptionButton = %HairButton
 @onready var _hair_left: Button = %HairButtonLeft
@@ -156,8 +154,7 @@ func _ready() -> void:
 	_populate_body_for_gender()
 
 	_connect_picker(_gender_left, _gender_button, _gender_right, _populate_body_for_gender)
-	_connect_picker(_body_left, _body_button, _body_right, _populate_looks_for_body)
-	_connect_picker(_face_left, _face_button, _face_right, _refresh_preview)
+	_connect_picker(_body_left, _body_button, _body_right, _populate_hair_for_body)
 	_connect_picker(_hair_left, _hair_button, _hair_right, _refresh_preview)
 
 	for preset in PRESETS.values():
@@ -425,21 +422,17 @@ func _populate_body_for_gender() -> void:
 	if bodies.size() > 0:
 		_body_button.select(0)
 	_enable_arrows(_body_left, _body_button, _body_right)
-	_populate_looks_for_body()
+	_populate_hair_for_body()
 
 
-## Rebuilds the face and hair options, because each body has its own.
-func _populate_looks_for_body() -> void:
+## Rebuilds the hair options, because each body has its own.
+func _populate_hair_for_body() -> void:
 	var body := _selected_body()
-	_face_button.clear()
-	for face in BODY_FACE_COUNTS[body]:
-		_face_button.add_item("CREATE_MASTER_FACE_%d" % (face + 1), face)
 	_hair_button.clear()
 	for hair in BODY_HAIRSTYLE_COUNTS[body]:
 		_hair_button.add_item(HAIRSTYLE_LABELS[hair], hair)
 	# A body that has hair starts with some. Bald is the first option.
 	_hair_button.select(mini(1, _hair_button.item_count - 1))
-	_enable_arrows(_face_left, _face_button, _face_right)
 	_enable_arrows(_hair_left, _hair_button, _hair_right)
 	_refresh_preview()
 
@@ -503,7 +496,7 @@ func _select_swatch(swatch: ColorRect, is_hair: bool) -> void:
 func _refresh_preview() -> void:
 	_preview.show_look(
 		_selected_body(),
-		_face_button.get_selected_id(),
+		ONLY_FACE,
 		_hair_button.get_selected_id(),
 		_swatch_color(_selected_hair_swatch),
 		_swatch_color(_selected_skin_swatch)
@@ -531,7 +524,6 @@ func _on_create_button_pressed() -> void:
 		return
 
 	var body := _selected_body()
-	var face := _face_button.get_selected_id()
 	var hair := _hair_button.get_selected_id()
 	var hair_color := _swatch_color(_selected_hair_swatch)
 	var skin_color := _swatch_color(_selected_skin_swatch)
@@ -552,7 +544,7 @@ func _on_create_button_pressed() -> void:
 	_show_status("CREATE_MASTER_CREATING", false)
 	TutorialProgress.choose_for_slot(ConnectionManager.session.login_account_key(), slot_to_fill, _tutorial_toggle.button_pressed)
 	MasterRequests.create_master(
-		character_name, body, face, hair, hair_color, skin_color, spawn_point_id, slot_to_fill, _collect_effort_values()
+		character_name, body, ONLY_FACE, hair, hair_color, skin_color, spawn_point_id, slot_to_fill, _collect_effort_values()
 	)
 
 
