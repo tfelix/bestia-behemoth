@@ -76,7 +76,7 @@ class DigService(
 
   fun begin(world: World, entityId: EntityId, accountId: Long, target: Vec3L) {
     val position = world.get(entityId, Position::class)?.toVec3L() ?: return
-    claims.digRefusal(target, CarveBrush.MIN_RADIUS.toDouble())?.let { return refuse(accountId, it) }
+    claims.digRefusal(target, CarveBrush.MIN_RADIUS)?.let { return refuse(accountId, it) }
     val targetX = target.x + HALF_VOXEL
     val targetY = target.y + HALF_VOXEL
 

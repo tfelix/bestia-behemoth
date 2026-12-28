@@ -48,7 +48,7 @@ class PickaxeMining(
       return refuse(accountId, OpError.DIG_TOO_FAR)
     }
 
-    claims.digRefusal(at, BALL_RADIUS.toDouble())?.let { return refuse(accountId, it) }
+    claims.digRefusal(at, BALL_RADIUS)?.let { return refuse(accountId, it) }
 
     val ball = ballAt(at)
     val ore = oreInBrush.scan(ball)

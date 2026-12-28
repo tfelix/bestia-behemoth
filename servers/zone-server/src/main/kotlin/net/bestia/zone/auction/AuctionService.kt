@@ -361,7 +361,7 @@ class AuctionService(
     val origin = listing.houseStructureId
     val waitsElsewhere = origin != null && origin != (at as? AuctionHouses.At.Player)?.house?.structureId
     val handedOver = if (waitsElsewhere) {
-      pickups.hold(listing.container, buyerId, listing.sellerMasterId, origin!!, listing.townName)
+      pickups.hold(listing.container, buyerId, listing.sellerMasterId, origin, listing.townName)
       emptyList()
     } else {
       inventoryService.moveFromEscrow(listing.container, buyerId, buyer.playerBestiaId)

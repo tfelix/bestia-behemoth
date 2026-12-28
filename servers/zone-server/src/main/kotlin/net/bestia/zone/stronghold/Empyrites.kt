@@ -103,7 +103,7 @@ class Empyrites(
     val missing = health.max - health.current
     health.max = maxHpOf(stronghold)
     health.current = (health.max - missing).coerceAtLeast(1)
-    world.get(empyriteId!!, CombatStats::class)?.values = CombatValues.ofStructure(defenseOf(stronghold))
+    world.get(empyriteId, CombatStats::class)?.values = CombatValues.ofStructure(defenseOf(stronghold))
   }
 
   fun maxHpOf(stronghold: Stronghold): Int {

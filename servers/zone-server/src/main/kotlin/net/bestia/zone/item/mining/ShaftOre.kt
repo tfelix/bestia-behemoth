@@ -115,7 +115,7 @@ class ShaftOre(
     while (scan.ore.isNotEmpty()) {
       val next = scan.ore.first()
       if (blockAt(next.at) in yieldingBlocks) {
-        if (claims.digRefusal(next.at, CarveBrush.MIN_RADIUS.toDouble()) == null) return next.at
+        if (claims.digRefusal(next.at, CarveBrush.MIN_RADIUS) == null) return next.at
         scan.held += next
       }
       scan.ore.removeFirst()

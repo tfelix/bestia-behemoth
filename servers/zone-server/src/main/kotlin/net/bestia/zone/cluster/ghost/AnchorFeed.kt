@@ -58,7 +58,7 @@ class AnchorFeed(
     val payload = encode(positions)
     val before = sentTo[nodeId]
     val isNews = before == null || !before.payload.contentEquals(payload)
-    if (!isNews && now() - before!!.atNanos < GhostFeed.REPEAT_NANOS) return
+    if (!isNews && now() - before.atNanos < GhostFeed.REPEAT_NANOS) return
 
     // Not remembered when the link did not take it, so the next round sends it again.
     if (!link.send(nodeId, LinkTopic.ANCHOR_POSITIONS, payload)) return

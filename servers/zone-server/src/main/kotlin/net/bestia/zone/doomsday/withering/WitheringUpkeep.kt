@@ -44,7 +44,7 @@ class WitheringUpkeep(
     val doom = doomsdays.findById(StoredDoomsday.ONLY).orElse(null)
     val unfolds = doom?.kind == DoomKind.WITHERING && doom.stage >= DoomStage.ONSET
 
-    return if (unfolds) config.crystalLevelAt(doom!!.progress) else config.crystalLevelAtOnset
+    return if (unfolds) config.crystalLevelAt(doom.progress) else config.crystalLevelAtOnset
   }
 
   private companion object {
