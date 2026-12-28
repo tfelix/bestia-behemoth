@@ -29,7 +29,8 @@ import java.time.Instant
 data class Equipment(
   val availableSlotMask: Int,
   val wearableArmorTypeMask: Int = ArmorType.ALL,
-  private val worn: MutableMap<EquipmentSlot, EquippedItem> = mutableMapOf(),
+  /** Replaced on every change and never written to, so [getWorn] can hand it out without a copy. */
+  private var worn: Map<EquipmentSlot, EquippedItem> = emptyMap(),
   /** Ammo item ids in the order they are shot. The ammo itself stays in the bag. */
   private val quiver: MutableList<Long> = mutableListOf()
 ) : Component, Dirtyable {
@@ -72,7 +73,10 @@ data class Equipment(
 
   fun get(slot: EquipmentSlot): EquippedItem? = worn[slot]
 
-  fun getWorn(): Map<EquipmentSlot, EquippedItem> = worn.toMap()
+  /** A snapshot. The same instance as before means that no worn item changed since. */
+  fun getWorn(): Map<EquipmentSlot, EquippedItem> {
+    return worn
+  }
 
   fun getQuiver(): List<Long> {
     return quiver.toList()
@@ -90,7 +94,7 @@ data class Equipment(
       return false
     }
 
-    worn[slot] = item
+    worn = worn + (slot to item)
     markDirty()
 
     return true
@@ -99,12 +103,13 @@ data class Equipment(
   /** Swaps what [slot] holds for a newer snapshot of the same copy, such as a torch that burnt a little further. */
   fun replace(slot: EquipmentSlot, item: EquippedItem) {
     require(worn[slot]?.uniqueId == item.uniqueId) { "$slot does not hold copy ${item.uniqueId}" }
-    worn[slot] = item
+    worn = worn + (slot to item)
     markDirty()
   }
 
   fun unequip(slot: EquipmentSlot): EquippedItem? {
-    val removed = worn.remove(slot) ?: return null
+    val removed = worn[slot] ?: return null
+    worn = worn - slot
     markDirty()
 
     return removed

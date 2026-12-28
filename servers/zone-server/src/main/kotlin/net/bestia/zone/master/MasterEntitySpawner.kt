@@ -297,7 +297,7 @@ class MasterEntitySpawner(
           essences = slot.essences,
           enchantments = slot.enchantments(now)
         )
-      }.toMutableMap(),
+      },
       quiver = master.container.quiver.toMutableList()
     )
   }
