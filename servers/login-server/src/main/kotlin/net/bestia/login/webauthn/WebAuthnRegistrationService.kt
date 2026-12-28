@@ -114,6 +114,8 @@ class WebAuthnRegistrationService(
    * Only a ceremony of an [accepted] type is finished, and [authorize] may refuse it before anything is
    * written: each endpoint finishes only what it started.
    */
+  // Yubico marks its experimental API as deprecated. See [RelyingPartyFactory] for why it is used.
+  @Suppress("DEPRECATION")
   @Transactional
   fun finishRegistration(
     ceremonyId: String,

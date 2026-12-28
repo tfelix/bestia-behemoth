@@ -12,6 +12,8 @@ import com.yubico.webauthn.data.ByteArray as WebAuthnBytes
  * Database access for the ceremony library. Everything is keyed off the user handle rather than a
  * username, which is what allows the login flow to be fully usernameless.
  */
+// Yubico marks its experimental API as deprecated. See [RelyingPartyFactory] for why it is used.
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Component
 class BestiaCredentialRepository(
   private val credentials: WebAuthnCredentialRepository,

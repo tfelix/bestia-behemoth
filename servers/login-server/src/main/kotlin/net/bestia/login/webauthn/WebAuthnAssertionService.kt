@@ -70,6 +70,8 @@ class WebAuthnAssertionService(
     }
   }
 
+  // Yubico marks its experimental API as deprecated. See [RelyingPartyFactory] for why it is used.
+  @Suppress("DEPRECATION")
   private fun verify(ceremonyId: String, credentialJson: String): FinishedAssertion {
     val taken = ceremonyStore.takeAssertion(ceremonyId)
 
