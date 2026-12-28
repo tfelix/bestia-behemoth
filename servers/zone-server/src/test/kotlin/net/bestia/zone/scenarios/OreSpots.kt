@@ -45,7 +45,7 @@ class OreSpots(
     val local = ChunkCoords.localise(chunks.config, voxel.x, voxel.y, voxel.z) ?: return null
     val block = chunks.merged(chunks.normalise(local.chunk))[local.localX, local.localY, local.localZ]
 
-    return block?.let(oreYield::of)
+    return oreYield.of(block)
   }
 
   private fun oreAt(deposit: PointMarker, wanted: (OreYield.Stack) -> Boolean): Vec3L? {

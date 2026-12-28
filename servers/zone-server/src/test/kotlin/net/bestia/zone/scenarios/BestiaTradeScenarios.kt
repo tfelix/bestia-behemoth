@@ -204,7 +204,9 @@ class BestiaTradeScenarios : BestiaNoSocketScenario() {
   @Order(3)
   fun `a bestia traded into a full party goes into storage and drops what it carried at its new owner's feet`() {
     // Fill the partner's party; the bestia that no longer fits went into storage already.
-    while (!create(master2).isStored) Unit
+    do {
+      val newcomer = create(master2)
+    } while (!newcomer.isStored)
     val bestia = create(master1)
     carryApples(master1, bestia, 2)
     val tradeId = openTrade()

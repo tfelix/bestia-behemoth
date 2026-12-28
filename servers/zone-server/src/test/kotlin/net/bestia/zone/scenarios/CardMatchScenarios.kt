@@ -338,7 +338,7 @@ class CardMatchScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   }
 
   private fun entityOf(player: Player): Long {
-    return connectionInfoService.getSelectedMasterEntityId(player.accountId)!!
+    return connectionInfoService.getSelectedMasterEntityId(player.accountId)
   }
 
   private fun challenge(from: Player, to: Player): CardMatchChallengeSMSG {
@@ -405,7 +405,7 @@ class CardMatchScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     var error: OperationErrorSMSG? = null
     await {
       error = player.client.getLastReceived(OperationErrorSMSG::class)
-      assertEquals(code, error!!.code)
+      assertEquals(code, error.code)
     }
     return error!!
   }

@@ -12,7 +12,7 @@ internal object MockKInternals {
   fun gatewayOrNull(): Any? {
     val companion = Class.forName("io.mockk.MockKGateway").getDeclaredField("Companion").get(null)
     try {
-      return (companion.javaClass.getMethod("getImplementation").invoke(companion) as () -> Any)()
+      return (companion.javaClass.getMethod("getImplementation").invoke(companion) as () -> Any?)()
     } catch (e: InvocationTargetException) {
       if (e.cause is UninitializedPropertyAccessException) {
         return null

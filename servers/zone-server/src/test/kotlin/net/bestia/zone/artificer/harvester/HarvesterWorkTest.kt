@@ -38,7 +38,7 @@ class HarvesterWorkTest {
   private val released = mutableListOf<Double>()
   private val mana = mockk<ManaConcentrationService> {
     every { densityAt(any()) } answers { density }
-    every { release(any(), any(), any()) } answers { released.add(secondArg()); Unit }
+    every { release(any(), any(), any()) } answers { released.add(secondArg()) }
   }
   private val items = mockk<ItemTemplateRegistry> {
     HarvesterGrowth.CRYSTALS.forEachIndexed { tier, name -> every { idOf(name) } returns CRYSTAL_BASE + tier }
@@ -79,7 +79,7 @@ class HarvesterWorkTest {
     val (afterDowntime, _) = work.advance(growing, at)
 
     assertEquals(3, afterDowntime.trayAmount)
-    assertEquals(growing.jobStartedAt!!.plus(each.multipliedBy(3)), afterDowntime.jobStartedAt)
+    assertEquals(growing.jobStartedAt.plus(each.multipliedBy(3)), afterDowntime.jobStartedAt)
     assertEquals(1, afterDowntime.seedAmount)
   }
 

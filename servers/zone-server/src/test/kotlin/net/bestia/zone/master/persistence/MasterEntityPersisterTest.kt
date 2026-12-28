@@ -195,7 +195,7 @@ class MasterEntityPersisterTest {
     val id = world.master(dead = false)
     world.add(id, KnownSkills(mutableMapOf(TREE_SKILL_ID to 2, OTHER_TREE_SKILL_ID to 1)))
     val known = mockk<LearnedSkill>(relaxed = true) {
-      every { skill } returns mockk { every { this@mockk.id } returns OTHER_TREE_SKILL_ID }
+      every { skill } returns mockk skill@{ every { this@skill.id } returns OTHER_TREE_SKILL_ID }
       every { level } returns 1
     }
     every { learnedSkills.findAllByMasterId(any()) } returns listOf(known)

@@ -89,7 +89,7 @@ class TempleRequestsTest {
   private fun view(yours: Int, status: QuestStatus): QuestView {
     return mockk {
       every { this@mockk.status } returns status
-      every { objectives } returns listOf(mockk { every { this@mockk.yours } returns yours; every { required } returns 40 })
+      every { objectives } returns listOf(mockk objective@{ every { this@objective.yours } returns yours; every { required } returns 40 })
     }
   }
 

@@ -35,11 +35,7 @@ class ChunkWatchSenderTest {
   }
   private val self = mockk<LinkSelf> { every { nodeId } returns SELF }
 
-  init {
-    ChunkWatchSender(cells, worldCells, self, link, subscriptions, ShownEntities()).also { sut = it }
-  }
-
-  private lateinit var sut: ChunkWatchSender
+  private val sut = ChunkWatchSender(cells, worldCells, self, link, subscriptions, ShownEntities())
 
   @Test
   fun `an owner that was away is told all watches anew, after it let go of the old ones`() {

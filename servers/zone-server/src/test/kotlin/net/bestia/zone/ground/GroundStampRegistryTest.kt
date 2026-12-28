@@ -26,7 +26,7 @@ class GroundStampRegistryTest {
   private fun registry(config: GroundStampConfig = this.config): GroundStampRegistry {
     val worldService = mockk<WorldService> {
       every { this@mockk.config } returns mockk {
-        every { this@mockk.chunkSize } returns this@GroundStampRegistryTest.chunkSize
+        every { chunkSize } returns this@GroundStampRegistryTest.chunkSize
       }
     }
 

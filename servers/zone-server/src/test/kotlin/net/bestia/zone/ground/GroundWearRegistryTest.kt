@@ -46,7 +46,7 @@ class GroundWearRegistryTest {
     }
 
     val worldService = mockk<WorldService> {
-      every { config } returns mockk { every { this@mockk.chunkSize } returns this@GroundWearRegistryTest.chunkSize }
+      every { config } returns mockk { every { chunkSize } returns this@GroundWearRegistryTest.chunkSize }
       every { record } returns mockk {
         every { shapeVersion } returns thisShape
         every { pipelineVersion } returns thisPipeline

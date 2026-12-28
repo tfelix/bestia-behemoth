@@ -32,7 +32,7 @@ class SpoorServiceTest {
   }
 
   private val worldService = mockk<WorldService> {
-    every { config } returns mockk { every { this@mockk.chunkSize } returns this@SpoorServiceTest.chunkSize }
+    every { config } returns mockk { every { chunkSize } returns this@SpoorServiceTest.chunkSize }
   }
 
   private val stamps = GroundStampRegistry(GroundStampConfig(), worldService, clock)
