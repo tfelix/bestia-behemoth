@@ -2,6 +2,7 @@ package net.bestia.zone.party
 
 import net.bestia.zone.cluster.presence.DistantInvitations
 import net.bestia.zone.cluster.presence.DistantMasters
+import net.bestia.zone.cluster.presence.MasterPatch
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.MasterResolver
 import net.bestia.zone.account.persistence.Master
@@ -433,12 +434,9 @@ class PartyService(
 
   /** Sets [membership] on the member's master on whichever node plays it; null takes it off. */
   private fun onPlayedMaster(member: PartyMembership.Member, membership: PartyMembership?) {
+    val patch = MasterPatch.of(member.accountId, member.masterId, PartyMembership::class, membership)
     if (!sessions.isPlaying(member.accountId, member.masterId)) {
-      if (membership != null) {
-        distantMasters?.give(member.accountId, member.masterId, membership)
-      } else {
-        distantMasters?.takeAway(member.accountId, member.masterId, PartyMembership::class)
-      }
+      distantMasters?.send(patch)
       return
     }
 
@@ -448,6 +446,6 @@ class PartyService(
       return
     }
 
-    world.modify(entityId) { id -> if (membership != null) add(id, membership) else remove(id, PartyMembership::class) }
+    world.modify(entityId) { id -> patch.applyWherePlayed(this, id) }
   }
 }

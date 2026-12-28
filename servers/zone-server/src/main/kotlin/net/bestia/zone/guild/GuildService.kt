@@ -1,6 +1,7 @@
 package net.bestia.zone.guild
 
 import net.bestia.zone.cluster.presence.DistantMasters
+import net.bestia.zone.cluster.presence.MasterPatch
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.ecs.core.World
@@ -23,7 +24,7 @@ import net.bestia.zone.guild.skill.GuildSkillCooldowns
 import net.bestia.zone.guild.skill.GuildSkillTree
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.item.container.InventoryService
-import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.session.ConnectionInfoService
@@ -144,13 +145,9 @@ class GuildService(
     guild.members.add(leader)
     log.record(guild, GuildLogKind.FOUNDED, master.name)
 
-    val membership = memberships.of(leader)
+    refreshMembership(leader)
     afterCommit {
-      // The founder acts on this node, so its live bag is here.
-      onMasterPlayedHere(GuildMemberRef(accountId, masterId)) { id ->
-        get(id, Inventory::class)?.mirrorRemoval(sealId, 1, 0L)
-        add(id, membership)
-      }
+      onMasterPlayedHere(GuildMemberRef(accountId, masterId)) { id -> BagTakes.take(this, id, sealId, amount = 1) }
     }
 
     LOG.info { "Master $masterId founded guild ${guild.id} '$name'" }
@@ -664,16 +661,13 @@ class GuildService(
    * played get their membership from the database when they next log in.
    */
   private fun onPlayedMaster(ref: GuildMemberRef, membership: GuildMembership?) {
+    val patch = MasterPatch.of(ref.accountId, ref.masterId, GuildMembership::class, membership)
     if (!sessions.isPlaying(ref.accountId, ref.masterId)) {
-      if (membership != null) {
-        distantMasters?.give(ref.accountId, ref.masterId, membership)
-      } else {
-        distantMasters?.takeAway(ref.accountId, ref.masterId, GuildMembership::class)
-      }
+      distantMasters?.send(patch)
       return
     }
 
-    onMasterPlayedHere(ref) { id -> if (membership != null) add(id, membership) else remove(id, GuildMembership::class) }
+    onMasterPlayedHere(ref) { id -> patch.applyWherePlayed(this, id) }
   }
 
   private fun onMasterPlayedHere(ref: GuildMemberRef, block: World.(EntityId) -> Unit) {
