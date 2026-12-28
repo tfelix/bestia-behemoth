@@ -25,7 +25,8 @@ spring:
     password: bestia
   jpa:
     hibernate:
-      ddl-auto: validate
+      # The entities are the schema. `update` only adds what is missing: it never drops, renames or retypes a column.
+      ddl-auto: update
     show-sql: false
     open-in-view: false
   servlet:
@@ -38,9 +39,6 @@ spring:
       # The only outgoing REST client is the bug report publisher's; a hanging GitHub call must not stall it.
       connect-timeout: 10s
       read-timeout: 30s
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
 
 web-client:
   # jwt-secret (WEB_CLIENT_JWT_SECRET): login-server's `jwt.web-client-secret`. No value here on purpose.

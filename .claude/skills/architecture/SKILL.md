@@ -363,9 +363,8 @@ created with — `USER` in `application.yml`, raised to `SUPER_GM` by
 `application-dev.yml`, which is how a dev host gets a GM account. `LoginDeploymentGuard` refuses that, the dev
 secret and relaxed WebAuthn origins outside the `dev` and `test` profiles.
 
-Storage is MariaDB (`servers/login-server/compose.yaml`, port 3307) with Flyway owning the
-schema (`src/main/resources/db/migration/`) and `ddl-auto: validate` checking it. This
-is the only module with migrations.
+Storage is MariaDB (`servers/login-server/compose.yaml`, port 3307). Hibernate generates the schema from the
+entities, see "Database" below.
 The socket's `Authentication` message also carries `protocol_version`. `ClientMessageHandler`
 refuses any value other than `ProtocolVersion.PROTOCOL_VERSION_CURRENT` (`authentication.proto`)
 with `PROTOCOL_MISMATCH`, before it looks at the token. **Raise that value with every wire change
@@ -504,18 +503,20 @@ Design and reasons: bestia-docs `server/api-server.md`. Where things are:
 
 ## Database
 
-The two servers no longer agree here, and the difference matters:
+Every server has its own MariaDB, and Hibernate generates the schema from the entities (`ddl-auto: update`):
 
-- **zone-server: MariaDB, `ddl-auto: update`** (`jdbc:mariadb://localhost:3306/bestia_zone`).
+- **zone-server** (`jdbc:mariadb://localhost:3306/bestia_zone`).
   `./gradlew :zone-server:bootRun` starts the container from `servers/zone-server/compose.yaml` via
   spring-boot-docker-compose. Because the schema is *updated* rather than recreated, **game data
   survives a restart**: adding a column to a JPA entity is applied automatically, but existing rows
   keep their old values, so a new field needs a default that reads sensibly for rows written before
   it existed.
-- **login-server: MariaDB, Flyway, `ddl-auto: validate`** (`jdbc:mariadb://localhost:3307/bestia_login`),
-  as described above.
+- **login-server** (`jdbc:mariadb://localhost:3307/bestia_login`).
+- **api-server** (`jdbc:mariadb://localhost:3308/bestia_api`).
 
-The zone has no Flyway yet. ORM is Spring Data JPA/Hibernate. Each server defines its own
-`Account` JPA entity independently (`servers/login-server/.../account/Account.kt` vs
-`servers/zone-server/.../account/persistence/Account.kt`), linked only by convention (`loginAccountId: Long`), not a
-shared entity class.
+No server has migrations. An index or a unique key exists only if the entity declares it. `update` never drops,
+renames or retypes a column: do that by hand, or wipe the dev database.
+
+ORM is Spring Data JPA/Hibernate. Each server defines its own `Account` JPA entity independently
+(`servers/login-server/.../account/Account.kt` vs `servers/zone-server/.../account/persistence/Account.kt`), linked
+only by convention (`loginAccountId: Long`), not a shared entity class.

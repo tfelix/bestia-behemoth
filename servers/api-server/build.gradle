@@ -29,9 +29,6 @@ dependencies {
     // 2.7.x is the line built against Spring Boot 3.4.
     implementation libs.springdoc.webmvc.api
 
-    implementation 'org.flywaydb:flyway-core'
-    implementation 'org.flywaydb:flyway-mysql'
-
     runtimeOnly libs.jjwt.impl
     runtimeOnly libs.jjwt.jackson
     runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'

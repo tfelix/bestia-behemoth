@@ -9,9 +9,8 @@ import org.testcontainers.utility.DockerImageName
 /**
  * A real MariaDB for the tests rather than an in-memory substitute.
  *
- * The schema is owned by Flyway and checked by `ddl-auto: validate`, and neither of those means
- * anything against a different engine: H2 would happily accept DDL MariaDB rejects, and column type
- * mismatches - the exact thing validation exists to catch - would only surface in production.
+ * Hibernate generates the schema for the engine it finds, so only MariaDB shows the DDL and the column types
+ * production gets.
  */
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
