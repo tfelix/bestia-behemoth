@@ -16,6 +16,10 @@
 ALTER TABLE account
     ADD COLUMN display_name VARCHAR(32) NULL;
 
+-- Which version of the code of conduct and terms the player agreed to when signing up.
+ALTER TABLE account
+    ADD COLUMN accepted_terms_version VARCHAR(10) NULL;
+
 CREATE UNIQUE INDEX uq_account_display_name ON account (display_name);
 
 -- One WebAuthn identity per account, shared by every credential registered to it. This is what
@@ -79,6 +83,7 @@ CREATE TABLE webauthn_ceremony
     -- the chosen name and the handle it will get are parked here until the credential verifies.
     pending_name     VARCHAR(32)   NULL,
     pending_handle   VARBINARY(64) NULL,
+    pending_terms_version VARCHAR(10) NULL,
     -- Set only when adding a credential to an account that already exists.
     account_id       BIGINT        NULL,
     -- Recovery replaces the account's whole code set once the new passkey verifies, so the intent

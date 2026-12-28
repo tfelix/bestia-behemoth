@@ -11,7 +11,7 @@
 <body>
 <main class="card"
       id="app"
-      th:attr="data-session=${sessionId}, data-intent=${intent}, data-client=${client}">
+      th:attr="data-session=${sessionId}, data-intent=${intent}, data-client=${client}, data-terms-version=${termsVersion}">
 
   <h1 class="logo"><img th:src="@{/img/login/wordmark.webp}" th:alt="${rpName}" alt="Bestia" width="800" height="267"></h1>
 
@@ -30,6 +30,16 @@
     <p class="hint">
       Letters A-Z, digits, spaces, _ and -. This labels your passkey in your device's sign-in list, and
       identifies you if you ever have to recover the account. Your character's name is chosen later, in the game.
+    </p>
+    <label class="check">
+      <input type="checkbox" id="terms-accepted" required>
+      <span>
+        I agree to the <a th:href="@{/terms}" target="_blank" rel="noopener">Code of Conduct and Terms of Use</a>.
+      </span>
+    </label>
+    <p class="hint">
+      In short: no racism, hate speech or harassment. The game comes without guarantees, you use it at your own risk,
+      and we can ban accounts at our own discretion.
     </p>
     <button type="submit" class="primary">Create account and passkey</button>
     <button type="button" class="secondary" data-back>Back</button>

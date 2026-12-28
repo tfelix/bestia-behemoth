@@ -34,7 +34,7 @@ class ProofOfWorkScenario : BasePasskeyScenario() {
 
     val response = rawPost(
       "/api/v1/webauthn/register/options",
-      mapOf("session_id" to session.sessionId, "display_name" to uniqueDisplayName(), "altcha" to "forged"),
+      signUpBody(session) + ("altcha" to "forged"),
       session.cookie
     )
 
