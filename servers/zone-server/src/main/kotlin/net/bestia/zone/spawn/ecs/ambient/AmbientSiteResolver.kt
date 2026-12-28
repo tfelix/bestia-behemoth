@@ -13,6 +13,7 @@ import net.bestia.worldgen.spawn.SpawnerParams
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.spawn.ecs.WildSpawnConfig
 import net.bestia.zone.spawn.ecs.WildSpawnerService
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkCoords
@@ -56,8 +57,8 @@ class AmbientSiteResolver(
   private val wildConfig: WildSpawnConfig
 ) {
 
-  private val resolved = object : LinkedHashMap<Long, AmbientSite?>(1024, 0.75f, true) {
-    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, AmbientSite?>?): Boolean {
+  private val resolved = object : LinkedHashMap<CellKey, AmbientSite?>(1024, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CellKey, AmbientSite?>?): Boolean {
       return size > config.siteCacheSize
     }
   }
@@ -102,11 +103,11 @@ class AmbientSiteResolver(
    * An access-ordered [LinkedHashMap] mutates on reads, so this must not be shared with a query from
    * elsewhere without a lock.
    */
-  fun siteAt(cellX: Long, cellY: Long): AmbientSite? {
-    val cell = AmbientSiteLattice.pack(cellX, cellY)
-    if (resolved.containsKey(cell)) return resolved[cell]
+  fun siteAt(cell: CellKey): AmbientSite? {
+    val known = resolved.getOrDefault(cell, NOT_RESOLVED)
+    if (known !== NOT_RESOLVED) return known
 
-    val site = resolve(state, cellX, cellY)
+    val site = resolve(state, cell)
     resolved[cell] = site
     return site
   }
@@ -123,7 +124,7 @@ class AmbientSiteResolver(
 
     for (cellY in state.lattice.cellYOf(y - half)..state.lattice.cellYOf(y + half)) {
       for (cellX in state.lattice.cellXOf(x - half)..state.lattice.cellXOf(x + half)) {
-        if (resolve(state, cellX, cellY, tally) != null) sites++
+        if (resolve(state, CellKey(cellX, cellY), tally) != null) sites++
       }
     }
     return sites
@@ -236,6 +237,9 @@ class AmbientSiteResolver(
   internal companion object {
     private val LOG = KotlinLogging.logger { }
 
+    /** Tells a cell nobody asked for yet from one that holds nothing, with a single lookup. */
+    private val NOT_RESOLVED = AmbientSite(CellKey(0, 0), bestiaId = 0, position = Vec3L.ZERO, throttleable = false)
+
     /** The severity at which the generator switches to its endgame band. */
     private val CORRUPTED_SEVERITY = CorruptionStage.CORRUPTED
 
@@ -256,7 +260,9 @@ class AmbientSiteResolver(
      * a town, water, or the thinning doing its job - and telling them apart by reading the code is guesswork.
      * `AmbientSpawnDensityTest` and the `/ambient` command both use it.
      */
-    internal fun resolve(state: State, cellX: Long, cellY: Long, tally: Tally? = null): AmbientSite? {
+    internal fun resolve(state: State, cell: CellKey, tally: Tally? = null): AmbientSite? {
+      val cellX = cell.x.toLong()
+      val cellY = cell.y.toLong()
       val x = state.lattice.siteX(cellX, cellY)
       val y = state.lattice.siteY(cellX, cellY)
       val worldX = x.toDouble()
@@ -304,7 +310,7 @@ class AmbientSiteResolver(
       tally?.countStocked()
       val profile = choice.species.aiProfile
       return AmbientSite(
-        cell = AmbientSiteLattice.pack(cellX, cellY),
+        cell = cell,
         bestiaId = choice.species.id,
         position = Vec3L(x, y, ChunkCoords.standingZ(state.generated.config, elevation)),
         throttleable = profile == null || profile !in state.config.neverThrottledProfiles

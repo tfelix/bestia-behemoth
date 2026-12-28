@@ -3,6 +3,7 @@ package net.bestia.zone.spawn.ecs.ambient
 import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.zone.geometry.CellKey
 import net.bestia.zone.world.settlement.StandingSettlements
 
 /**
@@ -47,7 +48,7 @@ class TownClearance(
 ) {
 
   /** Dilated building cells per settlement, keyed on its centre cell. Filled the first time a player nears. */
-  private val bySettlement = HashMap<Long, Set<Long>>()
+  private val bySettlement = HashMap<CellKey, Set<CellKey>>()
 
   fun blocks(x: Long, y: Long): Boolean {
     val nearby = settlements.coveringWithin(x.toDouble(), y.toDouble(), clearanceTiles.toDouble())
@@ -67,7 +68,7 @@ class TownClearance(
    * plus the ring, which is guaranteed to contain every building the town has - `TownStage.builtRadiusFor`
    * caps the built radius below the footprint at every tier.
    */
-  private fun builtCellsOf(settlement: StandingSettlements.Entry): Set<Long> {
+  private fun builtCellsOf(settlement: StandingSettlements.Entry): Set<CellKey> {
     val key = cellOf(settlement.x.toLong(), settlement.y.toLong())
     bySettlement[key]?.let { return it }
 
@@ -80,7 +81,7 @@ class TownClearance(
     )
 
     val dilation = Math.floorDiv(clearanceTiles + MASK_CELL_METRES - 1, MASK_CELL_METRES)
-    val cells = HashSet<Long>()
+    val cells = HashSet<CellKey>()
 
     for (feature in generated.world.features.query(area)) {
       if (feature.kind != FeatureKind.BUILDING) continue
@@ -93,7 +94,7 @@ class TownClearance(
 
       for (cy in firstY..lastY) {
         for (cx in firstX..lastX) {
-          cells.add(AmbientSiteLattice.pack(cx, cy))
+          cells.add(CellKey(cx, cy))
         }
       }
     }
@@ -102,8 +103,8 @@ class TownClearance(
     return cells
   }
 
-  private fun cellOf(x: Long, y: Long): Long {
-    return AmbientSiteLattice.pack(
+  private fun cellOf(x: Long, y: Long): CellKey {
+    return CellKey(
       Math.floorDiv(x, MASK_CELL_METRES),
       Math.floorDiv(y, MASK_CELL_METRES)
     )

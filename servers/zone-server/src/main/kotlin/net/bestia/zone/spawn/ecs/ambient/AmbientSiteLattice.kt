@@ -1,6 +1,7 @@
 package net.bestia.zone.spawn.ecs.ambient
 
 import net.bestia.worldgen.core.GenRng
+import net.bestia.zone.geometry.CellKey
 
 /**
  * Where the wilderness could hold a creature, as a function of the world seed alone.
@@ -57,6 +58,10 @@ class AmbientSiteLattice(
     return GenRng.hashUnit(worldSeed, cellX, cellY, THIN_SALT)
   }
 
+  fun cellOf(x: Long, y: Long): CellKey {
+    return CellKey(cellXOf(x), cellYOf(y))
+  }
+
   fun cellXOf(x: Long): Long {
     return Math.floorDiv(x, spacingTiles)
   }
@@ -102,20 +107,6 @@ class AmbientSiteLattice(
   }
 
   companion object {
-    /** Packs a cell into one key, as `SpawnerCellIndex` and `AreaNameRegistry` both do. */
-    fun pack(cellX: Long, cellY: Long): Long {
-      return (cellX shl 32) or (cellY and 0xFFFFFFFFL)
-    }
-
-    fun unpackX(cell: Long): Long {
-      return cell shr 32
-    }
-
-    /** Sign-extends the low half; `and 0xFFFFFFFF` alone would read every negative y as a huge positive. */
-    fun unpackY(cell: Long): Long {
-      return (cell and 0xFFFFFFFFL).toInt().toLong()
-    }
-
     private const val JITTER_X_SALT = 0xA11BL
     private const val JITTER_Y_SALT = 0xB22CL
     private const val SITE_SALT = 0xC33DL
