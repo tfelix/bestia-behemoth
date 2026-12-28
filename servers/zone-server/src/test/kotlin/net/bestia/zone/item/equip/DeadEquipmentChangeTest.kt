@@ -15,7 +15,6 @@ import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import org.junit.jupiter.api.Test
-import java.util.Optional
 import kotlin.test.assertEquals
 import net.bestia.zone.item.net.EquipItemCMSG
 import net.bestia.zone.item.net.EquipItemHandler
@@ -31,7 +30,6 @@ class DeadEquipmentChangeTest {
   private val equipmentService = mockk<EquipmentService>(relaxed = true)
 
   private val itemRepository = mockk<ItemRepository> {
-    every { findById(SWORD.id) } returns Optional.of(SWORD)
     every { findAll() } returns listOf(SWORD)
   }
 
@@ -39,7 +37,7 @@ class DeadEquipmentChangeTest {
   fun `a dead master equips nothing`() {
     deadMaster()
 
-    equipHandler().handle(EquipItemCMSG(ACCOUNT, playerItemId = 1L, slot = EquipmentSlot.RIGHT_HAND))
+    equipHandler().handle(world, EquipItemCMSG(ACCOUNT, playerItemId = 1L, slot = EquipmentSlot.RIGHT_HAND))
 
     verify(exactly = 0) { equipmentService.checkEquip(any(), any(), any(), any(), any(), any(), any()) }
   }
@@ -68,7 +66,7 @@ class DeadEquipmentChangeTest {
 
   private fun equipHandler(): EquipItemHandler {
     return EquipItemHandler(
-      itemRepository = itemRepository,
+      itemTemplates = ItemTemplateRegistry(itemRepository),
       equipmentService = equipmentService,
       equipmentChanges = EquipmentChanges(ItemTemplateRegistry(itemRepository)),
       noviceGate = mockk(relaxed = true),
@@ -77,9 +75,8 @@ class DeadEquipmentChangeTest {
       asyncJobExecutor = mockk(relaxed = true),
       outMessageProcessor = mockk(relaxed = true),
       deadActionGuard = DeadActionGuard(),
-      world = world,
       itemStats = ItemStatCatalog(),
-      skills = mockk(relaxed = true),
+      skillIds = mockk(relaxed = true),
       throwingHands = ThrowingHands(ItemTemplateRegistry(itemRepository)),
     )
   }

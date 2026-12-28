@@ -2,7 +2,7 @@ package net.bestia.zone.item.profession
 
 import net.bestia.zone.battle.gear.ArmorType
 import net.bestia.zone.battle.gear.WeaponType
-import net.bestia.zone.item.persistence.Item
+import net.bestia.zone.item.Wearable
 
 /**
  * What a master's professions let them use: every weapon type either allows, and the heavier armor of the two.
@@ -18,7 +18,7 @@ data class GearAllowance(
    * instead. Armor is limited by its weight class: who may wear medium may wear light and cloth. A shield carries
    * an armor type and follows the same rule. Accessories have neither type and are always allowed.
    */
-  fun allows(item: Item): Boolean {
+  fun allows(item: Wearable): Boolean {
     if (item.noviceOnly) {
       return true
     }

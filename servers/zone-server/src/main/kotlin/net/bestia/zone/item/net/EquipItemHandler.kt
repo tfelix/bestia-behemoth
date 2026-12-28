@@ -10,28 +10,27 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.persistence.AsyncJobExecutor
-import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.EquipmentChanges
 import net.bestia.zone.item.ecs.Inventory
-import net.bestia.zone.item.persistence.ItemRepository
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.container.InventoryService
-import net.bestia.zone.message.IoMessageHandler
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.message.TickMessageHandler
 import net.bestia.zone.message.decoder
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import net.bestia.zone.item.equip.EquipmentService
 import net.bestia.zone.item.equip.SlotLock
 import net.bestia.zone.item.equip.ThrowingHands
 import net.bestia.zone.item.equip.toOpError
 import net.bestia.zone.skill.SkillId
+import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.skill.ecs.KnownSkills
-import net.bestia.zone.skill.persistence.SkillRepository
-import net.bestia.zone.skill.persistence.findByIdentifier
 
 /**
  * Wears an item the player already holds. The server is the authority throughout: it resolves the
@@ -44,7 +43,7 @@ import net.bestia.zone.skill.persistence.findByIdentifier
  */
 @Component
 class EquipItemHandler(
-  private val itemRepository: ItemRepository,
+  private val itemTemplates: ItemTemplateRegistry,
   private val equipmentService: EquipmentService,
   private val equipmentChanges: EquipmentChanges,
   private val noviceGate: NoviceGate,
@@ -53,33 +52,20 @@ class EquipItemHandler(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val outMessageProcessor: OutMessageProcessor,
   private val deadActionGuard: DeadActionGuard,
-  private val world: WorldView,
   private val itemStats: ItemStatCatalog,
-  private val skills: SkillRepository,
+  private val skillIds: SkillIds,
   private val throwingHands: ThrowingHands,
-) : IoMessageHandler<EquipItemCMSG> {
-  private val dualWieldId: Long? by lazy { skills.findByIdentifier(SkillId.M_DUAL_WIELD)?.id }
-
+) : TickMessageHandler<EquipItemCMSG> {
   override val wire = decoder(MessageCase.EQUIP_ITEM) { accountId, envelope ->
     EquipItemCMSG.fromBnet(accountId, envelope.equipItem)
   }
 
-  override fun handle(msg: EquipItemCMSG): Boolean {
+  override fun handle(world: World, msg: EquipItemCMSG): Boolean {
     val activeEntityId = connectionInfoService.getActiveEntityId(msg.playerId)
-    if (world.read { deadActionGuard.refuses(this, activeEntityId, "equip an item") }) {
+    if (deadActionGuard.refuses(world, activeEntityId, "equip an item")) {
       return true
     }
 
-    val heldItemId = world.read { get(activeEntityId, Inventory::class)?.byPlayerItemId(msg.playerItemId)?.itemId }
-    val item = heldItemId?.let { itemRepository.findByIdOrNull(it) }
-    if (item == null) {
-      LOG.warn { "Entity $activeEntityId holds no item ${msg.playerItemId} it knows to equip" }
-      sendDenial(msg.playerId, EquipmentService.Denial.ITEM_NOT_FOUND)
-      return true
-    }
-
-    // Resolved before the lease, where SQL is refused.
-    val dualWield = dualWieldId
     val applied = world.modify(activeEntityId) { id ->
       val equipment = get(id, Equipment::class)
       val inventory = get(id, Inventory::class)
@@ -89,10 +75,9 @@ class EquipItemHandler(
         return@modify null
       }
 
-      // Looked up again under the lock: it may have left the bag or been put on since it was first read.
-      val held = inventory.byPlayerItemId(msg.playerItemId)
-        ?.takeIf { it.itemId == item.id && !equipment.isWorn(it.uniqueId) }
-      if (held == null) {
+      val held = inventory.byPlayerItemId(msg.playerItemId)?.takeUnless { equipment.isWorn(it.uniqueId) }
+      val item = held?.let { itemTemplates.templateOf(it.itemId) }
+      if (held == null || item == null) {
         equipment.markDirty()
         return@modify Applied(denial = EquipmentService.Denial.ITEM_NOT_FOUND)
       }
@@ -110,7 +95,7 @@ class EquipItemHandler(
         wearerIsNovice = noviceGate.isNovice(this, id),
         lockedSlots = SlotLock.lockedSlots(get(id, StatusEffects::class)),
         allowance = get(id, Professions::class)?.allowance,
-        canDualWield = dualWield?.let { get(id, KnownSkills::class)?.knowsSkill(it, 1) } == true,
+        canDualWield = skillIds[SkillId.M_DUAL_WIELD]?.let { get(id, KnownSkills::class)?.knowsSkill(it, 1) } == true,
       )
 
       if (denial != null) {
@@ -155,7 +140,7 @@ class EquipItemHandler(
     }
 
     if (applied.denial != null) {
-      LOG.debug { "Account ${msg.playerId} may not equip ${item.identifier} in ${msg.slot}: ${applied.denial}" }
+      LOG.debug { "Account ${msg.playerId} may not equip item ${msg.playerItemId} in ${msg.slot}: ${applied.denial}" }
       sendDenial(msg.playerId, applied.denial)
       return true
     }
