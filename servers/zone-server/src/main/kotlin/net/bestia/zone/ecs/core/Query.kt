@@ -3,7 +3,6 @@ package net.bestia.zone.ecs.core
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.util.EntityId
 
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.LongAdder
 import kotlin.reflect.KClass
 
@@ -17,48 +16,35 @@ import kotlin.reflect.KClass
  * Component values inside [each] and [map] are read via [Row.get], e.g.
  * `world.query(Position::class, Speed::class).each { id -> val p = get<Position>() }`.
  *
- * [each] allocates a single [Row] for the whole call (not per entity), mutated
- * in place per matching entity. [map] builds on [each] and returns one new list.
- *
  * With [isolateFailures] (set while a tick runs) an entity whose action throws is logged and
  * skipped, so one bad entity does not end its system's whole update.
  */
 class Query internal constructor(
-  private val stores: Map<KClass<out Component>, ComponentStore<out Component>>,
-  private val isolateFailures: Boolean = false,
-  private val storeOf: (KClass<out Component>) -> ComponentStore<out Component> = { error("This query cannot be narrowed") },
-  private val excluded: List<ComponentStore<out Component>> = emptyList(),
+  private val stores: Array<ComponentStore<out Component>>,
+  private val excluded: Array<ComponentStore<out Component>>,
+  private val isolateFailures: Boolean,
+  private val storeOf: (KClass<out Component>) -> ComponentStore<out Component>,
 ) {
   init {
     require(stores.isNotEmpty()) { "World.query() requires at least one component type" }
   }
 
-  private val storeList: List<ComponentStore<out Component>> = stores.values.toList()
-  private val storeArray: Array<ComponentStore<out Component>> = storeList.toTypedArray()
-
-  private fun driver(): ComponentStore<out Component> =
-    storeList.reduce { smallest, s -> if (s.size < smallest.size) s else smallest }
-
-  private fun matchesAll(driver: ComponentStore<out Component>, id: EntityId): Boolean {
-    for (s in storeList) if (s !== driver && !s.has(id)) return false
-    for (s in excluded) if (s.size > 0 && s.has(id)) return false
-    return true
-  }
-
   /** The same join, minus every entity that has one of [types]. Their values cannot be read from the [Row]. */
   fun without(vararg types: KClass<out Component>): Query {
-    return Query(stores, isolateFailures, storeOf, excluded + types.map(storeOf))
+    return Query(stores, excluded + types.map(storeOf), isolateFailures, storeOf)
   }
 
-  fun each(action: Row.(EntityId) -> Unit) {
-    val driver = driver()
-    val row = Row(storeArray)
-    val failures = AtomicInteger()
-    for (i in 0 until driver.size) {
-      val id = driver.entityAt(i)
-      if (!matchesAll(driver, id)) continue
-      row.currentId = id
-      runIsolated(id, failures) { row.action(id) }
+  /**
+   * Inline, so that a pass makes no garbage per entity: a function object would get every [EntityId] boxed.
+   */
+  inline fun each(action: Row.(EntityId) -> Unit) {
+    val pass = newPass()
+    while (pass.advance()) {
+      try {
+        pass.row.action(pass.row.currentId)
+      } catch (e: Throwable) {
+        pass.entityFailed(e)
+      }
     }
   }
 
@@ -66,28 +52,67 @@ class Query internal constructor(
    * Collects one value per matching entity into a new list. The [Row] is still reused, so [transform] must
    * return what it read, never the row. An entity skipped by [isolateFailures] has no entry.
    */
-  fun <R> map(transform: Row.(EntityId) -> R): List<R> {
+  inline fun <R> map(transform: Row.(EntityId) -> R): List<R> {
     val result = ArrayList<R>()
     each { id -> result.add(transform(id)) }
     return result
   }
 
-  /**
-   * More than [MAX_FAILURES_PER_PASS] failures in one pass is a bug in the system rather than in one
-   * entity, so the failure is rethrown and the scheduler counts it against the system.
-   */
-  private inline fun runIsolated(id: EntityId, failures: AtomicInteger, action: () -> Unit) {
-    if (!isolateFailures) {
-      action()
-      return
+  @PublishedApi
+  internal fun newPass(): Pass {
+    return Pass(stores, excluded, isolateFailures)
+  }
+
+  /** One walk over the matching entities. Apart from [Row], so that a callback sees nothing of it. */
+  @PublishedApi
+  internal class Pass(
+    private val stores: Array<ComponentStore<out Component>>,
+    private val excluded: Array<ComponentStore<out Component>>,
+    private val isolateFailures: Boolean,
+  ) {
+    val row = Row(stores)
+
+    private val driver = smallestStore()
+    private val end = driver.size
+    private var next = 0
+    private var failures = 0
+
+    /** Puts [row] on the next matching entity; false when there is none left. */
+    fun advance(): Boolean {
+      while (next < end) {
+        val id = driver.entityAt(next++)
+        if (!matches(id)) continue
+
+        row.currentId = id
+        return true
+      }
+
+      return false
     }
 
-    try {
-      action()
-    } catch (e: Throwable) {
-      if (e.isFatal() || failures.incrementAndGet() > MAX_FAILURES_PER_PASS) throw e
+    private fun smallestStore(): ComponentStore<out Component> {
+      var smallest = stores[0]
+      for (store in stores) if (store.size < smallest.size) smallest = store
+      return smallest
+    }
+
+    private fun matches(id: EntityId): Boolean {
+      for (store in stores) if (store !== driver && !store.has(id)) return false
+      for (store in excluded) if (store.size > 0 && store.has(id)) return false
+      return true
+    }
+
+    /**
+     * More than [MAX_FAILURES_PER_PASS] failures in one pass is a bug in the system rather than in one
+     * entity, so the failure is rethrown and the scheduler counts it against the system.
+     */
+    fun entityFailed(e: Throwable) {
+      if (!isolateFailures || e.isFatal() || ++failures > MAX_FAILURES_PER_PASS) throw e
+
       skippedEntities.increment()
-      FAILURE_LOG.emit { held -> LOG.error(e) { "Entity $id failed in a query and was skipped (+$held more)" } }
+      FAILURE_LOG.emit { held ->
+        LOG.error(e) { "Entity ${row.currentId} failed in a query and was skipped (+$held more)" }
+      }
     }
   }
 
