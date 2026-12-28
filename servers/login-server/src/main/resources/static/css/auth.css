@@ -37,6 +37,23 @@ body {
   background: var(--card);
 }
 
+.document {
+  max-width: 44rem;
+}
+
+.document h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.document h2 {
+  margin-top: 2rem;
+}
+
+.document li {
+  margin-bottom: 0.35rem;
+}
+
 .logo {
   margin: 0 0 1.5rem;
 }
@@ -83,6 +100,10 @@ button:disabled {
   background: transparent;
   border-color: var(--edge);
   color: var(--ink);
+}
+
+a {
+  color: var(--accent);
 }
 
 label {
@@ -228,4 +249,14 @@ h3 {
 
 .events li {
   font-size: 0.85rem;
+}
+
+.footer {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.footer a {
+  color: var(--muted);
 }
