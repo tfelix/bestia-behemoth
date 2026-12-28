@@ -62,7 +62,6 @@ class CarrierRouteSense(
     when (end) {
       is End.Chest -> context.remember(BestiaDomain.TO_CHEST, end.chest).also { context.forget(BestiaDomain.TO_STEWARD) }
       is End.Guild -> context.remember(BestiaDomain.TO_STEWARD, end.steward).also { context.forget(BestiaDomain.TO_CHEST) }
-      else -> Unit
     }
     if (context.recall(BestiaDomain.MAIN_JOB) == BestiaJob.TRANSPORT) {
       context.remember(BestiaDomain.HOME_POSITION, from.position, Blackboard.PERMANENT)

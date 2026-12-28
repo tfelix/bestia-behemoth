@@ -61,6 +61,12 @@ object ValueCodec {
     .withSerializerFactory(OwnSerializers)
     .buildThreadSafeFory()
 
+  /** Safe, because the serializers below only pass the class on to Fory and never read a value as its type. */
+  @Suppress("UNCHECKED_CAST")
+  private fun asAny(type: Class<*>): Class<Any> {
+    return type as Class<Any>
+  }
+
   /** The classes whose instances are not taken apart field by field. */
   private object OwnSerializers : SerializerFactory {
 
@@ -76,7 +82,7 @@ object ValueCodec {
   }
 
   /** A class no node accepts, met on either side. Fory's own check of names it reads does not cover every path. */
-  private class Refused(config: Config, private val refused: Class<*>) : ImmutableSerializer<Any>(config, refused as Class<Any>, false) {
+  private class Refused(config: Config, private val refused: Class<*>) : ImmutableSerializer<Any>(config, asAny(refused), false) {
 
     override fun write(context: WriteContext, value: Any) {
       throw IllegalArgumentException("${refused.name} cannot be handed to another node")
@@ -89,7 +95,7 @@ object ValueCodec {
 
   /** A value that is state of its node: the entity that holds it stays there. */
   private class Stays(config: Config, private val stays: Class<*>, private val reason: String) :
-    ImmutableSerializer<Any>(config, stays as Class<Any>, false) {
+    ImmutableSerializer<Any>(config, asAny(stays), false) {
 
     override fun write(context: WriteContext, value: Any) {
       throw EntityStaysException(stays, reason)
@@ -114,7 +120,7 @@ object ValueCodec {
 
   /** A Kotlin `object`: there is one of it, so only its class is written and the reader's own instance is used. */
   private class Singleton(config: Config, type: Class<*>, private val instance: Any) :
-    ImmutableSerializer<Any>(config, type as Class<Any>, false) {
+    ImmutableSerializer<Any>(config, asAny(type), false) {
 
     override fun write(context: WriteContext, value: Any) {
       // Nothing to write: the reader makes its own.

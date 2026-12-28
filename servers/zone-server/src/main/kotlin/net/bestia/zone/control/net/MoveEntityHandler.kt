@@ -65,11 +65,11 @@ class MoveEntityHandler(
     MoveEntityCMSG.fromBnet(accountId, envelope.moveEntity)
   }
 
-  override fun handle(world: World, request: MoveEntityCMSG): Boolean {
-    val id = request.entityId
+  override fun handle(world: World, msg: MoveEntityCMSG): Boolean {
+    val id = msg.entityId
 
-    if (!isOwnedBy(request.playerId, id)) {
-      LOG.warn { "Account ${request.playerId} tried to move entity $id, which it does not own" }
+    if (!isOwnedBy(msg.playerId, id)) {
+      LOG.warn { "Account ${msg.playerId} tried to move entity $id, which it does not own" }
       return true
     }
 
@@ -83,12 +83,17 @@ class MoveEntityHandler(
     if (actionGuard.refuses(world, id, ActionLock.MOVE)) return true
 
     // A bestia far above its master's level may refuse; its own AI walks it meanwhile.
-    if (unrulyGuard.refuses(world, request.playerId, id)) return true
+    if (unrulyGuard.refuses(world, msg.playerId, id)) return true
 
     // A cast holds its caster in place until it ends. The empty stop gets through: it calls the cast off.
-    if (request.waypoints.isNotEmpty() && Casting.holdsInPlace(world, id)) return true
+    if (msg.waypoints.isNotEmpty() && Casting.holdsInPlace(world, id)) return true
 
-    val msg = if (isConfused(world, id)) strayed(world, request) else request
+    return carryOut(world, if (isConfused(world, id)) strayed(world, msg) else msg)
+  }
+
+  /** @return whether the message is done with */
+  private fun carryOut(world: World, msg: MoveEntityCMSG): Boolean {
+    val id = msg.entityId
 
     cancelWhatMovingInterrupts(world, msg.playerId, id)
 

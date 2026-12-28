@@ -50,7 +50,7 @@ class TileStore(private val root: File, val key: MapWorldKey) {
     val file = fileOf(tile)
     file.parentFile.mkdirs()
 
-    val temporary = File(file.parentFile, "${file.name}.${Thread.currentThread().id}.tmp")
+    val temporary = File(file.parentFile, "${file.name}.${Thread.currentThread().threadId()}.tmp")
     try {
       temporary.writeBytes(bytes)
       Files.move(

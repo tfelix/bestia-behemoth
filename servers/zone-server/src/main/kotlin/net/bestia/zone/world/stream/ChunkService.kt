@@ -902,7 +902,7 @@ class ChunkService(
       chunk = chunk,
       revision = revision,
       compression = if (useDeflate) ChunkDataSMSG.Compression.DEFLATE else ChunkDataSMSG.Compression.NONE,
-      payload = if (useDeflate) deflated!! else raw,
+      payload = if (useDeflate) deflated else raw,
       baseHash = baseHash,
       encodedBytes = raw.size
     )

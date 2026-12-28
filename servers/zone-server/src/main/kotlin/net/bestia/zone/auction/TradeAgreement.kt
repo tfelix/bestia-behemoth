@@ -54,8 +54,8 @@ class TradeAgreement(
     }
 
     val casterName = houses.ownedBy(casterMasterId).first().ownerName
-    val offerId = offers.offer(TradeLinks.Partner(casterMasterId, casterName), casterAccountId, targetMasterId!!, ctx.skillLevel)
-    out.sendToPlayer(targetAccountId!!, TradeAgreementOfferSMSG(offerId, casterName))
+    val offerId = offers.offer(TradeLinks.Partner(casterMasterId, casterName), casterAccountId, targetMasterId, ctx.skillLevel)
+    out.sendToPlayer(targetAccountId, TradeAgreementOfferSMSG(offerId, casterName))
 
     return null
   }

@@ -39,9 +39,9 @@ internal object CodecTypes {
 
   /** Carried as one value, with no fields of their own to look at. */
   val scalars: Set<Class<*>> = setOf(
-    java.lang.Boolean::class.java, java.lang.Byte::class.java, java.lang.Short::class.java,
-    java.lang.Integer::class.java, java.lang.Long::class.java, java.lang.Float::class.java,
-    java.lang.Double::class.java, java.lang.Character::class.java, String::class.java,
+    Boolean::class.javaObjectType, Byte::class.javaObjectType, Short::class.javaObjectType,
+    Int::class.javaObjectType, Long::class.javaObjectType, Float::class.javaObjectType,
+    Double::class.javaObjectType, Char::class.javaObjectType, String::class.java,
     Instant::class.java, Duration::class.java, Color::class.java,
     BooleanArray::class.java, ByteArray::class.java, IntArray::class.java, LongArray::class.java,
     FloatArray::class.java, DoubleArray::class.java,
