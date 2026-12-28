@@ -14,6 +14,8 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      # The image's own options, plus the compact headers of compose.yaml.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -XX:+UseCompactObjectHeaders
       # 2 to 255, different on every host.
       ZONE_SHARD_ID: ${NODE_NUMBER:?}
       BUS_NODE_ID: zone-${NODE_NUMBER:?}

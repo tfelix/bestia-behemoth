@@ -19,7 +19,8 @@ services:
     environment:
       <<: *server-env
       # The three servers share this host's memory with the databases. The image alone would give 75 % to each.
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError
+      # Compact headers make each of the many small objects of a tick smaller: less garbage, a smaller heap.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError -XX:+UseCompactObjectHeaders
       SPRING_DATASOURCE_URL: jdbc:mariadb://zone-db:3306/bestia_zone
       SPRING_DATASOURCE_PASSWORD: ${ZONE_DB_PASSWORD:?}
       ZONE_JWT_AUTH_SECRET_KEY: ${GAME_JWT_SECRET:?}
