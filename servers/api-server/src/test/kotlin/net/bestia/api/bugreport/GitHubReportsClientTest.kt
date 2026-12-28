@@ -3,6 +3,7 @@ package net.bestia.api.bugreport
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
+import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.header
@@ -44,7 +45,7 @@ class GitHubReportsClientTest {
       .andRespond(json("""{"sha":"commit1"}"""))
     server.expect(requestTo("$REPO/git/refs/heads/main"))
       .andExpect(method(HttpMethod.PATCH))
-      .andExpect(content().json("""{"sha":"commit1"}""", true))
+      .andExpect(content().json("""{"sha":"commit1"}""", JsonCompareMode.STRICT))
       .andRespond(json("{}"))
 
     val commit = client.commit("Report 7", mapOf("reports/2026/11/7/client.log" to "log".toByteArray()))

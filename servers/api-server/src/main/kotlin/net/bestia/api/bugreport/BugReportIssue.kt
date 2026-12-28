@@ -145,7 +145,7 @@ data class BugReportIssue(val title: String, val body: String, val labels: List<
 
     private fun flatten(prefix: String, node: JsonNode, rows: MutableList<Pair<String, String>>) {
       when {
-        node.isObject -> node.fields().forEach { (name, child) -> flatten(if (prefix.isEmpty()) name else "$prefix.$name", child, rows) }
+        node.isObject -> node.properties().forEach { (name, child) -> flatten(if (prefix.isEmpty()) name else "$prefix.$name", child, rows) }
         node.isValueNode -> rows += prefix to node.asText()
       }
     }
