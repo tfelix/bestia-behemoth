@@ -21,7 +21,7 @@ Keep the machine quiet during a run: a second build or test run changes the numb
 | `--steps` | `0,50,100,200,400` | Player counts to hold, in order. Start with 0 for the baseline. |
 | `--settle-seconds` | 30 | Wait after a step is connected, before measuring. |
 | `--hold-seconds` | 60 | Measured time per step. |
-| `--behaviour` | `walk` | `walk` sends a walk of tile steps every few seconds, once the last one ended; `idle` only stays connected. |
+| `--behaviour` | `walk` | What the bots do, see below. |
 | `--spawn` | `spread` | `spread` uses every start town in turn; `crowd` puts all players into one. |
 | `--zone-pid` | none | Zone JVM on this machine: forces a GC before each heap read and reads the resident set. |
 | `--host`, `--port` | `127.0.0.1`, `8090` | The game socket. |
@@ -32,6 +32,23 @@ Keep the machine quiet during a run: a second build or test run changes the numb
 | `--metrics-dump` | none | Directory for the zone's raw metrics at the start and end of each step. |
 
 Further options: `--connects-per-second`, `--walk-radius`, `--move-interval-seconds`.
+
+## Behaviours
+
+| Value | What a bot does |
+|---|---|
+| `idle` | Stays connected. |
+| `walk` | Clicks a random place nearby every few seconds, once the last walk ended. |
+| `prepare` | Equips its master once with GM commands: level, sword, potions, coins, Basic Skill. Needs the dev secret. |
+| `play` | Plays. Of ten bots, five hunt and loot, two shop, two talk to townsfolk, one strolls and chats. |
+
+`play` needs prepared masters, and the masters have to exist before `prepare`: a master created by a GM account also
+gets the GM bestia. So on a fresh database run `idle`, then `prepare`, then `play`, with 20 seconds in between for the
+logout protection to end. Shops only open by day. Start the zone with `WORLDTIME_WORLDEPOCH` set to about three hours
+ago (UTC), then it is morning in the game.
+
+After the table, `play` prints what the players did in the measured time. Check it before you trust the numbers: a
+run with few kills or trades did not test fights or shops.
 
 ## Reading the result
 

@@ -26,7 +26,17 @@ data class LoadTestOptions(
   val metricsDump: Path? = null
 ) {
 
-  enum class Behaviour { IDLE, WALK }
+  /**
+   * PLAY is a mix of hunters, shoppers, talkers and strollers, see `PlayerKind`. It needs masters that a PREPARE run
+   * has equipped before.
+   */
+  enum class Behaviour {
+    IDLE, WALK, PREPARE, PLAY;
+
+    /** Whether the bots have to know what is around them. It costs the machine that runs them memory and CPU. */
+    val seesTheWorld: Boolean
+      get() = this == PREPARE || this == PLAY
+  }
 
   /** SPREAD puts the players into every start town in turn, CROWD puts all of them into the first. */
   enum class SpawnChoice { SPREAD, CROWD }

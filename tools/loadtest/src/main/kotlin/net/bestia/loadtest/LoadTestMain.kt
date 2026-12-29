@@ -1,5 +1,6 @@
 package net.bestia.loadtest
 
+import net.bestia.loadtest.play.ActivityCounters
 import java.nio.file.Files
 import java.time.Duration
 
@@ -30,9 +31,11 @@ private fun measure(
 ): StepResult {
   val before = ZoneMetrics.scrape(options.metricsUrl)
   val bytesBefore = counters.bytesReceived.get()
+  val activitiesBefore = counters.activities.snapshot()
   Thread.sleep(options.hold.toMillis())
   val after = ZoneMetrics.scrape(options.metricsUrl)
   val bytesAfter = counters.bytesReceived.get()
+  val activitiesAfter = counters.activities.snapshot()
 
   options.metricsDump?.let { directory ->
     Files.createDirectories(directory)
@@ -62,7 +65,8 @@ private fun measure(
     heapBytes = memory.sum("jvm_memory_used_bytes", "area" to "heap").toLong(),
     directBytes = memory.sum("jvm_buffer_memory_used_bytes", "id" to "direct").toLong(),
     residentBytes = zoneProcess?.residentBytes(),
-    downstreamBytesPerSecond = (bytesAfter - bytesBefore) / seconds(options.hold)
+    downstreamBytesPerSecond = (bytesAfter - bytesBefore) / seconds(options.hold),
+    activities = ActivityCounters.difference(activitiesBefore, activitiesAfter)
   )
 }
 
