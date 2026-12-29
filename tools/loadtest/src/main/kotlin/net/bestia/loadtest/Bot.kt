@@ -1,5 +1,6 @@
 package net.bestia.loadtest
 
+import net.bestia.loadtest.play.Tiles
 import net.bestia.protocol.AuthenticationProto.Authentication
 import net.bestia.protocol.AuthenticationProto.ProtocolVersion
 import net.bestia.protocol.ChunkManifestSMSGProto.ChunkManifestSMSG
@@ -11,7 +12,6 @@ import net.bestia.protocol.GetSelfProto.GetSelfCMSG
 import net.bestia.protocol.ListMasterProto.GetMasterCMSG
 import net.bestia.protocol.MasterProto.EffortValues
 import net.bestia.protocol.MasterProto.Master
-import net.bestia.protocol.MoveEntityProto.MoveEntity
 import net.bestia.protocol.OperationSuccessProto.OpSuccess
 import net.bestia.protocol.PingOuterClass.Ping
 import net.bestia.protocol.PathComponentSMSGProto.PathComponentSMSG
@@ -25,8 +25,8 @@ import java.util.concurrent.ThreadLocalRandom
  * One simulated player: logs in, makes a master on its first run, selects it and then walks around its
  * start point. It asks for every chunk the zone announces, like the real client with an empty cache.
  *
- * A walk is sent as tile steps, as the real client sends its own path. One far waypoint instead would make the
- * zone search a path for every move, which no player causes.
+ * A walk carries its tile steps, as the real client sends its own path. A far goal alone would make the zone
+ * search a path for every move, which no player causes.
  */
 class Bot(
   private val index: Int,
@@ -229,18 +229,12 @@ class Bot(
     val targetX = start.x + random.nextLong(-radius, radius + 1)
     val targetY = start.y + random.nextLong(-radius, radius + 1)
 
-    val move = MoveEntity.newBuilder().setEntityId(masterEntityId)
-    var x = from.x
-    var y = from.y
-    while ((x != targetX || y != targetY) && move.waypointsCount < MAX_STEPS) {
-      x += java.lang.Long.signum(targetX - x)
-      y += java.lang.Long.signum(targetY - y)
-      move.addWaypoints(Vec3.newBuilder().setX(x).setY(y).setZ(from.z))
-    }
-    if (move.waypointsCount == 0) {
+    val target = Tiles.at(targetX, targetY, from.z)
+    val steps = Tiles.straightLine(from, target, stopWithin = 0, limit = MAX_STEPS)
+    if (steps.isEmpty()) {
       return
     }
-    connection.send { moveEntity = move.build() }
+    connection.send { moveEntity = WalkOrder.of(masterEntityId, steps) }
   }
 
   private fun jittered(millis: Long): Long {
