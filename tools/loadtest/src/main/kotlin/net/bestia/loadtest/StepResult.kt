@@ -14,5 +14,7 @@ data class StepResult(
   val heapBytes: Long,
   val directBytes: Long,
   val residentBytes: Long?,
-  val downstreamBytesPerSecond: Double
+  val downstreamBytesPerSecond: Double,
+  /** What the bots did in the measured time, by name. */
+  val activities: Map<String, Long> = emptyMap()
 )

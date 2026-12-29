@@ -20,6 +20,11 @@ class RampReport(private val heapIsAfterGc: Boolean) {
 
   fun printSummary() {
     val heapKind = if (heapIsAfterGc) "after a forced GC" else "NOT after a GC, so an upper bound"
+    rows.filter { it.activities.isNotEmpty() }.forEach { row ->
+      println()
+      println("What ${row.players} players did in the measured time:")
+      row.activities.forEach { (what, count) -> println("  $count  $what") }
+    }
     println()
     println("Heap is read $heapKind. Per-player values are the difference to the first step.")
     val firstOverBudget = rows.firstOrNull { it.ticksOverBudgetPercent >= OVER_BUDGET_LIMIT_PERCENT }
