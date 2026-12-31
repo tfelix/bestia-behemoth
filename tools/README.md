@@ -73,6 +73,19 @@ It writes `Stump_<Tree>.gltf` and `.bin` next to each tree, and `Stump_EndGrain.
 Each stump keeps its tree's model space, so the client scales it with the tree's natural height. Change a cut
 in `CUT_HEIGHTS`. Then run `godot --headless --import` so Godot re-imports the files.
 
+## client/build_pine_tops.py
+
+Closes the top of the five pines in `clients/godot/src/Game/Terrain/Trees/`. The pack hangs the topmost leaf cards
+above the end of the trunk, so a camera looking down saw bare trunk between loose leaves. The script drops or lowers
+those cards and puts a cap of leaf cards that meet in one point over a solid core. Needs plain Python only:
+
+```bash
+python tools/client/build_pine_tops.py
+```
+
+It changes the models in place, and a second run replaces the cap of the first. The `CAP_*` constants set its shape.
+Then run `godot --headless --import` so Godot re-imports the files.
+
 ## client/build_structure_pieces.py
 
 Builds the models of the building pieces (wall, wall with window, doorway, floor, roof, stairs, corner post) from

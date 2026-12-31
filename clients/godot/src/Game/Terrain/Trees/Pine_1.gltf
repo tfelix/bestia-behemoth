@@ -58,7 +58,7 @@
 			"count":1796,
 			"max":[
 				2.4958789348602295,
-				7.081829071044922,
+				7.025153973293656,
 				2.0614705085754395
 			],
 			"min":[
@@ -90,7 +90,7 @@
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":4260,
+			"count":4482,
 			"type":"SCALAR"
 		}
 	],
@@ -121,14 +121,14 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":8520,
+			"byteLength":8964,
 			"byteOffset":71840,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":80360,
+			"byteLength":80804,
 			"uri":"Pine_1.bin"
 		}
 	]
