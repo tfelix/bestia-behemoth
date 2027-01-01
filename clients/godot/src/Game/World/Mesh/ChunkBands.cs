@@ -130,7 +130,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <para>
     /// <b>Both sides are material, never air</b>, and that is what lets a fluid pass <i>subtract</i> this rather
     /// than merely not add it - see <see cref="TerrainPatch.ActiveMask"/>, which has to subtract, and
-    /// <c>TerrainPatch._activeFluid</c> for why. A fluid/air boundary is the fluid's own top sheet; marking it
+    /// <c>TerrainPatch._active</c> for why. A fluid/air boundary is the fluid's own top sheet; marking it
     /// here as well would be harmless to a reader that only ever ORs the two masks together and fatal to one
     /// that does not, because the shallows are exactly where the two boundaries fall within a cell of each
     /// other.

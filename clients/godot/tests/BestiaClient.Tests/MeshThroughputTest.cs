@@ -109,9 +109,9 @@ namespace BestiaBehemothClient.Tests
 
       Assert.Equal(chunks, meshed);
 
-      // Around 16 walks per chunk, 2 ms on a developer machine; a busy one measured up to 22. Forty is a
+      // Around 10 walks per chunk, 1.4 ms on a developer machine; a busy one measured up to 22. Forty is a
       // regression in kind, not in degree: the eight-read corner average was over five times the cost.
-      Assert.True(walksPerChunk < 40.0, $"{walksPerChunk:F1} cell walks per chunk is well past the expected ~16");
+      Assert.True(walksPerChunk < 40.0, $"{walksPerChunk:F1} cell walks per chunk is well past the expected ~10");
     }
 
     [Fact]

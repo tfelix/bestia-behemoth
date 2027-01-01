@@ -35,6 +35,11 @@ namespace BestiaBehemothClient.Game.World.Mesh
   /// notices; it is a chunk of missing ocean that never repairs itself, because nothing tells the renderer to
   /// look again when the water arrives.
   /// </para>
+  ///
+  /// <para>
+  /// A patch can be gathered into again and again and keeps its buffers, which is what the mesher does with one
+  /// per thread: they are a few hundred kilobytes, and a login meshes hundreds of chunks.
+  /// </para>
   /// </remarks>
   public sealed class TerrainPatch
   {
@@ -51,145 +56,105 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <summary>Cells needed above the chunk's own high edge: the corner at lattice <c>Size</c> averages it in.</summary>
     public const int ApronHigh = 1;
 
-    private readonly byte[] _blocks;
-    private readonly byte[] _occupancy;
+    private byte[] _blocks = Array.Empty<byte>();
+    private byte[] _occupancy = Array.Empty<byte>();
 
-    /// <summary>
-    /// The occupancy boundaries with the solid/fluid ones folded in, which only the terrain pass draws.
-    /// </summary>
+    /// <summary>The occupancy boundaries, spread to every cell that can see one. What the fluid passes visit.</summary>
     /// <remarks>
-    /// Merged once here rather than per column in the mesher's own loop, and aliased to the plain occupancy
-    /// mask outright on a patch with no such boundary - which is most of them. See
-    /// <see cref="ChunkBands.MaterialColumnMask"/> for why the two kinds are kept apart at all.
+    /// The ground is masked out of the fluid field, so the bed under a fluid is a genuine sign change for the
+    /// fluid pass too, and drawing it there as well would put a translucent sheet on the opaque bed. That is not
+    /// decided here: a mask says which cells a pass <i>visits</i>, and where the water is a voxel or two deep the
+    /// cell carrying its top sheet <i>is</i> the cell carrying the bed. <see cref="SurfaceNets"/> asks it per
+    /// lattice edge instead: a crossing is a free surface only if the empty side is empty of the ground too. See
+    /// <see cref="BlockAppearance.BackedMaskOf"/>.
     /// </remarks>
-    private readonly ulong[] _activeTerrain;
+    private ulong[] _active = Array.Empty<ulong>();
 
-    /// <summary>The plain occupancy boundaries, for the fluid passes.</summary>
-    /// <remarks>
-    /// <b>This used to be the occupancy mask with the dilated solid/fluid boundaries subtracted, and the
-    /// history is worth keeping because the reasoning was half right.</b> The problem it attacked is real: the
-    /// ground is masked out of the fluid field, so the bed under a fluid is a genuine sign change for the fluid
-    /// pass too, and the water was given an underside exactly on top of the sea floor the terrain pass had just
-    /// drawn - two coincident sheets, a doubly blended sea z-fighting the opaque bed, triangulated differently
-    /// because they came from different cells. That is what the triangles along a shoreline were.
-    ///
-    /// <para>
-    /// But a mask decides which cells a pass <i>visits</i>, and that is a blunter instrument than the question
-    /// being asked. Where the water is a voxel or two deep the cell carrying its own top sheet <i>is</i> the
-    /// cell carrying the bed, so subtracting the bed removed the surface as well and the waterline receded in a
-    /// ragged one-voxel step - and <see cref="SurfaceNets"/> silently drops any quad with a missing corner, so
-    /// it did so without complaint. The question belongs on the lattice edge rather than on the cell, and that
-    /// is where it is now asked: a crossing is a free surface only if the empty side is empty of the ground
-    /// too. See <see cref="BlockAppearance.BackedMaskOf"/>.
-    /// </para>
-    /// </remarks>
-    private readonly ulong[] _activeFluid;
+    /// <summary>The solid/fluid boundaries, which only the terrain pass draws.</summary>
+    /// <remarks>See <see cref="ChunkBands.MaterialColumnMask"/> for why the two kinds are kept apart at all.</remarks>
+    private ulong[] _material = Array.Empty<ulong>();
+
+    /// <summary>Both kinds together. Only filled where the patch has a solid/fluid boundary, which most do not.</summary>
+    private ulong[] _activeTerrain = Array.Empty<ulong>();
+
+    private ulong[] _spread = Array.Empty<ulong>();
+    private bool _anyMaterial;
+
+    /// <summary>The 3x3x3 block of chunks being gathered from, indexed by <see cref="At"/>. Empty afterwards.</summary>
+    private readonly VoxelChunk[] _chunks = new VoxelChunk[27];
+    private readonly ChunkBands[] _bands = new ChunkBands[27];
+    private readonly ChunkKey[] _keys = new ChunkKey[27];
+
+    private readonly List<ChunkKey> _missing = new(4);
 
     /// <summary>Cells per horizontal axis, apron included.</summary>
-    public int Width { get; }
+    public int Width { get; private set; }
 
     /// <summary>Cells along the vertical axis, apron included. Contiguous in memory.</summary>
-    public int Depth { get; }
+    public int Depth { get; private set; }
 
-    /// <summary>Words per padded column in <see cref="_active"/>.</summary>
-    private int Words { get; }
+    /// <summary>Words per padded column in the masks.</summary>
+    public int Words { get; private set; }
 
     /// <summary>The chunk this patch was gathered for.</summary>
-    public ChunkKey Key { get; }
+    public ChunkKey Key { get; private set; }
 
     /// <summary>Chunk dimensions, repeated here so the mesher needs nothing else.</summary>
-    public int Size { get; }
+    public int Size { get; private set; }
 
-    public int Height { get; }
+    public int Height { get; private set; }
 
     /// <summary>Lowest lattice z, in chunk-local coordinates, whose quads this patch is responsible for.</summary>
-    public int QuadZLo { get; }
+    public int QuadZLo { get; private set; }
 
-    /// <summary>Highest such lattice z.</summary>
-    public int QuadZHi { get; }
+    /// <summary>
+    /// Whether the terrain pass draws everything in the patch, which spares it the masking and the other passes the
+    /// look: there is no fluid in it.
+    /// </summary>
+    public bool IsAllGround { get; private set; }
 
     /// <summary>
     /// Positions whose absence made part of this patch guesswork, so the renderer knows what to wait for.
     /// </summary>
-    public ChunkKey[] MissingNeighbours { get; }
+    public ChunkKey[] MissingNeighbours { get; private set; } = Array.Empty<ChunkKey>();
 
-    private TerrainPatch(
-      ChunkKey key, int size, int height, int width, int depth, int words,
-      int quadZLo, int quadZHi,
-      byte[] blocks, byte[] occupancy, ulong[] activeTerrain, ulong[] activeFluid,
-      ChunkKey[] missingNeighbours)
-    {
-      Key = key;
-      Size = size;
-      Height = height;
-      Width = width;
-      Depth = depth;
-      Words = words;
-      QuadZLo = quadZLo;
-      QuadZHi = quadZHi;
-      _blocks = blocks;
-      _occupancy = occupancy;
-      _activeTerrain = activeTerrain;
-      _activeFluid = activeFluid;
-      MissingNeighbours = missingNeighbours;
-    }
+    /// <summary>Every cell's block id, a column at a time with the vertical axis contiguous.</summary>
+    public ReadOnlySpan<byte> Blocks => _blocks.AsSpan(0, CellCount);
 
-    /// <summary>Index of a chunk-local cell in the flat arrays. The vertical axis is contiguous.</summary>
-    public int IndexOf(int localX, int localY, int localZ) =>
-      PatchIndexOf(localX + ApronLow, localY + ApronLow, localZ - QuadZLo + ApronLow);
-
-    /// <summary>Index of a cell in patch coordinates, where the apron starts at zero.</summary>
-    public int PatchIndexOf(int px, int py, int pz) => (py * Width + px) * Depth + pz;
-
-    public byte BlockAt(int index) => _blocks[index];
-
-    public byte RawOccupancyAt(int index) => _occupancy[index];
-
-    /// <summary>Cells in bulk, for the passes that walk all of them and cannot afford a call per read.</summary>
-    public ReadOnlySpan<byte> Blocks => _blocks;
-
-    public ReadOnlySpan<byte> Occupancies => _occupancy;
+    public ReadOnlySpan<byte> Occupancies => _occupancy.AsSpan(0, CellCount);
 
     /// <summary>Cells in the patch, apron included.</summary>
-    public int CellCount => _occupancy.Length;
+    public int CellCount => Width * Width * Depth;
 
-    /// <summary>
-    /// Whether any cell in this padded column could hold a piece of surface.
-    /// </summary>
+    /// <summary>The cells of every padded column that can hold a piece of surface, one bit each by patch z.</summary>
     /// <remarks>
-    /// Already dilated across the 3x3 horizontal neighbourhood, because a cell's corners read its horizontal
+    /// Already spread across the 3x3 horizontal neighbourhood, because a cell's corners read its horizontal
     /// neighbours too - a cliff face is a crossing in a column whose own occupancy never changes.
     /// </remarks>
-    public bool AnyActive(int localX, int localY)
-    {
-      var column = ((localY + ApronLow) * Width + (localX + ApronLow)) * Words;
-
-      for (var word = 0; word < Words; word++)
-      {
-        if (_activeTerrain[column + word] != 0)
-        {
-          return true;
-        }
-      }
-
-      return false;
-    }
-
-    /// <summary>The active bits of one padded column, indexed by patch z.</summary>
     /// <param name="drawsTheBed">
     /// Whether this pass is the one that draws the solid/fluid interface. True for the terrain pass, which has
-    /// those cells added; false for the fluid passes, which have them removed - see <see cref="_activeFluid"/>
-    /// for why removing them is not the same as never adding them.
+    /// those cells added.
     /// </param>
-    public ReadOnlySpan<ulong> ActiveMask(int localX, int localY, bool drawsTheBed) =>
-      (drawsTheBed ? _activeTerrain : _activeFluid)
-        .AsSpan(((localY + ApronLow) * Width + (localX + ApronLow)) * Words, Words);
+    public ReadOnlySpan<ulong> ActiveMask(bool drawsTheBed) =>
+      (drawsTheBed && _anyMaterial ? _activeTerrain : _active).AsSpan(0, Width * Width * Words);
 
     /// <summary>Converts a patch-z bit index back to a chunk-local cell index.</summary>
     public int LocalZOf(int patchZ) => patchZ + QuadZLo - ApronLow;
 
     /// <summary>
     /// Gathers the patch for one chunk, or returns <c>null</c> if the chunk cannot contain any surface.
+    /// </summary>
+    public static TerrainPatch Gather(
+      IChunkSource source, ChunkKey key, ChunkWrap wrap, BlockAppearance appearance)
+    {
+      var patch = new TerrainPatch();
+
+      return patch.TryGather(source, key, wrap, appearance) ? patch : null;
+    }
+
+    /// <summary>
+    /// Gathers the patch for one chunk over whatever this one held, or returns false if the chunk cannot contain any
+    /// surface.
     /// </summary>
     /// <remarks>
     /// The early return is what keeps a view volume cheap. A chunk with no interior run boundary is solid rock,
@@ -198,27 +163,52 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// lookup and one comparison pass each.
     ///
     /// <para>
-    /// <b><c>null</c> means "no surface given what is held", not "no surface".</b> When the slab below has not
+    /// <b>False means "no surface given what is held", not "no surface".</b> When the slab below has not
     /// arrived the answer can flip once it does, so the caller has to record that dependency rather than take
     /// the emptiness as settled - see <see cref="SurfaceNets.Build"/>, which is where that debt is raised.
     /// </para>
     /// </remarks>
-    public static TerrainPatch Gather(
-      IChunkSource source, ChunkKey key, ChunkWrap wrap, BlockAppearance appearance)
+    public bool TryGather(IChunkSource source, ChunkKey key, ChunkWrap wrap, BlockAppearance appearance)
     {
-      var chunk = source.Get(key);
-      var bands = source.BandsOf(key);
+      try
+      {
+        return Collect(source, key, wrap, appearance);
+      }
+      finally
+      {
+        // A patch outlives the chunks it was gathered from, and must not keep their voxels alive.
+        Array.Clear(_chunks);
+        Array.Clear(_bands);
+      }
+    }
+
+    private bool Collect(IChunkSource source, ChunkKey key, ChunkWrap wrap, BlockAppearance appearance)
+    {
+      for (var dz = -1; dz <= 1; dz++)
+      {
+        for (var dy = -1; dy <= 1; dy++)
+        {
+          for (var dx = -1; dx <= 1; dx++)
+          {
+            // Recording the folded address matters as much as looking it up: MissingNeighbours is compared against
+            // the keys the server sends, which are already canonical.
+            var at = At(dx, dy, dz);
+            _keys[at] = wrap.Normalise(new ChunkKey(key.X + dx, key.Y + dy, key.Z + dz));
+            _chunks[at] = source.Get(_keys[at]);
+            _bands[at] = source.BandsOf(_keys[at]);
+          }
+        }
+      }
+
+      var chunk = _chunks[At(0, 0, 0)];
+      var bands = _bands[At(0, 0, 0)];
 
       if (chunk == null || bands == null)
       {
-        return null;
+        return false;
       }
 
-      var size = chunk.Size;
-      var height = chunk.Height;
-
-      var below = source.Get(new ChunkKey(key.X, key.Y, key.Z - 1));
-      var seamAtFloor = ChunkBands.SeamAtFloor(chunk, below, appearance);
+      var seamAtFloor = ChunkBands.SeamAtFloor(chunk, _chunks[At(0, 0, -1)], appearance);
 
       var lo = bands.IsUniform ? int.MaxValue : bands.MinActiveZ;
       var hi = bands.IsUniform ? -1 : bands.MaxActiveZ;
@@ -233,24 +223,19 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
       if (hi < 0)
       {
-        return null;
+        return false;
       }
 
       // A cliff on a shared boundary is a crossing in a column whose own occupancy is constant, so a neighbour's
       // bands can widen the range this chunk has to gather. Only the eight horizontal neighbours here: a vertical
       // one contributes through the floor seam above instead. That is about the *range* to gather - the vertical
-      // neighbours still have to be reported as dependencies, which GatherStrip does as it crosses into them.
+      // neighbours still have to be reported as dependencies, which GatherColumns does as it crosses into them.
       for (var dy = -1; dy <= 1; dy++)
       {
         for (var dx = -1; dx <= 1; dx++)
         {
-          if (dx == 0 && dy == 0)
-          {
-            continue;
-          }
-
-          var neighbour = source.BandsOf(wrap.Normalise(new ChunkKey(key.X + dx, key.Y + dy, key.Z)));
-          if (neighbour == null || neighbour.IsUniform)
+          var neighbour = _bands[At(dx, dy, 0)];
+          if ((dx == 0 && dy == 0) || neighbour == null || neighbour.IsUniform)
           {
             continue;
           }
@@ -261,178 +246,85 @@ namespace BestiaBehemothClient.Game.World.Mesh
       }
 
       var quadZLo = Math.Max(0, lo);
-      var quadZHi = Math.Min(height - 1, hi);
+      var quadZHi = Math.Min(chunk.Height - 1, hi);
 
       if (quadZHi < quadZLo)
       {
-        return null;
+        return false;
       }
 
-      return Build(source, key, wrap, appearance, size, height, quadZLo, quadZHi, seamAtFloor);
+      Key = key;
+      Size = chunk.Size;
+      Height = chunk.Height;
+      QuadZLo = quadZLo;
+      Width = Size + ApronLow + ApronHigh;
+      Depth = quadZHi - quadZLo + 1 + ApronLow + ApronHigh;
+      Words = (Depth + 63) / 64;
+
+      Fill(quadZHi, seamAtFloor, appearance);
+
+      return true;
     }
 
-    private static TerrainPatch Build(
-      IChunkSource source, ChunkKey key, ChunkWrap wrap, BlockAppearance appearance,
-      int size, int height, int quadZLo, int quadZHi, bool seamAtFloor)
+    private void Fill(int quadZHi, bool seamAtFloor, BlockAppearance appearance)
     {
-      var width = size + ApronLow + ApronHigh;
-      var depth = (quadZHi - quadZLo + 1) + ApronLow + ApronHigh;
-      var words = (depth + 63) / 64;
+      var maskWords = Width * Width * Words;
+      Grow(ref _blocks, CellCount);
+      Grow(ref _occupancy, CellCount);
+      Grow(ref _active, maskWords);
+      Grow(ref _material, maskWords);
+      Grow(ref _spread, maskWords);
+      Array.Clear(_material, 0, maskWords);
+      _missing.Clear();
 
-      var blocks = new byte[width * width * depth];
-      var occupancy = new byte[width * width * depth];
-      var raw = new ulong[width * width * words];
-      var rawMaterial = new ulong[width * width * words];
+      _anyMaterial = GatherColumns(quadZHi, seamAtFloor);
+      MissingNeighbours = _missing.ToArray();
 
-      // Global voxel z of patch z zero.
-      var baseVoxelZ = (long)key.Z * height + quadZLo - ApronLow;
-
-      var missing = new List<ChunkKey>(4);
-
-      for (var py = 0; py < width; py++)
+      IsAllGround = !Blocks.ContainsAny(appearance.NotGround);
+      if (!IsAllGround)
       {
-        for (var px = 0; px < width; px++)
-        {
-          var voxelX = (long)key.X * size + px - ApronLow;
-          var voxelY = (long)key.Y * size + py - ApronLow;
-
-          var chunkX = FloorDiv(voxelX, size);
-          var chunkY = FloorDiv(voxelY, size);
-          var localX = (int)(voxelX - (long)chunkX * size);
-          var localY = (int)(voxelY - (long)chunkY * size);
-
-          // Only the address is folded across the seam, never the offset within it. localX above is taken
-          // from the unwrapped division and is the same either way round, because a wrapped axis is a whole
-          // number of chunks wide - so folding after taking the offset keeps the two consistent. Recording
-          // the folded address matters as much as looking it up: MissingNeighbours is compared against the
-          // keys the server sends, which are already canonical.
-          var neighbour = wrap.Normalise(new ChunkKey(chunkX, chunkY, key.Z));
-          chunkX = neighbour.X;
-          chunkY = neighbour.Y;
-
-          // A horizontal neighbour that is not held at all: read this chunk's own edge column instead, which
-          // continues the terrain flat rather than cutting it off with a cliff into nothing.
-          if ((chunkX != key.X || chunkY != key.Y) && source.Get(neighbour) == null)
-          {
-            if (!missing.Contains(neighbour))
-            {
-              missing.Add(neighbour);
-            }
-
-            chunkX = key.X;
-            chunkY = key.Y;
-            localX = Math.Clamp(px - ApronLow, 0, size - 1);
-            localY = Math.Clamp(py - ApronLow, 0, size - 1);
-          }
-
-          var stripBase = (py * width + px) * depth;
-
-          GatherStrip(
-            source, chunkX, chunkY, localX, localY, height, baseVoxelZ, depth,
-            blocks.AsSpan(stripBase, depth), occupancy.AsSpan(stripBase, depth), missing);
-
-          GatherMask(
-            source, chunkX, chunkY, localX, localY, key.Z, height,
-            quadZLo, depth, seamAtFloor,
-            raw.AsSpan((py * width + px) * words, words),
-            rawMaterial.AsSpan((py * width + px) * words, words));
-        }
+        _anyMaterial |= MarkLateralMaterialFaces(appearance);
       }
 
-      MarkLateralMaterialFaces(blocks, occupancy, rawMaterial, appearance, width, depth, words);
-      MarkEdgeFaces(occupancy, raw, size, width, depth, words);
+      MarkEdgeFaces();
+      Dilate(_active);
 
-      var active = Dilate(raw, width, words);
-      var (activeTerrain, activeFluid) = SplitMaterial(active, rawMaterial, width, words);
-
-      return new TerrainPatch(
-        key, size, height, width, depth, words, quadZLo, quadZHi,
-        blocks, occupancy, activeTerrain, activeFluid, missing.ToArray());
-    }
-
-    /// <summary>
-    /// Copies one vertical strip of cells, crossing into the chunks above and below as needed.
-    /// </summary>
-    /// <remarks>
-    /// Contiguous copies rather than a loop of reads, because the vertical axis is contiguous in a chunk. A strip
-    /// spans at most three chunks and almost always exactly one, so this is typically a single
-    /// <c>CopyTo</c> per array.
-    /// </remarks>
-    private static void GatherStrip(
-      IChunkSource source, int chunkX, int chunkY, int localX, int localY,
-      int height, long baseVoxelZ, int depth,
-      Span<byte> blocks, Span<byte> occupancy, List<ChunkKey> missing)
-    {
-      var firstKnown = -1;
-      var lastKnown = -1;
-
-      var patchZ = 0;
-      while (patchZ < depth)
+      if (!_anyMaterial)
       {
-        var voxelZ = baseVoxelZ + patchZ;
-        var chunkZ = FloorDiv(voxelZ, height);
-        var localZ = (int)(voxelZ - (long)chunkZ * height);
-        var take = Math.Min(depth - patchZ, height - localZ);
-
-        var vertical = new ChunkKey(chunkX, chunkY, chunkZ);
-        var held = source.Get(vertical);
-
-        if (held != null)
-        {
-          var offset = (localY * held.Size + localX) * height + localZ;
-
-          held.Blocks.AsSpan(offset, take).CopyTo(blocks.Slice(patchZ, take));
-          held.Occupancy.AsSpan(offset, take).CopyTo(occupancy.Slice(patchZ, take));
-
-          if (firstKnown < 0)
-          {
-            firstKnown = patchZ;
-          }
-
-          lastKnown = patchZ + take - 1;
-        }
-        else if (!missing.Contains(vertical))
-        {
-          // The strip crossed into a slab that is not held, and the extension at the end of this method will
-          // paper over the gap. That makes the patch provisional in exactly the way an absent horizontal
-          // neighbour does, and it has to be said out loud for the same reason - otherwise the guess is never
-          // revisited. It is not a rare case: a surface on a chunk floor is drawn from the two slabs together,
-          // and the sea is uniform water under uniform air, so the waterline is nothing *but* this case.
-          missing.Add(vertical);
-        }
-
-        patchZ += take;
-      }
-
-      if (firstKnown < 0)
-      {
-        // Nothing in this column at all. Leaves air, which draws nothing.
         return;
       }
 
-      // Extend the outermost known cell rather than leaving air. Below the streamed slab that keeps rock reading
-      // as rock instead of growing a floor; above it, air stays air.
-      for (var z = 0; z < firstKnown; z++)
+      Dilate(_material);
+      Grow(ref _activeTerrain, maskWords);
+      for (var i = 0; i < maskWords; i++)
       {
-        blocks[z] = blocks[firstKnown];
-        occupancy[z] = occupancy[firstKnown];
-      }
-
-      for (var z = lastKnown + 1; z < depth; z++)
-      {
-        blocks[z] = blocks[lastKnown];
-        occupancy[z] = occupancy[lastKnown];
+        _activeTerrain[i] = _active[i] | _material[i];
       }
     }
 
+    private static void Grow<T>(ref T[] buffer, int length)
+    {
+      if (buffer.Length < length)
+      {
+        buffer = new T[length];
+      }
+    }
+
+    private static int At(int dx, int dy, int dz) => (dz + 1) * 9 + (dy + 1) * 3 + dx + 1;
+
     /// <summary>
-    /// Copies one column's active bits into patch coordinates.
+    /// Copies every padded column's cells and its active bits, crossing into the neighbours and the slabs above and
+    /// below as needed.
     /// </summary>
     /// <remarks>
-    /// Cells outside the target chunk's own vertical range are marked active unconditionally. They are at most
-    /// three cell layers of the whole patch, and the bands of the chunk they really belong to are in different
-    /// local coordinates - paying for the conversion would cost more than checking a handful of cells that turn
-    /// out to be uniform.
+    /// Contiguous copies rather than a loop of reads, because the vertical axis is contiguous in a chunk.
+    ///
+    /// <para>
+    /// Cells outside the chunk's own vertical range are marked active unconditionally. They are at most three cell
+    /// layers of the whole patch, and the bands of the chunk they really belong to are in different local
+    /// coordinates - paying for the conversion would cost more than checking a handful of cells that turn out to be
+    /// uniform.
+    /// </para>
     ///
     /// <para>
     /// <paramref name="seamAtFloor"/> marks cell zero regardless of the bands, and that is not a refinement. A
@@ -441,38 +333,176 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// is a chunk floor, so that is where a coastal plain lives rather than being a corner case.
     /// </para>
     /// </remarks>
-    private static void GatherMask(
-      IChunkSource source, int chunkX, int chunkY, int localX, int localY,
-      int chunkZ, int height, int quadZLo, int depth, bool seamAtFloor,
-      Span<ulong> mask, Span<ulong> material)
+    /// <returns>Whether any column has a solid/fluid boundary.</returns>
+    private bool GatherColumns(int quadZHi, bool seamAtFloor)
     {
-      var bands = source.BandsOf(new ChunkKey(chunkX, chunkY, chunkZ));
-      var columnMask = bands == null ? default : bands.ColumnMask(localX, localY);
-      var materialMask = bands == null ? default : bands.MaterialColumnMask(localX, localY);
+      // Patch z zero is this chunk-local z. The strip starts in the slab below where that is negative and ends in
+      // the one above where it runs past the top.
+      var shift = QuadZLo - ApronLow;
+      var under = Math.Max(0, -shift);
+      var over = Math.Max(0, quadZHi + ApronHigh - (Height - 1));
+      var own = Depth - under - over;
 
-      for (var patchZ = 0; patchZ < depth; patchZ++)
+      // Which bits of a column the bands decide, and which are active whatever they say.
+      Span<ulong> scanned = stackalloc ulong[Words];
+      Span<ulong> always = stackalloc ulong[Words];
+      scanned.Clear();
+      always.Clear();
+      for (var pz = 0; pz < Depth; pz++)
       {
-        var localZ = patchZ + quadZLo - ApronLow;
+        var bit = 1UL << (pz & 63);
+        var isOwn = pz >= under && pz < under + own;
 
-        // Outside the chunk, or with nothing held, every cell is active: the patch cannot rule a crossing out
-        // where it has no scan to consult.
-        var unknown = localZ < 0 || localZ >= height || bands == null;
-
-        var active = unknown
-                     || (seamAtFloor && localZ == 0)
-                     || (columnMask[localZ >> 6] & (1UL << (localZ & 63))) != 0;
-
-        if (active)
+        if (isOwn)
         {
-          mask[patchZ >> 6] |= 1UL << (patchZ & 63);
+          scanned[pz >> 6] |= bit;
         }
 
-        if (!unknown && !materialMask.IsEmpty
-                     && (materialMask[localZ >> 6] & (1UL << (localZ & 63))) != 0)
+        if (!isOwn || (seamAtFloor && pz + shift == 0))
         {
-          material[patchZ >> 6] |= 1UL << (patchZ & 63);
+          always[pz >> 6] |= bit;
         }
       }
+
+      var anyMaterial = false;
+      for (var py = 0; py < Width; py++)
+      {
+        for (var px = 0; px < Width; px++)
+        {
+          var (dx, localX) = Split(px - ApronLow);
+          var (dy, localY) = Split(py - ApronLow);
+
+          // A horizontal neighbour that is not held at all: read this chunk's own edge column instead, which
+          // continues the terrain flat rather than cutting it off with a cliff into nothing.
+          if (_chunks[At(dx, dy, 0)] == null)
+          {
+            Miss(_keys[At(dx, dy, 0)]);
+            dx = 0;
+            dy = 0;
+            localX = Math.Clamp(px - ApronLow, 0, Size - 1);
+            localY = Math.Clamp(py - ApronLow, 0, Size - 1);
+          }
+
+          var column = (localY * Size + localX) * Height;
+          var strip = (py * Width + px) * Depth;
+
+          Copy(_chunks[At(dx, dy, 0)], column + shift + under, strip + under, own);
+
+          // A strip that crosses into a slab that is not held extends its outermost known cell. Below the streamed
+          // slab that keeps rock reading as rock instead of growing a floor; above it, air stays air. The patch is
+          // provisional then, exactly as with an absent horizontal neighbour, and it has to be said out loud for
+          // the same reason. It is not a rare case: a surface on a chunk floor is drawn from the two slabs
+          // together, and the sea is uniform water under uniform air, so the waterline is nothing *but* this case.
+          if (under > 0 && !TryCopy(At(dx, dy, -1), column + Height - under, strip, under))
+          {
+            Extend(strip + under, strip, under);
+          }
+
+          if (over > 0 && !TryCopy(At(dx, dy, 1), column, strip + under + own, over))
+          {
+            Extend(strip + under + own - 1, strip + under + own, over);
+          }
+
+          anyMaterial |= GatherMask(_bands[At(dx, dy, 0)], localX, localY, py * Width + px, shift, scanned, always);
+        }
+      }
+
+      return anyMaterial;
+    }
+
+    /// <summary>Which of the three chunks along an axis a padded offset falls in, and where in it.</summary>
+    private (int Chunk, int Local) Split(int offset) =>
+      offset < 0 ? (-1, offset + Size) : offset >= Size ? (1, offset - Size) : (0, offset);
+
+    private void Miss(ChunkKey key)
+    {
+      if (!_missing.Contains(key))
+      {
+        _missing.Add(key);
+      }
+    }
+
+    private void Copy(VoxelChunk from, int offset, int to, int length)
+    {
+      from.Blocks.AsSpan(offset, length).CopyTo(_blocks.AsSpan(to));
+      from.Occupancy.AsSpan(offset, length).CopyTo(_occupancy.AsSpan(to));
+    }
+
+    private bool TryCopy(int neighbour, int offset, int to, int length)
+    {
+      if (_chunks[neighbour] == null)
+      {
+        Miss(_keys[neighbour]);
+        return false;
+      }
+
+      Copy(_chunks[neighbour], offset, to, length);
+      return true;
+    }
+
+    private void Extend(int cell, int to, int length)
+    {
+      _blocks.AsSpan(to, length).Fill(_blocks[cell]);
+      _occupancy.AsSpan(to, length).Fill(_occupancy[cell]);
+    }
+
+    /// <summary>Copies one column's active bits into patch coordinates.</summary>
+    /// <returns>Whether the column has a solid/fluid boundary in the patch.</returns>
+    private bool GatherMask(
+      ChunkBands bands, int localX, int localY, int column, int shift,
+      ReadOnlySpan<ulong> scanned, ReadOnlySpan<ulong> always)
+    {
+      var active = _active.AsSpan(column * Words, Words);
+
+      if (bands == null)
+      {
+        // With no scan to consult, no cell can be ruled out.
+        for (var word = 0; word < Words; word++)
+        {
+          active[word] = scanned[word] | always[word];
+        }
+
+        return false;
+      }
+
+      var occupancyMask = bands.ColumnMask(localX, localY);
+      for (var word = 0; word < Words; word++)
+      {
+        active[word] = (WordAt(occupancyMask, word * 64 + shift) & scanned[word]) | always[word];
+      }
+
+      var materialMask = bands.MaterialColumnMask(localX, localY);
+      if (materialMask.IsEmpty)
+      {
+        return false;
+      }
+
+      var any = 0UL;
+      var material = _material.AsSpan(column * Words, Words);
+      for (var word = 0; word < Words; word++)
+      {
+        material[word] = WordAt(materialMask, word * 64 + shift) & scanned[word];
+        any |= material[word];
+      }
+
+      return any != 0;
+    }
+
+    /// <summary>
+    /// The 64 bits of a mask from <paramref name="bit"/> on, which may start before the mask or end after it.
+    /// </summary>
+    private static ulong WordAt(ReadOnlySpan<ulong> mask, int bit)
+    {
+      if (bit < 0)
+      {
+        return mask[0] << -bit;
+      }
+
+      var word = bit >> 6;
+      var offset = bit & 63;
+      var value = word < mask.Length ? mask[word] >> offset : 0;
+
+      return offset != 0 && word + 1 < mask.Length ? value | (mask[word + 1] << (64 - offset)) : value;
     }
 
     /// <summary>
@@ -508,65 +538,71 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// every column's bits into its whole 3x3 horizontal neighbourhood afterwards, which covers the far cell and
     /// the perpendicular row for free.
     /// </para>
+    ///
+    /// <para>
+    /// Both sides must hold material. A material/air step is the fluid's own free face and belongs in the
+    /// occupancy mask, which already carries it.
+    /// </para>
     /// </remarks>
-    private static void MarkLateralMaterialFaces(
-      byte[] blocks, byte[] occupancy, ulong[] material, BlockAppearance appearance,
-      int width, int depth, int words)
+    /// <returns>Whether there was any.</returns>
+    private bool MarkLateralMaterialFaces(BlockAppearance appearance)
     {
-      for (var py = 0; py < width; py++)
+      // Zero for air, else one more than the surface the material is drawn into.
+      Span<byte> kinds = stackalloc byte[BlockAppearance.Ids];
+      for (var id = 1; id < kinds.Length; id++)
       {
-        for (var px = 0; px < width; px++)
-        {
-          var column = py * width + px;
-          var cellBase = column * depth;
-          var wordBase = column * words;
-          var east = px + 1 < width ? (column + 1) * depth : -1;
-          var north = py + 1 < width ? (column + width) * depth : -1;
+        kinds[id] = (byte)(appearance.SurfaceOf((byte)id) + 1);
+      }
 
-          if (east < 0 && north < 0)
+      kinds[VoxelChunk.AirBlockId] = 0;
+
+      var any = false;
+      for (var py = 0; py < Width; py++)
+      {
+        for (var px = 0; px < Width; px++)
+        {
+          var column = py * Width + px;
+
+          if (px + 1 < Width)
           {
-            continue;
+            any |= MarkWhereMaterialsDiffer(column, column + 1, kinds);
           }
 
-          for (var pz = 0; pz < depth; pz++)
+          if (py + 1 < Width)
           {
-            var here = cellBase + pz;
-            if (occupancy[here] == 0)
-            {
-              continue;
-            }
-
-            var mine = appearance.SurfaceOf(blocks[here]);
-
-            if (Differs(blocks, occupancy, appearance, east, pz, mine)
-                || Differs(blocks, occupancy, appearance, north, pz, mine))
-            {
-              MarkAround(material, wordBase, depth, pz);
-            }
+            any |= MarkWhereMaterialsDiffer(column, column + Width, kinds);
           }
         }
       }
+
+      return any;
     }
 
-    /// <summary>
-    /// Whether the cell at <paramref name="stripBase"/> holds material of a different surface from
-    /// <paramref name="mine"/>.
-    /// </summary>
-    /// <remarks>
-    /// Both sides must hold material. A material/air step is the fluid's own free face and belongs in the
-    /// occupancy mask, which already carries it; folding it in here would take the sea's own top sheet out.
-    /// </remarks>
-    private static bool Differs(
-      byte[] blocks, byte[] occupancy, BlockAppearance appearance,
-      int stripBase, int pz, BlockAppearance.SurfaceKind mine)
+    private bool MarkWhereMaterialsDiffer(int column, int beside, ReadOnlySpan<byte> kinds)
     {
-      if (stripBase < 0)
-      {
-        return false;
-      }
+      var here = _blocks.AsSpan(column * Depth, Depth);
+      var there = _blocks.AsSpan(beside * Depth, Depth);
 
-      var there = stripBase + pz;
-      return occupancy[there] != 0 && appearance.SurfaceOf(blocks[there]) != mine;
+      var any = false;
+      var pz = 0;
+      while (true)
+      {
+        pz += here[pz..].CommonPrefixLength(there[pz..]);
+        if (pz >= Depth)
+        {
+          return any;
+        }
+
+        var mine = kinds[here[pz]];
+        var other = kinds[there[pz]];
+        if (mine != other && mine != 0 && other != 0)
+        {
+          MarkAround(_material, column, pz);
+          any = true;
+        }
+
+        pz++;
+      }
     }
 
     /// <summary>
@@ -578,88 +614,51 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// where a step beside it happened to dilate over it was it meshed; everywhere else it was a hole through the
     /// cliff into the void. The patch holds both sides in its apron, so here the face is simply visible.
     /// </remarks>
-    private static void MarkEdgeFaces(byte[] occupancy, ulong[] raw, int size, int width, int depth, int words)
+    private void MarkEdgeFaces()
     {
       for (var edge = 0; edge < 2; edge++)
       {
         // The last column before the edge; the first one past it is the next.
-        var near = edge == 0 ? ApronLow - 1 : ApronLow + size - 1;
+        var near = edge == 0 ? ApronLow - 1 : ApronLow + Size - 1;
 
-        for (var along = 0; along < width; along++)
+        for (var along = 0; along < Width; along++)
         {
-          MarkWhereColumnsDiffer(occupancy, raw, along * width + near, along * width + near + 1, depth, words);
-          MarkWhereColumnsDiffer(occupancy, raw, near * width + along, (near + 1) * width + along, depth, words);
+          MarkWhereOccupancyDiffers(along * Width + near, along * Width + near + 1);
+          MarkWhereOccupancyDiffers(near * Width + along, (near + 1) * Width + along);
         }
       }
     }
 
-    private static void MarkWhereColumnsDiffer(byte[] occupancy, ulong[] raw, int a, int b, int depth, int words)
+    private void MarkWhereOccupancyDiffers(int a, int b)
     {
-      for (var pz = 0; pz < depth; pz++)
+      var here = _occupancy.AsSpan(a * Depth, Depth);
+      var there = _occupancy.AsSpan(b * Depth, Depth);
+
+      var pz = 0;
+      while (true)
       {
-        if (occupancy[a * depth + pz] != occupancy[b * depth + pz])
+        pz += here[pz..].CommonPrefixLength(there[pz..]);
+        if (pz >= Depth)
         {
-          MarkAround(raw, a * words, depth, pz);
-          MarkAround(raw, b * words, depth, pz);
+          return;
         }
+
+        MarkAround(_active, a, pz);
+        MarkAround(_active, b, pz);
+        pz++;
       }
     }
 
     /// <summary>Sets a column's bit and the one either side of it, mirroring <c>ChunkBands.Reach</c>.</summary>
-    private static void MarkAround(ulong[] material, int wordBase, int depth, int pz)
+    private void MarkAround(ulong[] mask, int column, int pz)
     {
       var lo = Math.Max(0, pz - 1);
-      var hi = Math.Min(depth - 1, pz + 1);
+      var hi = Math.Min(Depth - 1, pz + 1);
 
       for (var z = lo; z <= hi; z++)
       {
-        material[wordBase + (z >> 6)] |= 1UL << (z & 63);
+        mask[column * Words + (z >> 6)] |= 1UL << (z & 63);
       }
-    }
-
-    /// <summary>
-    /// <paramref name="active"/> with the dilated solid/fluid boundaries added, and with them removed.
-    /// </summary>
-    /// <remarks>
-    /// Dilated once and spent twice, because the two kinds of pass want the same cells with opposite signs. The
-    /// aliasing when a patch holds no such boundary is worth keeping rather than tidying into the loop: most of
-    /// the world is dry, and a dry patch then allocates nothing here at all.
-    /// </remarks>
-    private static (ulong[] Terrain, ulong[] Fluid) SplitMaterial(
-      ulong[] active, ulong[] rawMaterial, int width, int words)
-    {
-      var any = false;
-      foreach (var word in rawMaterial)
-      {
-        if (word == 0)
-        {
-          continue;
-        }
-
-        any = true;
-        break;
-      }
-
-      if (!any)
-      {
-        return (active, active);
-      }
-
-      var dilated = Dilate(rawMaterial, width, words);
-      var terrain = new ulong[active.Length];
-
-      for (var i = 0; i < terrain.Length; i++)
-      {
-        terrain[i] = active[i] | dilated[i];
-      }
-
-      // The fluid pass keeps the plain occupancy mask. The subtraction that used to happen here is gone: it
-      // was a 3x3x3-granular stand-in for "this crossing is not a free surface", and a mask cannot express
-      // that, because at a shoreline the cell carrying the water's own top sheet is the *same cell* as the one
-      // carrying the bed - so removing the bed took the sheet with it and the waterline receded in a ragged
-      // one-voxel step. `SurfaceNets` now asks the question exactly, per lattice edge, against a field that
-      // holds this fluid plus the ground. See `BlockAppearance.BackedMaskOf`.
-      return (terrain, active);
     }
 
     /// <summary>
@@ -668,57 +667,52 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <remarks>
     /// A cell's corners average in the cells diagonally beside it, so a crossing can appear in a column whose own
     /// occupancy never changes - which is exactly what a cliff face is. Without this the vertical faces of every
-    /// step in the terrain would be missing.
+    /// step in the terrain would be missing. Along x and then along y, which reaches the diagonals in two steps.
     /// </remarks>
-    private static ulong[] Dilate(ulong[] raw, int width, int words)
+    private void Dilate(ulong[] mask)
     {
-      var dilated = new ulong[raw.Length];
+      var row = Width * Words;
 
-      for (var py = 0; py < width; py++)
+      for (var py = 0; py < Width; py++)
       {
-        for (var px = 0; px < width; px++)
+        for (var px = 0; px < Width; px++)
         {
-          var target = (py * width + px) * words;
-
-          for (var dy = -1; dy <= 1; dy++)
+          for (var word = 0; word < Words; word++)
           {
-            var ny = py + dy;
-            if (ny < 0 || ny >= width)
+            var i = py * row + px * Words + word;
+            var bits = mask[i];
+
+            if (px > 0)
             {
-              continue;
+              bits |= mask[i - Words];
             }
 
-            for (var dx = -1; dx <= 1; dx++)
+            if (px + 1 < Width)
             {
-              var nx = px + dx;
-              if (nx < 0 || nx >= width)
-              {
-                continue;
-              }
-
-              var neighbour = (ny * width + nx) * words;
-              for (var word = 0; word < words; word++)
-              {
-                dilated[target + word] |= raw[neighbour + word];
-              }
+              bits |= mask[i + Words];
             }
+
+            _spread[i] = bits;
           }
         }
       }
 
-      return dilated;
-    }
-
-    private static int FloorDiv(long value, int divisor)
-    {
-      var quotient = value / divisor;
-
-      if (value % divisor != 0 && (value < 0) != (divisor < 0))
+      for (var i = 0; i < Width * row; i++)
       {
-        quotient--;
-      }
+        var bits = _spread[i];
 
-      return (int)quotient;
+        if (i >= row)
+        {
+          bits |= _spread[i - row];
+        }
+
+        if (i + row < Width * row)
+        {
+          bits |= _spread[i + row];
+        }
+
+        mask[i] = bits;
+      }
     }
   }
 }
