@@ -276,8 +276,9 @@ class ChunkService(
   private val editedSlabs = HashMap<Pair<Int, Int>, MutableSet<Int>>()
 
   /**
-   * Moves whenever a column's slabs become known or grow, which is when a desired set can change for a player
-   * standing still. Lets `ChunkStreamSystem` skip a manifest nothing can have changed.
+   * Moves whenever digging grows a column's slabs, which is the only way a view with every column known can still
+   * change. Lets `ChunkStreamSystem` skip a manifest nothing can have changed. A column that becomes known does not
+   * move it: only a view that is still incomplete waits for one, and that is computed every tick anyway.
    */
   val slabEpoch: Long get() = slabChanges
 
@@ -405,8 +406,7 @@ class ChunkService(
 
   /**
    * Starts the generated slabs of [column] computing on a [ChunkWorkers] thread, unless they are cached or
-   * already being computed. The answer shows up in [cachedSlabsOf] on a later tick, and moves [slabEpoch] when
-   * it does, so a manifest left unsettled by it is recomputed.
+   * already being computed. The answer shows up in [cachedSlabsOf] on a later tick.
    *
    * This is what [surfaceSlabsOf] costs on fresh ground - a feature query and noise for every column of the
    * chunk, 100 ms or more - so a tick that has to wait for it stalls for that long, and so does everything the
@@ -456,7 +456,6 @@ class ChunkService(
 
     computed++
     metrics.slabComputed()
-    slabChanges++
     slabs[key] = sampled.slabs
   }
 

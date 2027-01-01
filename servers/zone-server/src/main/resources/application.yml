@@ -379,7 +379,9 @@ chunk-stream:
   # Computing one means a feature query plus ~1000 noise evaluations; never invalidated, because what it holds
   # is the *generated* slabs and the heightfield those derive from is immutable. The slabs a player's digging
   # adds are tracked separately and unioned in on read - the heightfield cannot express a hole.
-  slab-cache-capacity: 16384
+  # Keep it above 121 columns for every view that overlaps no other, or walking players push out each other's
+  # columns. This is about a thousand such views, in about 16 MB.
+  slab-cache-capacity: 131072
   # New slab ranges computed per tick, across all players. The cache makes a repeated manifest free, but the
   # first one over fresh ground still has to sample every column in the view volume - doing all 121 in one
   # tick stalls the zone thread for whole ticks. So a manifest grows over a second or so instead, which the
