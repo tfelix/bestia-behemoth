@@ -10,23 +10,26 @@ import { parseCsv } from './src/lib/csv.ts';
 
 const LOCALIZATION = fileURLToPath(new URL('../godot/src/Localization/', import.meta.url));
 const NAMES_MODULE = 'virtual:bestia-names';
+const DESCRIPTIONS_MODULE = 'virtual:bestia-descriptions';
 const WORD_LISTS = fileURLToPath(new URL('../../libs/shared/src/main/resources/wordfilter/', import.meta.url));
 const WORD_LISTS_MODULE = 'virtual:bestia-word-lists';
 
 /**
  * The English names of items, bestias and biomes, from the game client's own translation tables, so the app and the
- * game never disagree on what a thing is called. Read at build time; the server only ever sends identifiers.
+ * game never disagree on what a thing is called. Read at build time; the server only ever sends identifiers. The
+ * descriptions of items and bestias are a module of their own, for the pages that show them.
  */
 function bestiaNames(): Plugin {
 	return {
 		name: 'bestia-names',
 		resolveId(id) {
-			return id === NAMES_MODULE ? '\0' + NAMES_MODULE : null;
+			return id === NAMES_MODULE || id === DESCRIPTIONS_MODULE ? '\0' + id : null;
 		},
 		load(id) {
-			if (id !== '\0' + NAMES_MODULE) return null;
+			const isDescriptions = id === '\0' + DESCRIPTIONS_MODULE;
+			if (id !== '\0' + NAMES_MODULE && !isDescriptions) return null;
 
-			const names: Record<string, string> = {};
+			const texts: Record<string, string> = {};
 			// general.csv is the client's UI text, of which only these are shown here.
 			const tables: [string, string[]][] = [
 				['items.csv', ['']],
@@ -37,10 +40,11 @@ function bestiaNames(): Plugin {
 				const path = LOCALIZATION + table;
 				this.addWatchFile(path);
 				for (const [key, english] of parseCsv(readFileSync(path, 'utf8')).slice(1)) {
-					if (key && wanted.some((prefix) => key.startsWith(prefix)) && english) names[key] = english;
+					const isDescription = table !== 'general.csv' && key?.endsWith('_DESC');
+					if (key && isDescription === isDescriptions && wanted.some((prefix) => key.startsWith(prefix)) && english) texts[key] = english;
 				}
 			}
-			return `export default ${JSON.stringify(names)};`;
+			return `export default ${JSON.stringify(texts)};`;
 		}
 	};
 }
@@ -69,6 +73,25 @@ function wordLists(): Plugin {
 	};
 }
 
+/**
+ * What the page may load: only its own origin's files. Map tiles are `blob:` pictures, small icons are inlined as
+ * `data:`, and SvelteKit and Leaflet write `style` attributes. SvelteKit adds the hash of its inline script. The
+ * policy goes out as a meta tag, where `frame-ancestors` has no effect: that one is the proxy's to send.
+ */
+const CSP = {
+	'default-src': ['none'],
+	'script-src': ['self'],
+	'style-src': ['self'],
+	'style-src-attr': ['unsafe-inline'],
+	'img-src': ['self', 'blob:', 'data:'],
+	'font-src': ['self'],
+	'connect-src': ['self'],
+	'manifest-src': ['self'],
+	'worker-src': ['self'],
+	'base-uri': ['none'],
+	'form-action': ['self']
+} satisfies NonNullable<NonNullable<Parameters<typeof sveltekit>[0]>['csp']>['directives'];
+
 // The dev server stands in for the production proxy: one origin for the app, the login server and the
 // api-server, so no request is cross-origin and the refresh cookie is first-party. IPv4 literals, because
 // `localhost` may resolve to ::1 where the servers are not listening.
@@ -78,7 +101,8 @@ export default defineConfig({
 		// index.html. The service worker is SvelteKit's own (src/service-worker.ts).
 		sveltekit({
 			preprocess: vitePreprocess(),
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+			csp: { mode: 'hash', directives: CSP }
 		}),
 		bestiaNames(),
 		gameArt(),
