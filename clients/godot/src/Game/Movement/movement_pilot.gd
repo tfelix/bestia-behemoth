@@ -436,14 +436,20 @@ func _walk(destination: Vector3) -> bool:
 	var join: Vector3 = entity.joining_tile()
 	var walking := join.is_finite()
 	var start: Vector3 = join if walking else entity.get_logical_position()
+	var goal := TileSpace.world_to_tile(destination)
+	var stream: Node = ConnectionManager.chunk_stream
+	var changes_storey: bool = stream != null and stream.IsOnOtherStorey(start, goal)
 	var drawn := PathCalculator.calculate_tile_path(start, destination)
-	if drawn.is_empty():
+	if drawn.is_empty() and not changes_storey:
 		return false
 
 	# Only as far as the server will walk it. Predicting a step it refuses - into a slope, out over deep water - had
 	# the body walk on and then be pulled back to where the server stopped. The click still goes out whole: the
 	# destination is the server's to plan a way round to, and its path takes over from where this one stops.
 	var path := _walkable_prefix(start, drawn)
+	# Straight at a room upstairs leads to the spot under it, away from the stairs: the server knows the way.
+	if changes_storey and (path.is_empty() or not _is_same_floor_tile(path[-1], goal)):
+		path.clear()
 	if walking:
 		path.push_front(join)
 
@@ -451,8 +457,12 @@ func _walk(destination: Vector3) -> bool:
 	# every click in the upper half of a tile named the neighbour as the destination. The server then saw a leg that
 	# stopped one short of its goal, planned its own over it, and the client - not recognising that answer as its own
 	# click - waited it out and snapped back.
-	_send_path(entity, TileSpace.world_to_tile(destination), path)
+	_send_path(entity, goal, path)
 	return true
+
+
+func _is_same_floor_tile(tile: Vector3, other: Vector3) -> bool:
+	return _horizontal(tile) == _horizontal(other) and not TileSpace.is_storey_apart(tile.y, other.y)
 
 
 ## Orders the walk to [param destination], a tile, and starts along [param path], its first steps.

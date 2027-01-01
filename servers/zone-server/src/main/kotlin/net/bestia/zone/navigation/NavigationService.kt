@@ -55,18 +55,25 @@ class NavigationService(
   }
 
   /**
-   * [aim] itself when a local search can reach it, otherwise as far towards it in a straight line as one can. At the
-   * height of [from]: a map click and a macro node do not know the ground's, and the search finds it.
+   * [aim] itself when a local search can reach it, otherwise as far towards it in a straight line as one can.
+   *
+   * On [aim]'s own storey when its height is one somebody can stand at, such as a click on the floor upstairs. At the
+   * height of [from] otherwise: a map click and a macro node do not know the ground's, and the search finds it.
    */
   fun withinSearchSpan(from: Vec3L, aim: Vec3L): Vec3L {
     val dx = aim.x - from.x
     val dy = aim.y - from.y
     val distance = maxOf(Math.abs(dx), Math.abs(dy))
     val span = config.localSearchSpan
-    if (distance <= span) return Vec3L(aim.x, aim.y, from.z)
+    if (distance <= span) return Vec3L(aim.x, aim.y, local.floorNamedBy(aim) ?: from.z)
 
     val stride = span.toDouble() / distance
     return Vec3L(from.x + Math.round(dx * stride), from.y + Math.round(dy * stride), from.z)
+  }
+
+  /** Whether somebody at [position], in or beside [aim]'s column, is on the storey [aim] names and not one over or under it. */
+  fun isOnStoreyOf(position: Vec3L, aim: Vec3L): Boolean {
+    return !LocalPathfindingService.isStoreyApart(position.z, withinSearchSpan(position, aim).z)
   }
 
   /** [pathTo] for a caller that budgets its own searches; see [LocalPathfindingService.pathOutsideBudget]. */

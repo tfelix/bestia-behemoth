@@ -12,44 +12,55 @@ namespace BestiaBehemothClient.Game.World.Mesh
   /// tiles lie between. Every tile one search visits shares its answer, so the next tile under a moving cursor
   /// is usually settled in a step or two. A search that runs out of steps counts as unreachable: a cliff joins
   /// up with more cliff all the way round, and only gives up that way. The answers are forgotten after a few
-  /// seconds, as the walker moves on and doors open.
+  /// seconds, as the walker moves on and doors open. A tile is told apart by its floor as well: a room and the one
+  /// over it share their columns.
   /// </remarks>
   public sealed class ReachProbe
   {
     private const int MaxExpansions = 192;
+
+    /// <summary>From or to a built floor: the way may lead round both storeys of a house to find its stairs.</summary>
+    private const int MaxExpansionsIndoors = 768;
+
+    /// <summary>A walker's height is a whole voxel and lags on a slope, but stays within this of the floor.</summary>
+    private const double SameStorey = 2.5;
+
     private const ulong ForgetAfterMillis = 3000;
 
     private static readonly (int X, int Y)[] Straight = { (1, 0), (-1, 0), (0, 1), (0, -1) };
 
-    private readonly HashSet<(long X, long Y)> _reachable = new();
-    private readonly HashSet<(long X, long Y)> _unreachable = new();
+    private readonly HashSet<(long X, long Y, long Z)> _reachable = new();
+    private readonly HashSet<(long X, long Y, long Z)> _unreachable = new();
     private ulong _rememberedSince;
     private (long X, long Y) _walkerTile;
 
     public bool CanReach(
       IChunkSource source, ChunkWrap wrap, StructureCells cells, int chunkSize, int chunkHeight,
-      (long X, long Y) walker, (long X, long Y) target, double targetZ, ulong nowMillis)
+      (long X, long Y) walker, double walkerZ, (long X, long Y) target, double targetZ, ulong nowMillis)
     {
       Forget(walker, nowMillis);
 
-      if (_reachable.Contains(target))
+      var goal = Node(target.X, target.Y, targetZ);
+      if (_reachable.Contains(goal))
       {
         return true;
       }
 
-      if (_unreachable.Contains(target))
+      if (_unreachable.Contains(goal))
       {
         return false;
       }
 
-      var visited = new HashSet<(long X, long Y)> { target };
+      var visited = new HashSet<(long X, long Y, long Z)> { goal };
       var open = new PriorityQueue<(long X, long Y, double Z), long>();
       open.Enqueue((target.X, target.Y, targetZ), Distance(target, walker));
 
-      for (var expansions = 0; expansions < MaxExpansions && open.Count > 0; expansions++)
+      var limit = IsOnPiece(cells, walker, walkerZ) || IsOnPiece(cells, target, targetZ) ? MaxExpansionsIndoors : MaxExpansions;
+      for (var expansions = 0; expansions < limit && open.Count > 0; expansions++)
       {
         var (x, y, z) = open.Dequeue();
-        if ((x, y) == walker || _reachable.Contains((x, y)))
+        var isAtWalker = (x, y) == walker && Math.Abs(z - walkerZ) < SameStorey;
+        if (isAtWalker || _reachable.Contains(Node(x, y, z)))
         {
           _reachable.UnionWith(visited);
           return true;
@@ -57,13 +68,8 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
         foreach (var (dx, dy) in Straight)
         {
-          var next = (x + dx, y + dy);
-          if (visited.Contains(next))
-          {
-            continue;
-          }
-
-          var step = WalkRules.Check(source, wrap, chunkSize, chunkHeight, x, y, z, next.Item1, next.Item2,
+          var next = (X: x + dx, Y: y + dy);
+          var step = WalkRules.Check(source, wrap, chunkSize, chunkHeight, x, y, z, next.X, next.Y,
             out var landing, cells);
           if (step == WalkRules.Step.Unknown)
           {
@@ -72,10 +78,9 @@ namespace BestiaBehemothClient.Game.World.Mesh
             return true;
           }
 
-          if (step == WalkRules.Step.Allowed)
+          if (step == WalkRules.Step.Allowed && visited.Add(Node(next.X, next.Y, landing)))
           {
-            visited.Add(next);
-            open.Enqueue((next.Item1, next.Item2, landing), Distance(next, walker));
+            open.Enqueue((next.X, next.Y, landing), Distance(next, walker));
           }
         }
       }
@@ -84,6 +89,15 @@ namespace BestiaBehemothClient.Game.World.Mesh
       _unreachable.UnionWith(visited);
 
       return false;
+    }
+
+    private static (long X, long Y, long Z) Node(long x, long y, double surface) => (x, y, (long)Math.Floor(surface));
+
+    /// <summary>A half cell's floor is rounded up into the cell over it.</summary>
+    private static bool IsOnPiece(StructureCells cells, (long X, long Y) tile, double z)
+    {
+      var feet = (long)Math.Floor(z);
+      return cells != null && (cells.FillAt(tile.X, tile.Y, feet) > 0 || cells.FillAt(tile.X, tile.Y, feet - 1) > 0);
     }
 
     private void Forget((long X, long Y) walker, ulong nowMillis)

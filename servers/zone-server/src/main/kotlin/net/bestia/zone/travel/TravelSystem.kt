@@ -7,7 +7,6 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.MoveSystem
 import net.bestia.zone.movement.ecs.Path
@@ -60,7 +59,7 @@ class TravelSystem(
 
     val position = world.getOrThrow(id, Position::class).toVec3L()
 
-    if (hasReached(position, journey.target)) {
+    if (planner.hasReachedTarget(journey, position)) {
       if (journey.isOnLastLeg) return end(world, id, journey, failure = null)
       journey.advanceToNextWaypoint()
     }
@@ -90,10 +89,6 @@ class TravelSystem(
     return journeys.sortedByDescending { (_, journey) -> journey.secondsSinceRefined }
   }
 
-  private fun hasReached(position: Vec3L, target: Vec3L): Boolean {
-    return Math.abs(position.x - target.x) <= ARRIVAL_TILES && Math.abs(position.y - target.y) <= ARRIVAL_TILES
-  }
-
   /** Its AI moved on; nobody is told, there is nobody who waits for it. */
   private fun abandon(world: World, id: EntityId) {
     world.remove(id, Journey::class)
@@ -114,9 +109,5 @@ class TravelSystem(
     val position = world.getOrThrow(id, Position::class).toVec3L()
     val accountId = world.get(id, Account::class)?.accountId
     events.publishEvent(JourneyEndedEvent(this, id, accountId, journey.order, journey.name, position, failure))
-  }
-
-  private companion object {
-    const val ARRIVAL_TILES = 1L
   }
 }

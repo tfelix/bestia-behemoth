@@ -1303,10 +1303,53 @@ namespace BestiaBehemothClient.Game.World
 
       return _reach.CanReach(
         Store, _wrap, _structures, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
-        ((long)Math.Round(from.X), (long)Math.Round(from.Z)),
+        ((long)Math.Round(from.X), (long)Math.Round(from.Z)), from.Y / WorldLayout.VoxelSizeMetres,
         ((long)Math.Round(to.X), (long)Math.Round(to.Z)), to.Y / WorldLayout.VoxelSizeMetres,
         Time.GetTicksMsec());
     }
+
+    /// <summary>
+    /// Where a click on a building walks to, in world space: the floor under the pointer, or for stairs the landing at their
+    /// other end. <c>Vector3.Inf</c> where the click is meant for the ground behind: nothing built is in the way, or only
+    /// something nobody can walk onto, like the roof of a house seen from outside.
+    /// </summary>
+    /// <param name="ground">Where the pointer's ray meets the ground.</param>
+    /// <param name="walker">The walker's tile, as for <see cref="CanReach"/>.</param>
+    public Vector3 BuiltSpotUnderPointer(Vector3 rayFrom, Vector3 rayDirection, Vector3 ground, Vector3 walker)
+    {
+      if (WorldInfo == null || _structures.PieceCount == 0)
+      {
+        return Vector3.Inf;
+      }
+
+      const float voxel = (float)WorldLayout.VoxelSizeMetres;
+      var hit = StructurePointer.FloorOnRay(
+        _structures, rayFrom.X / voxel, rayFrom.Z / voxel, rayFrom.Y / voxel,
+        rayDirection.X, rayDirection.Z, rayDirection.Y, rayFrom.DistanceTo(ground) / voxel, IsPieceCutAway);
+      if (hit == null)
+      {
+        return Vector3.Inf;
+      }
+
+      var spot = StructurePointer.OtherEndOfStairs(
+        Store, _wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight, _structures, hit.Value, walker.Y / voxel) ?? hit.Value;
+      var tile = new Vector3(spot.X, (float)spot.Z * voxel, spot.Y);
+
+      return CanReach(walker, tile) ? new Vector3(spot.X + 0.5f, (float)spot.Z, spot.Y + 0.5f) * voxel : Vector3.Inf;
+    }
+
+    private bool IsPieceCutAway(long x, long y, long z) =>
+      StaticEntities != null && StaticEntities.IsCutAway(new Vector3(x + 0.5f, z, y + 0.5f) * (float)WorldLayout.VoxelSizeMetres);
+
+    /// <summary>
+    /// Whether <paramref name="to"/> is a storey over or under <paramref name="from"/>, with one of them on a built floor:
+    /// a straight walk there ends under or over it. Tiles in Godot's axis order.
+    /// </summary>
+    public bool IsOnOtherStorey(Vector3 from, Vector3 to) =>
+      Math.Abs(from.Y - to.Y) > StoreyApartMetres && (!float.IsNaN(BuiltFloorYUnder(from)) || !float.IsNaN(BuiltFloorYUnder(to)));
+
+    /// <summary>Less than the three metres between two floors, by what rounding a walker's height may take off.</summary>
+    private const float StoreyApartMetres = 2.5f;
 
     /// <summary>
     /// The <c>OpError</c> name that refuses a kit of <paramref name="kind"/> at <paramref name="tile"/>, or "" where

@@ -6,6 +6,7 @@ import net.bestia.zone.navigation.NavigationConfig
 import net.bestia.zone.navigation.NavigationMetrics
 import net.bestia.zone.navigation.graph.AStar
 import org.springframework.stereotype.Service
+import kotlin.math.abs
 
 /**
  * Short, accurate paths over the ground as it actually is.
@@ -50,7 +51,7 @@ class LocalPathfindingService(
    * three mean "keep doing what you were doing".
    */
   fun path(from: Vec3L, to: Vec3L, isChase: Boolean = false): List<Vec3L>? {
-    if (from.x == to.x && from.y == to.y) return null
+    if (isSameSpot(from, to)) return null
     val reserved = if (isChase) 0 else config.localPathfindsReservedForChase
     if (spentThisTick >= config.localPathfindsPerTick - reserved) {
       metrics.local(NavigationMetrics.Local.REFUSED_BUDGET)
@@ -77,10 +78,19 @@ class LocalPathfindingService(
    * re-paths on a schedule of its own and must not starve creatures that only look around them.
    */
   fun pathOutsideBudget(from: Vec3L, to: Vec3L): List<Vec3L>? {
-    if (from.x == to.x && from.y == to.y) return null
+    if (isSameSpot(from, to)) return null
     if (!isWithinSpan(from, to)) return null
 
     return groundAt(to)?.let { search(from, it) }
+  }
+
+  /** The floor at [aim]'s own height, or null where nobody can stand within a voxel of it. */
+  fun floorNamedBy(aim: Vec3L): Long? {
+    return walkQuery.surfaceAt(aim)?.takeIf { abs(it - aim.z) <= 1 }
+  }
+
+  private fun isSameSpot(from: Vec3L, to: Vec3L): Boolean {
+    return from.x == to.x && from.y == to.y && !isStoreyApart(from.z, to.z)
   }
 
   private fun isWithinSpan(from: Vec3L, to: Vec3L): Boolean {
@@ -99,7 +109,7 @@ class LocalPathfindingService(
     val graph = LocalWalkGraph(
       query = walkQuery,
       goal = goal,
-      bounds = LocalWalkGraph.Bounds.around(start, goal, config.localSearchMargin)
+      bounds = LocalWalkGraph.Bounds.around(start, goal, marginBetween(start, goal))
     )
 
     val path = metrics.searched { AStar.findPath(graph, start, goal, nodeLimit = config.localExpansionLimit) }
@@ -108,6 +118,11 @@ class LocalPathfindingService(
 
     metrics.local(if (ahead == null) NavigationMetrics.Local.NO_ROUTE else NavigationMetrics.Local.FOUND)
     return ahead
+  }
+
+  /** The stairs to another storey may be at the far end of the house, behind both ends of the way. */
+  private fun marginBetween(start: Vec3L, goal: Vec3L): Long {
+    return if (isStoreyApart(start.z, goal.z)) maxOf(config.localSearchMargin, STAIRS_MARGIN) else config.localSearchMargin
   }
 
   /**
@@ -141,7 +156,17 @@ class LocalPathfindingService(
     return null
   }
 
-  private companion object {
+  companion object {
     private val LOG = KotlinLogging.logger { }
+
+    /** Voxels from one floor of a house to the next. */
+    private const val STOREY_HEIGHT = 3
+
+    /** As wide as the largest house is deep. */
+    private const val STAIRS_MARGIN = 18L
+
+    fun isStoreyApart(z: Long, otherZ: Long): Boolean {
+      return abs(z - otherZ) >= STOREY_HEIGHT
+    }
   }
 }
