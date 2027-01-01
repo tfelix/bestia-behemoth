@@ -8,10 +8,16 @@
 # `/cells move <group|here> <node number>`, or set CLUSTER_BALANCER=true in the .env of every host.
 name: bestia-node
 
+# As in compose.yaml.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 20m, max-file: '5' }
+
 services:
   zone:
     image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
     restart: unless-stopped
+    logging: *logging
     environment:
       SPRING_PROFILES_ACTIVE: prod
       # The image's own options, plus the compact headers of compose.yaml.
@@ -40,33 +46,45 @@ services:
       # false makes this node a gateway only: it takes connections and passes them on, and gets no ground.
       ZONE_CLUSTER_SIMULATES_WORLD: ${NODE_SIMULATES_WORLD:-true}
       ZONE_CLUSTER_BALANCER_ENABLED: ${CLUSTER_BALANCER:-false}
-      # With PROSE_ENABLED=true every node writes texts of a new world with its own model, beside the game.
+      # With PROSE_ENABLED=true every node writes texts of a new world with its own model, beside the game. That needs
+      # COMPOSE_PROFILES=prose as well, as in compose.yaml.
       PROSE_ENABLED: ${PROSE_ENABLED:-false}
       PROSE_LLM_DOCKER_HOST: tcp://docker-proxy:2375
+      PROSE_LLM_NETWORK: ${COMPOSE_PROJECT_NAME}_default
     ports:
       - '8090:8090'
       - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
     volumes:
       - zone-data:/data
       - ${NODE_TLS_DIR:?}:/tls:ro
+    networks: [default, docker]
     # As in compose.yaml: time to save the world.
     stop_grace_period: 90s
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/ticking']
       start_period: 5m
     depends_on:
-      docker-proxy: { condition: service_started }
+      docker-proxy: { condition: service_started, required: false }
 
-  # As in compose.yaml: lets the zone start and remove the language model's container. It publishes no port.
+  # As in compose.yaml: lets the zone start and remove the language model's container. It publishes no port, and only
+  # the zone shares its network.
   docker-proxy:
     image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
+    profiles: [prose]
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 64m
+    networks: [docker]
     environment:
       CONTAINERS: 1
       IMAGES: 1
       POST: 1
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+
+networks:
+  docker:
+    internal: true
 
 volumes:
   zone-data:

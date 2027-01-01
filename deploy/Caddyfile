@@ -3,6 +3,8 @@
 # web client routes (/v1/web-client/gm/), checked by the login server on every call.
 {$BESTIA_HOST} {
 	encode zstd gzip
+	# The one security header of every route. The login server sets the others itself, stricter than the web client's.
+	header Strict-Transport-Security "max-age=31536000"
 
 	@login path /api/v1/auth/* /api/v1/webauthn/* /api/v1/account/* /game-login* /terms /css/* /img/login/* /js/*
 	handle @login {
@@ -20,10 +22,31 @@
 		reverse_proxy api:8095
 	}
 
-	# The web client is a single-page app: every other path renders in the browser.
+	# The web client.
 	handle {
 		root * /srv/web-client
-		try_files {path} /index.html
-		file_server
+		# Which scripts may run is in a meta tag of the page; frame-ancestors only works as a header.
+		header {
+			Content-Security-Policy "frame-ancestors 'none'"
+			X-Frame-Options "DENY"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "same-origin"
+		}
+
+		# Files with a hash in their name never change. One that is gone is a 404, not the page below: a browser would
+		# keep that under the name of a script.
+		handle /_app/immutable/* {
+			@exists file
+			header @exists Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+
+		# A single-page app: every other path renders in the browser. These files keep their names, so the browser asks
+		# each time whether they changed, and a release arrives with the next visit.
+		handle {
+			try_files {path} /index.html
+			header Cache-Control "no-cache"
+			file_server
+		}
 	}
 }

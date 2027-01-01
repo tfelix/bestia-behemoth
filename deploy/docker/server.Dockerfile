@@ -9,7 +9,9 @@ COPY ${JAR} app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted
 
 FROM eclipse-temurin:25-jre-noble
-RUN useradd --system --uid 10001 --no-create-home bestia \
+# curl is for the health checks in compose.yaml; the base image has none.
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --no-create-home bestia \
     && mkdir /data && chown bestia /data
 WORKDIR /app
 # Least to most often changed, so a release that only changes our code ships one small layer.
