@@ -74,6 +74,9 @@ const _REGION_SHIFTS: Array[Vector2] = [
 	Vector2(-0.2, -0.2), Vector2(0.2, 0.2), Vector2(0.2, -0.2), Vector2(-0.2, 0.2), Vector2(0, -0.27), Vector2(0, 0.27),
 ]
 
+## How often the search for the roomiest part of an outline is halved: to a 64th of its width.
+const _HEART_STEPS := 6
+
 var metres_per_pixel: float
 var spots: Array[Spot] = []
 
@@ -158,6 +161,32 @@ func try_lettering(
 	return null
 
 
+## Letters [param text] in the roomiest part of [param outline], all of it inside and clear of [param holes], all of
+## them in world metres. Like [method try_lettering] in two lines if need be, or a little to the side.
+func try_lettering_inside(
+	role: Role, entry: Dictionary, outline: PackedVector2Array, holes: Array[PackedVector2Array], text: String,
+	font: Font, points: int
+) -> Spot:
+	var border := _outline_on_sheet(outline)
+	var holes_on_sheet := holes.map(_outline_on_sheet)
+	var bounds := _bounds_of(border)
+	var heart := Vector2.INF
+	for lines: Array[String] in [[text] as Array[String], _in_two_lines(text)]:
+		var extent := _extent_of(lines, font, points)
+		if lines.is_empty() or extent.x > bounds.size.x or extent.y > bounds.size.y:
+			continue
+		if heart == Vector2.INF:
+			heart = _heart_of(border, bounds)
+		for shift in _REGION_SHIFTS:
+			var at := heart + shift * bounds.size.x
+			var room := Rect2(at - extent * 0.5, extent).grow(_LETTERING_MARGIN)
+			if _taken.is_free(room) and _is_inside(room, border, holes_on_sheet):
+				var spot := _spot_at(role, entry, at)
+				_give_name(spot, lines, font, points, Rect2(-extent * 0.5, extent))
+				return spot
+	return null
+
+
 ## Sorts [param services] into groups of one kind in one settlement that would cover each other at
 ## [param of_metres_per_pixel]. The same services make the same groups in whatever order they come.
 static func grouped(services: Array, of_metres_per_pixel: float) -> Array[Array]:
@@ -212,6 +241,42 @@ static func _merge_nearest(clusters: Array[Array], reach: float) -> bool:
 
 static func _name_of_group(members: Array) -> String:
 	return "%s:%s" % [members[0].get("kind"), members[0].get("id")]
+
+
+func _outline_on_sheet(outline: PackedVector2Array) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for point in outline:
+		points.append(on_sheet(point))
+	return points
+
+
+static func _bounds_of(outline: PackedVector2Array) -> Rect2:
+	var bounds := Rect2(outline[0], Vector2.ZERO)
+	for point in outline:
+		bounds = bounds.expand(point)
+	return bounds
+
+
+## The point of [param outline] furthest from its border: what is left of it after shrinking it as far as it goes.
+static func _heart_of(outline: PackedVector2Array, bounds: Rect2) -> Vector2:
+	var heart := bounds.get_center()
+	var shrunk_by := 0.0
+	var step := minf(bounds.size.x, bounds.size.y) * 0.5
+	for _i in _HEART_STEPS:
+		step *= 0.5
+		var left := Geometry2D.offset_polygon(outline, -(shrunk_by + step))
+		if not left.is_empty():
+			shrunk_by += step
+			heart = _bounds_of(left[0]).get_center()
+	return heart
+
+
+static func _is_inside(box: Rect2, outline: PackedVector2Array, holes: Array) -> bool:
+	var corners := PackedVector2Array([
+		box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y),
+	])
+	return Geometry2D.clip_polygons(corners, outline).is_empty() \
+			and holes.all(func(hole: PackedVector2Array) -> bool: return Geometry2D.intersect_polygons(corners, hole).is_empty())
 
 
 func _spot_at(role: Role, entry: Dictionary, at: Vector2) -> Spot:
