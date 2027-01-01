@@ -23,6 +23,7 @@ class EntityPersistenceService(
   private val persistedEntityRepository: PersistedEntityRepository,
   private val statusEffectPersistenceService: EntitySidecar,
   private val metrics: PersistenceMetrics = PersistenceMetrics(),
+  private val firstSaves: FirstSaves = FirstSaves(),
 ) {
 
   /** What a sweep reads, see [EntityWriteBehind.reads]. */
@@ -31,7 +32,10 @@ class EntityPersistenceService(
       return writeBehind.reads
     }
 
-  /** Saves the share of entities due on this [sweep], so one interval spreads the whole population over its sweeps. */
+  /**
+   * Saves the share of entities due on this [sweep], so one interval spreads the whole population over its sweeps,
+   * and the new ones among [firstSaves].
+   */
   fun syncDue(world: World, sweep: Long, sweepsPerInterval: Long) {
     val due = ArrayList<EntityId>()
 
@@ -41,6 +45,7 @@ class EntityPersistenceService(
       world.query(Persistent::class).each { id ->
         if (TickBuckets.isDue(sweep, id, sweepsPerInterval)) due.add(id)
       }
+      firstSaves.takeDue().filterTo(due) { world.has(it, Persistent::class) }
 
       if (due.isNotEmpty()) {
         writeBehind.persist(world, due, onlyChanged = true, isRepeated = true)

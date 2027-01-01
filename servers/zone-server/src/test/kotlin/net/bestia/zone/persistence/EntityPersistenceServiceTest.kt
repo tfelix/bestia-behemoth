@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Test
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 
 class EntityPersistenceServiceTest {
@@ -24,12 +25,16 @@ class EntityPersistenceServiceTest {
   }
   private val rows = mockk<PersistedEntityRepository>(relaxed = true)
 
+  private var now = 0L
+  private val firstSaves = FirstSaves { now }
+
   private val sut = EntityPersistenceService(
     writeBehind = writeBehind,
     asyncJobExecutor = executor,
     deletionQueue = deletionQueue,
     persistedEntityRepository = rows,
     statusEffectPersistenceService = mockk(relaxed = true),
+    firstSaves = firstSaves,
   )
 
   @Test
@@ -41,6 +46,20 @@ class EntityPersistenceServiceTest {
     repeat(SWEEPS) { sweep -> sut.syncDue(world, sweep.toLong(), SWEEPS.toLong()) }
 
     assertEquals(persistent.sorted(), saved.sorted())
+  }
+
+  @Test
+  fun `a new entity does not wait for its turn, and one that is gone by then is left out`() {
+    val world = testWorld()
+    val fresh = world.createEntity { id -> add(id, Persistent) }
+    firstSaves.expect(fresh)
+    firstSaves.expect(GONE)
+    now = TimeUnit.SECONDS.toNanos(FirstSaves.DELAY_SECONDS)
+
+    // Two sweeps of a long interval: its turn can be at most one of them.
+    repeat(2) { sweep -> sut.syncDue(world, sweep.toLong(), sweepsPerInterval = 1_000_000) }
+
+    assertEquals(listOf(fresh), saved)
   }
 
   @Test
@@ -105,5 +124,6 @@ class EntityPersistenceServiceTest {
   private companion object {
     const val SWEEPS = 9
     const val REMOVED = 77L
+    const val GONE = 78L
   }
 }

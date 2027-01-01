@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import io.mockk.MockKMatcherScope
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -8,9 +9,14 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StackBehavior
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.item.keepsake.KeepsakeBags
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.item.bundle.ItemBundles
+import net.bestia.zone.item.keepsake.KeepsakeWardEnchantment
+import net.bestia.zone.item.persistence.LootItemEntityPersister
+import net.bestia.zone.item.persistence.LootSnapshot
+import net.bestia.zone.persistence.PersistedEntityDeletionQueue
 import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
@@ -40,8 +46,15 @@ class BestiaBagDropSystemTest {
     every { it.submit(MASTER_ID, any()) } answers { pending += secondArg<() -> Unit>() }
   }
 
-  private val keepsakes = mockk<KeepsakeBags>(relaxed = true)
-  private val sut = BestiaBagDropSystem(inventoryService, spawner, executor, world, keepsakes)
+  private val bundles = mockk<ItemBundles>()
+  private val saved = mutableListOf<LootSnapshot>()
+  private val groundItems = mockk<LootItemEntityPersister> {
+    every { persist(any(), any()) } answers { saved += firstArg<List<LootSnapshot>>() }
+  }
+  private val deletedRows = PersistedEntityDeletionQueue()
+  private val ids = SnowflakeEntityIdGenerator()
+  private val bagSave = FallenBagSave(inventoryService, KeepsakeBags(bundles, ids), groundItems, ids)
+  private val sut = BestiaBagDropSystem(bagSave, spawner, executor, world, deletedRows)
 
   private val arrow = Item(id = ARROW, identifier = "arrow", weight = 1, type = Item.ItemType.ETC, material = ItemMaterial.WOOD)
   private val sword = Item(
@@ -78,6 +91,10 @@ class BestiaBagDropSystemTest {
     world.add(bestia, Dead())
   }
 
+  private fun MockKMatcherScope.lying(itemId: Long, amount: Int, uniqueId: Long = 0L): LootSnapshot {
+    return match { it in saved && it.itemId == itemId && it.amount == amount && it.uniqueId == uniqueId && it.x == 5L && it.y == 6L }
+  }
+
   private fun runJobs() {
     pending.forEach { it() }
     pending.clear()
@@ -92,8 +109,8 @@ class BestiaBagDropSystemTest {
     runJobs()
 
     assertTrue(world.get(bestia, Inventory::class)!!.isEmpty())
-    verify { spawner.spawnLootItem(world, ARROW, 10, Vec3L(5, 6, 0), uniqueId = 0L, lootOwner = KILLER_ACCOUNT) }
-    verify { spawner.spawnLootItem(world, SWORD, 1, Vec3L(5, 6, 0), uniqueId = SWORD_INSTANCE, lootOwner = KILLER_ACCOUNT) }
+    verify { spawner.spawnSaved(world, lying(ARROW, 10), KILLER_ACCOUNT) }
+    verify { spawner.spawnSaved(world, lying(SWORD, 1, SWORD_INSTANCE), KILLER_ACCOUNT) }
   }
 
   @Test
@@ -104,7 +121,7 @@ class BestiaBagDropSystemTest {
     sut.update(world, 0f)
     runJobs()
 
-    verify { spawner.spawnLootItem(world, ARROW, 10, any(), uniqueId = 0L, lootOwner = null) }
+    verify { spawner.spawnSaved(world, lying(ARROW, 10), null) }
   }
 
   @Test
@@ -130,7 +147,7 @@ class BestiaBagDropSystemTest {
     world.remove(bestia, Dead::class)
     runJobs()
 
-    verify { spawner.spawnLootItem(world, ARROW, 10, Vec3L(5, 6, 0), uniqueId = 0L, lootOwner = KILLER_ACCOUNT) }
+    verify { spawner.spawnSaved(world, lying(ARROW, 10), KILLER_ACCOUNT) }
   }
 
   @Test
@@ -142,16 +159,15 @@ class BestiaBagDropSystemTest {
     world.destroy(bestia)
     runJobs()
 
-    verify { spawner.spawnLootItem(world, ARROW, 10, Vec3L(5, 6, 0), uniqueId = 0L, lootOwner = KILLER_ACCOUNT) }
-    verify { spawner.spawnLootItem(world, SWORD, 1, Vec3L(5, 6, 0), uniqueId = SWORD_INSTANCE, lootOwner = KILLER_ACCOUNT) }
+    verify { spawner.spawnSaved(world, lying(ARROW, 10), KILLER_ACCOUNT) }
+    verify { spawner.spawnSaved(world, lying(SWORD, 1, SWORD_INSTANCE), KILLER_ACCOUNT) }
   }
 
   @Test
   fun `a warded bestia drops its bag as one warded bundle and uses up the ward`() {
     val bundle = ItemInstance(item = arrow, id = BUNDLE_INSTANCE)
-    every { keepsakes.pack(any()) } returns KeepsakeBags.Packed(
-      listOf(ItemContainer.DetachedItem(arrow, 10, instance = null)), bundle
-    )
+    databaseGivesUpTheBag()
+    every { bundles.pack(any()) } returns bundle
     world.add(bestia, StatusEffects().apply {
       applyEffect(StatusEffectId.KEEPSAKE_WARD.id, StackBehavior.IGNORE_IF_PRESENT, 1, bestia, Double.POSITIVE_INFINITY, false)
     })
@@ -160,8 +176,11 @@ class BestiaBagDropSystemTest {
     sut.update(world, 0f)
     runJobs()
 
-    verify { keepsakes.drop(world, bundle, MASTER_ID, Vec3L(5, 6, 0)) }
-    verify(exactly = 0) { spawner.spawnLootItem(any(), ARROW, any(), any(), any(), any(), any(), any(), any()) }
+    val lying = saved.single()
+    assertEquals(BUNDLE_INSTANCE, lying.uniqueId)
+    assertEquals(listOf(KeepsakeWardEnchantment.forMaster(MASTER_ID)), lying.enchantments)
+    verify(exactly = 1) { spawner.spawnSaved(any(), any(), any()) }
+    verify { spawner.spawnSaved(world, lying, null) }
     assertFalse(world.get(bestia, StatusEffects::class)!!.hasEffect(StatusEffectId.KEEPSAKE_WARD.id))
   }
 
@@ -177,7 +196,7 @@ class BestiaBagDropSystemTest {
 
     val left = world.get(bestia, Inventory::class)!!.getItems()
     assertEquals(listOf(SWORD), left.map { it.itemId })
-    verify(exactly = 0) { spawner.spawnLootItem(any(), SWORD, any(), any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { spawner.spawnSaved(any(), match { it.itemId == SWORD }, any()) }
   }
 
   @Test
@@ -189,8 +208,9 @@ class BestiaBagDropSystemTest {
     sut.update(world, 0f)
     runJobs()
 
-    verify(exactly = 0) { spawner.spawnLootItem(any(), ARROW, any(), any(), any(), any(), any(), any(), any()) }
-    verify { spawner.spawnLootItem(world, SWORD, 1, any(), uniqueId = SWORD_INSTANCE, lootOwner = KILLER_ACCOUNT) }
+    verify(exactly = 0) { spawner.spawnSaved(any(), match { it.itemId == ARROW }, any()) }
+    verify { spawner.spawnSaved(world, lying(SWORD, 1, SWORD_INSTANCE), KILLER_ACCOUNT) }
+    assertEquals(saved.filter { it.itemId == ARROW }.map { it.entityId }, deletedRows.drainAll(), "nor does its row stay")
   }
 
   @Test
@@ -216,7 +236,7 @@ class BestiaBagDropSystemTest {
     sut.update(world, 0f)
     runJobs()
 
-    verify(exactly = 0) { spawner.spawnLootItem(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { spawner.spawnSaved(any(), any(), any()) }
   }
 
   private companion object {
