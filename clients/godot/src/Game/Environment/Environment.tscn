@@ -79,7 +79,6 @@ transform = Transform3D(0.4460189, 0.81221586, -0.37599537, -0.29966903, 0.53136
 shadow_enabled = true
 directional_shadow_split_1 = 0.05
 directional_shadow_split_2 = 0.17
-directional_shadow_blend_splits = true
 directional_shadow_max_distance = 220.0
 
 [node name="Moon" type="DirectionalLight3D" parent="." unique_id=1147340168]

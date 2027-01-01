@@ -281,8 +281,6 @@ limits/debugger/max_queued_messages=8192
 
 [rendering]
 
-lights_and_shadows/directional_shadow/size=8192
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 anti_aliasing/quality/msaa_3d=1
 limits/global_shader_variables/buffer_size=262144
 

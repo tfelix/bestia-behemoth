@@ -27,7 +27,12 @@ static var _shipped: ClientSettings = null
 static func get_instance() -> ClientSettings:
 	if _instance == null:
 		_instance = _load_defaults()
-		_apply_user_overrides(_instance)
+		if FileAccess.file_exists(SAVE_PATH):
+			_apply_user_overrides(_instance)
+		else:
+			_instance.graphics_quality = mini(
+				_instance.graphics_quality, GraphicsSettings.quality_for(RenderingServer.get_video_adapter_type())
+			)
 	return _instance
 
 
@@ -78,9 +83,6 @@ static func _load_defaults() -> ClientSettings:
 
 
 static func _apply_user_overrides(settings: ClientSettings) -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
 		push_warning("SettingsManager: could not read %s" % SAVE_PATH)
