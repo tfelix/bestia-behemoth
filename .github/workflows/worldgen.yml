@@ -1,5 +1,5 @@
 # The worldgen suite takes about 25 minutes and most of a runner's memory, so it only runs when something the
-# generated world depends on changed. Manual for now: run it from the Actions tab.
+# generated world depends on changed. Manual for now: run it from the Actions tab. A release runs it too (release.yml).
 # To run it on PRs and main, add under `on:` the triggers below, with the same `paths:` list for both:
 #   pull_request:
 #     paths: [...]
@@ -18,9 +18,11 @@ name: Worldgen
 
 on:
   workflow_dispatch:
+  workflow_call:
 
+# As in ci.yml.
 concurrency:
-  group: worldgen-${{ github.ref }}
+  group: worldgen-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -32,10 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - run: ./gradlew :worldgen:test

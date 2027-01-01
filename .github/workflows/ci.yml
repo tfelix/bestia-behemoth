@@ -1,13 +1,16 @@
 # Tests for every part of the repo, one runner per part. The worldgen suite has its own workflow (worldgen.yml).
 # Manual for now: neither a pull request nor a merge to main starts it. Run it from the Actions tab, for example on
 # main before a release. To run it on every pull request again, add `pull_request:` under `on:`.
+# A release runs it too (release.yml) and publishes only when it is green.
 name: CI
 
 on:
   workflow_dispatch:
+  workflow_call:
 
+# With the name of the calling workflow, so a run by hand on main does not cancel a release's tests.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -33,12 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       # The zone deals card matches with this module, and its tests must not skip them.
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
       - run: ./bestiarium/crates/table/build.sh
@@ -46,7 +49,7 @@ jobs:
       - run: ./gradlew ${{ matrix.tasks }}
       - name: Keep the test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-report ${{ matrix.name }}
           path: servers/*/build/reports/tests/test
@@ -56,15 +59,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 25
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
           dotnet-version: 8.0.x
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       # The client compiles committed C#; fail when it no longer matches the .proto files.
       - run: ./gradlew :protocol:genCSharp && git diff --exit-code -- clients/godot/src/Protocol
       - run: ./gradlew clientTest
@@ -76,8 +79,8 @@ jobs:
       run:
         working-directory: clients/web
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: clients/web/.nvmrc
           cache: npm
@@ -92,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: rustup toolchain install stable --profile minimal --component clippy --target wasm32-unknown-unknown
       - run: cargo test --workspace
         working-directory: bestiarium
@@ -100,9 +103,9 @@ jobs:
         working-directory: bestiarium
       - run: ./bestiarium/crates/referee/build.sh
       - run: ./bestiarium/crates/table/build.sh
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - run: ./gradlew :bestiarium-jvm:test
