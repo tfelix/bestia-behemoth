@@ -60,6 +60,7 @@ shader_parameter/opacity = 0.9
 shader_parameter/glow = 2.2
 shader_parameter/width_metres = 0.09
 shader_parameter/exposure_seconds = 0.0
+shader_parameter/stays_outdoors = false
 shader_parameter/softness = 1.0
 
 [sub_resource type="ShaderMaterial" id="SplashProcess"]

@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
+#include "res://Game/World/Shader/building_cutaway.gdshaderinc"
+
 // Set by the field from the light in the air, so it is as dark as the hour.
 uniform vec3 colour : source_color = vec3(1.0);
 uniform float opacity : hint_range(0.0, 1.0) = 0.5;
@@ -22,6 +24,9 @@ uniform vec2 lens_fade_metres = vec2(2.0, 6.0);
 
 // How much of the edge is soft, 0 hard to 1 all of it.
 uniform float softness : hint_range(0.05, 1.0) = 0.8;
+
+// Left out where the player looks into the building they are in.
+uniform bool stays_outdoors = true;
 
 varying flat vec2 v_size;
 varying flat float v_alpha;
@@ -47,6 +52,9 @@ void vertex() {
 	v_size = vec2(drawn_width, drawn_length);
 	v_alpha = opacity * INSTANCE_CUSTOM.w * sqrt(width / drawn_width)
 		* smoothstep(lens_fade_metres.x, lens_fade_metres.y, distance_metres);
+	if (stays_outdoors) {
+		v_alpha *= 1.0 - cutaway_indoors(centre, CAMERA_POSITION_WORLD);
+	}
 
 	// The particle's own transform is only a position.
 	VERTEX = side * VERTEX.x * drawn_width + along * VERTEX.y * drawn_length;

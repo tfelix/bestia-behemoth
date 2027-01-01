@@ -120,7 +120,8 @@ namespace BestiaBehemothClient.Game.World.Prefabs
       return alongX ? (true, spec.SizeX, spec.SizeZ) : (false, spec.SizeZ, spec.SizeX);
     }
 
-    private static float RidgeOf(Spec spec) => spec.Eaves + Seat + Math.Min(spec.SizeX, spec.SizeZ) / 2f * Pitch;
+    /// <summary>How high the ridge is.</summary>
+    public static float RidgeOf(Spec spec) => spec.Eaves + Seat + Math.Min(spec.SizeX, spec.SizeZ) / 2f * Pitch;
 
     /// <summary>From the roof's own frame, ridge along x from the corner, into the world.</summary>
     private static Vector3 ToWorld(Vector3 local, Spec spec, bool alongX)

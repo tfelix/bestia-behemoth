@@ -100,6 +100,9 @@ const FORMAT_VERSION := 1
 ## Whether explosions and earthquakes shake the view, see [CameraShaker].
 @export var camera_shake: bool = true
 
+## Whether the camera leans in when the player enters a building, see [method CameraRig.set_indoors].
+@export var indoor_zoom: bool = true
+
 ## A name out of [member GamePalette.move_marker_colors], drawn by [MoveMarker].
 @export var move_marker_color: String = "gold"
 

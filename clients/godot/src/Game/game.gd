@@ -92,7 +92,7 @@ func _exit_tree() -> void:
 		_terrain.Grass = null
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Collision follows the player rather than covering the whole streamed disc, so only the chunks
 	# they can actually click on or bump into carry a shape. Cheap to call every frame: the renderer
 	# compares chunk coordinates and does nothing unless one changed.
@@ -107,7 +107,8 @@ func _process(_delta: float) -> void:
 		if _grass != null:
 			_grass.SetFocusAt(focus)
 
-		# Under a roof, the storeys above the player are left undrawn so the room they stand in shows.
 		if ConnectionManager.chunk_stream != null:
-			var indoors: bool = ConnectionManager.chunk_stream.IsUnderRoof(player.global_position)
-			_props.SetCutaway(indoors, player.global_position)
+			var is_indoors: bool = ConnectionManager.chunk_stream.ShowInside(player.global_position, delta)
+			var rig := player.get_camera_rig() as CameraRig
+			if rig != null:
+				rig.set_indoors(is_indoors and not $ScryView.is_open())

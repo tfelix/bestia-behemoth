@@ -33,6 +33,9 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     /// <summary>One rectangle of a prefab's footprint, in its own grid. A plain house is one, an L is two.</summary>
     public readonly record struct Wing(int X, int Y, int Width, int Depth);
 
+    /// <summary>A wing's cells in the world: from MinX and MinY on, SizeX and SizeY of them.</summary>
+    public readonly record struct PlacedWing(long MinX, long MinY, long SizeX, long SizeY);
+
     public sealed record Prefab(
       int Id, string Name, int Width, int Depth, int Storeys, string Roof, IReadOnlyList<Wing> Wings, IReadOnlyList<Piece> Pieces);
 
@@ -124,6 +127,9 @@ namespace BestiaBehemothClient.Game.World.Prefabs
       }
     }
 
+    /// <summary>Whether an id is one that <see cref="EntriesOf"/> made up.</summary>
+    public static bool IsPrefabPiece(long entityId) => entityId < 0;
+
     /// <summary>
     /// Puts a window in every second wall along a side, never next to a corner: the posts and the roof need the wall.
     /// </summary>
@@ -179,24 +185,28 @@ namespace BestiaBehemothClient.Game.World.Prefabs
         return roofs;
       }
 
-      foreach (var wing in prefab.Wings)
+      var eaves = floorZ + prefab.Storeys * BuildingFootprint.StoreyHeight;
+      foreach (var wing in WingsOf(prefab, originX, originY, turns))
       {
-        // The wing's first and last cell, turned; a cell spans one voxel past its index.
-        var (ax, ay) = Turned(wing.X, wing.Y, turns);
-        var (bx, by) = Turned(wing.X + wing.Width - 1, wing.Y + wing.Depth - 1, turns);
-        var minX = originX + Math.Min(ax, bx);
-        var minY = originY + Math.Min(ay, by);
-        var sizeX = Math.Abs(bx - ax) + 1;
-        var sizeY = Math.Abs(by - ay) + 1;
-
-        roofs.Add(new PitchedRoof.Spec(shape, minX, minY, sizeX, sizeY, floorZ + prefab.Storeys * StoreyHeight));
+        roofs.Add(new PitchedRoof.Spec(shape, wing.MinX, wing.MinY, wing.SizeX, wing.SizeY, eaves));
       }
 
       return roofs;
     }
 
-    /// <summary>A storey is three voxels: three metres of wall, and the roof stands on the last.</summary>
-    private const int StoreyHeight = 3;
+    /// <summary>A prefab's wings set down in the world, turned like its pieces.</summary>
+    public static IEnumerable<PlacedWing> WingsOf(Prefab prefab, long originX, long originY, int turns)
+    {
+      foreach (var wing in prefab.Wings)
+      {
+        // The wing's first and last cell, turned; a cell spans one voxel past its index.
+        var (ax, ay) = Turned(wing.X, wing.Y, turns);
+        var (bx, by) = Turned(wing.X + wing.Width - 1, wing.Y + wing.Depth - 1, turns);
+
+        yield return new PlacedWing(
+          originX + Math.Min(ax, bx), originY + Math.Min(ay, by), Math.Abs(bx - ax) + 1, Math.Abs(by - ay) + 1);
+      }
+    }
 
     /// <summary>A wall or doorway is two cells long.</summary>
     private const int PieceLength = 2;

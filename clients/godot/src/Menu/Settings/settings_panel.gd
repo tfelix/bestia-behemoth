@@ -198,6 +198,15 @@ func _build_video_tab() -> Control:
 	)
 	grid.add_child(camera_shake)
 
+	grid.add_child(_name_label("SETTINGS_INDOOR_ZOOM"))
+	var indoor_zoom := _toggle(settings.indoor_zoom)
+	indoor_zoom.tooltip_text = "SETTINGS_INDOOR_ZOOM_TIP"
+	indoor_zoom.toggled.connect(func(on: bool):
+		settings.indoor_zoom = on
+		SettingsManager.save()
+	)
+	grid.add_child(indoor_zoom)
+
 	grid.add_child(_name_label("SETTINGS_MARKER_COLOR"))
 	grid.add_child(_marker_color_picker(settings))
 	return tab

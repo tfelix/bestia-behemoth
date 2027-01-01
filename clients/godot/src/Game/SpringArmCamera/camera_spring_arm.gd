@@ -17,6 +17,14 @@ class_name CameraRig
 @export_range(-90.0, 0.0, 0.1, "radians_as_degrees") var far_zoom_pitch: float = deg_to_rad(-70.0)
 
 
+@export_group("Indoors")
+## How near the view may come in a building.
+@export_range(1, 20, 0.5, "suffix:m") var indoor_min_cam_distance: float = 5.0
+## Where the view goes when the player enters one: over the walls and into the room.
+@export_range(1, 40, 0.5, "suffix:m") var indoor_cam_distance: float = 9.0
+@export_range(-90.0, 0.0, 0.1, "radians_as_degrees") var indoor_pitch: float = deg_to_rad(-65.0)
+@export_range(0, 5, 0.05, "suffix:s") var indoor_glide_seconds: float = 0.9
+
 @onready var spring_arm := $SpringArm3D
 
 const CAMERA_SAVE_PATH = "user://camera_config.json"
@@ -29,6 +37,11 @@ var _rmb_press_position: Vector2 = Vector2.ZERO
 ## Set by [method frame]: a cutscene holds the view, so the player can neither turn it nor have it saved.
 var _framed: bool = false
 var _framing: Tween
+
+var _is_leaning_in: bool = false
+var _gliding: Tween
+## The view the player had outside, as pitch and distance. Only means something while leaning in or gliding back.
+var _outdoor_view: Vector2
 
 
 func _ready() -> void:
@@ -50,6 +63,7 @@ func frame(pitch: float, length: float, yaw: float = rotation.y, seconds: float 
 	_framed = true
 	_rmb_pressed = false
 	_rmb_dragged = false
+	_stop_gliding()
 	if _framing != null:
 		_framing.kill()
 
@@ -70,9 +84,48 @@ func pull_back(pitch: float, length: float, seconds: float) -> void:
 	if _framed:
 		return
 
+	_stop_gliding()
 	var pulling := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	pulling.tween_property(self, "rotation:x", maxf(rotation.x, pitch), seconds)
 	pulling.tween_property(spring_arm, "spring_length", maxf(spring_arm.spring_length, length), seconds)
+
+
+## Leans in over the room the player has entered, if they want that, and goes back to their view from outside when they
+## leave. To be told every frame, so that the setting applies at once.
+func set_indoors(is_indoors: bool) -> void:
+	var leans_in := is_indoors and SettingsManager.get_instance().indoor_zoom
+	if leans_in == _is_leaning_in or _framed:
+		return
+
+	_is_leaning_in = leans_in
+	if not leans_in:
+		_glide_to(_outdoor_view)
+		return
+
+	if not _is_gliding():
+		_outdoor_view = _view()
+	_glide_to(Vector2(minf(_outdoor_view.x, indoor_pitch), minf(_outdoor_view.y, indoor_cam_distance)))
+
+
+func _view() -> Vector2:
+	return Vector2(rotation.x, spring_arm.spring_length)
+
+
+func _glide_to(view: Vector2) -> void:
+	_stop_gliding()
+	_gliding = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_gliding.tween_property(self, "rotation:x", view.x, indoor_glide_seconds)
+	_gliding.tween_property(spring_arm, "spring_length", view.y, indoor_glide_seconds)
+
+
+func _is_gliding() -> bool:
+	return _gliding != null and _gliding.is_running()
+
+
+## Where the view has got to is where it stays: the player has taken over.
+func _stop_gliding() -> void:
+	if _gliding != null:
+		_gliding.kill()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_stop_gliding()
 		rotation.y -= event.relative.x * mouse_sensibility
 		rotation.y = wrapf(rotation.y, 0.0, TAU) # between 0 and 360 degree.
 		rotation.x -= event.relative.y * mouse_sensibility
@@ -142,8 +196,10 @@ func zoom(notches: float) -> void:
 
 
 func _zoom_to(length: float) -> void:
+	_stop_gliding()
+	var nearest := indoor_min_cam_distance if _is_leaning_in else min_cam_distance
 	var old_length: float = spring_arm.spring_length
-	var new_length: float = clamp(length, min_cam_distance, max_cam_distance)
+	var new_length: float = clamp(length, nearest, max_cam_distance)
 	spring_arm.spring_length = new_length
 	rotation.x = clamp(
 		rotation.x + _zoom_pitch(new_length) - _zoom_pitch(old_length),
@@ -161,10 +217,11 @@ func save_camera() -> void:
 	if _framed:
 		return
 
+	var view := _outdoor_view if _is_leaning_in or _is_gliding() else _view()
 	var config = {
 		"yaw": rotation.y,
-		"pitch": rotation.x,
-		"spring_length": spring_arm.spring_length,
+		"pitch": view.x,
+		"spring_length": view.y,
 	}
 
 	var file = FileAccess.open(CAMERA_SAVE_PATH, FileAccess.WRITE)

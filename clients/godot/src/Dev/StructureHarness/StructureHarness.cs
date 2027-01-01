@@ -14,14 +14,16 @@ namespace BestiaBehemothClient.Dev
   /// </summary>
   /// <remarks>
   /// <c>DISPLAY=:0 godot --path clients/godot/src res://Dev/StructureHarness/StructureHarness.tscn --
-  /// [--view=street|door|inside|upstairs|roof|pieces|stations|sites] [--prefabs=1,2,20] [--game-light]
-  /// [--out=DIR]</c>. Several views, comma separated, are written one after the other. The green tiles in the door view
+  /// [--view=street|door|inside|upstairs|roof|pieces|stations|sites] [--prefabs=1,2,20] [--gap=5] [--opened=SECONDS]
+  /// [--game-light] [--out=DIR]</c>. Several views, comma separated, are written one after the other. The first prefab
+  /// is the one the inside and upstairs views open, and <c>--opened</c> stops them that long after the player went in. The green tiles in the door view
   /// are the cells the server lets a body through. A player lies in the first bed and a resident in the second. The
   /// sites view has the stations half built, and in front of them as their kits show them.
   /// </remarks>
   public partial class StructureHarness : Node3D
   {
-    private const int Gap = 5;
+    private const string DefaultGap = "5";
+    private const float FullyOpened = 10f;
 
     /// <summary>zone-server's <c>StaticEntityKind</c> ordinal.</summary>
     private const int BedKind = 129;
@@ -77,7 +79,7 @@ namespace BestiaBehemothClient.Dev
       _marks?.QueueFree();
       _marks = new Node3D();
       AddChild(_marks);
-      _renderer.SetCutaway(false, Vector3.Zero);
+      _renderer.SetCutaway(null, Vector3.Zero, FullyOpened);
 
       if (view == "pieces")
       {
@@ -95,6 +97,8 @@ namespace BestiaBehemothClient.Dev
       var prefabs = _args.GetValueOrDefault("prefabs", view == "street" ? "1,2,20,15" : "1").Split(',').Select(int.Parse);
       var pieces = new List<PrefabCatalogue.Piece>();
       var roofs = new List<PitchedRoof.Spec>();
+      var gap = int.Parse(_args.GetValueOrDefault("gap", DefaultGap));
+      BuildingFootprint first = null;
       var x = 0L;
       foreach (var id in prefabs)
       {
@@ -108,10 +112,11 @@ namespace BestiaBehemothClient.Dev
         var originX = x + prefab.Width - 1;
         var pitched = PrefabCatalogue.RoofsOf(prefab, originX, 0, 0, 2);
         roofs.AddRange(pitched);
+        first ??= BuildingFootprint.Of(prefab, new ChunkStructuresSMSG.PrefabPlacement(id, 2, originX, 0, 0));
         pieces.AddRange(PrefabCatalogue.Place(prefab, originX, 0, 0, 2)
           .Where(p => pitched.Count == 0 || p.Kind != StructurePieces.Roof));
         pieces.AddRange(PrefabCatalogue.Place(prefab with { Pieces = BedsOf(id) }, originX, 0, 0, 2));
-        x += prefab.Width + Gap;
+        x += prefab.Width + gap;
       }
 
       Draw(pieces, roofs);
@@ -129,13 +134,13 @@ namespace BestiaBehemothClient.Dev
         case "inside":
           var stand = middle + new Vector3(0, 0, -3.5f);
           AddBody(stand);
-          _renderer.SetCutaway(true, stand);
+          Open(first, stand);
           LookFrom(stand + new Vector3(-4, 11, 9), stand);
           break;
         case "upstairs":
           var landing = middle + new Vector3(0, 3.5f, -4.5f);
           AddBody(landing);
-          _renderer.SetCutaway(true, landing);
+          Open(first, landing);
           LookFrom(landing + new Vector3(-3, 12, 9), landing);
           break;
         case "roof":
@@ -143,11 +148,14 @@ namespace BestiaBehemothClient.Dev
           break;
         default:
           AddBody(middle + new Vector3(0.5f, 0, 2f));
-          var width = x - Gap;
+          var width = x - gap;
           LookFrom(new Vector3(width * 0.3f, 9, width * 0.62f + 4), new Vector3(width / 2f, 2.5f, -3));
           break;
       }
     }
+
+    private void Open(BuildingFootprint building, Vector3 player) =>
+      _renderer.SetCutaway(building, player, _args.GetValueOrDefault("opened", $"{FullyOpened}").ToFloat());
 
     private void ShowStations(bool built)
     {

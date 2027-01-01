@@ -2375,6 +2375,8 @@ SETTINGS_RENDER_SCALE,3D resolution,3D-Auflösung
 SETTINGS_RENDER_SCALE_TIP,A lower value runs faster but draws the world less sharply. The interface stays sharp.,"Ein niedriger Wert läuft schneller, zeichnet die Welt aber unschärfer. Die Oberfläche bleibt scharf."
 SETTINGS_CAMERA_SHAKE,Camera shake,Kamerawackeln
 SETTINGS_CAMERA_SHAKE_TIP,Explosions and earthquakes shake the view.,Explosionen und Erdbeben lassen die Ansicht wackeln.
+SETTINGS_INDOOR_ZOOM,Zoom in indoors,In Gebäuden heranzoomen
+SETTINGS_INDOOR_ZOOM_TIP,The camera moves closer when you enter a building. You can still turn and zoom it yourself.,"Die Kamera rückt näher, wenn du ein Gebäude betrittst. Drehen und zoomen kannst du weiterhin selbst."
 SETTINGS_MARKER_COLOR,Move marker,Lauf-Markierung
 SETTINGS_MARKER_COLOR_TIP,The colour of the marks on the ground where you point and walk to.,"Die Farbe der Markierungen am Boden, wo du hinzeigst und hinläufst."
 SETTINGS_MARKER_GOLD,Gold,Gold

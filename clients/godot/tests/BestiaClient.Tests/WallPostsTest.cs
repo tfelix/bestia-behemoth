@@ -42,7 +42,7 @@ namespace BestiaBehemothClient.Tests
     {
       Assert.True(Catalogue.TryGet(Cottage, out var cottage));
 
-      var posts = WallPosts.Of(PrefabCatalogue.Place(cottage, 15, 15, 40, turns));
+      var posts = WallPosts.Of(PrefabCatalogue.Place(cottage, 15, 15, 40, turns)).Select(p => p.At);
 
       var roof = PrefabCatalogue.RoofsOf(cottage, 15, 15, 40, turns).Single();
       var corners =
