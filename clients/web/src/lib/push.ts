@@ -45,6 +45,24 @@ export async function disablePush(): Promise<void> {
 	await subscription.unsubscribe();
 }
 
+/**
+ * Ends the notifications of this device when it signs out. Each half helps without the other: a subscription the
+ * browser gave up is dead at the push service, whether or not the api-server heard of it.
+ */
+export async function forgetPush(): Promise<void> {
+	if (!('serviceWorker' in navigator)) return;
+
+	// Not `ready`, which never comes in a browser without the service worker.
+	const registration = await navigator.serviceWorker.getRegistration();
+	const subscription = await registration?.pushManager?.getSubscription();
+	if (!subscription) return;
+
+	await Promise.allSettled([
+		sendJson('DELETE', '/v1/web-client/push/subscriptions', { endpoint: subscription.endpoint }),
+		subscription.unsubscribe()
+	]);
+}
+
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
 	const base64 = text.replace(/-/g, '+').replace(/_/g, '/');
 	const binary = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4));

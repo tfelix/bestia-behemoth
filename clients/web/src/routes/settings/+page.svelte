@@ -4,10 +4,11 @@
 	import { call, getJson, sendJson } from '#lib/api/client.ts';
 	import { chatFilter, setChatFilter } from '#lib/chatFilter.svelte.ts';
 	import type { Preferences } from '#lib/api/model.ts';
-	import { logout, startLogin } from '#lib/auth.ts';
+	import { startLogin } from '#lib/auth.ts';
 	import { gmAccess, isAnyGm } from '#lib/gm.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
+	import { signOut } from '#lib/signOut.ts';
 	import { version } from '../../../package.json';
 	import { currentSubscription, disablePush, enablePush, isInstalled, pushUnavailableReason } from '#lib/push.ts';
 
@@ -16,6 +17,7 @@
 	let unavailable = $state<string | null>(null);
 	let busy = $state(false);
 	let note = $state<string | null>(null);
+	let signOutFailure = $state<string | null>(null);
 	let isGm = $state(false);
 
 	onMount(async () => {
@@ -77,10 +79,16 @@
 		}
 	}
 
-	async function signOut() {
-		live.stop();
-		await logout();
-		await goto('/login', { replaceState: true });
+	async function leave() {
+		busy = true;
+		signOutFailure = null;
+		if (await signOut()) {
+			await goto('/login', { replaceState: true });
+			return;
+		}
+		signOutFailure = 'The login server did not answer, so this device may still be signed in. Try again.';
+		pushOn = false;
+		busy = false;
 	}
 </script>
 
@@ -172,7 +180,8 @@
 		{/if}
 
 		<section class="panel rise">
-			<button class="btn" onclick={signOut}>Sign out on this device</button>
+			<button class="btn" disabled={busy} onclick={leave}>Sign out on this device</button>
+			{#if signOutFailure}<p class="alert">{signOutFailure}</p>{/if}
 		</section>
 	</div>
 

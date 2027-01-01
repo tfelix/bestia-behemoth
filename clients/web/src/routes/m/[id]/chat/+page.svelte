@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { age } from '#lib/age.ts';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendOnce } from '#lib/api/client.ts';
 	import type { ChatOrder, GuildView, PartyView, WhisperOrder } from '#lib/api/model.ts';
 	import { chat } from '#lib/chat.svelte.ts';
 	import { shown } from '#lib/chatFilter.svelte.ts';
@@ -42,8 +42,6 @@
 	// Kept after a whisper goes out, so the next line goes to the same player.
 	let whisperTo = $state('');
 	let text = $state('');
-	// Kept until the line is surely sent or surely refused, so sending again after a timeout cannot say it twice.
-	let key = crypto.randomUUID();
 	let sending = $state(false);
 	let note = $state<string | null>(null);
 	let list = $state<HTMLElement | null>(null);
@@ -74,7 +72,7 @@
 		const id = masterId;
 		membership = { party: null, guild: null };
 		void loadMembership(id);
-		return live.on((event) => touchesMaster(event, id) && void loadMembership(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => loadMembership(id));
 	});
 
 	// A group the master has left cannot stay chosen.
@@ -105,13 +103,12 @@
 
 	/** The line as its endpoint takes it: whispers name a master, group lines a channel. */
 	function post(line: string): Promise<void> {
-		const headers = { 'Idempotency-Key': key };
 		if (channel === 'WHISPER') {
 			const order: WhisperOrder = { targetName: whisperTo.trim(), text: line };
-			return sendJson<void>('POST', `/v1/web-client/masters/${masterId}/chat/whisper`, order, headers);
+			return sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/chat/whisper`, order);
 		}
 		const order: ChatOrder = { channel, text: line };
-		return sendJson<void>('POST', `/v1/web-client/masters/${masterId}/chat`, order, headers);
+		return sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/chat`, order);
 	}
 
 	async function send(e: SubmitEvent) {
@@ -124,19 +121,15 @@
 		try {
 			await guarded(() => post(line));
 			text = '';
-			key = crypto.randomUUID();
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 504) {
 				note = 'No answer yet - send again to make sure.';
 			} else if (e instanceof ApiError && e.status === 409 && channel === 'WHISPER') {
-				key = crypto.randomUUID();
 				note = unavailableText(whisperTo.trim());
 			} else if (e instanceof ApiError && e.status === 409) {
 				// Left the group meanwhile: the channel closes itself once membership is read again.
-				key = crypto.randomUUID();
 				void loadMembership(masterId);
 			} else {
-				key = crypto.randomUUID();
 				note = (e instanceof ApiError && refusalText(e.status)) || String((e as Error).message);
 			}
 		} finally {

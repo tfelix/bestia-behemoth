@@ -42,7 +42,7 @@
 	$effect(() => {
 		const id = masterId;
 		void load(id);
-		return live.on((event) => touchesMaster(event, id) && void load(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => load(id));
 	});
 
 	/** As the game's guild window words it: minutes, then hours, then days. */

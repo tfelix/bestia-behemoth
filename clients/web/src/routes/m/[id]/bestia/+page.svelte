@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendJson, sendOnce } from '#lib/api/client.ts';
 	import {
 		COURAGE,
 		JOBS,
@@ -38,6 +38,7 @@
 		draftOf,
 		fallbacksFor,
 		gathers,
+		hasGivableChanges,
 		mayTake,
 		newRule,
 		ordersOf,
@@ -53,7 +54,7 @@
 	import { stopJourney, travelStatus } from '#lib/travel.ts';
 	import { wide } from '#lib/wide.ts';
 
-	type Draft = OrderDraft & { key: string; sending: boolean; note: string | null; presetName: string };
+	type Draft = OrderDraft & { sending: boolean; note: string | null; presetName: string };
 
 	const masterId = $derived(Number(page.params.id));
 	let bestias = $state<Bestia[] | null>(null);
@@ -84,22 +85,33 @@
 		return item ? itemName(item.identifier) : `#${itemId}`;
 	}
 
-	function freshDraft(b: Bestia, note: string | null): Draft {
-		return { ...draftOf(b), key: crypto.randomUUID(), sending: false, note, presetName: '' };
+	function freshDraft(b: Bestia, note: string | null = null, presetName: string = ''): Draft {
+		return { ...draftOf(b), sending: false, note, presetName };
+	}
+
+	/** The draft for [b], read again after [before]: a new one, unless the player has changes in it. */
+	function draftAfterReload(b: Bestia, before: Bestia | undefined): Draft {
+		const draft = drafts[b.id];
+		if (!draft || !before) return freshDraft(b);
+		if (draft.sending) return draft;
+		if (!hasGivableChanges(before, draft, presets, places.places)) return freshDraft(b, draft.note, draft.presetName);
+		if (changed(b, draftOf(before))) draft.note = 'Its orders were changed meanwhile. Giving these replaces them.';
+		return draft;
 	}
 
 	async function load(id: number) {
 		try {
-			[bestias, presets, places] = await guarded(() =>
+			const [roster, ...rest] = await guarded(() =>
 				Promise.all([
 					getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`),
 					getJson<OrderPreset[]>(`/v1/web-client/masters/${id}/order-presets`),
 					getJson<BestiaPlaces>(`/v1/web-client/masters/${id}/places`)
 				])
 			);
-			for (const b of bestias) {
-				if (!drafts[b.id]?.sending) drafts[b.id] = freshDraft(b, drafts[b.id]?.note ?? null);
-			}
+			const before = bestias ?? [];
+			[presets, places] = rest;
+			for (const b of roster) drafts[b.id] = draftAfterReload(b, before.find((it) => it.id === b.id));
+			bestias = roster;
 			failure = null;
 		} catch (e) {
 			failure = e instanceof Error ? e.message : String(e);
@@ -115,7 +127,7 @@
 	$effect(() => {
 		const id = masterId;
 		void load(id);
-		return live.on((event) => touchesMaster(event, id) && void load(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => load(id));
 	});
 
 	// A link to one Bestia: a phone has them all on one page, so it goes there once they are loaded.
@@ -164,14 +176,11 @@
 		draft.note = null;
 		try {
 			const stored = await guarded(() =>
-				sendJson<BestiaOrders>('PUT', `/v1/web-client/masters/${masterId}/bestias/${b.id}/orders`, ordersOf(draft), {
-					'Idempotency-Key': draft.key
-				})
+				sendOnce<BestiaOrders>('PUT', `/v1/web-client/masters/${masterId}/bestias/${b.id}/orders`, ordersOf(draft))
 			);
 			Object.assign(b, stored);
 			drafts[b.id] = freshDraft(b, 'Orders given.');
 		} catch (e) {
-			// On a timeout the key stays: sending again cannot give the order twice.
 			draft.sending = false;
 			draft.note = noteOf(e);
 		}
@@ -186,9 +195,9 @@
 			: ['POST', `/v1/web-client/masters/${masterId}/order-presets`];
 		try {
 			presets = await guarded(() => sendJson<OrderPreset[]>(method, path, write, { 'Idempotency-Key': crypto.randomUUID() }));
-			if (existing) await load(masterId);
-			draft.note = `Saved as "${draft.presetName.trim()}".`;
+			draft.note = `Saved as "${write.name}".`;
 			draft.presetName = '';
+			if (existing) await load(masterId);
 		} catch (e) {
 			draft.note = noteOf(e);
 		}

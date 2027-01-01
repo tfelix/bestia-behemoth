@@ -33,7 +33,7 @@
 	$effect(() => {
 		const id = masterId;
 		void load(id);
-		return live.on((event) => touchesMaster(event, id) && void load(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => load(id));
 	});
 
 	const shown = $derived((lines ?? []).filter((line) => shownInDiary(line) && (only == null || line.playerBestiaId === only)));

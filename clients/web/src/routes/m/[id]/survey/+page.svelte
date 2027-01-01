@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendOnce } from '#lib/api/client.ts';
 	import type { SurveyGame, SurveyOrder, SurveyResult, SurveyStops, Theodolite } from '#lib/api/model.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { arcPath, dialPoint, isInArc, needleAt, SURVEY_SIZES, surveyRefusal, WORK_MINUTES, workLeft } from '#lib/survey.ts';
@@ -16,9 +16,6 @@
 	let note = $state<string | null>(null);
 	let sizes = $state<Record<number, number>>({});
 	let busy = $state(false);
-	// Kept until a request is surely answered, so sending again after a timeout cannot pay twice.
-	let startKey = crypto.randomUUID();
-	let stopsKey = crypto.randomUUID();
 
 	/** The game being played, and where in it the player is. */
 	let game = $state<{ structureId: number; rules: SurveyGame } | null>(null);
@@ -63,11 +60,7 @@
 		outcome = null;
 		try {
 			const order: SurveyOrder = { km: sizes[theodolite.structureId] ?? 1 };
-			const rules = await guarded(() =>
-				sendJson<SurveyGame>('POST', `${path}/${theodolite.structureId}/survey`, order, { 'Idempotency-Key': startKey })
-			);
-			startKey = crypto.randomUUID();
-			stopsKey = crypto.randomUUID();
+			const rules = await guarded(() => sendOnce<SurveyGame>('POST', `${path}/${theodolite.structureId}/survey`, order));
 			game = { structureId: theodolite.structureId, rules };
 			stops = [];
 			startRound(0);
@@ -75,7 +68,6 @@
 			if (e instanceof ApiError && e.status === 504) {
 				note = 'No answer yet - start again to make sure. You will not pay twice.';
 			} else {
-				startKey = crypto.randomUUID();
 				note = (e instanceof ApiError && surveyRefusal(e.status)) || String((e as Error).message);
 			}
 		} finally {
@@ -104,9 +96,7 @@
 		const structureId = game.structureId;
 		try {
 			const body: SurveyStops = { stopsMs: stops };
-			const result = await guarded(() =>
-				sendJson<SurveyResult>('POST', `${path}/${structureId}/survey/stops`, body, { 'Idempotency-Key': stopsKey })
-			);
+			const result = await guarded(() => sendOnce<SurveyResult>('POST', `${path}/${structureId}/survey/stops`, body));
 			outcome = result.outcome;
 			game = null;
 			void load(masterId);

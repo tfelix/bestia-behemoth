@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { DEVICE_PAUSE_TEXT, PAUSE_TEXT, stationName } from '#lib/activity.ts';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendOnce } from '#lib/api/client.ts';
 	import type { Bestia, DeviceProgress, QueueOrder, StationView, WorkerOrder, Workshop } from '#lib/api/model.ts';
 	import { touchesMaster } from '#lib/events.ts';
 	import ItemIcon from '#lib/components/ItemIcon.svelte';
@@ -46,7 +46,7 @@
 	$effect(() => {
 		const id = masterId;
 		void load(id);
-		return live.on((event) => touchesMaster(event, id) && void load(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => load(id));
 	});
 
 	/** Every write answers with the whole workshop. */
@@ -54,9 +54,7 @@
 		busy = station.id;
 		note[station.id] = '';
 		try {
-			workshop = await guarded(() =>
-				sendJson<Workshop>(method, `${path}/${station.id}${suffix}`, body, { 'Idempotency-Key': crypto.randomUUID() })
-			);
+			workshop = await guarded(() => sendOnce<Workshop>(method, `${path}/${station.id}${suffix}`, body));
 		} catch (e) {
 			note[station.id] = e instanceof ApiError && e.status === 400 ? 'The station refused that.' : String((e as Error).message);
 		} finally {

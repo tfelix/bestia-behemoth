@@ -51,6 +51,31 @@ export async function sendJson<T>(method: string, path: string, body: unknown, h
 	return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** By path, the last request nobody knows the outcome of, and the key it was sent with. */
+const unanswered = new Map<string, { content: string; key: string }>();
+
+/**
+ * [sendJson] for a write that must not happen twice. A request that got no clear answer carries the same
+ * Idempotency-Key when it is sent again, so the zone answers it with the first outcome. A changed request is a new one,
+ * and so is one after a clear answer, a refusal included.
+ */
+export async function sendOnce<T>(method: string, path: string, body: unknown): Promise<T> {
+	const content = JSON.stringify([method, body]);
+	const before = unanswered.get(path);
+	const request = before?.content === content ? before : { content, key: crypto.randomUUID() };
+	unanswered.set(path, request);
+
+	const settle = () => unanswered.get(path) === request && unanswered.delete(path);
+	try {
+		const answer = await sendJson<T>(method, path, body, { 'Idempotency-Key': request.key });
+		settle();
+		return answer;
+	} catch (e) {
+		if (e instanceof ApiError && e.status < 500) settle();
+		throw e;
+	}
+}
+
 function withToken(init: RequestInit, token: string): RequestInit {
 	const headers = new Headers(init.headers);
 	headers.set('Authorization', `Bearer ${token}`);
