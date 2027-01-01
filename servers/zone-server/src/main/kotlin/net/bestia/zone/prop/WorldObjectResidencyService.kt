@@ -74,7 +74,8 @@ class WorldObjectResidencyService(
   residency: ChunkResidency,
   private val chests: ChestStorages,
   private val clock: Clock = Clock.systemUTC(),
-  private val workers: ChunkWorkers = ChunkWorkers(pool = null)
+  private val workers: ChunkWorkers = ChunkWorkers(pool = null),
+  private val nanoTime: () -> Long = System::nanoTime,
 ) {
 
   private val sources = foundSources.inClassNameOrder()
@@ -150,16 +151,19 @@ class WorldObjectResidencyService(
    * at once, and `EcsWorld.departNow` walks *every* component store per entity - about fifty of them - so an
    * unbudgeted mass release is measured in whole ticks.
    *
+   * @param limit a layer goes on past [budget] up to this many columns while the drain has taken less than
+   *   [SPARE_NANOS]. All players share the drain, so a fixed number alone would serve only a few of them.
    * @return how many columns were materialised and released
    */
-  fun drain(world: World, budget: Int): Pair<Int, Int> {
+  fun drain(world: World, budget: Int, limit: Int = budget): Pair<Int, Int> {
     var loaded = 0
     var released = 0
+    val allowance = Allowance(budget, limit, until = nanoTime() + SPARE_NANOS)
 
     clearLostBuildings(world)
     for (layer in layers) {
-      loaded += drainLoads(world, layer, budget)
-      released += drainReleases(world, layer, budget)
+      loaded += drainLoads(world, layer, allowance)
+      released += drainReleases(world, layer, allowance)
     }
 
     // After both, so a column materialised this tick is announced in the same tick its terrain was, and one
@@ -187,12 +191,19 @@ class WorldObjectResidencyService(
     orphans.forEach { remove(world, it) }
   }
 
-  private fun drainLoads(world: World, layer: Layer, budget: Int): Int {
+  private inner class Allowance(private val budget: Int, val limit: Int, private val until: Long) {
+
+    fun covers(columnsDone: Int): Boolean {
+      return columnsDone < budget || (columnsDone < limit && nanoTime() - until < 0)
+    }
+  }
+
+  private fun drainLoads(world: World, layer: Layer, allowance: Allowance): Int {
     var loaded = 0
-    while (loaded < budget) {
+    while (allowance.covers(loaded)) {
       val column = layer.answered.keys.firstOrNull()
       if (column == null) {
-        if (!askWorkerAboutNextColumn(layer, budget)) break
+        if (!askWorkerAboutNextColumn(layer, allowance.limit)) break
         continue
       }
 
@@ -235,9 +246,9 @@ class WorldObjectResidencyService(
     return true
   }
 
-  private fun drainReleases(world: World, layer: Layer, budget: Int): Int {
+  private fun drainReleases(world: World, layer: Layer, allowance: Allowance): Int {
     var released = 0
-    while (released < budget && layer.pendingRelease.isNotEmpty()) {
+    while (allowance.covers(released) && layer.pendingRelease.isNotEmpty()) {
       val column = layer.pendingRelease.first()
       layer.pendingRelease.remove(column)
       val destroyed = dematerialise(world, layer, column)
@@ -662,6 +673,9 @@ class WorldObjectResidencyService(
     private val LOG = KotlinLogging.logger { }
 
     val EMPTY = LongArray(0)
+
+    /** Of a 50 ms tick. The components of what it spawned are attached after the drain and cost about as much again. */
+    const val SPARE_NANOS = 2_000_000L
 
     fun pack(x: Int, y: Int): Long = (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)
     fun unpackX(packed: Long): Int = (packed shr 32).toInt()

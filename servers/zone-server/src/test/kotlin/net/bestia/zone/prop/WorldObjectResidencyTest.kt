@@ -228,6 +228,35 @@ class WorldObjectResidencyTest {
     assertEquals(12, residency.residentEntities)
   }
 
+  @Test
+  fun `a tick with time to spare takes in more columns than its budget`() {
+    val service = residencyAt { 0L }
+    for (x in 0 until 10) subscriptions.markSent(1L, ChunkPos(x, 0, 0))
+
+    val (loaded, _) = service.drain(testWorld(), budget = 4, limit = 8)
+
+    assertEquals(8, loaded, "the limit holds however much time is left")
+    assertEquals(2, service.pending)
+  }
+
+  @Test
+  fun `a tick that ran out of time still does its budget`() {
+    var now = 0L
+    val service = residencyAt { now.also { now += 1_000_000_000L } }
+    for (x in 0 until 10) subscriptions.markSent(1L, ChunkPos(x, 0, 0))
+
+    val (loaded, _) = service.drain(testWorld(), budget = 4, limit = 8)
+
+    assertEquals(4, loaded)
+  }
+
+  private fun residencyAt(nanoTime: () -> Long): WorldObjectResidencyService {
+    return WorldObjectResidencyService(
+      listOf(source), kindRegistry(), aoi, recordingFanOut(), worldService(), noDivergence(), subscriptions,
+      chunkResidency, mockk(relaxed = true), nanoTime = nanoTime
+    )
+  }
+
   /**
    * **The load-bearing property of the whole design.**
    *
