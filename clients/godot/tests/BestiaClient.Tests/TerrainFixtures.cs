@@ -216,7 +216,12 @@ namespace BestiaBehemothClient.Tests
     /// below the waterline along every gently shelving shore.
     /// </para>
     /// </remarks>
-    internal static VoxelChunk Shore(int chunkX, int chunkY, Func<int, int, double> ground, double waterline)
+    internal static VoxelChunk Shore(int chunkX, int chunkY, Func<int, int, double> ground, double waterline) =>
+      Shore(chunkX, chunkY, ground, (_, _) => waterline);
+
+    /// <summary>The same with a waterline per column, for a river, whose level falls along its length.</summary>
+    internal static VoxelChunk Shore(
+      int chunkX, int chunkY, Func<int, int, double> ground, Func<int, int, double> level)
     {
       var blocks = new byte[Size * Size * Height];
       var occupancy = new byte[Size * Size * Height];
@@ -227,6 +232,7 @@ namespace BestiaBehemothClient.Tests
         {
           var offset = (localY * Size + localX) * Height;
           var top = ground(chunkX * Size + localX, chunkY * Size + localY);
+          var waterline = level(chunkX * Size + localX, chunkY * Size + localY);
           var submerged = waterline > top;
 
           // The materialiser's two rules, under their own names there: highestVoxelAtOrBelow for a boundary

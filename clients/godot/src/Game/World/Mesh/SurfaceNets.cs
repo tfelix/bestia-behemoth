@@ -148,8 +148,8 @@ namespace BestiaBehemothClient.Game.World.Mesh
       var corner = new float[8];
       var backingCorner = backing == null ? null : new float[8];
 
-      // Whether each vertex of a water sheet lies on its rim, for carrying the edge to the shore.
-      var rim = shore != null && kind == BlockAppearance.SurfaceKind.Water ? new List<bool>(2048) : null;
+      // Which of the four quads around each vertex of a water sheet exist, for finding its edge along the shore.
+      var quadsAround = shore != null && kind == BlockAppearance.SurfaceKind.Water ? new List<int>(2048) : null;
 
       // Vertices for cells [1, Width-2] on each horizontal axis and [1, Depth-2] vertically: this chunk's own
       // cells plus the one just below each low edge, which the quads on that edge are built from.
@@ -193,8 +193,14 @@ namespace BestiaBehemothClient.Game.World.Mesh
                 patch, field, corner, backingCorner, px, py, pz, includeMask, appearance, voxelSize,
                 vertices, normals, colours, slotWeights))
             {
-              vertexAt[(py * width + px) * depth + pz] = vertices.Count - 1;
-              rim?.Add(IsRim(corner));
+              var cell = (py * width + px) * depth + pz;
+              vertexAt[cell] = vertices.Count - 1;
+
+              if (quadsAround != null)
+              {
+                quadsAround.Add(LevelQuadsAround(corner, backingCorner));
+                JoinLevelStep(vertices, quadsAround, vertexAt[cell - 1], voxelSize);
+              }
             }
           }
         }
@@ -211,9 +217,9 @@ namespace BestiaBehemothClient.Game.World.Mesh
       {
         ShapeShore(shore, voxelSize, vertices);
       }
-      else if (rim != null)
+      else if (quadsAround != null)
       {
-        CarrySheetToShore(shore, voxelSize, vertices, rim);
+        CarrySheetToShore(shore, voxelSize, vertices, quadsAround);
       }
 
       if (indices.Count == 0)
@@ -280,21 +286,59 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <remarks>The sheet's edge stops at most a voxel and a quarter short of the shore.</remarks>
     private const float RimReach = 1.6f;
 
+    /// <summary>A vertex with a quad on all four sides, so inside the sheet rather than on its rim.</summary>
+    private const int AllQuads = 0b1111;
+
     /// <summary>
-    /// Whether a cell's vertex lies on the rim of a sheet: some vertical edge of the cell does not cross the
-    /// surface, so no quad is built across it and the sheet ends there.
+    /// Which of a cell's four vertical edges <see cref="BuildQuads"/> builds a quad across, one bit each.
     /// </summary>
-    private static bool IsRim(float[] corner)
+    /// <remarks>
+    /// An edge that crosses the surface has none where the crossing is backed. That happens at a bank's corner once
+    /// the water and the bank together fill half of it, so only at some levels of a river running downhill.
+    /// </remarks>
+    private static int LevelQuadsAround(float[] corner, float[] backingCorner)
     {
+      var quads = 0;
       for (var c = 0; c < 4; c++)
       {
-        if (corner[c] >= Iso == corner[c + 4] >= Iso)
+        var lowerInside = corner[c] >= Iso;
+        var crosses = lowerInside != corner[c + 4] >= Iso;
+        if (crosses && backingCorner[lowerInside ? c + 4 : c] < Iso)
         {
-          return true;
+          quads |= 1 << c;
         }
       }
 
-      return false;
+      return quads;
+    }
+
+    /// <summary>The furthest apart two stacked vertices are still one point of the water's surface, in voxels.</summary>
+    private const float LevelStep = 0.25f;
+
+    /// <summary>
+    /// Joins the newest vertex to the one in the cell below it, where a river's level passes a whole voxel.
+    /// </summary>
+    /// <remarks>
+    /// The sheet moves up a cell there and both cells hold a vertex, at nearly one height but apart sideways. The
+    /// face between them lay flat over the sheet, drawn as a dark sliver, and each took itself for the sheet's rim.
+    /// The upper one moves, because the slab below this one may draw the lower without holding the upper.
+    /// </remarks>
+    private static void JoinLevelStep(List<Vector3> vertices, List<int> quadsAround, int below, float voxelSize)
+    {
+      if (below < 0)
+      {
+        return;
+      }
+
+      var above = vertices.Count - 1;
+      if (Mathf.Abs(vertices[above].Y - vertices[below].Y) > LevelStep * voxelSize)
+      {
+        return;
+      }
+
+      vertices[above] = vertices[below];
+      quadsAround[above] |= quadsAround[below];
+      quadsAround[below] = quadsAround[above];
     }
 
     /// <summary>The furthest a vertex of the water's edge is carried, in voxels.</summary>
@@ -314,13 +358,14 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// where the beach crosses the water.
     ///
     /// <para>
-    /// Which vertices move is decided by their cell's corners alone (<see cref="IsRim"/>), and where they go by
-    /// the field alone, so a vertex two chunks both emit on their shared border moves the same in both. Only the
-    /// sheet's top moves: a vertex well off the water's level belongs to a face down the side, and one far out in
-    /// the water is on the rim of a step in a river's level, not of its bank.
+    /// Which vertices move is decided by their cells' corners alone (<see cref="LevelQuadsAround"/>), and where
+    /// they go by the field alone, so a vertex two chunks both emit on their shared border moves the same in both.
+    /// Only the sheet's top moves: a vertex well off the water's level belongs to a face down the side, and one far
+    /// out in the water is on the rim of a step in a river's level, not of its bank.
     /// </para>
     /// </remarks>
-    private static void CarrySheetToShore(ShoreField shore, float voxelSize, List<Vector3> vertices, List<bool> rim)
+    private static void CarrySheetToShore(
+      ShoreField shore, float voxelSize, List<Vector3> vertices, List<int> quadsAround)
     {
       const float Probe = 0.25f;
 
@@ -329,8 +374,8 @@ namespace BestiaBehemothClient.Game.World.Mesh
         var position = vertices[i];
         var x = position.X / voxelSize;
         var z = position.Z / voxelSize;
-        if (!rim[i] || !shore.TryRead(x, z, out var distance, out var level) || distance < -RimReach
-            || distance >= ShoreField.SheetReach || Mathf.Abs(position.Y / voxelSize - level) > 0.5f)
+        if (quadsAround[i] == AllQuads || !shore.TryRead(x, z, out var distance, out var level)
+            || distance < -RimReach || distance >= ShoreField.SheetReach || Mathf.Abs(position.Y / voxelSize - level) > 0.5f)
         {
           continue;
         }
