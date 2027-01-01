@@ -22,6 +22,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
+import net.bestia.zone.movement.ecs.CoarseMovement
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
@@ -78,8 +79,10 @@ class EnvironmentalExposureSystem(
 
   override val reads: ComponentClassSet =
     // Nature: whether a species shrugs off the sickness or the cold it is handed, see StatusEffectService.isImmune.
-    setOf(Position::class, StatusEffects::class, CombatStats::class, Master::class, EntityVisual::class, Nature::class) +
-      OwnerSkills.READS + DamageGate.READS
+    setOf(
+      Position::class, StatusEffects::class, CombatStats::class, Master::class, EntityVisual::class, Nature::class,
+      CoarseMovement::class,
+    ) + OwnerSkills.READS + DamageGate.READS
 
   override val writes: ComponentClassSet =
     setOf(Stamina::class, Health::class, Dead::class, StatusEffects::class, IsStatusValueDirty::class)
@@ -249,9 +252,9 @@ class EnvironmentalExposureSystem(
   /** Rain soaks a body in the open, deep water any body. */
   private fun soak(world: World, entityId: EntityId, position: Position, kind: WeatherKind) {
     val at = position.toVec3L()
-    val inWater = water?.isWaterAt(at) == true
     val inRain = kind in SOAKING && roofs?.isRoofedAt(at) != true
-    if (!inWater && !inRain) return
+    // The water lookup is the dearest step of this sweep, and most creatures are out of everybody's sight.
+    if (!inRain && (world.has(entityId, CoarseMovement::class) || water?.isWaterAt(at) != true)) return
 
     statusEffects?.applyEffect(world, entityId, StatusEffectId.WET, level = 1)
   }

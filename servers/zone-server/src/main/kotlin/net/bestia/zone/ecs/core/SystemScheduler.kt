@@ -15,10 +15,15 @@ import java.util.concurrent.atomic.AtomicLongArray
  * run sequentially. A system is always placed in a wave strictly later than any
  * conflicting system that comes before it in the [TickOrder], which preserves ordering for dependent
  * systems while still allowing independent ones to share a wave.
+ *
+ * @param spreadsUpkeep whether the periodic systems of [Phase.UPKEEP] start at different points of their period, so
+ *   that dozens of them do not fall on one tick. Only that phase, because its systems look after state that lasts;
+ *   in the others, such as an aura and the countdown of its effect, they count on running in the same tick.
  */
 class SystemScheduler(
   private val parallel: Boolean = false,
   private val maxWindowNanos: Long = MAX_WINDOW_NANOS,
+  private val spreadsUpkeep: Boolean = false,
 ) {
 
   // One thread runs an entry at a time, so volatile totals are enough for the reader on another thread.
@@ -136,7 +141,19 @@ class SystemScheduler(
 
     val order = TickOrder.of(entries.map { it.system })
     entries.sortBy { entry -> order.indexOfFirst { it === entry.system } }
+    if (spreadsUpkeep) spreadUpkeep()
     recomputeWaves()
+  }
+
+  /** Each gets a head start rather than a delay, so none runs later than its period after a boot. */
+  private fun spreadUpkeep() {
+    entries
+      .filter { it.runs == 0L && it.system.phase == Phase.UPKEEP }
+      .mapNotNull { entry -> (entry.system.schedule as? Schedule.EverySeconds)?.let { entry to it } }
+      .filter { (_, schedule) -> schedule.offsetSeconds == 0f && schedule.seconds >= SHORTEST_SPREAD_SECONDS }
+      .forEachIndexed { index, (entry, schedule) ->
+        entry.accumulator = schedule.seconds * ((index * GOLDEN_RATIO) % 1.0).toFloat()
+      }
   }
 
   fun tick(world: World, deltaTime: Float) {
@@ -317,6 +334,12 @@ class SystemScheduler(
 
     const val MAX_CONSECUTIVE_FAILURES = 5
     const val PAUSE_SECONDS = 60f
+
+    /** A shorter period has too few ticks to spread anything over. */
+    private const val SHORTEST_SPREAD_SECONDS = 1f
+
+    /** Multiples of it, without their whole part, lie evenly between 0 and 1 for any number of systems. */
+    private const val GOLDEN_RATIO = 0.6180339887498949
 
     /** How long a [SystemStats.maxNanosLastWindow] window is: twice a scrape every five seconds, so none is missed. */
     val MAX_WINDOW_NANOS = TimeUnit.SECONDS.toNanos(10)
