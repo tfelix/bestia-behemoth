@@ -60,8 +60,15 @@ var rtt_ms: int = -1
 
 const _LATENCY_SMOOTHING: float = 0.2
 
+## With a ping every 5 s, a dead connection is given up 10 to 15 s after the zone was last heard. The operating system
+## takes up to a quarter of an hour.
+const _MAX_UNANSWERED_PINGS := 2
+
 var _connection_state: ConnectionState = ConnectionState.DISCONNECTED
 var _ping_sent_at_ms: int = -1
+
+## Pings sent since the last message of any kind arrived.
+var _unanswered_pings: int = 0
 
 ## Signed JWT from the login server, sent to the zone in the handshake. Empty for the intro's local zone.
 var _login_token: String = ""
@@ -180,6 +187,7 @@ func _apply_net_log_settings() -> void:
 
 
 func _on_bnet_socket_message_received(message: Object) -> void:
+	_unanswered_pings = 0
 	if message is AuthenticationSuccess:
 		assert(_connection_state == ConnectionState.CONNECTED_NOT_AUTHED)
 		_connection_state = ConnectionState.CONNECTED_AUTHED
@@ -243,6 +251,7 @@ func _on_bnet_socket_connection_status_changed(status: SocketStatus) -> void:
 			# A measurement belongs to the connection it was taken on; the next one starts over.
 			rtt_ms = -1
 			_ping_sent_at_ms = -1
+			_unanswered_pings = 0
 			latency_msec = -1.0
 			latency_jitter_msec = 0.0
 			# The zone forgot this ticket the moment the socket died, so holding on to it would only let the map
@@ -262,6 +271,18 @@ func _on_bnet_socket_connection_status_changed(status: SocketStatus) -> void:
 
 
 func _on_ping_timer_timeout() -> void:
-	if is_ready_to_send():
-		_ping_sent_at_ms = Time.get_ticks_msec()
-		_socket.SendMessage(Ping.new())
+	if not is_ready_to_send():
+		return
+
+	# Behind the loading screen silence says nothing: a load stalls this client, and a zone node that is away
+	# answers nobody until it is back.
+	if SceneManager.is_changing_scene():
+		_unanswered_pings = 0
+	if _unanswered_pings >= _MAX_UNANSWERED_PINGS:
+		push_warning("ConnectionManager: no answer to the last %d pings, giving up on the connection" % _unanswered_pings)
+		disconnect_from_server()
+		return
+
+	_unanswered_pings += 1
+	_ping_sent_at_ms = Time.get_ticks_msec()
+	_socket.SendMessage(Ping.new())
