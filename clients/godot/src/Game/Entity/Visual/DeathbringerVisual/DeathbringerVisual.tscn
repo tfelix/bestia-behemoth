@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="2_health"]
 [ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="3_uber"]
 [ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="4_name"]
-[ext_resource type="PackedScene" uid="uid://bq7cst1bar0ck" path="res://Game/VFX/CastBar/CastBar.tscn" id="5_cast"]
 [ext_resource type="PackedScene" path="res://Game/Entity/NameTag/LevelLine.tscn" id="6_level"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cloak"]
@@ -106,9 +105,6 @@ size = Vector3(0.026, 0.045, 0.02)
 [sub_resource type="CapsuleShape3D" id="Shape_click"]
 radius = 0.55
 height = 2.1
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_cast"]
-viewport_path = NodePath("SubViewport")
 
 [sub_resource type="Animation" id="Anim_reset"]
 length = 0.001
@@ -357,9 +353,8 @@ mesh = SubResource("Mesh_low_fang")
 [node name="HealthBar" parent="." instance=ExtResource("2_health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6437862, 0)
 
-[node name="CastBar" parent="." instance=ExtResource("5_cast")]
+[node name="CastBar" parent="." instance_placeholder="res://Game/VFX/CastBar/CastBar.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
-texture = SubResource("ViewportTexture_cast")
 
 [node name="NameTag" parent="." instance=ExtResource("4_name")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)

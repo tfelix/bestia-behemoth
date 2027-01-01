@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Protocol;
 
@@ -49,8 +50,15 @@ namespace BestiaBehemothClient.Bnet.Message
     private ConcurrentQueue<(Envelope Envelope, double ReceivedAt)> _messageQueue;
     private readonly ServerClock _serverClock = new();
 
-    private const double MessageMillisPerFrame = 6;
-    private const double OldestMessageMillis = 100;
+    /// <summary>
+    /// The state batch being handed out, standing on its next message, or null. A long one goes on in the next frame,
+    /// ahead of the queue.
+    /// </summary>
+    private IEnumerator<Entity.EntitySMSG> _batch;
+    private double _batchReceivedAt;
+
+    /// <summary>How long the last frame handed out messages.</summary>
+    private double _handedOutMillis;
     private readonly object _connectionLock = new();
     private ConnectionStatus _currentStatus = ConnectionStatus.Disconnected;
     private volatile IZoneTransport _transport;
@@ -87,12 +95,32 @@ namespace BestiaBehemothClient.Bnet.Message
 
       _transport?.Tick(delta);
 
-      // A burst, such as the first sight of a town, is spread over frames as long as nothing gets old by it.
       var frameStart = Now();
-      while (_messageQueue.TryPeek(out var next))
+      HandOutMessages(frameStart, delta * 1000 - _handedOutMillis);
+      _handedOutMillis = Now() - frameStart;
+    }
+
+    private void HandOutMessages(double frameStart, double drawingMillis)
+    {
+      bool IsBudgetSpent(double receivedAt)
       {
         var now = Now();
-        if (now - frameStart > MessageMillisPerFrame && now - next.ReceivedAt < OldestMessageMillis)
+        return now - frameStart > MessageBudget.Millis(drawingMillis, now - receivedAt);
+      }
+
+      while (true)
+      {
+        if (_batch != null)
+        {
+          if (IsBudgetSpent(_batchReceivedAt))
+          {
+            break;
+          }
+          EmitNextEntity();
+          continue;
+        }
+
+        if (!_messageQueue.TryPeek(out var next) || IsBudgetSpent(next.ReceivedAt))
         {
           break;
         }
@@ -118,10 +146,9 @@ namespace BestiaBehemothClient.Bnet.Message
             _serverClock.Observe(LastServerTime, message.ReceivedAt);
           }
 
-          foreach (var msg in Entity.StateBatchMessages.Unpack(envelope.StateBatch))
-          {
-            EmitSignal(SignalName.MessageReceived, msg);
-          }
+          _batchReceivedAt = message.ReceivedAt;
+          var batch = Entity.StateBatchMessages.Unpack(envelope.StateBatch).GetEnumerator();
+          _batch = batch.MoveNext() ? batch : null;
         }
         else
         {
@@ -134,6 +161,29 @@ namespace BestiaBehemothClient.Bnet.Message
 
           EmitSignal(SignalName.MessageReceived, msg);
         }
+      }
+    }
+
+    /// <summary>
+    /// Hands out what the batch says about its next entity, all at once: no frame may see an entity whose state has
+    /// only half arrived.
+    /// </summary>
+    private void EmitNextEntity()
+    {
+      // Kept in a local because a handler may drop the connection, and the batch with it.
+      var batch = _batch;
+      var entityId = batch.Current.EntityId;
+      bool hasNext;
+      do
+      {
+        var msg = batch.Current;
+        hasNext = batch.MoveNext();
+        EmitSignal(SignalName.MessageReceived, msg);
+      } while (hasNext && batch.Current.EntityId == entityId);
+
+      if (!hasNext && _batch == batch)
+      {
+        _batch = null;
       }
     }
 
@@ -169,6 +219,8 @@ namespace BestiaBehemothClient.Bnet.Message
         LastServerTick = 0;
         LastServerTime = 0;
         _serverClock.Reset();
+        _batch = null;
+        _messageQueue.Clear();
 
         // A transport the server closed is still here; it has nothing left to stop.
         _transport?.Close();

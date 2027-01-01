@@ -14,10 +14,13 @@ signal meshes_changed
 
 var ChatText = preload("res://Game/Entity/ChatText/ChatText.tscn")
 
+const _CAST_BAR := preload("res://Game/VFX/CastBar/CastBar.tscn")
 const _CHAT_NODE_NAME = "ChatText"
 const _LUNGE_METRES := 0.25
 
 var _lunge: Tween = null
+## Null until [method _make_cast_bar].
+var _cast_bar: CastBar = null
 
 ## Set by whoever designs the scene, so how a thing reacts under the cursor lives next to how it looks.
 @export var default_click_action: ClickAction = ClickAction.NONE
@@ -62,6 +65,13 @@ func set_walk_speed(_metres_per_second: float) -> void:
 ## told this - a wild mob is destroyed on death and gets [method vanish] instead.
 func set_dead(_dead: bool) -> void:
 	pass
+
+
+## Puts the bar where the scene has a placeholder for it. Most bodies never cast, and a bar has a viewport of its own.
+func _make_cast_bar() -> CastBar:
+	if _cast_bar == null:
+		_cast_bar = ($CastBar as InstancePlaceholder).create_instance(true, _CAST_BAR)
+	return _cast_bar
 
 
 ## Shows/updates the cast bar while this entity channels a skill.

@@ -25,7 +25,6 @@ var _selected: bool = false
 ## Off for a portrait, which is rendered once and must not catch a blink.
 @export var blinks := true
 
-@onready var _cast_bar: CastBar = $CastBar
 @onready var _name_tag = $NameTag
 @onready var _health_bar: HealthBar = $HealthBar
 @onready var _damage_tag_anchor: Node3D = $DamageTagAnchor
@@ -264,23 +263,26 @@ func enter_combat() -> void:
 
 
 func update_casting(msg: CastingComponentSMSG) -> void:
-	_cast_bar.update_casting(msg)
+	_make_cast_bar().update_casting(msg)
 
 
 func predict_cast(seconds: float) -> void:
-	_cast_bar.predict_cast(seconds)
+	_make_cast_bar().predict_cast(seconds)
 
 
 func finish_casting() -> void:
-	_cast_bar.finish_casting()
+	if _cast_bar != null:
+		_cast_bar.finish_casting()
 
 
 func interrupt_casting() -> void:
-	_cast_bar.interrupt_casting()
+	if _cast_bar != null:
+		_cast_bar.interrupt_casting()
 
 
 func clear_casting() -> void:
-	_cast_bar.clear_casting()
+	if _cast_bar != null:
+		_cast_bar.clear_casting()
 
 
 ## Played over standing only: a body on the move keeps its legs.
