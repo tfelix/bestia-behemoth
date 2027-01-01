@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/UI/PropTooltip/prop_tooltip.gd" id="1_tooltip"]
+
+[node name="PropTooltip" type="PanelContainer" node_paths=PackedStringArray("name_label", "need_label")]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"TooltipPanel"
+script = ExtResource("1_tooltip")
+name_label = NodePath("Column/Name")
+need_label = NodePath("Column/Need")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Wild Herb"
+
+[node name="Need" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Gathered by hand"

@@ -33,6 +33,15 @@ var collectible: bool = true
 ## What a click here is for, as a PropAppearance.PropAction name - see DefaultAction.from_prop_name.
 var action: StringName = &"none"
 
+## The item a click takes, or 0.
+var yield_item_id: int = 0
+
+## The prop's own name, or empty for one called after the item it yields.
+var name_key: String = ""
+
+## What gathering it takes, as a PropAppearance.PropNeed name - see PropTooltip.
+var needs: StringName = &"none"
+
 ## How far the nearest wall stands from the centre. Zero for anything without walls.
 var nearest_wall_tiles: float = 0.0
 

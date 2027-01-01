@@ -105,6 +105,27 @@ namespace BestiaBehemothClient.Game.World
 
     public static string ActionName(PropAction action) => ActionNames[(int)action];
 
+    /// <summary>What a player needs to gather a prop, for its tooltip. The server decides; this only tells.</summary>
+    public enum PropNeed
+    {
+      None,
+
+      /// <summary>An axe or a felling tool in hand, as the server's <c>Felling</c> asks.</summary>
+      Axe,
+
+      /// <summary>Herbalism up to the level of the yielded item, as the server's <c>HerbPicking</c> asks.</summary>
+      Herbalism,
+
+      /// <summary>Herbalism decides what of <c>forage.yml</c> is in reach.</summary>
+      Forage,
+    }
+
+    private static readonly string[] NeedNames =
+      Enum.GetValues<PropNeed>().Select(need => EnumName.Of(need)).ToArray();
+
+    /// <summary>The name <see cref="PropNeed"/> travels to <c>PropPicker.needs</c> under.</summary>
+    public static string NeedName(PropNeed need) => NeedNames[(int)need];
+
     /// <summary>One model a scene kind can be drawn as, and the height it is authored at.</summary>
     /// <remarks>
     /// The height travels with the model rather than on the kind because the variants of one kind are not
@@ -265,6 +286,17 @@ namespace BestiaBehemothClient.Game.World
       public PropAction Action { get; init; }
 
       /// <summary>
+      /// The item a click takes, mirrored from the kind's <c>collect</c> block in <c>prop-kinds.yml</c>, or 0. The
+      /// tooltip calls the prop by this item's name.
+      /// </summary>
+      public int YieldItemId { get; init; }
+
+      /// <summary>The prop's own name in <c>general.csv</c>, where it is not called after <see cref="YieldItemId"/>.</summary>
+      public string NameKey { get; init; }
+
+      public PropNeed Needs { get; init; }
+
+      /// <summary>
       /// A scene that is the whole visual of an entity of this kind, inherited from <c>StructureVisual.tscn</c>. Its
       /// designer sets the art and what a click does there, so nothing else in this row is read for it.
       /// </summary>
@@ -373,7 +405,8 @@ namespace BestiaBehemothClient.Game.World
       {
         Scenes = TreeModels(""),
         Stumps = TreeModels("Stump_"),
-        Action = PropAction.Chop
+        Action = PropAction.Chop,
+        NameKey = "PROP_TREE", Needs = PropNeed.Axe
       },
 
       // BLIGHTED_TREE. Deliberately still a box rather than the tree scene above: a corrupted tree drawn
@@ -381,7 +414,8 @@ namespace BestiaBehemothClient.Game.World
       // boundary is a thing the player is meant to read off the landscape.
       new Kind
       {
-        PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.30f, 0.26f, 0.20f), Action = PropAction.Chop
+        PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.30f, 0.26f, 0.20f), Action = PropAction.Chop,
+        NameKey = "PROP_BLIGHTED_TREE", Needs = PropNeed.Axe
       },
 
       // MANA_CRYSTAL_SMALL / _LARGE. Collectible: picked up with a click rather than felled. Mine rather
@@ -389,12 +423,14 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.35f, 0.55f, 0.85f), Collectible = true,
-        Action = PropAction.Mine
+        Action = PropAction.Mine,
+        YieldItemId = 6
       },
       new Kind
       {
         PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.45f, 0.35f, 0.85f), Collectible = true,
-        Action = PropAction.Mine
+        Action = PropAction.Mine,
+        YieldItemId = 6
       },
 
       // WOUND_SPIRE.
@@ -404,12 +440,14 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.7f, PlaceholderColour = new Color(0.42f, 0.33f, 0.52f), Collectible = true,
-        Action = PropAction.Mine
+        Action = PropAction.Mine,
+        YieldItemId = 7
       },
       new Kind
       {
         PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.58f, 0.40f, 0.78f), Collectible = true,
-        Action = PropAction.Mine
+        Action = PropAction.Mine,
+        YieldItemId = 7
       },
 
       // The six points of interest, entities only. Each is a visual scene a designer edits in Game/World/Poi.
@@ -495,38 +533,44 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.42f, 0.62f, 0.28f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 30, Needs = PropNeed.Herbalism
       }, // HERB
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.44f, 0.44f, 0.26f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 30, Needs = PropNeed.Herbalism
       }, // BLIGHTED_HERB
       new Kind
       {
         MeshPath = GrassClump, MaterialPath = GrassMaterial, NaturalHeight = 2.2391f,
         PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.28f, 0.46f, 0.24f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 31
       }, // SHRUB
       new Kind
       {
         MeshPath = GrassClump, MaterialPath = GrassMaterial, NaturalHeight = 2.2391f,
         BladeTip = new Color(0.34f, 0.32f, 0.22f), BladeBase = new Color(0.22f, 0.19f, 0.11f),
         PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.34f, 0.32f, 0.22f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 31
       }, // BLIGHTED_SHRUB
       new Kind
       {
         MeshPath = GrassClump, MaterialPath = GrassMaterial, NaturalHeight = 2.2391f,
         PlaceholderWidth = 0.4f, PlaceholderColour = new Color(0.56f, 0.60f, 0.34f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 32
       }, // REED
       new Kind
       {
         MeshPath = GrassClump, MaterialPath = GrassMaterial, NaturalHeight = 2.2391f,
         BladeTip = new Color(0.46f, 0.44f, 0.30f), BladeBase = new Color(0.28f, 0.24f, 0.13f),
         PlaceholderWidth = 0.4f, PlaceholderColour = new Color(0.46f, 0.44f, 0.30f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 32
       }, // BLIGHTED_REED
 
       // The ward stone at each home village. No Action, because nothing is done to it with a click.
@@ -549,7 +593,8 @@ namespace BestiaBehemothClient.Game.World
           new SceneVariant { Path = RockDir + "Rock_Medium_2.gltf", NaturalHeight = 1.848f },
           new SceneVariant { Path = RockDir + "Rock_Medium_3.gltf", NaturalHeight = 2.001f },
         },
-        PlaceholderWidth = 1.8f, PlaceholderColour = new Color(0.52f, 0.50f, 0.47f), Action = PropAction.Break
+        PlaceholderWidth = 1.8f, PlaceholderColour = new Color(0.52f, 0.50f, 0.47f), Action = PropAction.Break,
+        NameKey = "PROP_BOULDER"
       }, // BOULDER
 
       // A loose stone: always the same pebble, because it is loot rather than scenery. Collectible, from its
@@ -558,14 +603,16 @@ namespace BestiaBehemothClient.Game.World
       {
         Scenes = new[] { new SceneVariant { Path = RockDir + "Pebble_Round_3.gltf", NaturalHeight = 0.097f } },
         PlaceholderWidth = 0.4f, PlaceholderColour = new Color(0.60f, 0.58f, 0.54f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 116
       }, // LOOSE_STONE
 
       // A fallen stick. A long, low box in bark brown until it has a model: the free MegaKit has none.
       new Kind
       {
         PlaceholderWidth = 0.7f, PlaceholderColour = new Color(0.40f, 0.29f, 0.18f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 118
       }, // STICK
 
       // The set dressing - worldgen's FixtureKind, one row per entry in its order. Boxes until there is art, but
@@ -638,7 +685,8 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.25f, PlaceholderColour = new Color(0.85f, 0.55f, 0.15f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 142
       }, // RESIN
 
       // A ring of glowing paste around a focus stone, where a ritual is held: a flat violet disc until it has a model.
@@ -668,31 +716,36 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.20f, 0.55f, 0.30f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 171, Needs = PropNeed.Herbalism
       }, // MEDICINAL_HERB
 
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.35f, 0.45f, 0.95f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 172, Needs = PropNeed.Herbalism
       }, // MANA_HERB
 
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.70f, 0.88f, 0.95f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 173, Needs = PropNeed.Herbalism
       }, // FROST_HERB
 
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.95f, 0.75f, 0.20f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 174, Needs = PropNeed.Herbalism
       }, // SUN_HERB
 
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.85f, 0.85f, 0.90f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 175, Needs = PropNeed.Herbalism
       }, // GHOST_HERB
 
       // A Trader's street stall, an entity like the War Banner: a low cloth-coloured counter until it has a model.
@@ -754,7 +807,8 @@ namespace BestiaBehemothClient.Game.World
       // The crystal a world boss is bound in, on its seal's plinth. Breaking it sets the boss free.
       new Kind
       {
-        PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.55f, 0.85f, 0.95f), Action = PropAction.Break
+        PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.55f, 0.85f, 0.95f), Action = PropAction.Break,
+        NameKey = "PROP_SEAL_CRYSTAL"
       }, // FIXTURE_SEAL_CRYSTAL
 
       // The eye where a Sage's Scry looks: a small pale block until it has a model. Seen only once Ruwach uncovers it.
@@ -790,30 +844,35 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.86f, 0.78f, 0.52f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 230
       }, // SAND_PILE
       // What lies on a battlefield: low boxes until they have models. Bones and broken arms are picked up.
       new Kind
       {
         PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.86f, 0.83f, 0.74f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 108
       }, // FIXTURE_BONES
       new Kind
       {
         PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.52f, 0.33f, 0.20f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 612
       }, // FIXTURE_RUSTED_BLADE
       new Kind
       {
         PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.45f, 0.36f, 0.28f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        YieldItemId = 612
       }, // FIXTURE_BROKEN_SHIELD
       new Kind { PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.55f, 0.15f, 0.15f) }, // FIXTURE_BANNER_RAG
 
       // The skeleton of a slain world boss: a long pale mound until it has a model.
       new Kind
       {
-        PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.90f, 0.88f, 0.80f), Action = PropAction.Break
+        PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.90f, 0.88f, 0.80f), Action = PropAction.Break,
+        NameKey = "PROP_GIANT_REMAINS"
       }, // FIXTURE_GIANT_REMAINS
 
       // A town's quest board, an entity like the city sign: a dark wooden panel until it has a model.
@@ -877,7 +936,8 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.60f, 0.40f, 0.85f), Shape = PlaceholderShape.Crystal,
-        PlaceholderGlow = 0.3f, Collectible = true, Action = PropAction.Collect
+        PlaceholderGlow = 0.3f, Collectible = true, Action = PropAction.Collect,
+        YieldItemId = 131
       }, // AMETHYST_CLUSTER
 
       // The scars thick mana leaves, one per kind of ground. Placeholders until they have models, each with a
@@ -947,7 +1007,8 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.72f, 0.30f, 0.28f), Collectible = true,
-        Action = PropAction.Collect
+        Action = PropAction.Collect,
+        NameKey = "PROP_FORAGE_PATCH", YieldItemId = 30, Needs = PropNeed.Forage
       }, // FORAGE_PATCH
 
       // An Order's temple site: a grey stone footing until temples have models.

@@ -112,6 +112,7 @@
 [ext_resource type="Theme" path="res://Theme/Frames/slate_theme.tres" id="112_slate"]
 [ext_resource type="Theme" path="res://Theme/Frames/wood_theme.tres" id="113_wood"]
 [ext_resource type="PackedScene" path="res://Game/UI/LevelUp/LevelUpBanner.tscn" id="114_level_up"]
+[ext_resource type="PackedScene" path="res://Game/UI/PropTooltip/PropTooltip.tscn" id="115_prop_tooltip"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -150,6 +151,9 @@ layout_mode = 1
 
 [node name="Weather" parent="." unique_id=2140555537 instance=ExtResource("21_weather")]
 layout_mode = 1
+
+[node name="PropTooltip" parent="." instance=ExtResource("115_prop_tooltip")]
+layout_mode = 0
 
 [node name="Shortcuts" parent="." unique_id=2132139166 instance=ExtResource("4_i53xh")]
 layout_mode = 1
