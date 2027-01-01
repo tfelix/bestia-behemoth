@@ -98,6 +98,12 @@ class DisplayNameTest {
   }
 
   @Test
+  fun `the plain rule refuses the characters of markup`() {
+    listOf("a<b", "a>b", "Salt & Stone", "The \"Best\"")
+      .forEach { assertNull(DisplayName.normalizeOrNull(it, MAX), it) }
+  }
+
+  @Test
   fun `a name with a bad or reserved word is refused`() {
     assertNull(DisplayName.normalizeOrNull("Big Fuck", MAX))
     assertNull(DisplayName.normalizeWordsOrNull("GM Bob", MAX))
