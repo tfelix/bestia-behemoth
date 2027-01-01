@@ -1194,6 +1194,10 @@ cartography:
   # every new world: the levels above are 333,000 tiles on a 128 km world. Turn it on for a real server.
   prerender: false
   prerender-threads: 1
+  # Threads that draw the tiles players ask for, at most half the cores. Drawing one takes 70 to 215 ms and leaves
+  # hundreds of MB to the garbage collector, both at the cost of the running world. A tile already in cache-dir
+  # needs none of this.
+  render-threads: 2
   starter-chart-radius-metres: 5000
 
 # The Valkey bus (see libs/bus/ and compose.yaml). The zone answers the api-server's questions about an account, keeps

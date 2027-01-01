@@ -23,6 +23,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties
  * @property prerender whether the zone renders every tile of every served level in the background after boot.
  *   Without it a tile is rendered when it is first asked for.
  * @property prerenderThreads how many threads that takes. Each holds its own rasters, so memory is the limit.
+ * @property renderThreads how many threads at most draw the tiles players ask for. They take cores and heap from the
+ *   running world, so never more than half the cores are used, whatever this says.
  */
 @ConfigurationProperties("cartography")
 data class CartographyConfig(
@@ -31,9 +33,11 @@ data class CartographyConfig(
   val levels: List<Int> = emptyList(),
   val prerender: Boolean = false,
   val prerenderThreads: Int = 1,
+  val renderThreads: Int = 2,
 ) {
 
   init {
     require(prerenderThreads >= 1) { "cartography.prerender-threads must be at least 1, was $prerenderThreads" }
+    require(renderThreads >= 1) { "cartography.render-threads must be at least 1, was $renderThreads" }
   }
 }
