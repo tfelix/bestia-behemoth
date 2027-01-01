@@ -73,9 +73,10 @@ class LocalPathfindingServiceTest {
   }
 
   @Test
-  fun `spends a bounded number of searches per tick and recovers after a reset`() {
-    // The budget that keeps a whole pack running out of waypoints on one tick from starting a search each.
-    val service = service(NavigationConfig(localPathfindsPerTick = 2, localPathfindsReservedForChase = 0))
+  fun `spends a bounded number of columns per tick and recovers after a reset`() {
+    // The budget that keeps a whole pack running out of waypoints on one tick from starting a search each. A
+    // straight walk of three tiles expands three columns, so the second search is the one that uses it up.
+    val service = service(NavigationConfig(localExpansionsPerTick = 4, localExpansionsReservedForChase = 0))
 
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(3, 0, 0)))
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
@@ -87,7 +88,7 @@ class LocalPathfindingServiceTest {
 
   @Test
   fun `a chase still gets a search once the others have spent theirs`() {
-    val service = service(NavigationConfig(localPathfindsPerTick = 2, localPathfindsReservedForChase = 1))
+    val service = service(NavigationConfig(localExpansionsPerTick = 4, localExpansionsReservedForChase = 1))
 
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(3, 0, 0)))
     assertNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
@@ -96,10 +97,22 @@ class LocalPathfindingServiceTest {
 
   @Test
   fun `a goal nothing can stand on costs no search`() {
-    val service = service(NavigationConfig(localPathfindsPerTick = 1, localPathfindsReservedForChase = 0)) { it.x != 5L }
+    val service = service(NavigationConfig(localExpansionsPerTick = 1, localExpansionsReservedForChase = 0)) { it.x != 5L }
 
     assertNull(service.path(Vec3L(0, 0, 0), Vec3L(5, 0, 0)))
     assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)))
+  }
+
+  @Test
+  fun `short walks leave room for more of them than a search that finds no way`() {
+    val config = NavigationConfig(localExpansionsPerTick = 100, localExpansionsReservedForChase = 0)
+    val service = service(config) { Math.abs(it.x - 6) > 1 || it == Vec3L(6, 0, 0) }
+
+    repeat(20) { assertNotNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)), "walk $it") }
+
+    service.resetBudget()
+    assertNull(service.path(Vec3L(0, 0, 0), Vec3L(6, 0, 0)), "nothing leads there")
+    assertNull(service.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)), "the search before used the tick up")
   }
 
   @Test

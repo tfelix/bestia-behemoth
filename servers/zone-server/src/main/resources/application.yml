@@ -668,11 +668,10 @@ bestia:
     max-lines-per-bestia: 200
 
 navigation:
-  # Local (tile-accurate) pathfinding searches allowed per tick, across all NPCs. One bounded search is well
-  # under a millisecond against a 50 ms tick, so this is generous; what it stops is a whole pack running out of
-  # waypoints on the same tick and each starting one. A refused search costs nothing - the NPC keeps walking
-  # what it had and asks again next tick.
-  local-pathfinds-per-tick: 8
+  # Columns all local (tile-accurate) path searches of one tick may expand together. 4096 took 4 to 11 ms of the
+  # 50 ms tick when measured; a walk over open ground needs a dozen. A refused search costs nothing - the NPC keeps
+  # walking what it had and asks again next tick.
+  local-expansions-per-tick: 4096
   # Longest straight-line distance, in tiles, the local tier will accept. Beyond this the caller wants the
   # macro graph: expanding a few thousand columns to discover the target is a kilometre away wastes the tick.
   # 32 is one chunk, comfortably more than any wander or chase needs.

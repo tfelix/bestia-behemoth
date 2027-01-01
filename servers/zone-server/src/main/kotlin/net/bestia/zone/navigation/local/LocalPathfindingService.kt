@@ -20,7 +20,7 @@ import kotlin.math.abs
  * Every search asks [LocalWalkQuery] about columns, which reads derived walkability tiles. A tile that is not
  * resident would have to be built from voxels - half a megabyte decoded - so [LocalWalkQuery.isResident]
  * makes the pathfinder treat absent ground as impassable rather than pay to find out. That bounds the cost of
- * one search; [NavigationConfig.localPathfindsPerTick] bounds how many searches a tick can contain, because
+ * one search; [NavigationConfig.localExpansionsPerTick] bounds what all searches of a tick cost together, because
  * a pack of NPCs whose paths all run out on the same tick would otherwise each start one.
  *
  * A refused search is not a failure the caller has to handle specially: the entity keeps walking whatever
@@ -33,6 +33,7 @@ class LocalPathfindingService(
   private val metrics: NavigationMetrics = NavigationMetrics(),
 ) {
 
+  /** Columns expanded, see [NavigationConfig.localExpansionsPerTick]. */
   private var spentThisTick = 0
 
   /** Called once per tick by [net.bestia.zone.navigation.graph.MacroGraphMaintenanceSystem]. */
@@ -40,8 +41,6 @@ class LocalPathfindingService(
     metrics.localBudgetSpent(spentThisTick)
     spentThisTick = 0
   }
-
-  val budgetRemaining: Int get() = (config.localPathfindsPerTick - spentThisTick).coerceAtLeast(0)
 
   /**
    * A walkable path from [from] to [to], excluding the starting column, or null.
@@ -52,8 +51,8 @@ class LocalPathfindingService(
    */
   fun path(from: Vec3L, to: Vec3L, isChase: Boolean = false): List<Vec3L>? {
     if (isSameSpot(from, to)) return null
-    val reserved = if (isChase) 0 else config.localPathfindsReservedForChase
-    if (spentThisTick >= config.localPathfindsPerTick - reserved) {
+    val reserved = if (isChase) 0 else config.localExpansionsReservedForChase
+    if (spentThisTick >= config.localExpansionsPerTick - reserved) {
       metrics.local(NavigationMetrics.Local.REFUSED_BUDGET)
       return null
     }
@@ -69,8 +68,12 @@ class LocalPathfindingService(
     // not loaded.
     val goal = groundAt(to) ?: return null
 
-    spentThisTick++
-    return search(from, goal)
+    val start = footingAt(from)
+    val graph = graphFor(start, goal)
+    val path = search(graph, start, goal)
+    spentThisTick += graph.expanded
+
+    return path
   }
 
   /**
@@ -81,7 +84,10 @@ class LocalPathfindingService(
     if (isSameSpot(from, to)) return null
     if (!isWithinSpan(from, to)) return null
 
-    return groundAt(to)?.let { search(from, it) }
+    val goal = groundAt(to) ?: return null
+    val start = footingAt(from)
+
+    return search(graphFor(start, goal), start, goal)
   }
 
   /** The floor at [aim]'s own height, or null where nobody can stand within a voxel of it. */
@@ -104,14 +110,19 @@ class LocalPathfindingService(
     return surface?.let { Vec3L(to.x, to.y, it) }
   }
 
-  private fun search(from: Vec3L, goal: Vec3L): List<Vec3L>? {
-    val start = walkQuery.surfaceAt(from)?.let { Vec3L(from.x, from.y, it) } ?: from
-    val graph = LocalWalkGraph(
+  private fun footingAt(from: Vec3L): Vec3L {
+    return walkQuery.surfaceAt(from)?.let { Vec3L(from.x, from.y, it) } ?: from
+  }
+
+  private fun graphFor(start: Vec3L, goal: Vec3L): LocalWalkGraph {
+    return LocalWalkGraph(
       query = walkQuery,
       goal = goal,
       bounds = LocalWalkGraph.Bounds.around(start, goal, marginBetween(start, goal))
     )
+  }
 
+  private fun search(graph: LocalWalkGraph, start: Vec3L, goal: Vec3L): List<Vec3L>? {
     val path = metrics.searched { AStar.findPath(graph, start, goal, nodeLimit = config.localExpansionLimit) }
     // The first element is where the entity already is; `Path` is a queue of places still to go.
     val ahead = path?.drop(1)?.takeIf { it.isNotEmpty() }

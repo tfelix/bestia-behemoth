@@ -30,7 +30,7 @@ class NavigationMetricsTest {
 
   @Test
   fun `a search the budget refused is counted and never ran`() {
-    val sut = service(NavigationConfig(localPathfindsPerTick = 1, localPathfindsReservedForChase = 0))
+    val sut = service(NavigationConfig(localExpansionsPerTick = 1, localExpansionsReservedForChase = 0))
 
     sut.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0))
     sut.path(Vec3L(0, 0, 0), Vec3L(0, 4, 0))
@@ -66,15 +66,15 @@ class NavigationMetricsTest {
 
   @Test
   fun `what a tick's searches cost is recorded when the budget resets`() {
-    val sut = service(NavigationConfig(localPathfindsPerTick = 8))
+    val sut = service(NavigationConfig())
 
-    repeat(3) { sut.path(Vec3L(0, 0, 0), Vec3L(4, it.toLong(), 0)) }
+    repeat(3) { sut.path(Vec3L(0, 0, 0), Vec3L(4, 0, 0)) }
     sut.resetBudget()
     sut.resetBudget()
 
     val spent = meters.get("zone.nav.local.budget.spent").summary()
     assertEquals(2L, spent.count())
-    assertEquals(3.0, spent.totalAmount(), "three in the first tick, none in the second")
+    assertEquals(12.0, spent.totalAmount(), "three walks of four columns in the first tick, none in the second")
   }
 
   @Test

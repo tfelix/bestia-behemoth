@@ -42,7 +42,7 @@ class PursueTest {
 
   @Test
   fun `a busy tick shortens the way ahead but does not stop the chase`() {
-    val spent = NavigationConfig(localPathfindsPerTick = 0)
+    val spent = NavigationConfig(localExpansionsPerTick = 0)
     val leaf = pursue(TestNavigation.service(ground, config = spent))
 
     assertEquals(0, ticksStandingUntilReached(leaf))
