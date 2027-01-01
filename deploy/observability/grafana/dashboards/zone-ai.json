@@ -1014,7 +1014,7 @@
       "id": 16,
       "type": "timeseries",
       "title": "Searches refused for budget",
-      "description": "Refused searches are invisible to the creature, which walks greedily instead. A high share means the budget (navigation.local-pathfinds-per-tick) is too small for the crowd.",
+      "description": "Refused searches are invisible to the creature, which walks greedily instead. A high share means the budget (navigation.local-expansions-per-tick) is too small for the crowd.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1089,7 +1089,7 @@
       "id": 17,
       "type": "timeseries",
       "title": "Budget used per tick",
-      "description": "Searches charged per tick. When the mean sits at the limit the budget is the bottleneck.",
+      "description": "Columns expanded per tick, limit navigation.local-expansions-per-tick. When the mean sits at the limit the budget is the bottleneck.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

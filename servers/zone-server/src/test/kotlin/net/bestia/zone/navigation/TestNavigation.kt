@@ -49,7 +49,7 @@ object TestNavigation {
   fun service(
     walkQuery: LocalWalkQuery = flatGround(),
     worldSource: NavWorldSource = noMacroGraph(),
-    config: NavigationConfig = NavigationConfig(localPathfindsPerTick = Int.MAX_VALUE)
+    config: NavigationConfig = NavigationConfig(localExpansionsPerTick = Int.MAX_VALUE)
   ): NavigationService {
     val local = LocalPathfindingService(walkQuery, config)
     val macro = MacroGraphService(worldSource, walkQuery, config)

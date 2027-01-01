@@ -45,7 +45,12 @@ class LocalWalkGraph(
     }
   }
 
+  /** How many columns the search has looked round from so far, which is what it costs. */
+  var expanded = 0
+    private set
+
   override fun neighbors(node: Vec3L): List<Vec3L> {
+    expanded++
     val found = ArrayList<Vec3L>(8)
     val steps = query.stepsFrom(node)
 

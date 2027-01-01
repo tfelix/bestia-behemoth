@@ -12,8 +12,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * What pathfinding costs and how often it says no. The local tier shares [NavigationConfig.localPathfindsPerTick]
- * searches a tick among every creature in the zone, and a refused search is invisible to the creature (it walks
+ * What pathfinding costs and how often it says no. The local tier shares [NavigationConfig.localExpansionsPerTick]
+ * columns a tick among every creature in the zone, and a refused search is invisible to the creature (it walks
  * greedily instead), so without these the budget being too small shows only as slightly worse walking.
  *
  * Recorded on the tick thread. The default registry serves tests that build the services by hand.
@@ -35,7 +35,7 @@ class NavigationMetrics(private val registry: MeterRegistry = SimpleMeterRegistr
     /** The target is farther than the local tier is asked about. */
     TOO_FAR,
 
-    /** The target column is not walkable or not resident. Costs a search from the budget. */
+    /** The target column is not walkable or not resident. Costs nothing from the budget. */
     GOAL_UNWALKABLE,
   }
 
@@ -57,7 +57,7 @@ class NavigationMetrics(private val registry: MeterRegistry = SimpleMeterRegistr
     .register(registry)
 
   private val localBudget = DistributionSummary.builder("zone.nav.local.budget.spent")
-    .description("Searches charged to the local budget in one tick; its limit is navigation.local-pathfinds-per-tick")
+    .description("Columns charged to the local budget in one tick; its limit is navigation.local-expansions-per-tick")
     .register(registry)
 
   private val steps = listOf("moved", "blocked").associateWith { result ->
@@ -101,8 +101,8 @@ class NavigationMetrics(private val registry: MeterRegistry = SimpleMeterRegistr
   }
 
   /** Called once a tick with what that tick's searches cost. */
-  fun localBudgetSpent(searches: Int) {
-    localBudget.record(searches.toDouble())
+  fun localBudgetSpent(columns: Int) {
+    localBudget.record(columns.toDouble())
   }
 
   fun step(moved: Boolean) {

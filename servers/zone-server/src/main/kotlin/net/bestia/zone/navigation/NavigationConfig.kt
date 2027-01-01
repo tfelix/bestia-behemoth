@@ -9,12 +9,11 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan
  * Like `ChunkStreamConfig`, none of these decides what the world *is* - the macro graph is generated with the
  * world and these only govern how it is used - so all of them can change on a restart with no consequence.
  *
- * @property localPathfindsPerTick how many local searches one tick may contain. The tick has a fifty
- *   millisecond budget at the default rate and one bounded search is well under a millisecond, so this is
- *   deliberately generous; what it exists to stop is the pathological case of a whole pack running out of
- *   waypoints on the same tick and each starting a search. A refused search costs nothing - the NPC keeps
- *   walking what it had and asks again next tick.
- * @property localPathfindsReservedForChase how many of those only a creature in a fight may use, so a crowd that
+ * @property localExpansionsPerTick how many columns all local searches of one tick may expand together. Columns
+ *   rather than searches, because a walk over open ground expands a dozen and a goal without a way to it up to
+ *   [localExpansionLimit]. The search that crosses the line still ends; the ones after it are refused, which
+ *   costs nothing - the NPC keeps walking what it had and asks again next tick.
+ * @property localExpansionsReservedForChase how many of those only a creature in a fight may use, so a crowd that
  *   wanders and grazes cannot make a hunter stumble after its prey a tile at a time.
  * @property localSearchSpan longest straight-line distance, in position units, that the *local* tier will
  *   accept at all. Beyond this the caller wants the macro graph: a search that expands a few thousand columns
@@ -37,8 +36,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 @ConfigurationProperties(prefix = "navigation")
 @ConfigurationPropertiesScan
 data class NavigationConfig(
-  val localPathfindsPerTick: Int = 8,
-  val localPathfindsReservedForChase: Int = 3,
+  val localExpansionsPerTick: Int = 4_096,
+  val localExpansionsReservedForChase: Int = 1_536,
   val localSearchSpan: Long = 32,
   val localSearchMargin: Long = 12,
   val localExpansionLimit: Int = 2_048,
@@ -47,8 +46,8 @@ data class NavigationConfig(
 ) {
 
   init {
-    require(localPathfindsPerTick >= 0) { "localPathfindsPerTick must not be negative" }
-    require(localPathfindsReservedForChase >= 0) { "localPathfindsReservedForChase must not be negative" }
+    require(localExpansionsPerTick >= 0) { "localExpansionsPerTick must not be negative" }
+    require(localExpansionsReservedForChase >= 0) { "localExpansionsReservedForChase must not be negative" }
     require(localSearchSpan > 0) { "localSearchSpan must be positive" }
     require(localSearchMargin >= 0) { "localSearchMargin must not be negative" }
     require(localExpansionLimit > 0) { "localExpansionLimit must be positive" }
