@@ -71,7 +71,7 @@ class WorldObjectResidencySystem(
     // gating on `pending` alone left them looking at bare ground under trees everyone else could see.
     if (residency.pending == 0 && residency.awaitingBatches == 0) return
 
-    val (loaded, released) = residency.drain(world, settings.chunksPerTickPerPlayer)
+    val (loaded, released) = residency.drain(world, settings.chunksPerTickPerPlayer, MOST_COLUMNS_PER_TICK)
 
     if (loaded > 0 || released > 0) {
       LOG.trace {
@@ -83,5 +83,8 @@ class WorldObjectResidencySystem(
 
   private companion object {
     val LOG = KotlinLogging.logger { }
+
+    /** Also how many columns wait at the chunk workers at once, where they stand in line with the terrain. */
+    const val MOST_COLUMNS_PER_TICK = 16
   }
 }
