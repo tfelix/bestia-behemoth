@@ -7,9 +7,11 @@ import net.bestia.bus.AppPresence
 import net.bestia.bus.BusKeys
 import java.time.Duration
 
+/** The connection opens on first use, so a server can start while Valkey is down. */
 class ValkeyAppPresence(client: RedisClient) : AppPresence, AutoCloseable {
 
-  private val connection = client.connect()
+  private val opened = LateConnection { client.connect() }
+  private val connection get() = opened.get()
 
   override fun markOpen(accountIds: Collection<Long>, ttlSeconds: Long) {
     if (accountIds.isEmpty()) {
@@ -26,7 +28,7 @@ class ValkeyAppPresence(client: RedisClient) : AppPresence, AutoCloseable {
   }
 
   override fun close() {
-    connection.close()
+    opened.close()
   }
 
   private companion object {

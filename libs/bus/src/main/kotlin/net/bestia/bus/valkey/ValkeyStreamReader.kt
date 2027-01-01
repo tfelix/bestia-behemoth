@@ -7,12 +7,14 @@ import io.lettuce.core.Range
 import io.lettuce.core.RedisBusyException
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisCommandExecutionException
+import io.lettuce.core.RedisException
 import io.lettuce.core.StreamMessage
 import io.lettuce.core.XGroupCreateArgs
 import io.lettuce.core.XReadArgs
 import io.lettuce.core.api.StatefulRedisConnection
 import net.bestia.bus.BusJson
 import net.bestia.bus.StreamEntry
+import java.time.Duration
 import java.util.concurrent.atomic.LongAdder
 
 /**
@@ -21,7 +23,7 @@ import java.util.concurrent.atomic.LongAdder
  * many instances share the group.
  *
  * Each loop holds a connection of its own, because a blocking read would otherwise stall every other command
- * sharing it.
+ * sharing it. Until Valkey is there the loops keep trying, so a server can start without it.
  */
 class ValkeyStreamReader<T : Any>(
   private val client: RedisClient,
@@ -29,7 +31,7 @@ class ValkeyStreamReader<T : Any>(
   private val type: Class<T>,
 ) : AutoCloseable {
 
-  private val queries = client.connect()
+  private val queries = LateConnection { client.connect() }
   private val loops = mutableListOf<Thread>()
 
   @Volatile
@@ -54,7 +56,7 @@ class ValkeyStreamReader<T : Any>(
 
   /** Calls [listener] for every entry appended from now on. */
   fun tail(name: String, listener: (StreamEntry<T>) -> Unit) {
-    tail(name, newestId(), listener)
+    tail(name, unlessAway { newestId() } ?: "${System.currentTimeMillis()}-0", listener)
   }
 
   /**
@@ -62,19 +64,16 @@ class ValkeyStreamReader<T : Any>(
    * milliseconds, so `"<epoch ms>-0"` replays everything since that time.
    */
   fun tail(name: String, afterId: String, listener: (StreamEntry<T>) -> Unit) {
-    start(name) {
-      val connection = client.connect()
+    start(name) { connection ->
       // From an id rather than `$`: `$` is re-read on every call, so entries appended between two reads that
       // returned nothing would be skipped.
       var offset = XReadArgs.StreamOffset.from(stream, afterId)
 
-      connection.use {
-        while (running) {
-          val batch = readOrNull { connection.sync().xread(BLOCKING_READ, offset) } ?: continue
-          for (message in batch) {
-            deliver(message, listener)
-            offset = XReadArgs.StreamOffset.from(stream, message.id)
-          }
+      while (running) {
+        val batch = readOrNull { connection.sync().xread(BLOCKING_READ, offset) } ?: continue
+        for (message in batch) {
+          deliver(message, listener)
+          offset = XReadArgs.StreamOffset.from(stream, message.id)
         }
       }
     }
@@ -87,7 +86,7 @@ class ValkeyStreamReader<T : Any>(
 
     while (true) {
       val rest = Range.from(Range.Boundary.excluding(last), Range.Boundary.unbounded<String>())
-      val page = queries.sync().xrange(stream, rest, Limit.from(PAGE_SIZE))
+      val page = queries.get().sync().xrange(stream, rest, Limit.from(PAGE_SIZE))
       page.filterTo(missed) { it.body[ValkeyStreamAppender.ACCOUNT_FIELD] == accountId.toString() }
       while (missed.size > limit) missed.removeFirst()
 
@@ -98,6 +97,18 @@ class ValkeyStreamReader<T : Any>(
     }
   }
 
+  /** Whether the stream may have dropped entries after [id] already, so that [since] cannot name all that was missed. */
+  fun hasDroppedAfter(id: String): Boolean {
+    val oldest = queries.get().sync().xrange(stream, Range.unbounded(), Limit.from(1)).firstOrNull()?.id
+
+    return if (oldest == null) id != LOWEST_ID else compareIds(oldest, id) > 0
+  }
+
+  /** An id is `<epoch ms>-<sequence>`, and both parts are numbers of varying length. */
+  private fun compareIds(a: String, b: String): Int {
+    return compareValuesBy(a, b, { it.substringBefore('-').toLong() }, { it.substringAfter('-', "0").toLong() })
+  }
+
   /**
    * Works through the stream as [consumer] of [group]. An entry is acknowledged after [handler] had it, so one that
    * was in hand when the instance stopped is read again after a restart. One [handler] threw on is logged and skipped.
@@ -106,28 +117,26 @@ class ValkeyStreamReader<T : Any>(
    * the history before it.
    */
   fun consume(group: String, consumer: String, handler: (StreamEntry<T>) -> Unit) {
-    createGroup(group)
+    // Without an answer the first read finds no group and creates it.
+    unlessAway { createGroup(group) }
 
-    start("$group-$consumer") {
-      val connection = client.connect()
+    start("$group-$consumer") { connection ->
       val self = Consumer.from(group, consumer)
+      // First what this consumer was given and never acknowledged, then new entries.
+      var offset = XReadArgs.StreamOffset.from(stream, "0")
 
-      connection.use {
-        // First what this consumer was given and never acknowledged, then new entries.
-        var offset = XReadArgs.StreamOffset.from(stream, "0")
-        while (running) {
-          val batch = readOrNull { readAs(self, connection, offset) } ?: continue
-          if (batch.isEmpty() && offset.offset == "0") {
-            offset = XReadArgs.StreamOffset.lastConsumed(stream)
-          }
+      while (running) {
+        val batch = readOrNull { readAs(self, connection, offset) } ?: continue
+        if (batch.isEmpty() && offset.offset == "0") {
+          offset = XReadArgs.StreamOffset.lastConsumed(stream)
+        }
 
-          var isAcknowledging = true
-          for (message in batch) {
-            deliver(message, handler)
-            // A lost connection must not end this loop, nor cost a timeout for each entry of the batch.
-            isAcknowledging =
-              isAcknowledging && readOrNull { connection.sync().xack(stream, group, message.id) } != null
-          }
+        var isAcknowledging = true
+        for (message in batch) {
+          deliver(message, handler)
+          // A lost connection must not end this loop, nor cost a timeout for each entry of the batch.
+          isAcknowledging =
+            isAcknowledging && readOrNull { connection.sync().xack(stream, group, message.id) } != null
         }
       }
     }
@@ -149,12 +158,12 @@ class ValkeyStreamReader<T : Any>(
 
   /** The id of the newest entry, or the lowest id there is when the stream is empty or missing. */
   fun newestId(): String {
-    return queries.sync().xrevrange(stream, Range.unbounded(), Limit.from(1)).firstOrNull()?.id ?: "0-0"
+    return queries.get().sync().xrevrange(stream, Range.unbounded(), Limit.from(1)).firstOrNull()?.id ?: LOWEST_ID
   }
 
   private fun createGroup(group: String) {
     try {
-      queries.sync().xgroupCreate(
+      queries.get().sync().xgroupCreate(
         XReadArgs.StreamOffset.latest(stream),
         group,
         XGroupCreateArgs.Builder.mkstream(),
@@ -169,7 +178,8 @@ class ValkeyStreamReader<T : Any>(
     try {
       listener(entry)
       delivered.increment()
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+      // An Error too: it would end this thread, and nobody would read the stream any more.
       listenerFailures.increment()
       LOG.error(e) { "Handling $stream entry ${message.id} failed" }
     }
@@ -182,6 +192,18 @@ class ValkeyStreamReader<T : Any>(
     } catch (e: Exception) {
       decodeFailures.increment()
       LOG.warn(e) { "Skipped unreadable $stream entry ${message.id}" }
+      null
+    }
+  }
+
+  /** Null while Valkey is away. An answer that refuses the command is still an error. */
+  private fun <R> unlessAway(ask: () -> R): R? {
+    return try {
+      ask()
+    } catch (e: RedisCommandExecutionException) {
+      throw e
+    } catch (e: RedisException) {
+      LOG.warn { "Valkey is away (${e.message}); reading $stream once it is back" }
       null
     }
   }
@@ -199,8 +221,15 @@ class ValkeyStreamReader<T : Any>(
     }
   }
 
-  private fun start(name: String, loop: () -> Unit) {
-    loops += Thread.ofPlatform().name("bus-$stream-$name").daemon().start(loop)
+  /** Runs [loop] on a thread and a connection of its own, once Valkey takes one. */
+  private fun start(name: String, loop: (StatefulRedisConnection<String, String>) -> Unit) {
+    loops += Thread.ofPlatform().name("bus-$stream-$name").daemon().start {
+      while (running) {
+        val connection = readOrNull { client.connect() } ?: continue
+        connection.timeout = READ_TIMEOUT
+        connection.use(loop)
+      }
+    }
   }
 
   override fun close() {
@@ -214,6 +243,10 @@ class ValkeyStreamReader<T : Any>(
     const val RETRY_PAUSE_MILLIS = 1_000L
     const val PAGE_SIZE = 500L
     const val NO_GROUP = "NOGROUP"
+    const val LOWEST_ID = "0-0"
+
+    /** The client's own timeout may be as short as a blocking read is long. */
+    val READ_TIMEOUT: Duration = Duration.ofMillis(BLOCK_MILLIS * 5)
     val BLOCKING_READ: XReadArgs = XReadArgs.Builder.block(BLOCK_MILLIS).count(100)
     val LOG = KotlinLogging.logger { }
   }

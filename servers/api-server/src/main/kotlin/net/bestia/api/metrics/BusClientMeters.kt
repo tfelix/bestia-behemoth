@@ -24,7 +24,7 @@ class BusClientMeters(
     counter(registry, "api.bus.asks", "Requests sent to the zone") { bus.askCount }
     counter(registry, "api.bus.ask.timeouts", "Requests whose caller gave up before a reply") { bus.timeoutCount }
     counter(registry, "api.bus.ask.unavailable", "Requests no zone was listening for") { bus.unavailableCount }
-    counter(registry, "api.bus.publish.errors", "Requests the publish itself failed for") { bus.publishErrorCount }
+    counter(registry, "api.bus.publish.errors", "Requests that never got out because Valkey was away") { bus.publishErrorCount }
     counter(registry, "api.bus.replies.dropped", "Replies that could not be used", "reason" to "unreadable") { bus.unreadableReplyCount }
     counter(registry, "api.bus.replies.dropped", "Replies that could not be used", "reason" to "orphan") { bus.orphanReplyCount }
 

@@ -3,8 +3,10 @@ package net.bestia.api.bus
 import net.bestia.bus.valkey.ValkeyNodeBoard
 import net.bestia.bus.NodeChoice
 import net.bestia.bus.NodeBoard
+import io.lettuce.core.ClientOptions
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
+import io.lettuce.core.SocketOptions
 import io.micrometer.core.instrument.binder.MeterBinder
 import net.bestia.api.metrics.BusClientMeters
 import net.bestia.bus.AppPresence
@@ -21,6 +23,7 @@ import net.bestia.bus.valkey.ValkeyStreamReader
 import net.bestia.bus.valkey.ValkeyWorldRebirth
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import java.time.Duration
 
 /** The api-server's end of the bus, as the `api` user of the zone's Valkey. */
 @Configuration
@@ -28,10 +31,15 @@ class BusClientConfiguration(private val properties: BusClientProperties) {
 
   @Bean(destroyMethod = "shutdown")
   fun busClient(): RedisClient {
+    val timeout = Duration.ofMillis(properties.commandTimeoutMillis)
     val uri = RedisURI.Builder.redis(properties.host, properties.port)
       .withAuthentication(properties.username, properties.password.toCharArray())
+      .withTimeout(timeout)
       .build()
-    return RedisClient.create(uri)
+
+    return RedisClient.create(uri).apply {
+      options = ClientOptions.builder().socketOptions(SocketOptions.builder().connectTimeout(timeout).build()).build()
+    }
   }
 
   @Bean(destroyMethod = "close")

@@ -8,9 +8,11 @@ import net.bestia.bus.NodeBoard
 import net.bestia.bus.NodeNotice
 import java.time.Duration
 
+/** The connection opens on first use, so the login server can start while Valkey is down. */
 class ValkeyNodeBoard(client: RedisClient) : NodeBoard, AutoCloseable {
 
-  private val connection = client.connect()
+  private val opened = LateConnection { client.connect() }
+  private val connection get() = opened.get()
 
   override fun post(notice: NodeNotice, ttlSeconds: Long) {
     val commands = connection.sync()
@@ -46,7 +48,7 @@ class ValkeyNodeBoard(client: RedisClient) : NodeBoard, AutoCloseable {
   }
 
   override fun close() {
-    connection.close()
+    opened.close()
   }
 
   private fun encode(notice: NodeNotice): String {

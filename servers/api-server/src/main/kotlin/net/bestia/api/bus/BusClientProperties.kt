@@ -11,4 +11,6 @@ data class BusClientProperties(
   val defaultNode: String,
   val instanceId: String,
   val requestTimeoutMillis: Long = 5000,
+  /** How long a request may wait for Valkey itself, to connect or to answer. */
+  val commandTimeoutMillis: Long = 2000,
 )

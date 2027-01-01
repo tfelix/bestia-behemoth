@@ -54,6 +54,8 @@ bus:
   # This instance's reply channel. Must differ for every api-server instance.
   instance-id: api-1
   request-timeout-millis: 5000
+  # How long one of our requests may wait for Valkey itself before it is answered 503.
+  command-timeout-millis: 2000
 
 push:
   # vapid-public-key, vapid-private-key (PUSH_VAPID_*): base64url, the uncompressed P-256 point and the scalar.
