@@ -2,7 +2,7 @@ services:
   # Web-side data only: push subscriptions and notification preferences. Nothing about the world lives here.
   # Valkey is not in this file: the zone owns it (servers/zone-server/compose.yaml), so start the zone first.
   mariadb:
-    image: 'mariadb:11'
+    image: 'mariadb:11.4'
     environment:
       - 'MARIADB_DATABASE=bestia_api'
       - 'MARIADB_USER=bestia'

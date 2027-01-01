@@ -16,7 +16,7 @@ class ApiTestContainers {
   @Bean
   @ServiceConnection
   fun mariaDbContainer(): MariaDBContainer<*> {
-    return MariaDBContainer(DockerImageName.parse("mariadb:11"))
+    return MariaDBContainer(DockerImageName.parse("mariadb:11.4"))
   }
 
   companion object {
