@@ -12,6 +12,7 @@ import net.bestia.worldgen.voxel.CarveBrush
 import net.bestia.zone.world.WorldService
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -159,6 +160,18 @@ class ChunkServiceCarvedSlabStreamingTest {
       "a shaft bottoming out on the floor of slab $bottom draws that floor from the slab beneath, so " +
           "${bottom - 1} has to be offered"
     )
+  }
+
+  @Test
+  fun `only digging moves the slab epoch, not a column that becomes known`() {
+    val service = newService()
+    val before = service.slabEpoch
+
+    for (dx in 0 until 5) service.surfaceSlabsOf(ChunkPos(peak.x + dx, peak.y, 0))
+    assertEquals(before, service.slabEpoch, "a settled view elsewhere must not be computed again for new ground")
+
+    carveAt(service, peak, generatedBottomSlabOf(peak) * config.chunkHeight - 1)
+    assertTrue(service.slabEpoch > before, "a view that holds the dug column has a slab more to offer")
   }
 
   @Test

@@ -80,13 +80,13 @@ data class ChunkStreamConfig(
    *
    * A two- or three-element array per entry, so this can be generous - and it needs to be. Computing one
    * means a feature query plus a thousand noise evaluations, and a manifest asks about a whole view volume
-   * every time a player crosses a chunk boundary. 16 384 covers roughly a hundred and thirty view volumes, so
-   * a handful of players moving around a region keep hitting it. Never invalidated, because what it holds is
+   * every time a player crosses a chunk boundary. 131 072 covers about a thousand view volumes that do not
+   * overlap, in about 16 MB. Never invalidated, because what it holds is
    * the *generated* slabs and the heightfield those derive from is immutable - the slabs a player's digging
    * adds are tracked separately and unioned in on read, so an edit needs no invalidation here either. See
    * [ChunkService.surfaceSlabsOf].
    */
-  val slabCacheCapacity: Int = 16_384,
+  val slabCacheCapacity: Int = 131_072,
 
   /**
    * New columns' slabs computed per tick, across all players.
