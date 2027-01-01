@@ -59,29 +59,24 @@ class ManaFieldRule(
 
   private fun creptTile(field: ManaField, key: Long, share: Double): DoubleArray {
     val tile = field.tileArray(key)!!
-    val originX = ManaField.tileXOf(key) * TILE_CELLS
-    val originY = ManaField.tileYOf(key) * TILE_CELLS
+    // Looked up once for the tile, not for each cell of its rim: a lookup takes the lock.
+    val westTile = field.tileArray(Side.WEST.neighbourOf(key))
+    val eastTile = field.tileArray(Side.EAST.neighbourOf(key))
+    val southTile = field.tileArray(Side.SOUTH.neighbourOf(key))
+    val northTile = field.tileArray(Side.NORTH.neighbourOf(key))
 
     return DoubleArray(tile.size) { index ->
       val column = index % TILE_CELLS
       val row = index / TILE_CELLS
-      val x = originX + column
-      val y = originY + row
       val here = tile[index]
-      // Only the rim of a tile looks into another one, and that costs a locked lookup each time.
-      val west = if (column > 0) tile[index - 1] else neighbour(field, x - 1, y, here)
-      val east = if (column < TILE_CELLS - 1) tile[index + 1] else neighbour(field, x + 1, y, here)
-      val north = if (row > 0) tile[index - TILE_CELLS] else neighbour(field, x, y - 1, here)
-      val south = if (row < TILE_CELLS - 1) tile[index + TILE_CELLS] else neighbour(field, x, y + 1, here)
-      val around = west + east + north + south
+      val west = if (column > 0) tile[index - 1] else westTile?.get(Side.EAST.edgeIndex(row)) ?: here
+      val east = if (column < TILE_CELLS - 1) tile[index + 1] else eastTile?.get(Side.WEST.edgeIndex(row)) ?: here
+      val south = if (row > 0) tile[index - TILE_CELLS] else southTile?.get(Side.NORTH.edgeIndex(column)) ?: here
+      val north = if (row < TILE_CELLS - 1) tile[index + TILE_CELLS] else northTile?.get(Side.SOUTH.edgeIndex(column)) ?: here
+      val around = west + east + south + north
 
       here + share * (around - 4 * here)
     }
-  }
-
-  private fun neighbour(field: ManaField, cellX: Int, cellY: Int, fallback: Double): Double {
-    val tile = field.tileArray(ManaField.tileKeyOf(cellX, cellY)) ?: return fallback
-    return tile[ManaField.indexOf(cellX, cellY)]
   }
 
   private fun openNeighboursOf(field: ManaField, key: Long) {
@@ -156,12 +151,12 @@ class ManaFieldRule(
     }
   }
 
-  private companion object {
-    const val SECONDS_PER_DAY = 86_400.0
-    const val SECONDS_PER_WEEK = 7 * SECONDS_PER_DAY
+  companion object {
+    private const val SECONDS_PER_DAY = 86_400.0
+    private const val SECONDS_PER_WEEK = 7 * SECONDS_PER_DAY
 
     /** Explicit diffusion stays stable while a cell passes on less than a quarter per step. */
-    const val STABLE_SHARE = 0.2
+    private const val STABLE_SHARE = 0.2
 
     /**
      * A thousandth of a mote: below it a cell counts as untouched. Far below what one cast adds, so the many small
@@ -170,6 +165,6 @@ class ManaFieldRule(
     const val FADED = 0.001 * ManaField.DELTA_PER_MOTE
 
     /** A twentieth of a mote on an edge cell is enough to open the neighbouring tile for the creep. */
-    const val SPREADING = 0.05 * ManaField.DELTA_PER_MOTE
+    private const val SPREADING = 0.05 * ManaField.DELTA_PER_MOTE
   }
 }

@@ -62,11 +62,7 @@ class SharedManaField(
   }
 
   private fun tellField() {
-    val tiles = synchronized(field) {
-      field.tileKeys().mapNotNull { key ->
-        field.tileArray(key)?.let { tile -> News.Tile(key, FloatArray(tile.size) { tile[it].toFloat() }) }
-      }
-    }
+    val tiles = field.copyOfTiles().map { (key, tile) -> News.Tile(key, FloatArray(tile.size) { tile[it].toFloat() }) }
     tiles.forEach(news::tell)
     news.tell(News.Kept(tiles.map { it.key }.toLongArray()))
   }

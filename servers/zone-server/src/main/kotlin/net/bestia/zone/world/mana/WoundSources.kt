@@ -23,11 +23,12 @@ class WoundSources(
       .map { WoundFootprint(it.position.x, it.position.y, config.woundReachMetres, field) }
   }
 
-  fun pour(seconds: Double) {
+  /** Pours into [target], the field or a copy of it. */
+  fun pour(target: ManaField, seconds: Double) {
     if (footprints.isEmpty()) return
 
     val motes = motesPerSecond(config, worldAgeDays()) * seconds
-    footprints.forEach { it.pour(field, motes) }
+    footprints.forEach { it.pour(target, motes) }
   }
 
   private fun worldAgeDays(): Double {

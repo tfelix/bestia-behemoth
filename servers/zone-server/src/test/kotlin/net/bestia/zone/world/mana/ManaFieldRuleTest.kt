@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 class ManaFieldRuleTest {
 
@@ -27,6 +28,28 @@ class ManaFieldRuleTest {
 
     // Spread in two dimensions is sqrt(2) times the 300 m along one axis.
     assertEquals(424.0, spreadMetres(), 40.0)
+  }
+
+  @Test
+  fun `a step of the creep evens out each cell with its four neighbours, over tile borders too`() {
+    val random = Random(3)
+    // Three by three tiles round the origin, with nothing beyond them.
+    val cells = (-32 until 64).flatMap { y -> (-32 until 64).map { x -> Cell(x, y) } }
+    cells.forEach { field.setDelta(it, random.nextDouble()) }
+    val before = cells.associateWith { field.deltaOf(it.x, it.y) }
+    val config = ManaFieldConfig(leakHalfLifeDays = Double.POSITIVE_INFINITY)
+    val seconds = 3_600.0
+    val share = config.creepMetresPerWeek * config.creepMetresPerWeek / (2 * 7 * DAY) * seconds /
+        (ManaField.CELL_METRES * ManaField.CELL_METRES)
+
+    ManaFieldRule(config, BESTIA_DAY).step(field, untouchedGround, seconds)
+
+    // The outermost cells pour into tiles the step opens, which is not what this is about.
+    cells.filter { it.x in -31 until 63 && it.y in -31 until 63 }.forEach { cell ->
+      val here = before.getValue(cell)
+      val around = NEIGHBOURS.sumOf { (dx, dy) -> before.getValue(Cell(cell.x + dx, cell.y + dy)) }
+      assertEquals(here + share * (around - 4 * here), field.deltaOf(cell.x, cell.y), 1e-12, "$cell")
+    }
   }
 
   @Test
@@ -108,7 +131,14 @@ class ManaFieldRuleTest {
     override fun isSanctuary(cell: Cell) = cell == TOWN
   }
 
+  private val untouchedGround = object : ManaFieldRule.Ground {
+    override fun startDensity(cell: Cell) = LOW_LAND
+    override fun isSanctuary(cell: Cell) = false
+  }
+
   private companion object {
+    val NEIGHBOURS = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
+
     const val DAY = 86_400.0
     const val BESTIA_DAY = DAY / 3
 

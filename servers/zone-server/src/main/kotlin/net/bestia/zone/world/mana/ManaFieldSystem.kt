@@ -5,28 +5,24 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.world.time.BestiaClock
+import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.ServerJobKey
 import org.springframework.stereotype.Component
 
 /**
- * Lets the Wounds pour and the mana field creep, leak and drain once a minute, then settles the tiers. It walks only the tiles that hold
- * a change, so a world without Wounds that nobody touched costs nothing. Touches no component.
+ * Lets the Wounds pour and the mana field creep, leak and drain once a minute, then settles the tiers, see
+ * [ManaFieldPass]. It walks only the tiles that hold a change, so a world without Wounds that nobody touched costs
+ * nothing. Touches no component.
  */
 @Component
 class ManaFieldSystem(
-  private val field: ManaField,
-  private val ground: ManaGround,
-  private val wounds: WoundSources,
-  private val tiers: ManaTiers,
+  private val pass: ManaFieldPass,
   private val tierListeners: List<ManaTierListener>,
-  config: ManaFieldConfig,
-  clock: BestiaClock,
+  private val jobs: AsyncJobExecutor,
+  private val worldView: WorldView,
   private val share: ManaFieldShare = ManaFieldShare.ALONE,
 ) : System {
-
-  private val rule = ManaFieldRule(config, realSecondsPerBestiaDay = SECONDS_PER_DAY / clock.speedFactor)
-
-  private val tierRule = ManaTierRule(dwellSeconds = config.tierDwellBestiaHours * SECONDS_PER_HOUR / clock.speedFactor)
 
   override val phase = Phase.UPKEEP
 
@@ -37,23 +33,20 @@ class ManaFieldSystem(
   override val writes: ComponentClassSet = emptySet()
 
   override fun update(world: World, deltaTime: Float) {
-    val keepsField = share.keepsField()
-    val settled = synchronized(field) {
-      if (keepsField) {
-        wounds.pour(deltaTime.toDouble())
-        rule.step(field, ground, deltaTime.toDouble())
-      }
-      tiers.update(tierRule, deltaTime.toDouble())
+    // One key, so a pass never starts before the last one has ended.
+    jobs.submit(PASS) {
+      val settled = pass.run(deltaTime.toDouble())
+      if (settled.isNotEmpty()) worldView.post { tell(this, settled) }
     }
-    share.exchange()
+  }
 
+  /** On the tick: listeners tell the towns and raise scars. */
+  private fun tell(world: World, settled: List<ManaTiers.Change>) {
     val changes = settled.filter { share.actsAt(it.cell.centreX, it.cell.centreY) }
-    // Deferred: listeners tell the towns and raise scars, which systems running beside this one also touch.
-    if (changes.isNotEmpty()) world.defer { tierListeners.forEach { it.onTiersChanged(world, changes) } }
+    if (changes.isNotEmpty()) tierListeners.forEach { it.onTiersChanged(world, changes) }
   }
 
   private companion object {
-    const val SECONDS_PER_DAY = 86_400.0
-    const val SECONDS_PER_HOUR = 3_600.0
+    val PASS = ServerJobKey("mana-field-pass")
   }
 }
