@@ -82,7 +82,13 @@ data class Equipment(
     return quiver.toList()
   }
 
-  fun isWorn(uniqueId: Long): Boolean = uniqueId != 0L && worn.values.any { it.uniqueId == uniqueId }
+  fun isWorn(uniqueId: Long): Boolean = slotOf(uniqueId) != null
+
+  fun slotOf(uniqueId: Long): EquipmentSlot? {
+    if (uniqueId == 0L) return null
+
+    return worn.entries.firstOrNull { it.value.uniqueId == uniqueId }?.key
+  }
 
   /**
    * Puts [item] into [slot]. Returns false without changing anything if the entity has no such slot

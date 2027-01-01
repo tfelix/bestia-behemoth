@@ -78,6 +78,7 @@ class DeadEquipmentChangeTest {
       itemStats = ItemStatCatalog(),
       skillIds = mockk(relaxed = true),
       throwingHands = ThrowingHands(ItemTemplateRegistry(itemRepository)),
+      worldView = world,
     )
   }
 

@@ -1,5 +1,6 @@
 package net.bestia.zone.item.ecs
 
+import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.util.EntityId
@@ -16,7 +17,18 @@ data class InventoryPatch(
     val inventory = world.get(entityId, Inventory::class) ?: return false
     granted.forEach { inventory.addItem(it.toLiveItem()) }
 
+    taken.forEach { takeOff(world, it) }
+
     return taken.map { takeFrom(inventory, it) }.all { it }
+  }
+
+  /** The player may have put the item on while the database moved it. Gear left in its slot would keep its stats. */
+  private fun takeOff(world: World, item: ReservedItem) {
+    val equipment = world.get(entityId, Equipment::class) ?: return
+    val slot = equipment.slotOf(item.uniqueId) ?: return
+
+    equipment.unequip(slot)
+    world.add(entityId, IsStatusValueDirty)
   }
 
   private fun takeFrom(inventory: Inventory, item: ReservedItem): Boolean {

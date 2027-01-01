@@ -1,15 +1,19 @@
 package net.bestia.zone.item.ecs
 
+import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.container.ReservedItem
+import net.bestia.zone.item.equip.EquipmentSlot
+import net.bestia.zone.item.equip.EquipmentSlots
 import net.bestia.zone.item.stat.ItemStat
 import net.bestia.zone.item.stat.StatValue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
@@ -75,6 +79,26 @@ class LiveInventoryMirrorTest {
     val holder = world.createEntity { id -> add(id, inventory) }
 
     assertFalse(mirror.take(holder, reserved(uniqueId = 77L, stackable = false)))
+  }
+
+  /** The player put it on between the sale and this mirror of it. */
+  @Test
+  fun `a taken instance leaves the slot it is worn in, and nothing else does`() {
+    val equipment = Equipment(availableSlotMask = EquipmentSlots.ALL)
+    equipment.equip(EquipmentSlot.RIGHT_HAND, Equipment.EquippedItem(itemId = 11L, uniqueId = 77L))
+    equipment.equip(EquipmentSlot.LEFT_HAND, Equipment.EquippedItem(itemId = 12L, uniqueId = 78L))
+    val holder = world.createEntity { id ->
+      add(id, inventory)
+      add(id, equipment)
+    }
+    inventory.addItem(Inventory.Item(itemId = 11L, amount = 1, uniqueId = 77L, stackable = false, equipped = true))
+
+    assertTrue(mirror.take(holder, reserved(itemId = 11L, uniqueId = 77L, stackable = false)))
+
+    assertNull(equipment.get(EquipmentSlot.RIGHT_HAND))
+    assertEquals(78L, equipment.get(EquipmentSlot.LEFT_HAND)?.uniqueId)
+    assertTrue(inventory.isEmpty())
+    assertTrue(world.has(holder, IsStatusValueDirty::class), "its stats go with it")
   }
 
   @Test
