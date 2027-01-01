@@ -190,7 +190,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 46, when landmarks took plots that hold them and houses every size.
     // Moved with `ChunkMaterializer.VERSION` 47, when the chunks began filling oxbows.
     // Moved with `ChunkMaterializer.VERSION` 48, when lakes reached their real shore and tombs moved out of town.
-    assertEquals(4_064_278_825_439_088_921L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 49, when the strand came off the river banks.
+    assertEquals(-4_005_146_871_082_943_945L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
