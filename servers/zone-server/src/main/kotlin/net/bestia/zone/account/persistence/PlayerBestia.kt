@@ -35,6 +35,14 @@ class PlayerBestia(
       field = value
     }
 
+  /** What it has gained towards its next level. */
+  @Column(name = "exp", nullable = false)
+  var exp: Int = 0
+    set(value) {
+      require(value >= 0)
+      field = value
+    }
+
   @Embedded
   var position: Vec3L = Vec3L.ZERO
 

@@ -214,7 +214,7 @@ class PlayerBestiaEntitySpawner(
     add(id, Facing())
     add(id, Living)
     add(id, Level(playerBestia.level))
-    add(id, Exp(0, levelUpExpCalculator.getRequiredExperience(playerBestia.level)))
+    add(id, Exp(playerBestia.exp, levelUpExpCalculator.getRequiredExperience(playerBestia.level)))
     add(id, EntityVisual(VisualKind.BESTIA, playerBestia.bestia.id))
     // A caught bestia keeps the element and the skill power of its species.
     val species = playerBestia.bestia

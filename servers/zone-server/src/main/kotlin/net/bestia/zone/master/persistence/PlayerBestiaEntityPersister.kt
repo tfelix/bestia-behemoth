@@ -6,6 +6,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
@@ -23,8 +24,8 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Writes where a player bestia stands and its level back to its `player_bestia` row. The live entity does not
- * survive a restart; the row does.
+ * Writes where a player bestia stands, its level and its EXP back to its `player_bestia` row. The live entity does
+ * not survive a restart; the row does.
  */
 @Component
 class PlayerBestiaEntityPersister(
@@ -38,6 +39,7 @@ class PlayerBestiaEntityPersister(
     val playerBestiaId: PlayerBestiaId,
     val position: Vec3L,
     val level: Int,
+    val exp: Int,
     val died: Boolean,
     val journey: String?,
   ) : EntitySnapshot {
@@ -53,7 +55,7 @@ class PlayerBestiaEntityPersister(
   override val loadsAtStartup = false
 
   override val reads: ComponentClassSet =
-    setOf(OwnedBestia::class, Position::class, Level::class, Dead::class, Journey::class)
+    setOf(OwnedBestia::class, Position::class, Level::class, Exp::class, Dead::class, Journey::class)
 
   override fun supports(world: World, id: EntityId): Boolean {
     return world.has(id, OwnedBestia::class)
@@ -69,6 +71,7 @@ class PlayerBestiaEntityPersister(
       playerBestiaId = owner.playerBestiaId,
       position = position.toVec3L(),
       level = world.get(id, Level::class)?.level ?: 1,
+      exp = world.get(id, Exp::class)?.value ?: 0,
       died = world.has(id, Dead::class),
       journey = world.get(id, Journey::class)?.let { StoredJourney.of(it) }?.encode(),
     )
@@ -97,6 +100,7 @@ class PlayerBestiaEntityPersister(
         snap.position
       }
       playerBestia.level = snap.level
+      playerBestia.exp = snap.exp
       playerBestia.journey = if (snap.died) null else snap.journey
       playerBestia.persistedAtEpochMs = System.currentTimeMillis()
       playerBestiaRepository.save(playerBestia)

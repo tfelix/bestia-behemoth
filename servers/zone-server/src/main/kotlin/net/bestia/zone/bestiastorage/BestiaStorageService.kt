@@ -7,8 +7,6 @@ import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.ecs.status.Stamina
-import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
-import net.bestia.zone.battle.persistence.StatusEffectsSnapshot
 import net.bestia.zone.breeding.BreedingFarms
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
@@ -19,6 +17,7 @@ import net.bestia.zone.item.bundle.ItemBundles
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.item.persistence.ItemInstance
 import net.bestia.zone.master.bestia.OwnedBestiasPublisher
+import net.bestia.zone.master.bestia.PlayerBestiaDeparture
 import net.bestia.zone.master.bestia.PlayerBestiaEntitySpawner
 import net.bestia.zone.master.bestia.PlayerBestiaLoss
 import net.bestia.zone.message.OperationErrorSMSG
@@ -45,7 +44,7 @@ class BestiaStorageService(
   private val rows: BestiaStorageRows,
   private val views: BestiaStorageViews,
   private val spawner: PlayerBestiaEntitySpawner,
-  private val statusEffects: StatusEffectPersistenceService,
+  private val departure: PlayerBestiaDeparture,
   private val lootItems: LootItemEntitySpawner,
   private val loss: PlayerBestiaLoss,
   private val breedingFarms: BreedingFarms,
@@ -193,13 +192,9 @@ class BestiaStorageService(
     return null
   }
 
-  /** Takes a called-out bestia out of the world and keeps its status effects for when it comes back. */
   private fun leaveWorld(session: MasterSession, entityId: EntityId): Leaving {
     val leaving = worldView.read { leaving(this, session, entityId) }
-    val effects = worldView.read { statusEffects.snapshot(this, entityId) }
-    worldView.modify(entityId) { id -> destroy(id) }
-    connections.unregisterPlayerBestiaEntity(session.accountId, session.masterId, leaving.playerBestiaId)
-    statusEffects.persist(listOf(effects ?: StatusEffectsSnapshot(entityId, emptyList())))
+    departure.leave(session.accountId, session.masterId, leaving.playerBestiaId, entityId)
 
     return leaving
   }
