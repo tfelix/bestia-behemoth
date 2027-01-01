@@ -283,7 +283,16 @@ namespace BestiaBehemothClient.Auth
           return;
         }
 
-        OpenBrowser(session.LoginUrl);
+        var page = SignInPage.Of(loginServerUrl, session.LoginUrl);
+
+        if (page == null)
+        {
+          GD.PushError($"PasskeyLoginService: not a page of {loginServerUrl}: {session.LoginUrl.Split('?')[0]}");
+          Fail("The login server returned a sign-in link that leads somewhere else.");
+          return;
+        }
+
+        OpenBrowser(page);
         Emit(SignalName.AwaitingBrowser);
 
         var callback = await callbackServer
@@ -360,9 +369,9 @@ namespace BestiaBehemothClient.Auth
     /// The entire platform-specific surface of passkey login: Godot maps this onto ShellExecute,
     /// xdg-open and NSWorkspace respectively.
     /// </summary>
-    private static void OpenBrowser(string url)
+    private static void OpenBrowser(Uri page)
     {
-      var error = OS.ShellOpen(url);
+      var error = OS.ShellOpen(page.AbsoluteUri);
 
       if (error != Error.Ok)
       {
