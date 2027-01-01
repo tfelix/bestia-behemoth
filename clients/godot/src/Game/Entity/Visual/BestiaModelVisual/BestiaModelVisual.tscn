@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Game/Entity/Visual/BestiaModelVisual/bestia_model_visual.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="2_health"]
-[ext_resource type="PackedScene" uid="uid://bq7cst1bar0ck" path="res://Game/VFX/CastBar/CastBar.tscn" id="3_cast"]
 [ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="4_name"]
 [ext_resource type="PackedScene" path="res://Game/Entity/NameTag/LevelLine.tscn" id="5_level"]
 
@@ -84,7 +83,7 @@ shape = SubResource("SphereShape3D_pick")
 [node name="HealthBar" parent="." instance=ExtResource("2_health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6437862, 0)
 
-[node name="CastBar" parent="." instance=ExtResource("3_cast")]
+[node name="CastBar" parent="." instance_placeholder="res://Game/VFX/CastBar/CastBar.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
 
 [node name="NameTag" parent="." instance=ExtResource("4_name")]

@@ -1,12 +1,8 @@
 [gd_scene format=3 uid="uid://lv2fhhdrpcii"]
 
 [ext_resource type="Script" uid="uid://mj7o7ml2h0gd" path="res://Game/Entity/Visual/MasterVisual/master_visual.gd" id="1_biohp"]
-[ext_resource type="PackedScene" uid="uid://bq7cst1bar0ck" path="res://Game/VFX/CastBar/CastBar.tscn" id="3_castb"]
 [ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="4_nmtag"]
 [ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="5_hpbar"]
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_g4jv4"]
-viewport_path = NodePath("SubViewport")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mstpick"]
 radius = 0.8486328
@@ -20,9 +16,8 @@ pick_area = NodePath("Area3D")
 [node name="ChatAnchor" type="Node3D" parent="." unique_id=946323673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.912204, 0)
 
-[node name="CastBar" parent="." unique_id=644624692 instance=ExtResource("3_castb")]
+[node name="CastBar" parent="." unique_id=644624692 instance_placeholder="res://Game/VFX/CastBar/CastBar.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.265028, 0)
-texture = SubResource("ViewportTexture_g4jv4")
 
 [node name="NameTag" parent="." unique_id=1429696708 instance=ExtResource("4_nmtag")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5100465, 0)

@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://8nkwmodo4q61" path="res://Game/Entity/Visual/BestiaVisual/bestia_visual.gd" id="1_n7t7g"]
 [ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="2_wtcd1"]
 [ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="3_358an"]
-[ext_resource type="PackedScene" uid="uid://bq7cst1bar0ck" path="res://Game/VFX/CastBar/CastBar.tscn" id="4_castb"]
 [ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="5_uber"]
 [ext_resource type="PackedScene" path="res://Game/Entity/NameTag/LevelLine.tscn" id="6_level"]
 
@@ -19,9 +18,6 @@ material = SubResource("ShaderMaterial_uber")
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_j45w2"]
 radius = 0.5
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_castb"]
-viewport_path = NodePath("SubViewport")
 
 [sub_resource type="Animation" id="Animation_waw44"]
 length = 0.001
@@ -184,9 +180,8 @@ shape = SubResource("SphereShape3D_j45w2")
 [node name="HealthBar" parent="." instance=ExtResource("2_wtcd1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6437862, 0)
 
-[node name="CastBar" parent="." instance=ExtResource("4_castb")]
+[node name="CastBar" parent="." instance_placeholder="res://Game/VFX/CastBar/CastBar.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
-texture = SubResource("ViewportTexture_castb")
 
 [node name="NameTag" parent="." instance=ExtResource("3_358an")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3281729, 0)
