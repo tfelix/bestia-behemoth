@@ -45,8 +45,8 @@ import javax.imageio.ImageIO
  * Tiles are rendered on a small [TileRenderPool] rather than on whichever thread asked, so a burst of
  * requests cannot turn into a burst of concurrent renders - each of which holds a sampled raster and its own
  * chunk-height caches, making the ceiling memory rather than cores. Nothing here touches the ECS: the layers are
- * plain arrays, the feature store is frozen after generation, and `ChunkHeightSampler` documents itself as
- * stateless. `world/stream/ChunkService` is the thing it must never reach, and does not.
+ * plain arrays, the feature store is frozen after generation, and the world's `ChunkColumnSource` may be shared
+ * across threads. `world/stream/ChunkService` is the thing it must never reach, and does not.
  */
 @Service
 class MapTileService(
@@ -60,7 +60,7 @@ class MapTileService(
   class Tile(val etag: String, val shared: Boolean, val bytes: ByteArray?)
 
   private val pool = TileRenderPool(
-    threads = RENDER_THREADS,
+    threads = config.renderThreads.coerceAtMost(HALF_THE_CORES),
     queueCapacity = RENDER_QUEUE_CAPACITY,
     rendersPerMaster = RENDERS_PER_MASTER,
     timeoutMillis = TimeUnit.SECONDS.toMillis(RENDER_TIMEOUT_SECONDS)
@@ -327,8 +327,7 @@ class MapTileService(
 
     private val LOG = KotlinLogging.logger { }
 
-    /** Memory rather than cores is the ceiling: every worker holds its own raster and chunk-height caches. */
-    val RENDER_THREADS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    val HALF_THE_CORES = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
 
     /** A few screens of tiles waiting. Beyond that a request is refused rather than held. */
     const val RENDER_QUEUE_CAPACITY = 32

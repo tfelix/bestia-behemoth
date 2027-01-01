@@ -25,6 +25,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -119,6 +120,24 @@ class MapTileServiceTest {
   }
 
   @Test
+  fun `no more tiles are drawn at once than the config allows`() {
+    val drawing = AtomicInteger()
+    val most = AtomicInteger()
+    every { anyConstructed<TileRenderer>().draw(any()) } answers {
+      most.accumulateAndGet(drawing.incrementAndGet(), ::maxOf)
+      Thread.sleep(50)
+      callOriginal().also { drawing.decrementAndGet() }
+    }
+    val service = service("bounded", renderThreads = 1)
+
+    val answers = atOnce(listOf(0L, 1L, 2L, 3L)) { service.tile(WHOLE, tile.copy(tx = tile.tx + it)) }
+
+    assertTrue(answers.all { it?.bytes != null })
+    verifyDraws(4)
+    assertEquals(1, most.get())
+  }
+
+  @Test
   fun `uncharted ground is never drawn`() {
     val elsewhere = TileId.of(level = 3, CENTRE + 60_000.0, CENTRE)
 
@@ -132,8 +151,13 @@ class MapTileServiceTest {
     coverages[masterId] = coverage
   }
 
-  private fun service(name: String): MapTileService {
-    val config = CartographyConfig(1_000.0, cacheDir = File(directory, name).path, levels = (0..7).toList())
+  private fun service(name: String, renderThreads: Int = 2): MapTileService {
+    val config = CartographyConfig(
+      1_000.0,
+      cacheDir = File(directory, name).path,
+      levels = (0..7).toList(),
+      renderThreads = renderThreads,
+    )
     val spawner = mockk<WildSpawnerService> { every { dens } returns emptyList() }
 
     return MapTileService(worldService, ChartedGround(charts), config, spawner).also { services += it }

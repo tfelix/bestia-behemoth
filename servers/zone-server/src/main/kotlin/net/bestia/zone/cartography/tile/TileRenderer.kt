@@ -23,8 +23,8 @@ import kotlin.math.pow
  * ### Thread safety
  *
  * Safe to call concurrently, and that is a claim about its dependencies rather than about this class: the
- * layers are plain arrays, `FeatureStore` is frozen after generation, and `ChunkHeightSampler` documents itself
- * as holding no mutable state. What it must never touch is `world/stream/ChunkService`, whose caches are
+ * layers are plain arrays, `FeatureStore` is frozen after generation, and the world's `ChunkColumnSource` may be
+ * shared across threads. What it must never touch is `world/stream/ChunkService`, whose caches are
  * documented as single-threaded on the zone tick. Nothing here does.
  */
 class TileRenderer(val inputs: TileInputs) {
