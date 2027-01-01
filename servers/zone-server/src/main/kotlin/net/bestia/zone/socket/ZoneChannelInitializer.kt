@@ -44,6 +44,8 @@ class ZoneChannelInitializer(
       ProtobufDecoder(EnvelopeProto.Envelope.getDefaultInstance()),
       // Serialises an Envelope and adds the big-endian length prefix
       BigEndianLengthFieldPrepender(),
+      StateBatchEncoder(handlerContext.traffic),
+      SharedEventEncoder(handlerContext.traffic),
       // Create new handler instance for each connection
       ClientMessageHandler(handlerContext)
     )

@@ -3,8 +3,8 @@ package net.bestia.zone.message
 import net.bestia.protocol.EnvelopeProto
 
 /**
- * [message] on its way to several accounts: built and serialised at most once, by the first of them that is
- * still connected.
+ * [message] on its way to several accounts: built and serialised at most once. Built by the sender, because a message
+ * may read what the game goes on changing; serialised by the first connection's thread that needs the bytes.
  */
 class SharedSMSG(private val message: SMSG) : SMSG {
 
