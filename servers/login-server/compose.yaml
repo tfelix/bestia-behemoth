@@ -1,6 +1,6 @@
 services:
   mariadb:
-    image: 'mariadb:11'
+    image: 'mariadb:11.4'
     environment:
       - 'MARIADB_DATABASE=bestia_login'
       - 'MARIADB_USER=bestia'
