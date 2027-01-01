@@ -56,7 +56,7 @@ const _GRIP_VIEW_TURN := deg_to_rad(55.0)
 ## The middle of the picture: between the chest and the hands.
 const _GRIP_VIEW_ABOVE_METRES := 0.2
 const _GRIP_VIEW_SEC := 1.9
-## Where the lower hand takes the blade, from its tip.
+## Where the hands take the blade, from its tip.
 const _GRIP_METRES := 0.62
 const _REACH_SEC := 1.3
 const _HOLD_SEC := 0.8
@@ -162,7 +162,7 @@ func _stab() -> void:
 	_blade.visible = true
 	var into_the_chest := (Vector3.DOWN + rig.global_transform.basis.x * 0.25).normalized()
 	var chest := _chest_of(master)
-	_blade.stick_in(chest + into_the_chest * _WOUND_METRES, into_the_chest)
+	_blade.stick_in(chest + into_the_chest * _WOUND_METRES, into_the_chest, rig.global_transform.basis.x)
 	_dark_world.shine_on(chest)
 	await stage.cover(Color(_BLACK, 0.0), _BODY_APPEARS_SEC)
 
@@ -193,7 +193,7 @@ func _push_the_blade_in() -> void:
 	var grip := ShardGrip.new()
 	grip.blade = _blade
 	grip.height = _GRIP_METRES
-	grip.influence = 0.0
+	grip.reach = 0.0
 	_skeleton_of(master).add_child(grip)
 	stage.say(tr(undying_words), _THOUGHT_FADE_SEC)
 	await _move_hands(grip, 1.0, _REACH_SEC)
@@ -208,9 +208,9 @@ func _push_the_blade_in() -> void:
 	_blade.queue_free()
 
 
-func _move_hands(grip: ShardGrip, influence: float, seconds: float) -> void:
+func _move_hands(grip: ShardGrip, reach: float, seconds: float) -> void:
 	var moving := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	moving.tween_property(grip, "influence", influence, seconds)
+	moving.tween_property(grip, "reach", reach, seconds)
 	await moving.finished
 
 

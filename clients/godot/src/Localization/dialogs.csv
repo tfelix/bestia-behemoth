@@ -940,17 +940,17 @@ TALK_OFFERING_NOT_HELD,You no longer carry that.,Das trägst du nicht mehr bei d
 TALK_OFFERING_REMEMBER,Offer {item} for {forgotten}.,{item} für {forgotten} opfern.
 TALK_OFFERING_REMEMBERED,"We name {forgotten} in this temple again, for the first time in long years. The offering is kept.","Wir nennen {forgotten} in diesem Tempel wieder, zum ersten Mal seit vielen Jahren. Das Opfer ist dargebracht."
 TALK_OFFERING_REMEMBERED_ALL,That was the last offering we were asked for. {forgotten} is remembered in every temple near the shrine now.,"Das war das letzte Opfer, um das wir gebeten wurden. {forgotten} wird jetzt in jedem Tempel nahe dem Schrein gedacht."
-INTRO_OPENING_1,"Once it starts, the bleeding never stops…","Wenn es einmal beginnt, hört das Bluten nie auf …"
-INTRO_OPENING_2,The world is bleeding…,Die Welt blutet …
-INTRO_OPENING_3,It bleeds…,Sie blutet …
+INTRO_OPENING_1,"Once it starts, the bleeding never stops…","Wenn es einmal beginnt, hört das Bluten nie auf…"
+INTRO_OPENING_2,The world is bleeding…,Die Welt blutet…
+INTRO_OPENING_3,It bleeds…,Sie blutet…
 INTRO_OPENING_4,IT NEVER STOPS.,ES HÖRT NIE AUF.
-INTRO_THOUGHT_WAKE,What… this dream again… what a strange dream… where is my girlfriend?,Was … schon wieder dieser Traum … was für ein seltsamer Traum … wo ist meine Freundin?
-INTRO_THOUGHT_GET_DRESSED,"Oh, she is probably already on the field… let me get dressed…","Ach, sie ist bestimmt schon auf dem Feld … ich ziehe mich erst mal an …"
-INTRO_THOUGHT_DOERTHE_FIRST,"Well, I should talk to Dörthe first…","Na, ich sollte zuerst mit Dörthe reden …"
+INTRO_THOUGHT_WAKE,What… this dream again… what a strange dream… where is my girlfriend?,Was… schon wieder dieser Traum… was für ein seltsamer Traum… wo ist meine Freundin?
+INTRO_THOUGHT_GET_DRESSED,"Oh, she is probably already on the field… let me get dressed…","Ach, sie ist bestimmt schon auf dem Feld… ich ziehe mich erst mal an…"
+INTRO_THOUGHT_DOERTHE_FIRST,"Well, I should talk to Dörthe first…","Na, ich sollte zuerst mit Dörthe reden…"
 INTRO_THOUGHT_FIREWOOD_FIRST,Firewood comes first. We can walk to the town later.,Erst das Feuerholz. In die Stadt können wir später laufen.
 INTRO_THOUGHT_FIND_HER,"There, the door is open. Maybe she is out in the field already.","Da, die Tür ist offen. Vielleicht ist sie schon draußen auf dem Feld."
 INTRO_DOERTHE_GREETING,"There you are, sleepyhead! The field rats went wild again last night. They dug up half of the turnips.","Da bist du ja, du Schlafmütze! Die Feldratten haben letzte Nacht wieder gewütet. Sie haben die Hälfte der Rüben ausgegraben."
-INTRO_DOERTHE_ANSWER_RATS,Again? Those little thieves…,Schon wieder? Diese kleinen Diebe …
+INTRO_DOERTHE_ANSWER_RATS,Again? Those little thieves…,Schon wieder? Diese kleinen Diebe…
 INTRO_DOERTHE_MARKET,We will have to buy food at the market in the next town this week. Did you sleep well? You tossed and turned all night.,Wir müssen diese Woche auf dem Markt in der nächsten Stadt Essen kaufen. Hast du gut geschlafen? Du hast dich die ganze Nacht hin und her gewälzt.
 INTRO_DOERTHE_ANSWER_DREAM,I had the strangest dream.,Ich hatte den seltsamsten Traum.
 INTRO_DOERTHE_ANSWER_SLEPT_WELL,Like a stone.,Wie ein Stein.
@@ -961,23 +961,23 @@ INTRO_DOERTHE_REMINDER,"The forest is to the west, along the path. And mind the 
 INTRO_DOERTHE_ANSWER_ON_MY_WAY,I'm on my way.,Ich bin schon unterwegs.
 INTRO_THOUGHT_FOREST,"The forest lies west, along the path. The hatchet should do for the wood.","Der Wald liegt im Westen, den Weg entlang. Für das Holz sollte das Beil reichen."
 INTRO_THOUGHT_HATCHET_FIRST,I should take the hatchet in my hand first.,Ich sollte erst das Beil in die Hand nehmen.
-INTRO_THOUGHT_WHATS_HAPPENING,Oh damn… what's happening? DÖRTHE?!,Oh verdammt … was passiert hier? DÖRTHE?!
+INTRO_THOUGHT_WHATS_HAPPENING,Oh damn… what's happening? DÖRTHE?!,Oh verdammt… was passiert hier? DÖRTHE?!
 INTRO_NOTE_HEADER,A Note,Eine Notiz
 INTRO_NOTE,Went to the market. Back before dark. — D.,Bin zum Markt. Vor Einbruch der Dunkelheit zurück. — D.
-INTRO_THOUGHT_AFTER_HER,"The market… that's north, past the old stone circle. I have to go after her!","Der Markt … das ist im Norden, hinter dem alten Steinkreis. Ich muss ihr nach!"
-INTRO_THOUGHT_RAINING_FIRE,"What… the hell… it's raining fire… like in my dream. Dörthe, I must find her…","Was … zum Teufel … es regnet Feuer … wie in meinem Traum. Dörthe, ich muss sie finden …"
+INTRO_THOUGHT_AFTER_HER,"The market… that's north, past the old stone circle. I have to go after her!","Der Markt… das ist im Norden, hinter dem alten Steinkreis. Ich muss ihr nach!"
+INTRO_THOUGHT_RAINING_FIRE,"What… the hell… it's raining fire… like in my dream. Dörthe, I must find her…","Was… zum Teufel… es regnet Feuer… wie in meinem Traum. Dörthe, ich muss sie finden…"
 INTRO_THOUGHT_FIND_DOERTHE_FIRST,Where is Dörthe? I should look for her at the field first.,Wo ist Dörthe? Ich sollte sie zuerst auf dem Feld suchen.
 INTRO_HERALD_NAME,The Herald,Der Herold
 INTRO_HERALD_GREETING,"Only one more spark, still flickering in a snuffed-out world.","Nur noch ein Funke, der in einer erloschenen Welt flackert."
-INTRO_HERALD_ANSWER_WHO,Who… what are you?,Wer … was bist du?
+INTRO_HERALD_ANSWER_WHO,Who… what are you?,Wer… was bist du?
 INTRO_HERALD_UNMAKING,"I am the Herald of the Tear. Your sky is torn, your fields are ash, and all that walked here will be unmade. You are the last flicker.","Ich bin der Herold des Risses. Dein Himmel ist zerrissen, deine Felder sind Asche, und alles, was hier wandelte, wird ausgelöscht. Du bist das letzte Flackern."
 INTRO_HERALD_ANSWER_DOERTHE,Where is my girlfriend?! WHAT DID YOU DO?!,Wo ist meine Freundin?! WAS HAST DU GETAN?!
-INTRO_HERALD_LAST_WORDS,So many begged for their lives. You only asked for hers… what a pity.,So viele flehten um ihr Leben. Du hast nur nach ihrem gefragt … wie schade.
-INTRO_HERALD_ANSWER_GROAN,Hng… argh…,Hng … argh …
-INTRO_THOUGHT_DYING_1,It's cold… and dark.,Es ist kalt … und dunkel.
-INTRO_THOUGHT_DYING_2,I can not go… I can not leave.,Ich kann nicht gehen … ich kann nicht fort.
+INTRO_HERALD_LAST_WORDS,So many begged for their lives. You only asked for hers… what a pity.,So viele flehten um ihr Leben. Du hast nur nach ihrem gefragt… wie schade.
+INTRO_HERALD_ANSWER_GROAN,Hng… argh…,Hng… argh…
+INTRO_THOUGHT_DYING_1,It's cold… and dark.,Es ist kalt… und dunkel.
+INTRO_THOUGHT_DYING_2,I can not go… I can not leave.,Ich kann nicht gehen… ich kann nicht fort.
 INTRO_THOUGHT_UNDYING,I WILL NOT GO. I DON'T FEAR THE DARK.,ICH WERDE NICHT GEHEN. ICH FÜRCHTE DIE DUNKELHEIT NICHT.
-INTRO_HERALD_SURPRISE,What… impossible. THIS DOES NOT BELONG TO YOU!,Was … unmöglich. DAS GEHÖRT DIR NICHT!
+INTRO_HERALD_SURPRISE,What… impossible. THIS DOES NOT BELONG TO YOU!,Was… unmöglich. DAS GEHÖRT DIR NICHT!
 INTRO_HERALD_ANSWER_MINE,It does now.,Jetzt schon.
 INTRO_ERUPTION_WORDS,I CAST YOU BACK INTO THE VOID.,ICH WERFE DICH ZURÜCK INS NICHTS.
 INTRO_VIDEO_1,I did not die. I should have.,Ich bin nicht gestorben. Ich hätte es müssen.

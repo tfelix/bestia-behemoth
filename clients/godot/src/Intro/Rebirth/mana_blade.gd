@@ -60,11 +60,18 @@ func sink(metres: float, seconds: float) -> void:
 	await sinking.finished
 
 
-## Stands in a chest at [param wound], leaning with [param direction].
-func stick_in(wound: Vector3, direction: Vector3) -> void:
-	aim(direction)
+## Stands in a chest at [param wound], leaning with [param direction], one edge turned to [param edge].
+func stick_in(wound: Vector3, direction: Vector3, edge: Vector3) -> void:
+	var up := -direction.normalized()
+	var across := (edge - up * edge.dot(up)).normalized()
+	global_basis = Basis(across, up, across.cross(up))
 	global_position = wound
 	crystal.scale = Vector3.ONE
+
+
+## From the middle to an edge, where the blade is widest.
+func half_width() -> float:
+	return width * 0.5 * crystal.scale.x
 
 
 ## The chest draws in what is left of it, from the broken end down. It flares up first.
