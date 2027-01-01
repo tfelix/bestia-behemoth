@@ -11,6 +11,7 @@ import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.session.ConnectionInfoService
@@ -25,10 +26,12 @@ import net.bestia.zone.message.TickMessageHandler
 import net.bestia.zone.message.decoder
 import org.springframework.stereotype.Component
 import net.bestia.zone.item.equip.EquipmentService
+import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.SlotLock
 import net.bestia.zone.item.equip.ThrowingHands
 import net.bestia.zone.item.equip.toOpError
 import net.bestia.zone.skill.SkillId
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.skill.ecs.KnownSkills
 
@@ -55,6 +58,7 @@ class EquipItemHandler(
   private val itemStats: ItemStatCatalog,
   private val skillIds: SkillIds,
   private val throwingHands: ThrowingHands,
+  private val worldView: WorldView,
 ) : TickMessageHandler<EquipItemCMSG> {
   override val wire = decoder(MessageCase.EQUIP_ITEM) { accountId, envelope ->
     EquipItemCMSG.fromBnet(accountId, envelope.equipItem)
@@ -145,13 +149,13 @@ class EquipItemHandler(
       return true
     }
 
-    schedulePersist(msg, applied)
+    schedulePersist(activeEntityId, msg, applied)
 
     return true
   }
 
   /** Write-behind of the durable equipped flag, off the tick thread (same shape as UseItemHandler). */
-  private fun schedulePersist(msg: EquipItemCMSG, applied: Applied) {
+  private fun schedulePersist(wearerId: EntityId, msg: EquipItemCMSG, applied: Applied) {
     val masterId = connectionInfoService.getMasterId(msg.playerId)
     val playerBestiaId = connectionInfoService.getActivePlayerBestiaId(msg.playerId)
 
@@ -159,12 +163,25 @@ class EquipItemHandler(
       // Unconditional: ItemContainer.equip refuses an occupied slot, and clearing an already empty
       // slot is a no-op, so this covers the swap case without a second branch.
       inventoryService.unequip(masterId, playerBestiaId, msg.slot)
-      if (applied.fromPile) {
+      val isSaved = if (applied.fromPile) {
         inventoryService.equipFromPile(masterId, playerBestiaId, applied.itemId, applied.provenance, applied.uniqueId, msg.slot)
       } else {
         inventoryService.equip(masterId, playerBestiaId, applied.itemId, applied.uniqueId, msg.slot)
       }
       applied.quiver?.let { inventoryService.setQuiver(masterId, playerBestiaId, it) }
+      if (!isSaved) takeOffAgain(wearerId, msg.slot, applied)
+    }
+  }
+
+  /** The item was sold or sent while the player put it on, so the database no longer lets them wear it. */
+  private fun takeOffAgain(wearerId: EntityId, slot: EquipmentSlot, applied: Applied) {
+    LOG.warn { "Entity $wearerId may not wear item ${applied.itemId} (uniqueId ${applied.uniqueId}) in the database" }
+    worldView.modify(wearerId) { id ->
+      val equipment = get(id, Equipment::class) ?: return@modify
+      if (equipment.get(slot)?.uniqueId != applied.uniqueId) return@modify
+
+      equipmentChanges.takeOff(equipment, get(id, Inventory::class), slot)
+      add(id, IsStatusValueDirty)
     }
   }
 
