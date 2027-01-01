@@ -4,6 +4,8 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.mana.ManaField.Cell
 import net.bestia.zone.world.mana.ManaField.Companion.TILE_CELLS
 import org.springframework.stereotype.Component
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReferenceArray
 
 /**
  * The tier of each field cell, with hysteresis and a dwell time so a place does not flicker between two tiers.
@@ -12,7 +14,7 @@ import org.springframework.stereotype.Component
  * falls only once the density is [ManaTierRule.HYSTERESIS] below the border. Only cells whose tier differs from
  * their start density's keep that memory; every other cell sits at the tier of its start density.
  *
- * Shares the [ManaField]'s lock, because spawns and exposure read tiers while the field moves.
+ * Read from any thread without a lock. Only [update] writes, and only one at a time may run.
  */
 @Component
 class ManaTiers(
@@ -23,9 +25,16 @@ class ManaTiers(
   /** One cell settling into a new tier. */
   data class Change(val cell: Cell, val from: ManaTier, val to: ManaTier)
 
-  private class Memory(var tier: ManaTier, var pending: ManaTier?, var pendingSince: Double)
+  private class Memory(@Volatile var tier: ManaTier, var pending: ManaTier?, var pendingSince: Double)
 
-  private val memory = HashMap<Cell, Memory>()
+  /** The cells of one field tile. The start density is kept because it never changes and costs a read of the world. */
+  private class Tile(val startDensity: DoubleArray) {
+    val naturalTier = Array(startDensity.size) { ManaTier.of(startDensity[it]) }
+    val memory = AtomicReferenceArray<Memory>(startDensity.size)
+  }
+
+  /** A tile for every one the field holds, as of the last update. */
+  private val tiles = ConcurrentHashMap<Long, Tile>()
 
   private var now = 0.0
 
@@ -34,50 +43,66 @@ class ManaTiers(
 
   fun tierAt(at: Vec3L): ManaTier = tierOf(Cell(ManaField.cellOf(at.x.toDouble()), ManaField.cellOf(at.y.toDouble())))
 
-  fun tierOf(cell: Cell): ManaTier = synchronized(field) { memory[cell]?.tier ?: naturalTierOf(cell) }
+  fun tierOf(cell: Cell): ManaTier {
+    val tile = tiles[ManaField.tileKeyOf(cell.x, cell.y)] ?: return ManaTier.of(ground.startDensity(cell))
+    val index = ManaField.indexOf(cell.x, cell.y)
+
+    return tile.memory[index]?.tier ?: tile.naturalTier[index]
+  }
 
   /** Moves the clock by [seconds], settles every cell that holds a change and returns the cells that moved. */
-  fun update(rule: ManaTierRule, seconds: Double): List<Change> = synchronized(field) {
+  fun update(rule: ManaTierRule, seconds: Double): List<Change> {
     now += seconds
-    val touched = HashSet<Cell>()
     val changes = ArrayList<Change>()
+    val keys = field.tileKeys()
 
-    field.tileKeys().forEach { key ->
-      val originX = ManaField.tileXOf(key) * TILE_CELLS
-      val originY = ManaField.tileYOf(key) * TILE_CELLS
-      for (index in 0 until TILE_CELLS * TILE_CELLS) {
-        val cell = Cell(originX + index % TILE_CELLS, originY + index / TILE_CELLS)
-        touched += cell
-        if (primed) settle(rule, cell)?.let(changes::add) else prime(cell)
+    for (key in keys) {
+      val tile = tiles.getOrPut(key) { Tile(DoubleArray(TILE_CELLS * TILE_CELLS) { ground.startDensity(cellOf(key, it)) }) }
+      val deltas = field.copyOfTile(key) ?: continue
+      for (index in deltas.indices) {
+        val density = (tile.startDensity[index] + deltas[index]).coerceAtLeast(0.0)
+        if (primed) {
+          val from = tile.memory[index]?.tier ?: tile.naturalTier[index]
+          settle(rule, tile, index, density)?.let { to -> changes += Change(cellOf(key, index), from, to) }
+        } else {
+          prime(tile, index, density)
+        }
       }
     }
     primed = true
 
     // A cell whose tile faded away is back on its start density, which is a plain cut.
-    memory.keys.retainAll(touched)
-    changes
+    tiles.keys.retainAll(keys.toHashSet())
+
+    return changes
+  }
+
+  private fun cellOf(key: Long, index: Int): Cell {
+    return Cell(ManaField.tileXOf(key) * TILE_CELLS + index % TILE_CELLS, ManaField.tileYOf(key) * TILE_CELLS + index / TILE_CELLS)
   }
 
   /** After a restart the saved field is already where it is: no dwell, and nothing to tell anyone. */
-  private fun prime(cell: Cell) {
-    val tier = ManaTier.of(densityOf(cell))
-    if (tier != naturalTierOf(cell)) memory[cell] = Memory(tier, null, now)
+  private fun prime(tile: Tile, index: Int, density: Double) {
+    val tier = ManaTier.of(density)
+    if (tier != tile.naturalTier[index]) tile.memory[index] = Memory(tier, null, now)
   }
 
-  private fun settle(rule: ManaTierRule, cell: Cell): Change? {
-    val known = memory[cell]
-    val current = known?.tier ?: naturalTierOf(cell)
-    val wanted = rule.tierFor(densityOf(cell), current)
+  /** The tier the cell just moved to, or null when it stays. */
+  private fun settle(rule: ManaTierRule, tile: Tile, index: Int, density: Double): ManaTier? {
+    val known = tile.memory[index]
+    val natural = tile.naturalTier[index]
+    val current = known?.tier ?: natural
+    val wanted = rule.tierFor(density, current)
 
     if (wanted == current) {
       if (known != null) {
         known.pending = null
-        if (current == naturalTierOf(cell)) memory.remove(cell)
+        if (current == natural) tile.memory[index] = null
       }
       return null
     }
 
-    val state = known ?: Memory(current, null, now).also { memory[cell] = it }
+    val state = known ?: Memory(current, null, now).also { tile.memory[index] = it }
     if (state.pending != wanted) {
       state.pending = wanted
       state.pendingSince = now
@@ -87,13 +112,8 @@ class ManaTiers(
 
     state.tier = wanted
     state.pending = null
-    return Change(cell, current, wanted)
+    return wanted
   }
-
-  /** The tier of the start density, which is where every cell without memory sits. */
-  private fun naturalTierOf(cell: Cell): ManaTier = ManaTier.of(ground.startDensity(cell))
-
-  private fun densityOf(cell: Cell): Double = (ground.startDensity(cell) + field.deltaOf(cell.x, cell.y)).coerceAtLeast(0.0)
 }
 
 /** When a cell may change tier. */

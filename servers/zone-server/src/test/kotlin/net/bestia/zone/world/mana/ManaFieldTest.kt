@@ -39,6 +39,16 @@ class ManaFieldTest {
   }
 
   @Test
+  fun `neighbouring cells rarely share a hash`() {
+    val block = (-64 until 64).flatMap { y -> (-64 until 64).map { x -> Cell(x, y) } }
+
+    val hashes = block.map { it.hashCode() }.toSet()
+
+    assertTrue(hashes.size > block.size * 0.99, "${hashes.size} hashes for ${block.size} cells")
+    assertEquals(Cell(-3, 7).hashCode(), Cell(-3, 7).hashCode())
+  }
+
+  @Test
   fun `changes are handed out once`() {
     field.setDelta(Cell(3, 4), 0.1)
 

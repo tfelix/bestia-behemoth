@@ -1,5 +1,6 @@
 package net.bestia.zone.world.mana
 
+import net.bestia.zone.util.mixedHash
 import org.springframework.stereotype.Component
 import kotlin.math.abs
 import kotlin.math.floor
@@ -12,7 +13,7 @@ import kotlin.math.max
  * happened, so an untouched world holds no tiles at all.
  *
  * Guarded by its own monitor. Casts, kills, fire and decay release mana from systems that run in parallel within
- * one tick wave, so every method locks the field, and a caller that walks the tiles holds the lock throughout.
+ * one tick wave, so every method locks the field, and a caller that walks the tiles works on copies of them.
  */
 @Component
 class ManaField {
@@ -140,6 +141,41 @@ class ManaField {
     return Changes(written, gone)
   }
 
+  /** One tile as it is now, so a reader that goes over it does not hold up the game. */
+  @Synchronized
+  internal fun copyOfTile(key: Long): DoubleArray? {
+    return tiles[key]?.copyOf()
+  }
+
+  /** Locked tile by tile, not as a whole: [applyStep] counts each tile's change from its own copy. */
+  internal fun copyOfTiles(): Map<Long, DoubleArray> {
+    return tileKeys().mapNotNull { key -> copyOfTile(key)?.let { key to it } }.toMap()
+  }
+
+  /**
+   * Takes over what the field rule did to [stepped], which started out as [before]. What play added since then
+   * stays on top of it. Locked tile by tile, so play never waits for the whole field.
+   */
+  internal fun applyStep(before: Map<Long, DoubleArray>, stepped: ManaField) {
+    (before.keys + stepped.tileKeys()).forEach { key -> applyStep(key, before[key], stepped.tileArray(key)) }
+  }
+
+  /** [after] is null for a tile that faded out. */
+  @Synchronized
+  private fun applyStep(key: Long, before: DoubleArray?, after: DoubleArray?) {
+    // Cleared in the meantime: there is nothing left that the step could change.
+    if (before != null && key !in tiles) return
+
+    val tile = ensureTile(key)
+    for (i in tile.indices) {
+      val was = before?.get(i) ?: 0.0
+      val now = after?.get(i) ?: 0.0
+      tile[i] = if (tile[i] == was) now else tile[i] + (now - was)
+    }
+
+    if (after == null && peakOf(tile) < ManaFieldRule.FADED) drop(key) else changed += key
+  }
+
   /** Puts a saved tile back. Boot only. */
   @Synchronized
   fun restore(key: Long, delta: DoubleArray) {
@@ -173,6 +209,11 @@ class ManaField {
 
     val centreX: Double get() = (x + 0.5) * CELL_METRES
     val centreY: Double get() = (y + 0.5) * CELL_METRES
+
+    /** Mixed, because a block of neighbouring cells shares few values of the generated hash. */
+    override fun hashCode(): Int {
+      return mixedHash(key)
+    }
   }
 
   class Changes(val written: Map<Long, DoubleArray>, val dropped: Set<Long>)

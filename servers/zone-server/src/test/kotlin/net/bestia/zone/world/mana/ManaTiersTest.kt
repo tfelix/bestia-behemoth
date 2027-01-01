@@ -73,6 +73,61 @@ class ManaTiersTest {
     assertEquals(ManaTier.CALM, tiers.tierOf(Cell(100, 100)))
   }
 
+  @Test
+  fun `places at the corners of tiles on both sides of the origin settle each for itself`() {
+    val risen = mapOf(
+      Cell(0, 0) to ManaTier.UNEASY,
+      Cell(31, 31) to ManaTier.STORMS,
+      Cell(32, 0) to ManaTier.STIRRING,
+      Cell(-1, -1) to ManaTier.BURN,
+      Cell(-32, 31) to ManaTier.OMINOUS,
+      Cell(5, -20) to ManaTier.EVENT,
+    )
+    update(60.0)
+    risen.forEach { (cell, tier) -> field.setDelta(cell, tier.from + 0.01 - START) }
+
+    update(60.0)
+    update(DWELL)
+
+    assertEquals(risen.map { (cell, tier) -> ManaTiers.Change(cell, ManaTier.CALM, tier) }.toSet(), heard.toSet())
+    risen.forEach { (cell, tier) -> assertEquals(tier, tiers.tierOf(cell), "$cell") }
+    assertEquals(ManaTier.CALM, tiers.tierOf(Cell(1, 0)))
+  }
+
+  @Test
+  fun `a place whose change faded away is back at its start density and has to dwell again`() {
+    update(60.0)
+    densityTo(0.50)
+    update(60.0)
+    update(DWELL)
+    assertEquals(ManaTier.UNEASY, tiers.tierOf(CELL))
+
+    field.keepOnly(emptySet())
+    update(60.0)
+    assertEquals(ManaTier.CALM, tiers.tierOf(CELL))
+
+    densityTo(0.50)
+    update(60.0)
+    assertEquals(ManaTier.CALM, tiers.tierOf(CELL))
+  }
+
+  @Test
+  fun `the start density of a tile is read from the world once`() {
+    var reads = 0
+    val counted = object : ManaFieldRule.Ground by ground {
+      override fun startDensity(cell: Cell): Double {
+        reads++
+        return START
+      }
+    }
+    val tiers = ManaTiers(field, counted)
+    densityTo(0.50)
+
+    repeat(5) { tiers.update(rule, 60.0) }
+
+    assertEquals(ManaField.TILE_CELLS * ManaField.TILE_CELLS, reads)
+  }
+
   private fun densityTo(density: Double) {
     field.setDelta(CELL, density - START)
   }
