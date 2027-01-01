@@ -1,5 +1,7 @@
 package net.bestia.worldgen.vector
 
+import kotlin.math.hypot
+
 /**
  * The cross-section a linear feature wants to impose, as a pure function of lateral distance.
  *
@@ -76,6 +78,14 @@ class PolylineFeature(
   override val scratchSize: Int get() = stations.channelCount
 
   override fun outline() = listOf(centerline)
+
+  /** By the distance to the line, because the bounds of a long diagonal road are mostly land it is nowhere near. */
+  override fun mayReach(area: Aabb): Boolean {
+    if (!bbox.intersects(area)) return false
+
+    val toCorner = hypot(area.width, area.height) / 2.0
+    return centerline.project(Vec2d(area.centerX, area.centerY)).distance <= corridorWidthMax + toCorner
+  }
 
   init {
     require(edgeFraction >= 0.0 && edgeFraction < 1.0) {

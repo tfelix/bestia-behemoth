@@ -439,6 +439,14 @@ interface VectorFeature {
   val affectsHeight: Boolean get() = true
 
   /**
+   * Whether this feature could change a column in [area]: a no is certain, a yes is not. Asked once for a whole
+   * chunk, so that its columns need not ask a feature whose bounds cover the chunk from kilometres away.
+   */
+  fun mayReach(area: Aabb): Boolean {
+    return bbox.intersects(area)
+  }
+
+  /**
    * Evaluates this feature at world position ([x], [y]).
    *
    * @param base the terrain height accumulated so far at this column, i.e. after every

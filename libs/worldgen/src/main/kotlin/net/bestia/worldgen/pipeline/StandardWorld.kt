@@ -11,6 +11,7 @@ import net.bestia.worldgen.core.ChunkHeightSampler
 import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.core.LayerId
+import net.bestia.worldgen.core.RecentColumnHeights
 import net.bestia.worldgen.core.Resolution
 import net.bestia.worldgen.core.Stage
 import net.bestia.worldgen.core.StageListener
@@ -58,7 +59,7 @@ import kotlin.math.min
  * A generated world plus everything needed to materialise chunks from it.
  *
  * The world tier - rasters, vector features, and later the history log - is immutable and replicated;
- * the three samplers below it are stateless pure functions over that tier. Between them they are the
+ * the three samplers below it are pure functions over that tier. Between them they are the
  * whole read-only half of the system, and none of them needs coordination with anything.
  */
 class GeneratedWorld(
@@ -67,7 +68,7 @@ class GeneratedWorld(
   /** The continuous heightfield, before vector features. What features blend against. */
   val base: BaseHeightField,
 
-  /** Terrain height per voxel column: base heightfield with every feature stamped. */
+  /** Terrain height per voxel column: base heightfield with every feature stamped. Remembers the latest columns. */
   val columns: ChunkColumnSource,
 
   /** Column heights turned into blocks. */
@@ -323,7 +324,7 @@ object StandardWorld {
       analytic
     }
 
-    val columns = ChunkHeightSampler(config, base, world.features)
+    val columns = RecentColumnHeights(ChunkHeightSampler(config, base, world.features))
 
     val materializer = ChunkMaterializer(
       config = config,
