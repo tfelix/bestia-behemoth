@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// One bestia's part of the away report. Empty strings mean "none".
   /// </summary>
   [GlobalClass]
-  public partial class BestiaAwayReport : GodotObject
+  public partial class BestiaAwayReport : RefCounted
   {
     [Export] public ulong PlayerBestiaId { get; set; }
 

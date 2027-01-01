@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>One entry of a <see cref="GuildLogSMSG"/>. Its own file because Godot registers one <c>[GlobalClass]</c> per file.</summary>
   [GlobalClass]
-  public partial class GuildLogEntryInfo : GodotObject
+  public partial class GuildLogEntryInfo : RefCounted
   {
     /// <summary><c>protocol.GuildLogKind</c> as a snake_case name, such as <c>rank_set</c>.</summary>
     [Export] public string KindName { get; set; } = string.Empty;

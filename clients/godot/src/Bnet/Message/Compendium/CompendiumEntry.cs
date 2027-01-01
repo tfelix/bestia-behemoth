@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Compendium
 {
   /// <summary>One species the master has seen.</summary>
   [GlobalClass]
-  public partial class CompendiumEntry : GodotObject
+  public partial class CompendiumEntry : RefCounted
   {
     [Export] public int SpeciesId { get; set; }
     [Export] public bool Caught { get; set; }

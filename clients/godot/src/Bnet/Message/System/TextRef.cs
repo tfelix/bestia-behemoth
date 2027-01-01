@@ -9,7 +9,7 @@ namespace BestiaBehemothClient.Bnet.Message.System
   /// <c>String.format</c>; see <c>Game/UI/Dialog/dialog_text.gd</c>.
   /// </summary>
   [GlobalClass]
-  public partial class TextRef : GodotObject
+  public partial class TextRef : RefCounted
   {
     [Export]
     public string Key { get; set; } = string.Empty;

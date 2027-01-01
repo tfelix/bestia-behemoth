@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Device
 {
   /// <summary>One slot of a device to load. A pile holds one item at a time; a unique item comes with its instance.</summary>
   [GlobalClass]
-  public partial class DeviceInputInfo : GodotObject
+  public partial class DeviceInputInfo : RefCounted
   {
     /// <summary>The item ids this slot takes.</summary>
     [Export] public Godot.Collections.Array<uint> Accepts { get; set; } = [];

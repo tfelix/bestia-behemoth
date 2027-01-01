@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Breeding
 {
   /// <summary>An egg as its holder may read it. <see cref="UniqueId"/> is the egg item's instance id.</summary>
   [GlobalClass]
-  public partial class BestiaEggInfo : GodotObject
+  public partial class BestiaEggInfo : RefCounted
   {
     [Export] public ulong UniqueId { get; set; }
     [Export] public uint MobId { get; set; }

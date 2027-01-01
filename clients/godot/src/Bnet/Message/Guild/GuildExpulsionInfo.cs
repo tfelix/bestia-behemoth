@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>One expelled master of a <see cref="GuildInfoSMSG"/>. Its own file because Godot registers one <c>[GlobalClass]</c> per file.</summary>
   [GlobalClass]
-  public partial class GuildExpulsionInfo : GodotObject
+  public partial class GuildExpulsionInfo : RefCounted
   {
     [Export] public ulong MasterId { get; set; }
 

@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
 {
   /// <summary>One run a quest may be posted for, and its fee in percent of the pay.</summary>
   [GlobalClass]
-  public partial class BlackboardRunEntry : GodotObject
+  public partial class BlackboardRunEntry : RefCounted
   {
     [Export] public int Days { get; set; }
     [Export] public int FeePercent { get; set; }

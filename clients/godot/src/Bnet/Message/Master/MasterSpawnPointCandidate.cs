@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// start life near.
   /// </summary>
   [GlobalClass]
-  public partial class MasterSpawnPointCandidate : GodotObject
+  public partial class MasterSpawnPointCandidate : RefCounted
   {
     [Export]
     public uint Id { get; set; }

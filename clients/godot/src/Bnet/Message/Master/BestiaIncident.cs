@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// One thing that happened to a bestia, with the kind, place and reason of its diary line.
   /// </summary>
   [GlobalClass]
-  public partial class BestiaIncident : GodotObject
+  public partial class BestiaIncident : RefCounted
   {
     [Export] public string Kind { get; set; } = "";
 

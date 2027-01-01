@@ -7,7 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// MANA, STAMINA. <see cref="Exact"/> is empty unless the master has Bloodline Study.
   /// </summary>
   [GlobalClass]
-  public partial class IvReadingInfo : GodotObject
+  public partial class IvReadingInfo : RefCounted
   {
     /// <summary>The <c>IvGrade</c> ordinals: 0 Poor up to 5 Perfect.</summary>
     [Export] public Godot.Collections.Array<int> Grades { get; set; } = [];

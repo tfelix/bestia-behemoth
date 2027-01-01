@@ -37,7 +37,7 @@ namespace BestiaBehemothClient.Bnet.Message.System
   /// switch; see <c>Game/UI/Dialog/dialog_text.gd</c>.
   /// </summary>
   [GlobalClass]
-  public partial class TextArg : GodotObject
+  public partial class TextArg : RefCounted
   {
     /// <summary>
     /// The placeholder name as declared in the server's dialogs.yml, without braces.

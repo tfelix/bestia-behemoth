@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
   /// <see cref="Yours"/> is what the played master did.
   /// </summary>
   [GlobalClass]
-  public partial class QuestObjectiveEntry : GodotObject
+  public partial class QuestObjectiveEntry : RefCounted
   {
     [Export] public string KindName { get; set; } = "";
     [Export] public string ScopeName { get; set; } = "";

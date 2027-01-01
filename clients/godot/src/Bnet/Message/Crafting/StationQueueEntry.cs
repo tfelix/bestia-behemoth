@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
 {
   /// <summary>One line of a station's queue. Only the first carries progress.</summary>
   [GlobalClass]
-  public partial class StationQueueEntry : GodotObject
+  public partial class StationQueueEntry : RefCounted
   {
     [Export] public ulong RecipeId { get; set; }
     [Export] public uint Amount { get; set; }

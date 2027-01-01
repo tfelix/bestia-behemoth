@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// Represents a single entry in an entity's merged skill list.
   /// </summary>
   [GlobalClass]
-  public partial class SkillListEntry : GodotObject
+  public partial class SkillListEntry : RefCounted
   {
     [Export] public ulong SkillId { get; set; }
     [Export] public uint Level { get; set; }

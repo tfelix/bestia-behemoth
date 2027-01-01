@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.BestiaStorage
 {
   /// <summary>One bestia in the storage, with its pools as it went in.</summary>
   [GlobalClass]
-  public partial class StoredBestia : GodotObject
+  public partial class StoredBestia : RefCounted
   {
     [Export] public BestiaInfo Info { get; set; }
 

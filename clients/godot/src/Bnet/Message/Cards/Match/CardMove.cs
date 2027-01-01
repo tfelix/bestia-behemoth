@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>One move of either master, for the board's log.</summary>
   [GlobalClass]
-  public partial class CardMove : GodotObject
+  public partial class CardMove : RefCounted
   {
     [Export] public int Seat { get; set; }
 

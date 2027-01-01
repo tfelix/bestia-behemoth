@@ -31,7 +31,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// have a file of their own too.
   /// </remarks>
   [GlobalClass]
-  public partial class CraftableRecipe : GodotObject
+  public partial class CraftableRecipe : RefCounted
   {
     [Export] public ulong RecipeId { get; set; }
 

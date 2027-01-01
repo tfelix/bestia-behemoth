@@ -7,7 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message
   /// Interface for message objects that are coming from the client and are ment to
   /// be send to the server (c = client)
   /// </summary>
-  public abstract partial class ICMSG : GodotObject
+  public abstract partial class ICMSG : RefCounted
   {
     /// <summary>
     /// Converts the message to a protobuf Envelope for network transmission

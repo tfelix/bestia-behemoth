@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
   /// <summary>The next level of a player town's post office: what is paid in and how much work is done.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class OfficeUpgradeEntry : GodotObject
+  public partial class OfficeUpgradeEntry : RefCounted
   {
     [Export] public int ToLevel { get; set; }
 

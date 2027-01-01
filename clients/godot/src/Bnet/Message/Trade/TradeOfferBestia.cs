@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
 {
   /// <summary>A party bestia in one side of a trade. Its IVs come as grades only.</summary>
   [GlobalClass]
-  public partial class TradeOfferBestia : GodotObject
+  public partial class TradeOfferBestia : RefCounted
   {
     [Export] public ulong PlayerBestiaId { get; set; }
 

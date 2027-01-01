@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>One reason why the rules do not let a deck be played.</summary>
   [GlobalClass]
-  public partial class CardDeckProblem : GodotObject
+  public partial class CardDeckProblem : RefCounted
   {
     public enum ProblemKind
     {

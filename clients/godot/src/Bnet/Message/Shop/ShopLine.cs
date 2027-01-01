@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Shop
 {
   /// <summary>One line of a shop basket. Its own file because Godot registers one <c>[GlobalClass]</c> per file.</summary>
   [GlobalClass]
-  public partial class ShopLine : GodotObject
+  public partial class ShopLine : RefCounted
   {
     [Export] public ulong ItemId { get; set; }
 

@@ -10,7 +10,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// <c>[GlobalClass]</c> per C# file, the one named after the file.
   /// </remarks>
   [GlobalClass]
-  public partial class RecipeInput : GodotObject
+  public partial class RecipeInput : RefCounted
   {
     [Export] public uint ItemId { get; set; }
     [Export] public uint Amount { get; set; }

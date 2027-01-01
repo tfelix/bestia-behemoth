@@ -11,7 +11,7 @@ namespace BestiaBehemothClient.Bnet.Message.Shop
   /// same file compiles and is invisible to GDScript. Same reason as <c>TradeOfferItem</c>.
   /// </remarks>
   [GlobalClass]
-  public partial class ShopEntry : GodotObject
+  public partial class ShopEntry : RefCounted
   {
     [Export] public ulong ItemId { get; set; }
 

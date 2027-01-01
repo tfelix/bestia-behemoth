@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>What the master may do now, as the rules found it.</summary>
   [GlobalClass]
-  public partial class CardMatchOptions : GodotObject
+  public partial class CardMatchOptions : RefCounted
   {
     /// <summary>Hand positions.</summary>
     [Export] public Godot.Collections.Array<int> Wellsprings { get; set; } = [];

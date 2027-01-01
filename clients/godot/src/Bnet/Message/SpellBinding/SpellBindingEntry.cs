@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.SpellBinding
   /// <summary>One of the master's own Spell Bindings that waits for its trigger.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class SpellBindingEntry : GodotObject
+  public partial class SpellBindingEntry : RefCounted
   {
     [Export] public ulong BindingId { get; set; }
     [Export] public ulong SkillId { get; set; }

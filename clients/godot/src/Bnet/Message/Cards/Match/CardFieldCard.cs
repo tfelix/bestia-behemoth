@@ -4,7 +4,7 @@ using View = Protocol.CardMatchViewSMSG.Types;
 namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   [GlobalClass]
-  public partial class CardFieldCard : GodotObject
+  public partial class CardFieldCard : RefCounted
   {
     [Export] public int Id { get; set; }
     [Export] public int CardRulesId { get; set; }

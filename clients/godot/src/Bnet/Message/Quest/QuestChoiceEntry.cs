@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
 {
   /// <summary>One thing a decide step lets the master pick.</summary>
   [GlobalClass]
-  public partial class QuestChoiceEntry : GodotObject
+  public partial class QuestChoiceEntry : RefCounted
   {
     [Export] public string Id { get; set; } = "";
     [Export] public TextRef Text { get; set; } = new();

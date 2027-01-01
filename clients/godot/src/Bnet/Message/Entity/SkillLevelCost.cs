@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// <summary>What one level of a skill costs to cast and how far it reaches, as the server charges it.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file.</remarks>
   [GlobalClass]
-  public partial class SkillLevelCost : GodotObject
+  public partial class SkillLevelCost : RefCounted
   {
     [Export] public int ManaCost { get; set; }
     [Export] public int StaminaCost { get; set; }

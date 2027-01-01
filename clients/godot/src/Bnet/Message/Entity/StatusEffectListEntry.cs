@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// Represents a single active buff/debuff in an entity's buff list.
   /// </summary>
   [GlobalClass]
-  public partial class StatusEffectListEntry : GodotObject
+  public partial class StatusEffectListEntry : RefCounted
   {
     [Export] public uint EffectId { get; set; }
     [Export] public uint Level { get; set; }

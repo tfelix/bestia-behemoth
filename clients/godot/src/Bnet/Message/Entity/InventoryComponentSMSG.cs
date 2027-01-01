@@ -46,7 +46,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// Represents a single item in an entity's inventory
   /// </summary>
   [GlobalClass]
-  public partial class InventoryItem : GodotObject
+  public partial class InventoryItem : RefCounted
   {
     [Export] public uint ItemId { get; set; }
     [Export] public ulong UniqueId { get; set; }

@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>One card in an album, with where it was found when it is known.</summary>
   [GlobalClass]
-  public partial class AlbumCard : GodotObject
+  public partial class AlbumCard : RefCounted
   {
     [Export] public long UniqueId { get; set; }
     [Export] public int ItemId { get; set; }

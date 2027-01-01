@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>One saved deck, with whether the rules allow it and whether the master owns its cards.</summary>
   [GlobalClass]
-  public partial class CardDeck : GodotObject
+  public partial class CardDeck : RefCounted
   {
     [Export] public long DeckId { get; set; }
     [Export] public string Name { get; set; } = "";
