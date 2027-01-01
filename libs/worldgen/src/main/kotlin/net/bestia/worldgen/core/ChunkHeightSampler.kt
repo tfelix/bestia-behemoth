@@ -72,6 +72,7 @@ class ColumnHeights private constructor(
  * can point it at a deliberately broken source to prove the harness still catches seams.
  */
 fun interface ChunkColumnSource {
+  /** The halo of the answer is at least [halo]. */
   fun heights(chunk: ChunkPos, halo: Int): ColumnHeights
 }
 
@@ -96,7 +97,8 @@ class ChunkHeightSampler(
     // The index stores bounds already expanded by each feature's influence radius, so intersecting
     // the chunk's own bounds is enough - a miss genuinely cannot reach any column here.
     val margin = halo * config.voxelSize
-    val evaluator = FeatureEvaluator(features.query(config.chunkBounds(chunk).expanded(margin)))
+    val bounds = config.chunkBounds(chunk).expanded(margin)
+    val evaluator = FeatureEvaluator(features.query(bounds).filter { it.mayReach(bounds) })
 
     return ColumnHeights.build(chunk, config.chunkSize, halo) { localX, localY ->
       val (worldX, worldY) = config.columnCenter(chunk, localX, localY)

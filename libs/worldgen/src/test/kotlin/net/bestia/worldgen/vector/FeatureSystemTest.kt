@@ -3,6 +3,7 @@ package net.bestia.worldgen.vector
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FeatureSystemTest {
@@ -117,6 +118,27 @@ class FeatureSystemTest {
 
     assertEquals(forward, backward)
     assertEquals(forward, forward.sortedBy { it.value })
+  }
+
+  @Test
+  fun `a diagonal road reaches the chunks along it and not the ones its bounds merely cover`() {
+    val diagonal = road(1, 0.0, 0.0, 4_000.0, 4_000.0)
+    val besideIt = Aabb(2_000.0, 2_000.0, 2_032.0, 2_032.0)
+    val farOffInItsBounds = Aabb(3_000.0, 500.0, 3_032.0, 532.0)
+    val outside = Aabb(5_000.0, 5_000.0, 5_032.0, 5_032.0)
+
+    assertTrue(diagonal.bbox.intersects(farOffInItsBounds))
+    assertTrue(diagonal.mayReach(besideIt))
+    assertFalse(diagonal.mayReach(farOffInItsBounds))
+    assertFalse(diagonal.mayReach(outside))
+  }
+
+  @Test
+  fun `a line whose corridor only touches the corner of a chunk still reaches it`() {
+    val passing = road(1, 0.0, 0.0, 200.0, 0.0)
+    val reach = passing.corridorWidthMax
+
+    assertTrue(passing.mayReach(Aabb(200.0, reach - 1.0, 232.0, reach + 31.0)))
   }
 
   @Test
