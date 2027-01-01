@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -21,6 +23,7 @@ namespace BestiaBehemothClient.Game.UI.BugReport
     private static volatile bool _enabled;
     private static string _queueDir = "";
     private static string _clientVersion = "";
+    private static readonly ConcurrentQueue<string> _written = new();
 
     public void Install(string queueDir, string clientVersion)
     {
@@ -52,6 +55,23 @@ namespace BestiaBehemothClient.Game.UI.BugReport
       _enabled = enabled;
     }
 
+    /// <summary>The file names of the reports written since the last call, oldest first.</summary>
+    public string[] TakeWritten()
+    {
+      if (_written.IsEmpty)
+      {
+        return [];
+      }
+
+      var names = new List<string>();
+      while (_written.TryDequeue(out var name))
+      {
+        names.Add(name);
+      }
+
+      return names.ToArray();
+    }
+
     private static void Write(Exception exception, bool fatal)
     {
       if (!_enabled)
@@ -72,6 +92,7 @@ namespace BestiaBehemothClient.Game.UI.BugReport
         };
         var name = $"{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}-{signature[..12]}.json";
         File.WriteAllText(Path.Combine(_queueDir, name), JsonSerializer.Serialize(report));
+        _written.Enqueue(name);
       }
       catch (Exception)
       {

@@ -23,6 +23,8 @@ var _hooks: RefCounted = load(_CRASH_HOOKS).new()
 var _enabled := false
 var _upload := BugReportUpload.new()
 var _seen_signatures := {}
+## The reports waiting in [constant QUEUE_DIR], oldest first. The folder is only listed at the start.
+var _queued_paths: Array[String] = []
 var _queued_this_session := 0
 var _sending_path := ""
 var _next_send_at := 0.0
@@ -38,6 +40,7 @@ static func install(tree: SceneTree) -> void:
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(QUEUE_DIR)
+	_queued_paths = _reports_on_disk()
 	if FileAccess.file_exists(SESSION_MARKER):
 		_queue_unclean_exit()
 
@@ -60,6 +63,8 @@ func _process(_delta: float) -> void:
 		_apply_enabled(not _enabled)
 	for error: Dictionary in _logger.take():
 		_queue(error.signature, error.text)
+	for file_name: String in _hooks.TakeWritten():
+		_queued_paths.append(QUEUE_DIR + "/" + file_name)
 	_send_next()
 
 
@@ -98,7 +103,7 @@ func _queue(signature: String, text: String) -> void:
 ## is complete only now; otherwise all there is to go on is the log.
 func _queue_unclean_exit() -> void:
 	var previous_log := BugReportContext.tail_of_file(_previous_log_path())
-	for path in _queued_report_paths():
+	for path in _queued_paths:
 		var report = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if report is Dictionary and report.get("fatal", false) and not report.has("log"):
 			report["log"] = previous_log
@@ -135,33 +140,47 @@ func _last_error_line(log_text: String) -> String:
 
 func _write_report(report: Dictionary) -> void:
 	var file_name := "%d-%s.json" % [int(Time.get_unix_time_from_system() * 1000), str(report.signature).left(12)]
-	FileAccess.open(QUEUE_DIR + "/" + file_name, FileAccess.WRITE).store_string(JSON.stringify(report))
+	var path := QUEUE_DIR + "/" + file_name
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(report))
+	_queued_paths.append(path)
 
 
-func _queued_report_paths() -> Array:
-	var names := Array(DirAccess.get_files_at(QUEUE_DIR)).filter(func(file: String) -> bool: return file.ends_with(".json"))
-	names.sort()
-	return names.map(func(file: String) -> String: return QUEUE_DIR + "/" + file)
+func _reports_on_disk() -> Array[String]:
+	var paths: Array[String] = []
+	for file in DirAccess.get_files_at(QUEUE_DIR):
+		if file.ends_with(".json"):
+			paths.append(QUEUE_DIR + "/" + file)
+	paths.sort()
+	return paths
+
+
+func _remove_report(path: String) -> void:
+	DirAccess.remove_absolute(path)
+	_queued_paths.erase(path)
 
 
 ## One report at a time, oldest first; while reports are off, the queue is dropped.
 func _send_next() -> void:
 	if _sending_path != "" or Time.get_ticks_msec() / 1000.0 < _next_send_at:
 		return
-	var paths := _queued_report_paths()
-	if paths.is_empty():
+	if _queued_paths.is_empty():
 		return
 	if not _is_enabled():
-		for path: String in paths:
+		for path: String in _queued_paths:
 			DirAccess.remove_absolute(path)
+		_queued_paths.clear()
 		return
 	if ConnectionManager.http_ticket() == "" or _upload.is_busy():
 		return
 
-	var path: String = paths[0]
+	var path: String = _queued_paths[0]
+	# Another client on this machine shares the folder and may have sent it.
+	if not FileAccess.file_exists(path):
+		_queued_paths.erase(path)
+		return
 	var report = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not (report is Dictionary) or not report.has("signature"):
-		DirAccess.remove_absolute(path)
+		_remove_report(path)
 		return
 
 	var fields := {
@@ -183,7 +202,7 @@ func _send_next() -> void:
 func _on_sent(accepted: bool, status: int) -> void:
 	# A report the server refuses as malformed or too large would be refused forever.
 	if accepted or status == 400 or status == 413:
-		DirAccess.remove_absolute(_sending_path)
+		_remove_report(_sending_path)
 	else:
 		_next_send_at = Time.get_ticks_msec() / 1000.0 + RETRY_SECONDS
 	_sending_path = ""
