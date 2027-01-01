@@ -3,10 +3,12 @@ package net.bestia.bus.valkey
 import net.bestia.bus.NodeChoice
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.lettuce.core.RedisClient
+import io.lettuce.core.RedisException
 import io.lettuce.core.codec.ByteArrayCodec
 import io.lettuce.core.codec.RedisCodec
 import io.lettuce.core.codec.StringCodec
 import io.lettuce.core.pubsub.RedisPubSubAdapter
+import io.lettuce.core.pubsub.StatefulRedisPubSubConnection
 import net.bestia.bus.BusFrame
 import net.bestia.bus.BusKeys
 import net.bestia.bus.Directory
@@ -26,6 +28,7 @@ import java.util.concurrent.atomic.LongAdder
 /**
  * Request/reply over pub/sub. A lost message costs a timeout, never a wrong answer: replies are matched by
  * correlation id, and one that arrives after its caller gave up finds nothing waiting and is dropped.
+ * The connections open on first use, so a server can start while Valkey is down.
  *
  * @param defaultNode where a request goes for an account the [directory] has no entry for, i.e. one that is not
  *   in the world, while there is no [choice]
@@ -59,7 +62,7 @@ class ValkeyNodeBus(
   /** Requests no zone was listening for. */
   val unavailableCount: Long get() = unavailable.sum()
 
-  /** Requests the publish itself failed for, a broken connection say. */
+  /** Requests that never got out: Valkey did not say which node to ask, or did not take the publish. */
   val publishErrorCount: Long get() = publishErrors.sum()
 
   /** Replies that arrived on this instance's channel and could not be decoded. */
@@ -71,15 +74,8 @@ class ValkeyNodeBus(
   /** Requests sent and not yet answered. */
   val pendingCount: Int get() = pending.size
 
-  private val publisher = client.connect(codec)
-  private val subscriber = client.connectPubSub(codec).apply {
-    addListener(object : RedisPubSubAdapter<String, ByteArray>() {
-      override fun message(channel: String, message: ByteArray) {
-        onReply(message)
-      }
-    })
-    sync().subscribe(replyChannel)
-  }
+  private val publisher = LateConnection { client.connect(codec) }
+  private val subscriber = LateConnection { subscribeToReplies(client) }
 
   override fun ask(
     accountId: Long,
@@ -87,7 +83,14 @@ class ValkeyNodeBus(
     idempotencyKey: String?,
     timeout: Duration,
   ): CompletableFuture<BusReply> {
-    val node = directory.nodeOf(accountId) ?: choice?.nodeFor(accountId) ?: defaultNode
+    val node = try {
+      subscriber.get()
+      publisher.get()
+      directory.nodeOf(accountId) ?: choice?.nodeFor(accountId) ?: defaultNode
+    } catch (e: RedisException) {
+      publishErrors.increment()
+      return CompletableFuture.failedFuture(e)
+    }
     val request = BusRequest(
       correlationId = UUID.randomUUID().toString(),
       replyTo = replyChannel,
@@ -114,7 +117,7 @@ class ValkeyNodeBus(
   }
 
   private fun publish(node: String, frame: ByteArray, reply: CompletableFuture<BusReply>, mayTryAnother: Boolean) {
-    publisher.async().publish(BusKeys.requests(node), frame).whenComplete { receivers, error ->
+    publisher.get().async().publish(BusKeys.requests(node), frame).whenComplete { receivers, error ->
       when {
         error != null -> {
           publishErrors.increment()
@@ -133,6 +136,23 @@ class ValkeyNodeBus(
         }
       }
     }
+  }
+
+  private fun subscribeToReplies(client: RedisClient): StatefulRedisPubSubConnection<String, ByteArray> {
+    val connection = client.connectPubSub(codec)
+    connection.addListener(object : RedisPubSubAdapter<String, ByteArray>() {
+      override fun message(channel: String, message: ByteArray) {
+        onReply(message)
+      }
+    })
+    try {
+      connection.sync().subscribe(replyChannel)
+    } catch (e: RedisException) {
+      connection.close()
+      throw e
+    }
+
+    return connection
   }
 
   private fun onReply(message: ByteArray) {

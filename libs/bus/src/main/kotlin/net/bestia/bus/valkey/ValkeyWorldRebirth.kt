@@ -13,8 +13,8 @@ import net.bestia.bus.contract.LastWorld
  */
 class ValkeyWorldRebirth(client: RedisClient) : WorldRebirth, AutoCloseable {
 
-  private val opened = lazy { client.connect() }
-  private val connection by opened
+  private val opened = LateConnection { client.connect() }
+  private val connection get() = opened.get()
 
   override fun begin(lastWorld: LastWorld) {
     connection.sync().set(BusKeys.LAST_WORLD, BusJson.mapper.writeValueAsString(lastWorld))
@@ -38,9 +38,7 @@ class ValkeyWorldRebirth(client: RedisClient) : WorldRebirth, AutoCloseable {
   }
 
   override fun close() {
-    if (opened.isInitialized()) {
-      connection.close()
-    }
+    opened.close()
   }
 
   private companion object {

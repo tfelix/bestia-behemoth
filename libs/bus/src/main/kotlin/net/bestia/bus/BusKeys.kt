@@ -68,7 +68,8 @@ object BusKeys {
     return "login:token:$tokenId"
   }
 
-  fun idempotency(accountId: Long, key: String): String {
-    return "bus:idem:$accountId:$key"
+  /** [queryDigest] keeps two different questions apart that came with the same [key]. */
+  fun idempotency(accountId: Long, key: String, queryDigest: String): String {
+    return "bus:idem:$accountId:$key:$queryDigest"
   }
 }

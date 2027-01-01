@@ -8,10 +8,14 @@ import io.lettuce.core.codec.RedisCodec
 import io.lettuce.core.codec.StringCodec
 import io.lettuce.core.pubsub.RedisPubSubAdapter
 import net.bestia.bus.BusFrame
+import net.bestia.bus.BusJson
 import net.bestia.bus.BusKeys
 import net.bestia.bus.RequestHandler
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.BusRequest
+import net.bestia.bus.contract.ZoneQuery
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
@@ -24,6 +28,7 @@ import java.util.concurrent.atomic.AtomicLong
  *
  * A request with an idempotency key stores its reply for [idempotencySeconds]; a repeat gets that reply instead
  * of running again. A repeat that arrives while the first still runs is answered busy, so it never runs beside it.
+ * Another question under the same key is no repeat: it runs.
  */
 class ValkeyRequestServer(
   client: RedisClient,
@@ -94,7 +99,7 @@ class ValkeyRequestServer(
   }
 
   private fun answer(request: BusRequest): BusReply {
-    val key = request.idempotencyKey?.let { BusKeys.idempotency(request.accountId, it) }
+    val key = request.idempotencyKey?.let { BusKeys.idempotency(request.accountId, it, digestOf(request.query)) }
       ?: return handle(request)
 
     if (!claim(key)) {
@@ -110,6 +115,11 @@ class ValkeyRequestServer(
     }
 
     return reply
+  }
+
+  private fun digestOf(query: ZoneQuery): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(BusJson.mapper.writeValueAsBytes(query))
+    return HexFormat.of().formatHex(digest)
   }
 
   /** Whether this request is the first with [key]. Atomic, unlike a look followed by a write. */

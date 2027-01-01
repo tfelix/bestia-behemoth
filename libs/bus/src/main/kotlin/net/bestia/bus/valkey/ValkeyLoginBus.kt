@@ -2,7 +2,9 @@ package net.bestia.bus.valkey
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.lettuce.core.RedisClient
+import io.lettuce.core.RedisException
 import io.lettuce.core.pubsub.RedisPubSubAdapter
+import io.lettuce.core.pubsub.StatefulRedisPubSubConnection
 import net.bestia.bus.BusJson
 import net.bestia.bus.BusKeys
 import net.bestia.bus.LoginBus
@@ -16,27 +18,29 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-/** Request/reply with the login server over pub/sub. A lost message costs a timeout, never a wrong answer. */
+/**
+ * Request/reply with the login server over pub/sub. A lost message costs a timeout, never a wrong answer. The
+ * connections open on first use, so a server can start while Valkey is down.
+ */
 class ValkeyLoginBus(client: RedisClient, instanceId: String) : LoginBus, AutoCloseable {
 
   private val replyChannel = BusKeys.loginReplies(instanceId)
   private val pending = ConcurrentHashMap<String, CompletableFuture<LoginReply.Outcome>>()
 
-  private val publisher = client.connect()
-  private val subscriber = client.connectPubSub().apply {
-    addListener(object : RedisPubSubAdapter<String, String>() {
-      override fun message(channel: String, message: String) {
-        onReply(message)
-      }
-    })
-    sync().subscribe(replyChannel)
-  }
+  private val publisher = LateConnection { client.connect() }
+  private val subscriber = LateConnection { subscribeToReplies(client) }
 
   override fun send(
     actorAccountId: Long,
     command: LoginCommand,
     timeout: Duration,
   ): CompletableFuture<LoginReply.Outcome> {
+    val commands = try {
+      subscriber.get()
+      publisher.get().async()
+    } catch (e: RedisException) {
+      return CompletableFuture.failedFuture(e)
+    }
     val request = LoginRequest(
       correlationId = UUID.randomUUID().toString(),
       replyTo = replyChannel,
@@ -51,7 +55,7 @@ class ValkeyLoginBus(client: RedisClient, instanceId: String) : LoginBus, AutoCl
     outcome.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
 
     val json = BusJson.mapper.writeValueAsString(request)
-    publisher.async().publish(BusKeys.LOGIN_COMMANDS, json).whenComplete { receivers, error ->
+    commands.publish(BusKeys.LOGIN_COMMANDS, json).whenComplete { receivers, error ->
       when {
         error != null -> outcome.completeExceptionally(error)
         receivers == 0L -> outcome.completeExceptionally(LoginUnavailableException())
@@ -59,6 +63,23 @@ class ValkeyLoginBus(client: RedisClient, instanceId: String) : LoginBus, AutoCl
     }
 
     return outcome
+  }
+
+  private fun subscribeToReplies(client: RedisClient): StatefulRedisPubSubConnection<String, String> {
+    val connection = client.connectPubSub()
+    connection.addListener(object : RedisPubSubAdapter<String, String>() {
+      override fun message(channel: String, message: String) {
+        onReply(message)
+      }
+    })
+    try {
+      connection.sync().subscribe(replyChannel)
+    } catch (e: RedisException) {
+      connection.close()
+      throw e
+    }
+
+    return connection
   }
 
   private fun onReply(message: String) {

@@ -3,6 +3,11 @@ package net.bestia.bus.valkey
 import net.bestia.bus.NodeNotice
 import net.bestia.bus.NodeChoice
 import io.lettuce.core.RedisClient
+import io.lettuce.core.RedisCommandTimeoutException
+import io.lettuce.core.RedisConnectionException
+import io.lettuce.core.RedisException
+import io.lettuce.core.RedisURI
+import io.lettuce.core.api.StatefulRedisConnection
 import net.bestia.bus.Directory
 import net.bestia.bus.BusKeys
 import net.bestia.bus.StreamEntry
@@ -27,8 +32,10 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @Testcontainers
 class ValkeyBusTest {
@@ -190,6 +197,48 @@ class ValkeyBusTest {
   }
 
   @Test
+  fun `another write under a used key runs`() {
+    val (bus, server) = pair("n9") { request ->
+      val orders = request.query as ZoneQuery.SetOrders
+      BusReply.ok(request.correlationId, ZoneAnswer.Orders(11, orders.job, "BOLD"))
+    }
+    val write = ZoneQuery.SetOrders(masterId = 1, playerBestiaId = 11, job = "GUARD", courage = "BOLD")
+
+    server.use {
+      bus.ask(accountId, write, idempotencyKey = "changed").get(5, TimeUnit.SECONDS)
+      val corrected = bus.ask(accountId, write.copy(job = "GATHER"), idempotencyKey = "changed").get(5, TimeUnit.SECONDS)
+
+      assertEquals(ZoneAnswer.Orders(11, "GATHER", "BOLD"), corrected.answer)
+    }
+    bus.close()
+  }
+
+  @Test
+  fun `a question fails like any other when Valkey does not say which node to ask`() {
+    val silent = object : Directory by emptyDirectory {
+      override fun nodeOf(accountId: Long): String? {
+        throw RedisCommandTimeoutException("no answer")
+      }
+    }
+    val bus = ValkeyNodeBus(client, silent, defaultNode = "n10", instanceId = "i10")
+
+    val failure = assertThrows<ExecutionException> { bus.ask(accountId, ZoneQuery.ListMasters).get(5, TimeUnit.SECONDS) }
+
+    assertIs<RedisCommandTimeoutException>(failure.cause)
+    bus.close()
+  }
+
+  @Test
+  fun `a node board is made while Valkey is down`() {
+    val unreachable = RedisClient.create("redis://127.0.0.1:1")
+    val board = ValkeyNodeBoard(unreachable)
+
+    assertThrows<RedisException> { board.notices() }
+    board.close()
+    unreachable.shutdown()
+  }
+
+  @Test
   fun `events reach a live tail, a consumer group and a replay`() {
     val reader = ValkeyStreamReader(client, BusKeys.EVENTS, ZoneEvent::class.java)
     val tailed = CopyOnWriteArrayList<StreamEntry<ZoneEvent>>()
@@ -229,6 +278,86 @@ class ValkeyBusTest {
       Thread.sleep(500)
       consumed.isNotEmpty()
     }
+
+    appender.close()
+    reader.close()
+  }
+
+  @Test
+  fun `a consumer reads once Valkey takes its connection`() {
+    val refusals = AtomicInteger()
+    // The first connection is the reader's own, for its queries. The next is the loop's.
+    val slow = object : RedisClient(null, RedisURI.create(url())) {
+      override fun connect(): StatefulRedisConnection<String, String> {
+        if (refusals.getAndIncrement() == 1) throw RedisConnectionException("not yet")
+        return super.connect()
+      }
+    }
+    val reader = ValkeyStreamReader(slow, "late-stream", ZoneEvent::class.java)
+    val appender = ValkeyStreamAppender<ZoneEvent>(client, "late-stream", { it.accountId })
+    val consumed = CopyOnWriteArrayList<StreamEntry<ZoneEvent>>()
+
+    reader.consume("late-group", "c1") { consumed += it }
+    appender.append(ZoneEvent.ConstructionDone(accountId = accountId, masterId = 5, kind = "WORKBENCH"))
+
+    await().atMost(Duration.ofSeconds(10)).until { consumed.size == 1 }
+    appender.close()
+    reader.close()
+    slow.shutdown()
+  }
+
+  @Test
+  fun `a consumer goes on after a handler ended with an error`() {
+    val reader = ValkeyStreamReader(client, "error-stream", ZoneEvent::class.java)
+    val appender = ValkeyStreamAppender<ZoneEvent>(client, "error-stream", { it.accountId })
+    val consumed = CopyOnWriteArrayList<ZoneEvent>()
+    val second = ZoneEvent.ConstructionDone(accountId = accountId, masterId = 6, kind = "WORKBENCH")
+
+    reader.consume("error-group", "c1") {
+      if (it.payload != second) throw StackOverflowError()
+      consumed += it.payload
+    }
+    appender.append(ZoneEvent.ConstructionDone(accountId = accountId, masterId = 5, kind = "WORKBENCH"))
+    appender.append(second)
+
+    await().atMost(Duration.ofSeconds(10)).until { consumed.isNotEmpty() }
+    assertEquals(1, reader.listenerFailureCount)
+    appender.close()
+    reader.close()
+  }
+
+  @Test
+  fun `a loop outlives a client whose commands time out before a blocking read ends`() {
+    val uri = RedisURI.create(url()).apply { timeout = Duration.ofMillis(500) }
+    val impatient = RedisClient.create(uri)
+    val reader = ValkeyStreamReader(impatient, "quiet-stream", ZoneEvent::class.java)
+
+    reader.tail("quiet") {}
+    Thread.sleep(2_500)
+
+    assertEquals(0, reader.readFailureCount)
+    reader.close()
+    impatient.shutdown()
+  }
+
+  @Test
+  fun `a reader knows whether entries after an id may be gone`() {
+    val reader = ValkeyStreamReader(client, "short-stream", ZoneEvent::class.java)
+    val appender = ValkeyStreamAppender<ZoneEvent>(client, "short-stream", { it.accountId })
+    val event = ZoneEvent.ConstructionDone(accountId = accountId, masterId = 5, kind = "WORKBENCH")
+    val empty = reader.newestId()
+    assertFalse(reader.hasDroppedAfter(empty))
+
+    val first = appender.append(event)
+    val second = appender.append(event)
+    assertFalse(reader.hasDroppedAfter(first))
+
+    client.connect().use { it.sync().xtrim("short-stream", 1) }
+    assertTrue(reader.hasDroppedAfter(first))
+    assertFalse(reader.hasDroppedAfter(second))
+
+    client.connect().use { it.sync().del("short-stream") }
+    assertTrue(reader.hasDroppedAfter(second))
 
     appender.close()
     reader.close()
@@ -282,13 +411,17 @@ class ValkeyBusTest {
     @BeforeAll
     @JvmStatic
     fun connect() {
-      client = RedisClient.create("redis://${valkey.host}:${valkey.getMappedPort(6379)}")
+      client = RedisClient.create(url())
     }
 
     @AfterAll
     @JvmStatic
     fun disconnect() {
       client.shutdown()
+    }
+
+    private fun url(): String {
+      return "redis://${valkey.host}:${valkey.getMappedPort(6379)}"
     }
   }
 }

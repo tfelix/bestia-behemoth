@@ -7,9 +7,11 @@ import net.bestia.bus.BusKeys
 import net.bestia.bus.Directory
 import java.time.Duration
 
+/** The connection opens on first use, so a server can start while Valkey is down. */
 class ValkeyDirectory(client: RedisClient) : Directory, AutoCloseable {
 
-  private val connection = client.connect()
+  private val opened = LateConnection { client.connect() }
+  private val connection get() = opened.get()
 
   override fun register(accountIds: Collection<Long>, nodeId: String, ttlSeconds: Long) {
     if (accountIds.isEmpty()) {
@@ -30,7 +32,7 @@ class ValkeyDirectory(client: RedisClient) : Directory, AutoCloseable {
   }
 
   override fun close() {
-    connection.close()
+    opened.close()
   }
 
   private companion object {
