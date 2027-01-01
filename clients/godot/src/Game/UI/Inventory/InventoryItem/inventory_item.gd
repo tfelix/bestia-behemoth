@@ -92,6 +92,9 @@ var extra_detail: String = ""
 ## refused row is drawn dimmed and says why.
 var armor_refusal: String = ""
 
+## What the inventory drew this row from. While that stays the same it keeps the row, with what it learned since.
+var drawn_from: Dictionary = {}
+
 var _is_dragging_self: bool = false
 
 @onready var _count: Label = %Count
@@ -131,6 +134,8 @@ func _on_egg_read(message: BestiaEggSMSG) -> void:
 	if message.Egg == null or message.Egg.UniqueId != unique_id:
 		return
 	ConnectionManager.on(BestiaEggSMSG).disconnect(_on_egg_read)
+	# An egg goes on hatching, so the next redraw takes a new row, which asks again.
+	drawn_from = {}
 	var egg := BreedingText.egg_detail(message.Egg)
 	tooltip_text += "\n\n" + egg
 	_add_extra_detail(egg)
