@@ -14,7 +14,7 @@ signal cue_ended(cue: StringName)
 enum Repeat {
 	## Starts again at once.
 	LOOP,
-	## Starts again after a stretch of silence, so the land is heard between the songs.
+	## Starts again after a short silence, so the song does not run into itself.
 	AFTER_SILENCE,
 	## Stops, and says so with [signal cue_ended].
 	ONCE,
@@ -103,7 +103,7 @@ func _process(_delta: float) -> void:
 ## Plays [param cue]'s song, crossfading over [param fade_seconds]. The cue already playing is left alone, so a
 ## caller may ask every time it decides. [code]&""[/code], or a cue whose song is still missing, fades to silence.
 func play_cue(
-	cue: StringName, fade_seconds: float, repeat := Repeat.AFTER_SILENCE, silence := Vector2(60.0, 180.0)
+	cue: StringName, fade_seconds: float, repeat := Repeat.AFTER_SILENCE, silence := Vector2.ZERO
 ) -> void:
 	_repeat = repeat
 	_silence = silence

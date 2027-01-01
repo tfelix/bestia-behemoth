@@ -40,8 +40,9 @@ const _FADE_PLACE := 4.0
 const _FADE_BATTLE := 1.5
 const _FADE_SILENCE := 3.0
 
-const _SETTLEMENT_SILENCE := Vector2(20.0, 60.0)
-const _REGION_SILENCE := Vector2(60.0, 180.0)
+## Seconds of quiet before a song starts again, a random length between the two: a breath, not a stop.
+const _SETTLEMENT_SILENCE := Vector2(2.0, 5.0)
+const _REGION_SILENCE := Vector2(4.0, 10.0)
 
 const _OLD_PLACE := &"old_place"
 
