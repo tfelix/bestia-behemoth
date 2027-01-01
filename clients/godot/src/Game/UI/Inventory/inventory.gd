@@ -113,6 +113,9 @@ var _storage_leave_metres := INF
 var _in_reach: Dictionary[int, bool]
 var _reach_poll := 0.0
 
+## Something changed while the window was closed; it is drawn when the window opens.
+var _is_outdated := false
+
 func _ready() -> void:
 	# How the world's right-click menu, built long after this window, finds it.
 	add_to_group("inventory")
@@ -128,6 +131,7 @@ func _ready() -> void:
 	_exchange.item_requested.connect(_on_partner_row_requested)
 	_exchange.close_requested.connect(_on_exchange_close_requested)
 	_detail.closed.connect(_mark_shown_row)
+	visibility_changed.connect(_catch_up)
 	_search.text_changed.connect(func(_text: String) -> void: _render_items())
 	_sort.item_selected.connect(func(_index: int) -> void: _render_items())
 	_add_sort_key("INVENTORY_SORT_NAME", _by_name)
@@ -296,16 +300,36 @@ func refresh() -> void:
 	_render_items()
 
 
-func _render_items() -> void:
-	# Cleared first, so a switch to an entity whose bag has not arrived yet does not show the previous one's.
-	for grid in [_usable_grid, _equip_grid, _etc_grid]:
-		for child in grid.get_children():
-			child.queue_free()
+func _catch_up() -> void:
+	if _is_outdated and is_visible_in_tree():
+		_is_outdated = false
+		_render_items()
+		_render_partner()
 
-	if !_items.has(selected_entity_id):
-		_follow_shown_item()
+
+func _render_items() -> void:
+	if not is_visible_in_tree():
+		_is_outdated = true
 		return
 
+	var old_tiles: Dictionary[int, Control] = {}
+	for tile in _live_rows():
+		if old_tiles.has(tile.player_item_id):
+			tile.queue_free()
+		else:
+			old_tiles[tile.player_item_id] = tile
+
+	# An entity whose bag has not arrived yet shows none, rather than the previous one's.
+	if _items.has(selected_entity_id):
+		_place_tiles(old_tiles)
+	for tile in old_tiles.values():
+		tile.queue_free()
+
+	_follow_shown_item()
+
+
+## Fills the grids. A tile of [param old_tiles] that would look the same is taken out of there and used again.
+func _place_tiles(old_tiles: Dictionary[int, Control]) -> void:
 	var still_held_back := _held_back.duplicate()
 	var rows: Array[Dictionary] = []
 	for item in _shown_items():
@@ -315,41 +339,78 @@ func _render_items() -> void:
 			rows.append({"item": item, "amount": item.amount - held_back})
 
 	var card_copies := _card_copies_by_item(rows)
+	var placed: Dictionary[GridContainer, int] = {}
 	for row in rows:
 		var item = row.item
 		var copies: Array = card_copies.get(item.item.item_id, [])
 		if not copies.is_empty() and copies[0] != item:
 			continue
 
-		var inv_item = InventoryItem.instantiate()
-		inv_item.amount = row.amount
-		inv_item.grouped_copies = maxi(copies.size(), 1)
-		inv_item.trade_price = _sell_prices.get(item.item.item_id, -1) if _trading else -1
-		inv_item.item = item.item
-		inv_item.unique_id = item.unique_id
-		inv_item.player_item_id = item.player_item_id
-		inv_item.crafted_by = item.crafted_by
-		inv_item.title = item.title
-		inv_item.found_note = item.found_note if copies.size() <= 1 else _found_notes(copies)
-		inv_item.weight = item.weight
-		inv_item.crafted_in = item.crafted_in
-		inv_item.durability = item.durability
-		inv_item.max_durability = item.max_durability
-		inv_item.slots = item.slots
-		inv_item.upgrade_level = item.upgrade_level
-		inv_item.item_level = item.item_level
-		inv_item.rolled_stats = item.rolled_stats
-		inv_item.essences = item.essences
-		inv_item.held_essence = item.held_essence
-		inv_item.enchantments = item.enchantments
-		if equipment != null and item.item.type == ItemResource.ItemType.EQUIP:
-			inv_item.armor_refusal = equipment.armor_refusal(item.item, selected_entity_id)
-		inv_item.inventory = self
-		inv_item.drop_target = self
-		inv_item.move_requested.connect(_on_own_row_requested.bind(inv_item))
-		_grid_of(item.item).add_child(inv_item)
+		var shown := _tile_properties(item, row.amount, copies)
+		var drawn_from := _by_value(shown)
+		var grid := _grid_of(item.item)
+		var tile: Control = old_tiles.get(item.player_item_id)
+		if tile != null and tile.drawn_from == drawn_from:
+			old_tiles.erase(item.player_item_id)
+		else:
+			tile = InventoryItem.instantiate()
+			for property: String in shown:
+				tile.set(property, shown[property])
+			tile.drawn_from = drawn_from
+			tile.inventory = self
+			tile.drop_target = self
+			tile.move_requested.connect(_on_own_row_requested.bind(tile))
+			grid.add_child(tile)
+		grid.move_child(tile, placed.get(grid, 0))
+		placed[grid] = placed.get(grid, 0) + 1
 
-	_follow_shown_item()
+
+## What the tile of [param item] is given to show, by the tile's own property names.
+func _tile_properties(item: InventoryItemResource, amount: int, copies: Array) -> Dictionary:
+	var refusal := ""
+	if equipment != null and item.item.type == ItemResource.ItemType.EQUIP:
+		refusal = equipment.armor_refusal(item.item, selected_entity_id)
+
+	return {
+		"amount": amount,
+		"grouped_copies": maxi(copies.size(), 1),
+		"trade_price": _sell_prices.get(item.item.item_id, -1) if _trading else -1,
+		"item": item.item,
+		"unique_id": item.unique_id,
+		"player_item_id": item.player_item_id,
+		"crafted_by": item.crafted_by,
+		"title": item.title,
+		"found_note": item.found_note if copies.size() <= 1 else _found_notes(copies),
+		"weight": item.weight,
+		"crafted_in": item.crafted_in,
+		"durability": item.durability,
+		"max_durability": item.max_durability,
+		"slots": item.slots,
+		"upgrade_level": item.upgrade_level,
+		"item_level": item.item_level,
+		"rolled_stats": item.rolled_stats,
+		"essences": item.essences,
+		"held_essence": item.held_essence,
+		"enchantments": item.enchantments,
+		"armor_refusal": refusal,
+	}
+
+
+## [param shown] in a form that compares equal while the tile would look the same: with the values of the objects,
+## which every bag from the server brings anew, and with what a tile looks up for itself.
+func _by_value(shown: Dictionary) -> Dictionary:
+	var values := shown.duplicate()
+	var essence_values := func(essence) -> Array: return [essence.BestiaId, essence.Tier] if essence != null else []
+	values["rolled_stats"] = shown.rolled_stats.map(func(stat) -> Array: return [stat.Stat, stat.Value])
+	values["essences"] = shown.essences.map(essence_values)
+	values["held_essence"] = essence_values.call(shown.held_essence)
+	values["enchantments"] = shown.enchantments.map(func(enchantment) -> Array:
+		return [enchantment.EnchantmentId, enchantment.EndsAtMsec, enchantment.Element, enchantment.Points]
+	)
+	values["trading"] = _trading
+	values["material_axes"] = CraftAxes.of(shown.item.item_id)
+	values["locale"] = TranslationServer.get_locale()
+	return values
 
 
 ## The copies of each card among [param rows], oldest first. Each copy is its own item, so without this a
@@ -504,7 +565,7 @@ func retell_detail(row) -> void:
 		_detail.show_row(row)
 
 
-## After a re-render the shown item's row is a new one, which carries the item's new state (wear, upgrades).
+## After a re-render the shown item's row may be a new one, which carries the item's new state (wear, upgrades).
 ## Once the item is no longer held at all - used up, dropped, handed over, or a switch to another entity - the
 ## column closes. Merely being filtered out by the search does not count: it is still in the bag.
 func _follow_shown_item() -> void:
@@ -717,6 +778,10 @@ func _rebuild_partner_strip() -> void:
 
 
 func _render_partner() -> void:
+	if not is_visible_in_tree():
+		_is_outdated = true
+		return
+
 	_exchange.visible = is_exchanging()
 	if not _exchange.visible:
 		return
