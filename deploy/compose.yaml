@@ -5,8 +5,14 @@
 # The fixed project name keeps the volumes when the folder name changes with the version.
 name: bestia
 
+# Docker keeps a container's log for ever unless told otherwise.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 20m, max-file: '5' }
+
 x-server: &server
   restart: unless-stopped
+  logging: *logging
   environment: &server-env
     SPRING_PROFILES_ACTIVE: prod
     BUS_HOST: valkey
@@ -18,7 +24,8 @@ services:
     image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
     environment:
       <<: *server-env
-      # The three servers share this host's memory with the databases. The image alone would give 75 % to each.
+      # Half of this host's memory: the zone is the one service without a memory limit. The others need up to 7 GB
+      # together when all of them are at their limit, and far less on a normal day.
       # Compact headers make each of the many small objects of a tick smaller: less garbage, a smaller heap.
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError -XX:+UseCompactObjectHeaders
       SPRING_DATASOURCE_URL: jdbc:mariadb://zone-db:3306/bestia_zone
@@ -39,13 +46,17 @@ services:
       # PROSE_ENABLED=true in .env lets a language model write the texts of a new world. The zone then starts the
       # model's container itself, through docker-proxy, waits with its boot until the texts are written, and removes
       # the container again. The first time it fetches the model, about 5 GB; the host needs about 8 GB free memory.
+      # docker-proxy only runs with COMPOSE_PROFILES=prose; without it the texts stay templates.
       PROSE_ENABLED: ${PROSE_ENABLED:-false}
       PROSE_LLM_DOCKER_HOST: tcp://docker-proxy:2375
+      # The model joins the ordinary network, not the one that leads to docker-proxy.
+      PROSE_LLM_NETWORK: ${COMPOSE_PROJECT_NAME}_default
     ports:
       - '8090:8090'
     volumes:
       - zone-data:/data
       - zone-tls:/tls:ro
+    networks: [default, docker]
     # Saving the world at the end takes up to 35 s. Docker's own 10 s would cut it off.
     stop_grace_period: 90s
     healthcheck:
@@ -55,13 +66,15 @@ services:
     depends_on:
       zone-db: { condition: service_healthy }
       valkey: { condition: service_healthy }
-      docker-proxy: { condition: service_started }
+      docker-proxy: { condition: service_started, required: false }
 
   # Hands the certificate Caddy gets for BESTIA_HOST to the zone. The zone does not run as root and may not read Caddy's
   # files, and it needs the key as PKCS#8. Looks every minute, so a renewal arrives by itself.
   zone-certificate:
     image: alpine/openssl@sha256:72ac6c059a033219aa3360ed623af5f77e875f03e8ed652c6a122b40c940e272
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 64m
     environment:
       BESTIA_HOST: ${BESTIA_HOST:?}
     entrypoint: ['sh', '-c']
@@ -84,10 +97,14 @@ services:
 
   # Lets the zone start and remove the language model's container without the Docker socket in the zone itself.
   # It passes on only calls about containers and images. Those are still enough to control this host's Docker,
-  # so the proxy publishes no port: only the services of this file reach it.
+  # so it runs only with COMPOSE_PROFILES=prose, publishes no port, and shares its network with the zone alone.
   docker-proxy:
     image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
+    profiles: [prose]
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 64m
+    networks: [docker]
     environment:
       CONTAINERS: 1
       IMAGES: 1
@@ -98,9 +115,11 @@ services:
   login:
     <<: *server
     image: ghcr.io/tfelix/bestia-login-server:0.5.0 # x-release-please-version
+    mem_limit: 1g
     environment:
       <<: *server-env
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
+      # Of the limit above. The rest is for threads, classes and buffers.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://login-db:3306/bestia_login
       SPRING_DATASOURCE_PASSWORD: ${LOGIN_DB_PASSWORD:?}
       JWT_SECRET: ${GAME_JWT_SECRET:?}
@@ -123,9 +142,10 @@ services:
   api:
     <<: *server
     image: ghcr.io/tfelix/bestia-api-server:0.5.0 # x-release-please-version
+    mem_limit: 1g
     environment:
       <<: *server-env
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=8 -XX:+ExitOnOutOfMemoryError
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_URL: jdbc:mariadb://api-db:3306/bestia_api
       SPRING_DATASOURCE_PASSWORD: ${API_DB_PASSWORD:?}
       WEB_CLIENT_JWT_SECRET: ${WEB_CLIENT_JWT_SECRET:?}
@@ -137,6 +157,13 @@ services:
       BUG_REPORTS_GITHUB_TOKEN: ${BUG_REPORTS_GITHUB_TOKEN:-}
       BUG_REPORTS_GITHUB_REPO: ${BUG_REPORTS_GITHUB_REPO:-}
       ADMIN_TOKEN: ${API_ADMIN_TOKEN:-}
+      # For the health check only: on a port of its own, and on loopback, so nothing outside the container reaches it.
+      MANAGEMENT_SERVER_PORT: 8094
+      MANAGEMENT_SERVER_ADDRESS: 127.0.0.1
+      MANAGEMENT_ENDPOINT_HEALTH_ACCESS: read-only
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8094/actuator/health']
+      start_period: 2m
     depends_on:
       api-db: { condition: service_healthy }
       valkey: { condition: service_healthy }
@@ -146,6 +173,8 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
     environment:
       BESTIA_HOST: ${BESTIA_HOST:?}
     ports:
@@ -163,6 +192,8 @@ services:
   valkey:
     image: valkey/valkey:8.1
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
     environment:
       BUS_ZONE_PASSWORD: ${BUS_ZONE_PASSWORD:?}
       BUS_API_PASSWORD: ${BUS_API_PASSWORD:?}
@@ -185,8 +216,12 @@ services:
 
   zone-db:
     <<: &db
+      # The same version in the dev compose files, the tests and the backup service below: how MariaDB treats two
+      # transactions on one row differs between its versions.
       image: mariadb:11.4
       restart: unless-stopped
+      logging: *logging
+      mem_limit: 1g
       stop_grace_period: 60s
       healthcheck:
         test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
@@ -217,6 +252,39 @@ services:
       MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
     volumes:
       - api-db:/var/lib/mysql
+
+  # Dumps the three databases every night into BACKUP_DIR and keeps the last 14 nights. README.md says how to copy them
+  # off this host and how to restore one.
+  backup:
+    image: mariadb:11.4
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    # Passes the stop signal on to the script, which would ignore it as the first process of a container.
+    init: true
+    environment:
+      ZONE_DB_PASSWORD: ${ZONE_DB_PASSWORD:?}
+      LOGIN_DB_PASSWORD: ${LOGIN_DB_PASSWORD:?}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?}
+    entrypoint: ['bash', '/backup.sh']
+    command: ['nightly']
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      # Beside this folder by default, whose name changes with every release.
+      - ${BACKUP_DIR:-../bestia-backups}:/backups
+    healthcheck:
+      test: ['CMD', 'bash', '/backup.sh', 'check']
+      interval: 10m
+      start_period: 1h
+    depends_on:
+      zone-db: { condition: service_healthy }
+      login-db: { condition: service_healthy }
+      api-db: { condition: service_healthy }
+
+networks:
+  # Leads to docker-proxy, and whoever reaches that controls this host's Docker. No other service belongs here.
+  docker:
+    internal: true
 
 volumes:
   zone-data:
