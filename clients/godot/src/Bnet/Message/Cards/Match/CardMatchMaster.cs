@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>What both masters know about one master.</summary>
   [GlobalClass]
-  public partial class CardMatchMaster : GodotObject
+  public partial class CardMatchMaster : RefCounted
   {
     [Export] public string Name { get; set; } = "";
     [Export] public int Health { get; set; }

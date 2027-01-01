@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Auction
   /// <summary>One purchase waiting at a linked house.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file.</remarks>
   [GlobalClass]
-  public partial class PickupEntry : GodotObject
+  public partial class PickupEntry : RefCounted
   {
     [Export] public ulong PickupId { get; set; }
     [Export] public ulong ItemId { get; set; }

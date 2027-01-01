@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Stall
   /// <summary>One offer on a stall, with the copy's own state so a tooltip shows exactly what is sold.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class StallListingEntry : GodotObject
+  public partial class StallListingEntry : RefCounted
   {
     [Export] public ulong ListingId { get; set; }
     [Export] public ulong ItemId { get; set; }

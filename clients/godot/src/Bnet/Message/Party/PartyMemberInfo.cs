@@ -10,7 +10,7 @@ namespace BestiaBehemothClient.Bnet.Message.Party
   /// exports arrays of objects, none a single object, and a flat one is what GDScript reads plainly.
   /// </summary>
   [GlobalClass]
-  public partial class PartyMemberInfo : GodotObject
+  public partial class PartyMemberInfo : RefCounted
   {
     [Export] public string MasterName { get; set; } = string.Empty;
 

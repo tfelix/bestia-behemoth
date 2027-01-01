@@ -7,7 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// leans too far to the positive pole ("too solid") or the negative one ("too fluid").
   /// </summary>
   [GlobalClass]
-  public partial class AxisHint : GodotObject
+  public partial class AxisHint : RefCounted
   {
     [Export] public int Axis { get; set; }
     [Export] public bool TooHigh { get; set; }

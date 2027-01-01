@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
   /// <summary>One pile or copy in a parcel, with the copy's own state for its tooltip.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class ParcelGoodsEntry : GodotObject
+  public partial class ParcelGoodsEntry : RefCounted
   {
     /// <summary>Names this line when only it is collected.</summary>
     [Export] public ulong SlotId { get; set; }

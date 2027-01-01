@@ -3,7 +3,7 @@ using Godot;
 namespace BestiaBehemothClient.Bnet.Message.Quest
 {
   [GlobalClass]
-  public partial class QuestRewardEntry : GodotObject
+  public partial class QuestRewardEntry : RefCounted
   {
     [Export] public string KindName { get; set; } = "";
     [Export] public long Amount { get; set; }

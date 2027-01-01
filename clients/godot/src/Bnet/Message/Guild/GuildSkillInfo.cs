@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>One skill of the guild skill tree in a <see cref="GuildInfoSMSG"/>. Name, icon and description come from the Attack DB.</summary>
   [GlobalClass]
-  public partial class GuildSkillInfo : GodotObject
+  public partial class GuildSkillInfo : RefCounted
   {
     [Export] public ulong SkillId { get; set; }
 

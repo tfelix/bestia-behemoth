@@ -13,7 +13,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
   /// same file compiles and is invisible to GDScript.
   /// </remarks>
   [GlobalClass]
-  public partial class TradeOfferItem : GodotObject
+  public partial class TradeOfferItem : RefCounted
   {
     /// <summary>
     /// Names this line for a retraction. Two lines of the same template are distinct offers, so this is

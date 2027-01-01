@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>What a card or an ability aims at. The board hands one back unchanged when it acts.</summary>
   [GlobalClass]
-  public partial class CardTargetRef : GodotObject
+  public partial class CardTargetRef : RefCounted
   {
     /// <summary>"none", "master", "bestia", "fixture" or "spell".</summary>
     [Export] public string Kind { get; set; } = "none";

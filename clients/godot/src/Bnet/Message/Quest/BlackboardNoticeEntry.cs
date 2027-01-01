@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
 {
   /// <summary>A running world event a board posts. Nobody signs it: whoever helps shares its loot and honor.</summary>
   [GlobalClass]
-  public partial class BlackboardNoticeEntry : GodotObject
+  public partial class BlackboardNoticeEntry : RefCounted
   {
     /// <summary>The world_events.yml id, named by the WORLD_EVENT_ keys.</summary>
     [Export] public string EventId { get; set; } = "";

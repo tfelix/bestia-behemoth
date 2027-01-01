@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// What an owned bestia is doing, for its status line. Empty strings and a 0 <see cref="Total"/> mean "none".
   /// </summary>
   [GlobalClass]
-  public partial class BestiaActivityInfo : GodotObject
+  public partial class BestiaActivityInfo : RefCounted
   {
     /// <summary>CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING,
     /// SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING, NOTHING_TO_GATHER, CONTROLLED or IDLE.</summary>

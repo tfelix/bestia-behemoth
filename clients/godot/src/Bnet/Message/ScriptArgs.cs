@@ -7,7 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message
   /// facing, something that was clicked.
   /// </summary>
   /// <remarks>
-  /// A GodotObject with one setter per wire type so GDScript can fill a bag without touching protobuf.
+  /// A RefCounted with one setter per wire type so GDScript can fill a bag without touching protobuf.
   /// Keys come from <c>ScriptArgKeys</c> on both sides; see the <c>ScriptArgs</c> proto for why the
   /// parameters are a bag rather than fields on each request.
   /// <para>
@@ -17,7 +17,7 @@ namespace BestiaBehemothClient.Bnet.Message
   /// </para>
   /// </remarks>
   [Godot.GlobalClass]
-  public partial class ScriptArgs : GodotObject
+  public partial class ScriptArgs : RefCounted
   {
     private readonly global::Protocol.ScriptArgs _args = new();
 

@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
   /// <summary>A parcel to the played master, on the road or waiting at its office.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class ParcelEntry : GodotObject
+  public partial class ParcelEntry : RefCounted
   {
     [Export] public ulong ParcelId { get; set; }
     [Export] public string SenderName { get; set; } = "";

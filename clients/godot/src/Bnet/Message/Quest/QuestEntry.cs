@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
   /// definition to look up. <see cref="RoleName"/> is <c>accepted</c> or <c>posted</c>.
   /// </summary>
   [GlobalClass]
-  public partial class QuestEntry : GodotObject
+  public partial class QuestEntry : RefCounted
   {
     [Export] public ulong QuestId { get; set; }
     [Export] public string OriginName { get; set; } = "";

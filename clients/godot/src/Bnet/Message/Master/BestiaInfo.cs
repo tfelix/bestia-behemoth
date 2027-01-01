@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// Godot-friendly wrapper for BestiaInfo protobuf data containing information about a player's bestia
   /// </summary>
   [GlobalClass]
-  public partial class BestiaInfo : GodotObject
+  public partial class BestiaInfo : RefCounted
   {
     [Export]
     public ulong EntityId { get; set; }

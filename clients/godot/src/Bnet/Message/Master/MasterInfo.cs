@@ -6,7 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// Godot-friendly wrapper for MasterInfo protobuf data
   /// </summary>
   [GlobalClass]
-  public partial class MasterInfo : GodotObject
+  public partial class MasterInfo : RefCounted
   {
     [Export]
     public ulong MasterId { get; set; }

@@ -9,7 +9,7 @@ namespace BestiaBehemothClient.Bnet.Message.System
   /// back - the server keeps no conversation state and cannot resolve "the second one".
   /// </summary>
   [GlobalClass]
-  public partial class ConversationOption : GodotObject
+  public partial class ConversationOption : RefCounted
   {
     [Export]
     public int TopicId { get; set; } = 0;

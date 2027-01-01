@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Inn
 {
   /// <summary>One bestia the inn would tend, and what that costs.</summary>
   [GlobalClass]
-  public partial class InnTending : GodotObject
+  public partial class InnTending : RefCounted
   {
     [Export] public ulong EntityId { get; set; }
 

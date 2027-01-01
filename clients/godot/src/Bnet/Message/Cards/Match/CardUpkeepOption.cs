@@ -3,7 +3,7 @@ using Godot;
 namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   [GlobalClass]
-  public partial class CardUpkeepOption : GodotObject
+  public partial class CardUpkeepOption : RefCounted
   {
     [Export] public int Source { get; set; }
     [Export] public int CardRulesId { get; set; }

@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>A guard blocks an attacker; a pack is two Bestias that attack as one, front and behind.</summary>
   [GlobalClass]
-  public partial class CardPair : GodotObject
+  public partial class CardPair : RefCounted
   {
     /// <summary>The guard, or the Bestia in front.</summary>
     [Export] public int First { get; set; }

@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>A spell on the chain, or an ability of a card on the field.</summary>
   [GlobalClass]
-  public partial class CardChainSpell : GodotObject
+  public partial class CardChainSpell : RefCounted
   {
     [Export] public int Id { get; set; }
     [Export] public int Seat { get; set; }

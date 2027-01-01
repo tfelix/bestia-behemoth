@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// <summary>The ground a cast touches: a square of tiles around the aimed one, or around the caster.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file.</remarks>
   [GlobalClass]
-  public partial class SkillArea : GodotObject
+  public partial class SkillArea : RefCounted
   {
     /// <summary>Tiles in every direction from the centre one, so 1 is the 3x3 around it.</summary>
     [Export] public int Tiles { get; set; }

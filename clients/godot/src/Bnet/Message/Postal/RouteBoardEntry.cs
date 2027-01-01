@@ -5,7 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
   /// <summary>A sealed parcel on the route board: where it goes, what it weighs and pays. Never what is inside.</summary>
   /// <remarks>Its own file because Godot registers one <c>[GlobalClass]</c> per C# file, see <c>ShopEntry</c>.</remarks>
   [GlobalClass]
-  public partial class RouteBoardEntry : GodotObject
+  public partial class RouteBoardEntry : RefCounted
   {
     [Export] public ulong ParcelId { get; set; }
     [Export] public string DestinationName { get; set; } = "";

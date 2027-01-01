@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Settlement
 {
   /// <summary>One town work: its goal, how much is given, and its plaque.</summary>
   [GlobalClass]
-  public partial class TownWorkEntry : GodotObject
+  public partial class TownWorkEntry : RefCounted
   {
     /// <summary>The server's TownWork name, such as <c>POST_OFFICE_UPGRADE</c>, which the client words.</summary>
     [Export] public string Work { get; set; } = "";

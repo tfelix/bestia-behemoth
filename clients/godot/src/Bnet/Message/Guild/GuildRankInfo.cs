@@ -4,7 +4,7 @@ namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>One rank of a <see cref="GuildInfoSMSG"/>. Its own file because Godot registers one <c>[GlobalClass]</c> per file.</summary>
   [GlobalClass]
-  public partial class GuildRankInfo : GodotObject
+  public partial class GuildRankInfo : RefCounted
   {
     [Export] public ulong RankId { get; set; }
 
