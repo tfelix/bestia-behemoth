@@ -69,7 +69,9 @@ pieces:
   - { kind: FLOOR, x: 8, y: 6, z: 3 }
   - { kind: FLOOR, x: 8, y: 8, z: 3 }
   - { kind: FLOOR, x: 8, y: 10, z: 3 }
+  # Two flights side by side fill the two metre wide stairwell.
   - { kind: STAIRS, x: 0, y: 4, z: 0 }
+  - { kind: STAIRS, x: 0, y: 5, z: 0 }
   - { kind: WALL, x: 0, y: 0, z: 3, turns: 1 }
   - { kind: WALL, x: 1, y: 5, z: 3, turns: 3 }
   - { kind: WALL, x: 2, y: 0, z: 3, turns: 1 }
