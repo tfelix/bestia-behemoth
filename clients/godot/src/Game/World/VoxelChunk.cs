@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace BestiaBehemothClient.Game.World
 {
@@ -29,10 +30,11 @@ namespace BestiaBehemothClient.Game.World
     public int Height { get; }
 
     /// <summary>Raw block ids, indexed by <see cref="Index"/>. Unsigned, so read through <see cref="BlockAt"/>.</summary>
-    public byte[] Blocks { get; }
+    /// <remarks>Can be a <see cref="UniformVoxels"/> shared array: write through <see cref="ApplyEdit"/>.</remarks>
+    public byte[] Blocks { get; private set; }
 
-    /// <summary>How much of each voxel its material fills, 0..255.</summary>
-    public byte[] Occupancy { get; }
+    /// <summary>How much of each voxel its material fills, 0..255. Maybe shared, like <see cref="Blocks"/>.</summary>
+    public byte[] Occupancy { get; private set; }
 
     public int Volume => Blocks.Length;
 
@@ -95,6 +97,16 @@ namespace BestiaBehemothClient.Game.World
           "else must not be");
       }
 
+      if (UniformVoxels.IsShared(Blocks))
+      {
+        Blocks = (byte[])Blocks.Clone();
+      }
+
+      if (UniformVoxels.IsShared(Occupancy))
+      {
+        Occupancy = (byte[])Occupancy.Clone();
+      }
+
       Blocks[index] = blockId;
       Occupancy[index] = occupancy;
     }
@@ -124,6 +136,11 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Throws if the air-implies-empty invariant is broken anywhere. See <see cref="RleCodec"/>.</summary>
     public void Validate()
     {
+      if (IsAirExactlyWhereEmpty(Blocks, Occupancy))
+      {
+        return;
+      }
+
       for (var i = 0; i < Blocks.Length; i++)
       {
         var isAir = Blocks[i] == AirBlockId;
@@ -136,6 +153,37 @@ namespace BestiaBehemothClient.Game.World
             "air must be empty and everything else must not be");
         }
       }
+    }
+
+    /// <summary>
+    /// The invariant over a whole chunk, a vector at a time: every chunk is checked, and a quarter of a million
+    /// voxels one by one took most of the time decoding does.
+    /// </summary>
+    private static bool IsAirExactlyWhereEmpty(ReadOnlySpan<byte> blocks, ReadOnlySpan<byte> occupancy)
+    {
+      var broken = Vector<byte>.Zero;
+      var i = 0;
+
+      for (; i <= blocks.Length - Vector<byte>.Count; i += Vector<byte>.Count)
+      {
+        broken |= Vector.Equals(new Vector<byte>(blocks[i..]), Vector<byte>.Zero)
+                  ^ Vector.Equals(new Vector<byte>(occupancy[i..]), Vector<byte>.Zero);
+      }
+
+      if (broken != Vector<byte>.Zero)
+      {
+        return false;
+      }
+
+      for (; i < blocks.Length; i++)
+      {
+        if (blocks[i] == AirBlockId != (occupancy[i] == 0))
+        {
+          return false;
+        }
+      }
+
+      return true;
     }
   }
 }

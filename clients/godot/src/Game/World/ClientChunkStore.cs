@@ -65,6 +65,12 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Announced by the most recent manifest, whether held yet or not.</summary>
     private readonly Dictionary<ChunkKey, uint> _announced = new();
 
+    /// <summary>
+    /// The revision each chunk was last held at, kept after it is dropped: its neighbours may still be drawn against
+    /// that copy when the chunk comes back at another one.
+    /// </summary>
+    private readonly Dictionary<ChunkKey, uint> _lastRevisions = new();
+
     private sealed class Held
     {
       internal VoxelChunk Chunk { get; init; }
@@ -196,9 +202,19 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>Stores a decoded chunk. Replaces whatever was held at that position.</summary>
-    public void Put(ChunkKey key, VoxelChunk chunk, uint revision)
+    /// <returns>The chunks around it that may be drawn against another revision of it than this one.</returns>
+    public MeshReach Put(ChunkKey key, VoxelChunk chunk, uint revision) =>
+      Put(key, chunk, revision, ChunkBands.Of(chunk, _appearance));
+
+    /// <summary>As the other overload, for a chunk whose bands were already scanned over this store's palette.</summary>
+    public MeshReach Put(ChunkKey key, VoxelChunk chunk, uint revision, ChunkBands bands)
     {
-      _held[key] = new Held { Chunk = chunk, Revision = revision, Bands = ChunkBands.Of(chunk, _appearance) };
+      var changed = _lastRevisions.TryGetValue(key, out var last) && last != revision;
+
+      _held[key] = new Held { Chunk = chunk, Revision = revision, Bands = bands };
+      _lastRevisions[key] = revision;
+
+      return changed ? MeshReach.Everything : MeshReach.None;
     }
 
     /// <summary>
@@ -209,8 +225,11 @@ namespace BestiaBehemothClient.Game.World
     /// if the edits would not apply. In the latter two cases it has been dropped and the caller should
     /// request it again.
     /// </returns>
-    public bool ApplyPatch(ChunkPatchSMSG patch)
+    /// <param name="reach">The chunks around it whose meshes read a voxel this patch changed.</param>
+    public bool ApplyPatch(ChunkPatchSMSG patch, out MeshReach reach)
     {
+      reach = MeshReach.None;
+
       if (!_held.TryGetValue(patch.Key, out var held))
       {
         // Not a fault. A patch can legitimately arrive for a chunk that was announced but never requested,
@@ -230,16 +249,13 @@ namespace BestiaBehemothClient.Game.World
 
       try
       {
-        foreach (var edit in patch.Decode())
-        {
-          held.Chunk.ApplyEdit(edit.Index, edit.BlockId, edit.Occupancy);
-        }
+        reach = ApplyEdits(patch.Key, patch.Decode(), patch.ToRevision);
       }
       catch (Exception ex)
       {
         // Treated exactly like divergence above, and it has to be. ApplyEdit throws on an index
         // outside the chunk and on air with material, and it throws mid-loop - so the voxels are
-        // already part-patched by the time we arrive here, while Revision below has not moved.
+        // already part-patched by the time we arrive here, while Revision has not moved.
         // Leaving that in place would be worse than a visible failure: the next patch would match
         // FromRevision, apply cleanly on top of corrupt voxels, and the divergence check above would
         // never fire again. Dropping the chunk is the only outcome that self-heals.
@@ -253,19 +269,67 @@ namespace BestiaBehemothClient.Game.World
         return false;
       }
 
-      held.Revision = patch.ToRevision;
+      return true;
+    }
+
+    /// <summary>
+    /// Writes edits into a held chunk and moves it to <paramref name="toRevision"/>. Throws on an edit the chunk
+    /// refuses, which leaves it part-patched.
+    /// </summary>
+    /// <returns>The chunks around it whose meshes read a voxel that changed.</returns>
+    public MeshReach ApplyEdits(ChunkKey key, IReadOnlyList<ChunkEditCodec.Edit> edits, uint toRevision)
+    {
+      var held = _held[key];
+
+      // Asked on both sides of the edit, because draining the last water moves a shore as much as adding it.
+      var shore = IsNearWater(key);
+
+      foreach (var edit in edits)
+      {
+        held.Chunk.ApplyEdit(edit.Index, edit.BlockId, edit.Occupancy);
+      }
+
+      held.Revision = toRevision;
+      _lastRevisions[key] = toRevision;
 
       // An edit moves run boundaries, so the cached scan is now wrong about where the surface can be.
       // Rescanning the whole chunk is a few dozen microseconds and cannot be subtly incorrect, which patching
       // the mask in place could easily be: an edit can destroy the last boundary in a column as easily as
       // create one.
       held.Bands = ChunkBands.Of(held.Chunk, _appearance);
+      shore |= held.Bands.HoldsWater;
 
-      return true;
+      var reach = MeshReach.None;
+      foreach (var edit in edits)
+      {
+        reach = reach.With(edit.Index, held.Chunk.Size, held.Chunk.Height, shore);
+      }
+
+      return reach;
+    }
+
+    /// <summary>
+    /// Whether any slab a shoreline through this column can be read from holds water: the chunk itself, the slabs
+    /// beside it, and the ones a mesh one slab away reads in turn.
+    /// </summary>
+    private bool IsNearWater(ChunkKey key)
+    {
+      for (var dz = -2; dz <= 2; dz++)
+      {
+        if (BandsOf(new ChunkKey(key.X, key.Y, key.Z + dz)) is { HoldsWater: true })
+        {
+          return true;
+        }
+      }
+
+      return false;
     }
 
     /// <summary>Whether this position is currently on offer, so a re-request is worth sending.</summary>
     public bool IsAnnounced(ChunkKey key) => _announced.ContainsKey(key);
+
+    /// <summary>Whether this position is on offer and its chunk has not arrived yet.</summary>
+    public bool IsAwaited(ChunkKey key) => _announced.ContainsKey(key) && !_held.ContainsKey(key);
 
     /// <summary>
     /// Everything currently held, as a snapshot.
@@ -280,6 +344,7 @@ namespace BestiaBehemothClient.Game.World
     {
       _held.Clear();
       _announced.Clear();
+      _lastRevisions.Clear();
       Shores.Clear();
     }
 

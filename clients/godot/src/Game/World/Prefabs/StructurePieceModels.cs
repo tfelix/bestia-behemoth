@@ -13,6 +13,14 @@ namespace BestiaBehemothClient.Game.World.Prefabs
   {
     private const string Folder = "res://Game/World/Prefabs/Pieces/";
 
+    private const string Models = Folder + "structure_pieces.glb";
+    private const string Albedo = Folder + "structure_pieces_albedo.webp";
+    private const string Normal = Folder + "structure_pieces_normal.webp";
+    private const string PieceShader = "res://Game/World/Prefabs/structure_piece.gdshader";
+
+    /// <summary>Everything the first piece needs loaded, for loading it ahead of that piece.</summary>
+    public static readonly string[] Resources = { Models, Albedo, Normal, PieceShader };
+
     public const string Wall = "wall";
     public const string WindowedWall = "wall_window";
     public const string Doorway = "doorway";
@@ -44,9 +52,9 @@ namespace BestiaBehemothClient.Game.World.Prefabs
 
     private static ShaderMaterial NewMaterial()
     {
-      var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Game/World/Prefabs/structure_piece.gdshader") };
-      material.SetShaderParameter("albedo_layers", GD.Load<TextureLayered>(Folder + "structure_pieces_albedo.webp"));
-      material.SetShaderParameter("normal_layers", GD.Load<TextureLayered>(Folder + "structure_pieces_normal.webp"));
+      var material = new ShaderMaterial { Shader = GD.Load<Shader>(PieceShader) };
+      material.SetShaderParameter("albedo_layers", GD.Load<TextureLayered>(Albedo));
+      material.SetShaderParameter("normal_layers", GD.Load<TextureLayered>(Normal));
 
       return material;
     }
@@ -54,7 +62,7 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     private static Dictionary<string, Godot.Mesh> LoadMeshes()
     {
       var meshes = new Dictionary<string, Godot.Mesh>();
-      var models = GD.Load<PackedScene>(Folder + "structure_pieces.glb").Instantiate();
+      var models = GD.Load<PackedScene>(Models).Instantiate();
       foreach (var child in models.GetChildren())
       {
         if (child is MeshInstance3D model)

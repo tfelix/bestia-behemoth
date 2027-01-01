@@ -160,7 +160,7 @@ namespace BestiaBehemothClient.Game.World
 
     private static byte[] ReadRuns(Cursor cursor, int volume, string what)
     {
-      var values = new byte[volume];
+      byte[] values = null;
       var written = 0;
 
       while (written < volume)
@@ -189,6 +189,12 @@ namespace BestiaBehemothClient.Game.World
           throw new InvalidDataException($"The {what} stream decodes to more than {volume} entries");
         }
 
+        if (run == volume)
+        {
+          return UniformVoxels.Of((byte)value, volume);
+        }
+
+        values ??= new byte[volume];
         values.AsSpan(written, run).Fill((byte)value);
         written += run;
       }

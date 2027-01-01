@@ -198,18 +198,28 @@ namespace BestiaBehemothClient.Game.World
       /// <summary>Vertices and indices of the terrain surface, kept so a collider can be built later.</summary>
       internal Vector3[] CollisionFaces;
 
+      /// <summary>Whether <see cref="Shape"/> was built from faces that have been replaced since.</summary>
+      internal bool ColliderIsOutdated;
+
       internal ChunkKey[] MissingNeighbours = Array.Empty<ChunkKey>();
     }
 
     private readonly Dictionary<ChunkKey, Tile> _tiles = new();
 
     /// <summary>Chunks waiting to be meshed, nearest first is not attempted - the store already arrives that way.</summary>
-    private readonly Queue<ChunkKey> _pending = new();
-
-    private readonly HashSet<ChunkKey> _queued = new();
+    private readonly MeshQueue _pending;
 
     /// <summary>Finished meshes waiting for a frame to be installed in. Written by worker threads.</summary>
-    private readonly System.Collections.Concurrent.ConcurrentQueue<ChunkMesh> _finished = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(MeshJob Job, ChunkMesh Mesh)> _finished = new();
+
+    /// <summary>Colliders to build, one per frame.</summary>
+    private readonly ColliderQueue _colliders = new();
+
+    /// <summary>
+    /// Bodies whose collider was built again, and the physics frame that was in. A new body can only be hit after the
+    /// next physics step, so the old one stays until then.
+    /// </summary>
+    private readonly Queue<(StaticBody3D Body, ulong Since)> _replacedBodies = new();
 
     private ClientChunkStore _store;
 
@@ -227,6 +237,11 @@ namespace BestiaBehemothClient.Game.World
 
     private ChunkKey _collisionAnchor;
     private bool _hasAnchor;
+
+    public TerrainRenderer()
+    {
+      _pending = new MeshQueue(key => _store != null && _store.IsAwaited(key));
+    }
 
     private TerrainMaterials _materials;
 
@@ -362,14 +377,14 @@ namespace BestiaBehemothClient.Game.World
     public int PendingCount => _pending.Count;
 
     /// <summary>
-    /// Everything still queued, in flight or waiting to be installed.
+    /// Everything still queued, in flight or waiting to be installed, colliders included.
     /// </summary>
     /// <remarks>
     /// <see cref="IsIdle"/> says whether there is work left; this says how much, which is what tells a slow
     /// build apart from a stuck one. <c>world_load_watcher</c> holds the loading screen up while this is
     /// falling and gives up when it stops falling, rather than on a stopwatch that cannot tell the two apart.
     /// </remarks>
-    public int Backlog => _pending.Count + _running + _finished.Count;
+    public int Backlog => _pending.Count + _running + _finished.Count + _colliders.Count;
 
     /// <summary>
     /// Nothing left to mesh, build or install.
@@ -378,7 +393,7 @@ namespace BestiaBehemothClient.Game.World
     /// A drained-queue test rather than "every held chunk has a tile": an all-air chunk meshes to no surface
     /// and installs nothing, so a per-chunk test would never come back true.
     /// </remarks>
-    public bool IsIdle => _pending.Count == 0 && _running == 0 && _finished.IsEmpty;
+    public bool IsIdle => Backlog == 0;
 
     /// <summary>
     /// Points the renderer at a store and tells it the world's dimensions.
@@ -468,7 +483,7 @@ namespace BestiaBehemothClient.Game.World
 
       _tiles.Clear();
       _pending.Clear();
-      _queued.Clear();
+      _colliders.Clear();
 
       while (_finished.TryDequeue(out _))
       {
@@ -480,12 +495,17 @@ namespace BestiaBehemothClient.Game.World
     /// Queues a chunk for meshing, along with anything that was waiting on it.
     /// </summary>
     /// <remarks>
-    /// Called when a chunk is decoded or patched. The neighbour sweep is what closes the seam left by meshing a
+    /// Called when a chunk is decoded. The neighbour sweep is what closes the seam left by meshing a
     /// chunk before its neighbours arrived: a mesh records which positions it had to extend a boundary into, and
     /// this is where that debt is paid.
     /// </remarks>
-    public void Invalidate(ChunkKey key)
+    public void Invalidate(ChunkKey key) => Invalidate(key, MeshReach.None);
+
+    /// <summary>As the other overload, for a chunk that replaces an earlier copy of itself.</summary>
+    /// <param name="reach">The chunks around it that may be drawn against that earlier copy.</param>
+    public void Invalidate(ChunkKey key, MeshReach reach)
     {
+      _pending.Settle(key, _wrap);
       Enqueue(key);
 
       foreach (var (other, tile) in _tiles)
@@ -499,6 +519,31 @@ namespace BestiaBehemothClient.Game.World
           }
         }
       }
+
+      foreach (var neighbour in reach.Around(key, _wrap))
+      {
+        if (_store?.Get(neighbour) != null)
+        {
+          Enqueue(neighbour);
+        }
+      }
+    }
+
+    /// <summary>
+    /// Queues a chunk whose voxels were edited, and the chunks around it that read those voxels.
+    /// </summary>
+    /// <remarks>These never wait for a neighbour: somebody is standing there watching for the hole.</remarks>
+    public void InvalidateEdited(ChunkKey key, MeshReach reach)
+    {
+      _pending.Add(key);
+
+      foreach (var neighbour in reach.Around(key, _wrap))
+      {
+        if (_store?.Get(neighbour) != null)
+        {
+          _pending.Add(neighbour);
+        }
+      }
     }
 
     /// <summary>Drops a chunk's geometry, for a manifest that took it out of the subscribed set.</summary>
@@ -506,6 +551,10 @@ namespace BestiaBehemothClient.Game.World
     {
       // Faded rather than dropped: this is the chunk leaving the view volume, not being replaced.
       Grass?.Remove(key, fade: true);
+
+      _pending.Forget(key);
+      _pending.Settle(key, _wrap);
+      _colliders.Remove(key);
 
       if (!_tiles.Remove(key, out var tile))
       {
@@ -556,11 +605,21 @@ namespace BestiaBehemothClient.Game.World
 
     private void Enqueue(ChunkKey key)
     {
-      if (_queued.Add(key))
+      // The ground under the player is drawn at once and corrected when its neighbours land.
+      if (IsUnderPlayer(key) && !_tiles.ContainsKey(key))
       {
-        _pending.Enqueue(key);
+        _pending.Add(key);
+        return;
       }
+
+      _pending.AddWhenSettled(key, Now(), _wrap);
     }
+
+    private static double Now() => Time.GetTicksMsec() / 1000.0;
+
+    /// <summary>Whether this chunk is in the column the player stands in, whatever its slab.</summary>
+    private bool IsUnderPlayer(ChunkKey key) =>
+      _hasAnchor && key.X == _collisionAnchor.X && key.Y == _collisionAnchor.Y;
 
     public override void _Process(double delta)
     {
@@ -573,6 +632,7 @@ namespace BestiaBehemothClient.Game.World
 
       StartJobs();
       Install();
+      BuildNextCollider();
 
       FollowCameraWithDisturbance();
 
@@ -773,10 +833,11 @@ namespace BestiaBehemothClient.Game.World
           "can be meshed. The renderer was attached without the world info being replayed to it.");
       }
 
-      while (_running < Math.Max(1, MeshJobs) && _pending.Count > 0)
+      _pending.ReleaseOverdue(Now());
+
+      while (_running < Math.Max(1, MeshJobs) && _pending.TryStart(out var job))
       {
-        var key = _pending.Dequeue();
-        _queued.Remove(key);
+        var key = job.Key;
 
         if (_store?.Get(key) == null)
         {
@@ -802,7 +863,7 @@ namespace BestiaBehemothClient.Game.World
             // mesher returns one rather than null so that an empty mesh still carries what it was waiting on.
             // Substituting a debt-free mesh here is how a chunk of sea that meshed before its water arrived
             // became a hole nothing would ever revisit.
-            _finished.Enqueue(SurfaceNets.Build(source, key, BlockAppearance.Current, VoxelSize, wrap));
+            _finished.Enqueue((job, SurfaceNets.Build(source, key, BlockAppearance.Current, VoxelSize, wrap)));
           }
           catch (Exception ex)
           {
@@ -820,17 +881,20 @@ namespace BestiaBehemothClient.Game.World
     {
       var budget = Math.Max(1, InstallsPerFrame);
 
-      for (var done = 0; done < budget && _finished.TryDequeue(out var mesh); done++)
+      for (var done = 0; done < budget && _finished.TryDequeue(out var finished); done++)
       {
-        // The chunk may have gone away, or been superseded by a patch that queued a newer job, while this was in
-        // flight. Either way the store is the authority on whether it is still wanted.
-        if (_store?.Get(mesh.Key) == null)
+        // The chunk may have gone away while this was in flight; the store is the authority on whether it is still
+        // wanted.
+        if (_store?.Get(finished.Mesh.Key) == null)
         {
-          Remove(mesh.Key);
+          Remove(finished.Mesh.Key);
           continue;
         }
 
-        InstallOne(mesh);
+        if (_pending.Accept(finished.Job))
+        {
+          InstallOne(finished.Mesh);
+        }
       }
     }
 
@@ -877,9 +941,7 @@ namespace BestiaBehemothClient.Game.World
       // ground that is about to be replaced in the same call.
       Grass?.Build(mesh.Key, mesh.Terrain);
 
-      // A rebuilt mesh invalidates whatever shape was there, so drop it and let the sync decide afresh.
-      tile.Shape?.QueueFree();
-      tile.Shape = null;
+      tile.ColliderIsOutdated = true;
 
       SyncCollision(mesh.Key, tile);
     }
@@ -1058,6 +1120,11 @@ namespace BestiaBehemothClient.Game.World
     /// <remarks>
     /// The body is kept once created and only its shape comes and goes, because a <c>StaticBody3D</c> is cheap and
     /// churning nodes as a player walks back and forth across a boundary is not.
+    ///
+    /// <para>
+    /// Colliders are queued and built one per frame, except for the ground under the player, which must never be
+    /// without one. A tile that was meshed again keeps its old collider until the new one is ready.
+    /// </para>
     /// </remarks>
     private void SyncCollision(ChunkKey key, Tile tile)
     {
@@ -1065,21 +1132,54 @@ namespace BestiaBehemothClient.Game.World
 
       if (!wanted)
       {
+        _colliders.Remove(key);
         tile.Shape?.QueueFree();
         tile.Shape = null;
         return;
       }
 
-      if (tile.Shape != null)
+      if (tile.Shape != null && !tile.ColliderIsOutdated)
       {
         return;
       }
 
-      tile.Body ??= NewBody(key);
+      if (tile.Shape == null && IsUnderPlayer(key))
+      {
+        BuildCollider(key, tile);
+        return;
+      }
+
+      _colliders.Add(key);
+    }
+
+    private void BuildNextCollider()
+    {
+      while (_replacedBodies.TryPeek(out var replaced) && Engine.GetPhysicsFrames() > replaced.Since)
+      {
+        _replacedBodies.Dequeue().Body.QueueFree();
+      }
+
+      if (_colliders.TryTakeNearest(_collisionAnchor, _wrap, out var key) && _tiles.TryGetValue(key, out var tile))
+      {
+        BuildCollider(key, tile);
+      }
+    }
+
+    private void BuildCollider(ChunkKey key, Tile tile)
+    {
+      _colliders.Remove(key);
 
       var shape = new ConcavePolygonShape3D();
       shape.SetFaces(tile.CollisionFaces);
+      tile.ColliderIsOutdated = false;
 
+      if (tile.Shape != null)
+      {
+        _replacedBodies.Enqueue((tile.Body, Engine.GetPhysicsFrames()));
+        tile.Body = null;
+      }
+
+      tile.Body ??= NewBody(key);
       tile.Shape = new CollisionShape3D { Shape = shape };
       tile.Body.AddChild(tile.Shape);
     }
