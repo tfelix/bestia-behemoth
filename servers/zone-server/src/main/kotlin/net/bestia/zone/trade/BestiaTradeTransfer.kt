@@ -8,8 +8,6 @@ import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.ecs.status.Stamina
-import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
-import net.bestia.zone.battle.persistence.StatusEffectsSnapshot
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
@@ -20,11 +18,11 @@ import net.bestia.zone.item.bundle.ItemBundles
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.loot.LootItemEntitySpawner
+import net.bestia.zone.master.bestia.PlayerBestiaDeparture
 import net.bestia.zone.master.bestia.PlayerBestiaEntitySpawner
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
 import net.bestia.zone.prop.PlayerStructureRegistry
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.travel.Journey
 import net.bestia.zone.travel.JourneyOrder
 import net.bestia.zone.util.EntityId
@@ -41,11 +39,10 @@ import org.springframework.stereotype.Service
 @Service
 class BestiaTradeTransfer(
   private val worldView: WorldView,
-  private val connections: ConnectionInfoService,
   private val playerBestias: PlayerBestiaRepository,
   private val pairedBestias: PairedBestias,
   private val spawner: PlayerBestiaEntitySpawner,
-  private val statusEffects: StatusEffectPersistenceService,
+  private val departure: PlayerBestiaDeparture,
   private val structures: PlayerStructureRegistry,
   private val stationWorkers: StationWorkers,
   private val lootItems: LootItemEntitySpawner,
@@ -110,10 +107,7 @@ class BestiaTradeTransfer(
     }
 
     return checked.map { (masterId, offer, live) ->
-      val effects = worldView.read { statusEffects.snapshot(this, offer.entityId) }
-      worldView.modify(offer.entityId) { id -> destroy(id) }
-      connections.unregisterPlayerBestiaEntity(live.accountId, masterId, offer.playerBestiaId)
-      statusEffects.persist(listOf(effects ?: StatusEffectsSnapshot(offer.entityId, emptyList())))
+      departure.leave(live.accountId, masterId, offer.playerBestiaId, offer.entityId)
 
       Leaving(offer, masterId, live.vitals)
     }

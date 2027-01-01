@@ -7,6 +7,7 @@ import net.bestia.zone.account.persistence.PlayerBestia
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
@@ -43,12 +44,13 @@ class PlayerBestiaEntityPersisterTest {
       add(eid, OwnedBestia(masterId, playerBestiaId))
       add(eid, Position(70, 71, 72))
       add(eid, Level(4))
+      add(eid, Exp(120, 500))
       if (dead) add(eid, Dead())
     }
   }
 
   @Test
-  fun `a living bestia keeps where it stood and its level`() {
+  fun `a living bestia keeps where it stood, its level and its EXP`() {
     val world = testWorld()
     val id = world.playerBestia(dead = false)
 
@@ -56,6 +58,7 @@ class PlayerBestiaEntityPersisterTest {
 
     assertEquals(Vec3L(70, 71, 72), row.position)
     assertEquals(4, row.level)
+    assertEquals(120, row.exp)
   }
 
   @Test

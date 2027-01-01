@@ -7,6 +7,8 @@ import net.bestia.zone.account.Face
 import net.bestia.zone.account.Hairstyle
 import net.bestia.zone.account.persistence.PlayerBestia
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
+import net.bestia.zone.battle.ecs.exp.Exp
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.bestiastorage.BestiaLedgerScript
 import net.bestia.zone.bestiastorage.BestiaStorageSMSG
 import net.bestia.zone.bestiastorage.BestiaStorageService
@@ -157,6 +159,11 @@ class BestiaStorageScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     swappedOut = bestiasInWorld().minBy { it.playerBestiaId }
     inventoryService.grantToOwner(masterId, swappedOut.playerBestiaId, APPLE, 2)
     val stoodAt = positionOf(swappedOut.entityId)
+    // A moment before it leaves, so no periodic save has seen it.
+    world.modify(swappedOut.entityId) { id ->
+      getOrThrow(id, Level::class).inc()
+      getOrThrow(id, Exp::class).value = GAINED_EXP
+    }
 
     client.sendMessage(SwapStoredBestiaCMSG(client.connectedPlayerId, stored[0].id, swappedOut.entityId))
 
@@ -164,7 +171,9 @@ class BestiaStorageScenarios : BestiaNoSocketScenario(autoClientConnect = false)
       assertFalse(world.read { isAlive(swappedOut.entityId) })
       val cameOut = bestiasInWorld().single { it.playerBestiaId == stored[0].id }
       assertEquals(stoodAt.x to stoodAt.y, positionOf(cameOut.entityId).let { it.x to it.y })
-      assertTrue(playerBestias.findByIdOrNull(swappedOut.playerBestiaId)!!.isStored)
+      val row = playerBestias.findByIdOrNull(swappedOut.playerBestiaId)!!
+      assertTrue(row.isStored)
+      assertEquals(2 to GAINED_EXP, row.level to row.exp)
     }
     val bundle = bundlesOnGround().single()
     assertEquals(setOf(client.connectedPlayerId), world.read { get(bundle, LootProtection::class)?.holders })
@@ -222,6 +231,10 @@ class BestiaStorageScenarios : BestiaNoSocketScenario(autoClientConnect = false)
       val summoned = bestiasInWorld().single { it.playerBestiaId == swappedOut.playerBestiaId }
       assertFalse(world.read { has(summoned.entityId, Teleporting::class) }, "it has landed")
       assertTrue(positionOf(summoned.entityId).distance(positionOf(masterEntityId)) <= LANDING_RADIUS)
+      assertEquals(
+        2 to GAINED_EXP,
+        world.read { getOrThrow(summoned.entityId, Level::class).level to getOrThrow(summoned.entityId, Exp::class).value },
+      )
     }
   }
 
@@ -327,5 +340,6 @@ class BestiaStorageScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     const val APPLE = 1L
     const val LANDING_RADIUS = 4L
     const val CARVING_TABLE_ID = 9001L
+    const val GAINED_EXP = 7
   }
 }
