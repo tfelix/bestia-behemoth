@@ -2827,3 +2827,13 @@ DECK_ACTION_BREAK,Break,Zerschlagen
 DECK_ACTION_STRIKE,Strike,Anhieb setzen
 DECK_ACTION_CAST_LINE,Cast line,Angel auswerfen
 DECK_ACTION_MORE,More,Mehr
+PROP_TREE,Tree,Baum
+PROP_BLIGHTED_TREE,Blighted Tree,Verdorbener Baum
+PROP_BOULDER,Boulder,Felsbrocken
+PROP_SEAL_CRYSTAL,Seal Crystal,Siegelkristall
+PROP_GIANT_REMAINS,Giant Remains,Riesige Überreste
+PROP_FORAGE_PATCH,Forage Patch,Sammelstelle
+PROP_NEEDS_NOTHING,Gathered by hand,Von Hand zu sammeln
+PROP_NEEDS_AXE,Needs an axe or a hatchet in hand,Braucht eine Axt oder ein Beil in der Hand
+PROP_NEEDS_HERBALISM,Needs Herbalism %d,Braucht Kräuterkunde %d
+PROP_NEEDS_FORAGE,What you find depends on your Herbalism,"Was du findest, hängt von deiner Kräuterkunde ab"

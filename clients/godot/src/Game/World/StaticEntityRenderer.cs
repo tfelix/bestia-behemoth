@@ -741,6 +741,9 @@ namespace BestiaBehemothClient.Game.World
       area.Set("kind", entry.Kind);
       area.Set("collectible", appearance.Collectible);
       area.Set("action", PropAppearance.ActionName(appearance.Action));
+      area.Set("yield_item_id", appearance.YieldItemId);
+      area.Set("name_key", appearance.NameKey ?? "");
+      area.Set("needs", PropAppearance.NeedName(appearance.Needs));
       area.Set("nearest_wall_tiles", entry.HasFootprint ? Mathf.Min(entry.HalfLength, entry.HalfWidth) : 0f);
 
       // Physics picking is a signal on the collision object, and a node built in code has to wire it itself.
