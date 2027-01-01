@@ -82,7 +82,7 @@ class HarvesterTending(
     // Then the dust it carries, as much as the input has room for.
     seedInBag(world, bestiaId, harvester)?.let { seed ->
       val loading = minOf(bag.count(world, bestiaId, seed), config.inputCapacity - harvester.seedAmount)
-      if (loading > 0 && bag.take(world, bestiaId, seed, loading)) {
+      if (loading > 0 && harvesterDevice.payDust(world, bestiaId, entry.id, seed, loading)) {
         harvester = harvester.copy(seedItemId = seed, seedAmount = harvester.seedAmount + loading)
         moved = true
       }

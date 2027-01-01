@@ -320,6 +320,26 @@ class StationQueueServiceTest {
   }
 
   @Test
+  fun `a station knocked down before its payment spills only what the database took`() {
+    val owner = fixture.givenOwner(planks = 8)
+    fixture.station = fixture.station.copy(held = mapOf(PLANK to 4))
+    holdsJobs = true
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 3)
+    service.enqueue(fixture.world, owner, STATION, RECIPE, amount = 1)
+    every { inventoryService.consumeAllFrom(any(), any()) } returnsMany listOf(false, true)
+
+    service.spill(fixture.world, fixture.station, Vec3L(3, 3, 0))
+    verify(exactly = 0) { propertySpill.drop(any(), any(), any(), any()) }
+    heldJobs.forEach { it() }
+    fixture.world.tick(0f)
+
+    verify(exactly = 1) {
+      propertySpill.drop(OWNER, StationFixture.ACCOUNT, Vec3L(3, 3, 0), listOf(PropertySpill.Pile(PLANK, 6)))
+    }
+    assertEquals(6, fixture.planksIn(owner))
+  }
+
+  @Test
   fun `the owner sets one of their bestias to work the station`() {
     val owner = fixture.givenOwner(planks = 0)
     val bestia = fixture.givenBestia()

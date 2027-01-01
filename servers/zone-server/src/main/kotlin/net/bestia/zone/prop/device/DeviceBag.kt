@@ -10,6 +10,7 @@ import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemIntent
 import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.retryingTransientFailures
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -29,21 +30,54 @@ class DeviceBag(
   fun count(world: World, holderId: EntityId, itemId: Long): Int =
     world.get(holderId, Inventory::class)?.getItems()?.filter { it.itemId == itemId }?.sumOf { it.amount } ?: 0
 
-  /** Takes [amount] of [itemId] from [holderId]'s bag, or nothing when it carries fewer. */
-  fun take(world: World, holderId: EntityId, itemId: Long, amount: Int): Boolean {
+  /**
+   * Takes [amount] of [itemId] from [holderId]'s bag, or nothing when it carries fewer. Once the database answered,
+   * one of the two runs on the tick: [whenPaid], or [whenRefused], and then the device must not keep the goods.
+   */
+  fun take(
+    world: World,
+    holderId: EntityId,
+    itemId: Long,
+    amount: Int,
+    whenPaid: World.() -> Unit = {},
+    whenRefused: World.() -> Unit = {},
+  ): Boolean {
     val owner = ItemOwner.of(world, holderId) ?: return false
     val inventory = world.get(holderId, Inventory::class) ?: return false
-    if (amount <= 0 || count(world, holderId, itemId) < amount) return false
+    if (amount <= 0) return false
 
-    inventory.takeAcrossPiles(itemId, amount)
+    val taken = inventory.takeAcrossPiles(itemId, amount) ?: return false
     asyncJobExecutor.submit(key = owner.masterId) {
-      if (!inventoryService.consumeAll(owner.masterId, listOf(itemId to amount), owner.playerBestiaId)) {
-        // Already gone from the live bag; the database only disagrees when something raced it.
-        LOG.warn { "Master ${owner.masterId} lost $amount of item $itemId into a device in the database" }
+      val payment = payDurably(owner, itemId, amount)
+      world.post {
+        if (payment == Payment.ROLLED_BACK) get(holderId, Inventory::class)?.addItems(taken)
+        if (payment == Payment.PAID) whenPaid() else whenRefused()
       }
     }
 
     return true
+  }
+
+  private enum class Payment {
+    PAID,
+
+    /** The live bag showed more than the database holds, so the goods stay gone, as in `ItemHandover`. */
+    NOT_HELD,
+    ROLLED_BACK,
+  }
+
+  private fun payDurably(owner: ItemOwner, itemId: Long, amount: Int): Payment {
+    return try {
+      val isPaid = retryingTransientFailures {
+        inventoryService.consumeAll(owner.masterId, listOf(itemId to amount), owner.playerBestiaId)
+      }
+      if (!isPaid) LOG.warn { "Master ${owner.masterId} did not hold the $amount of item $itemId put into a device" }
+
+      if (isPaid) Payment.PAID else Payment.NOT_HELD
+    } catch (e: Exception) {
+      LOG.error(e) { "Putting $amount of item $itemId of master ${owner.masterId} into a device rolled back" }
+      Payment.ROLLED_BACK
+    }
   }
 
   /** Whether [stacks] fit in [holderId]'s bag by weight, all of them together. */
