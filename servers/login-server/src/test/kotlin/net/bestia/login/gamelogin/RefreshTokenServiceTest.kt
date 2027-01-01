@@ -10,12 +10,20 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.aop.framework.ProxyFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionManager
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource
+import org.springframework.transaction.interceptor.TransactionInterceptor
 import java.time.LocalDateTime
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 /**
  * The row-level rules the end-to-end scenario cannot reach.
@@ -42,6 +50,15 @@ class RefreshTokenServiceTest : BaseLoginScenario() {
 
   @Autowired
   private lateinit var rateLimiter: RateLimiter
+
+  @Autowired
+  private lateinit var config: GameLoginConfig
+
+  @Autowired
+  private lateinit var transactions: PlatformTransactionManager
+
+  /** As in a deployment, where a client may ask again. The shared context has that turned off. */
+  private val retrying by lazy { RefreshTokenService(tokens, config.copy(refreshRetrySeconds = 30)) }
 
   @BeforeEach
   fun resetLimits() {
@@ -176,6 +193,77 @@ class RefreshTokenServiceTest : BaseLoginScenario() {
   }
 
   @Test
+  fun `a client that lost the answer gets the same successor again`() {
+    val accountId = newAccount().id
+    val first = retrying.issueForNewSession(accountId)
+
+    val successor = assertRotated(first, retrying).token
+
+    assertEquals(accountId, retrying.accountOfUsable(first))
+    assertEquals(successor, assertRotated(first, retrying).token)
+    assertEquals(1, retrying.usableCountFor(accountId), "there must never be two tokens to go on with")
+    assertRotated(successor, retrying)
+  }
+
+  @Test
+  fun `a spent token takes its family down as soon as the successor was used`() {
+    val accountId = newAccount().id
+    val first = retrying.issueForNewSession(accountId)
+    val second = assertRotated(first, retrying).token
+    val third = assertRotated(second, retrying).token
+
+    assertInstanceOf(RefreshTokenService.Rotation.Refused::class.java, retrying.rotate(first))
+
+    assertInstanceOf(RefreshTokenService.Rotation.Refused::class.java, retrying.rotate(third))
+    assertEquals(0, retrying.usableCountFor(accountId))
+  }
+
+  @Test
+  fun `a spent token takes its family down once the time to ask again is over`() {
+    val accountId = newAccount().id
+    val first = retrying.issueForNewSession(accountId)
+    val second = assertRotated(first, retrying).token
+    tokens.save(tokens.findById(hash(first)).orElseThrow().apply { consumedAt = LocalDateTime.now().minusSeconds(31) })
+
+    assertNull(retrying.accountOfUsable(first))
+    assertInstanceOf(RefreshTokenService.Rotation.Refused::class.java, retrying.rotate(first))
+
+    assertInstanceOf(RefreshTokenService.Rotation.Refused::class.java, retrying.rotate(second))
+  }
+
+  @Test
+  fun `a client that signed out gets no successor again`() {
+    val first = retrying.issueForNewSession(newAccount().id)
+    val second = assertRotated(first, retrying).token
+
+    retrying.revokeFamilyOf(second)
+
+    assertInstanceOf(RefreshTokenService.Rotation.Refused::class.java, retrying.rotate(first))
+  }
+
+  /** In transactions of their own, as two requests have them: the later one waits for the row and must then see it. */
+  @Test
+  fun `two refreshes of one token at once get the same successor`() {
+    val concurrent = withOwnTransactions(retrying)
+    val threads = Executors.newFixedThreadPool(8)
+    try {
+      repeat(10) { round ->
+        val accountId = -1_000L - round
+        val first = threads.submit<String> { concurrent.issueForNewSession(accountId) }.get()
+        val start = CountDownLatch(1)
+        val rotations = List(8) { threads.submit<RefreshTokenService.Rotation> { start.await(); concurrent.rotate(first) } }
+        start.countDown()
+
+        assertEquals(1, rotations.map { it.get() }.toSet().size)
+        assertInstanceOf(RefreshTokenService.Rotation.Rotated::class.java, rotations.first().get())
+        threads.submit { concurrent.revokeAllForAccount(accountId) }.get()
+      }
+    } finally {
+      threads.shutdown()
+    }
+  }
+
+  @Test
   fun `the sweeper only removes tokens that can no longer be presented`() {
     val accountId = newAccount().id
     val stale = plantToken(accountId, expiresAt = LocalDateTime.now().minusDays(1))
@@ -187,11 +275,23 @@ class RefreshTokenServiceTest : BaseLoginScenario() {
     assertTrue(tokens.existsById(hash(live)))
   }
 
-  private fun assertRotated(rawToken: String): RefreshTokenService.Rotation.Rotated {
+  private fun assertRotated(
+    rawToken: String,
+    service: RefreshTokenService = refreshTokenService,
+  ): RefreshTokenService.Rotation.Rotated {
     return assertInstanceOf(
       RefreshTokenService.Rotation.Rotated::class.java,
-      refreshTokenService.rotate(rawToken)
+      service.rotate(rawToken)
     )
+  }
+
+  /** What Spring does for the bean. */
+  private fun withOwnTransactions(service: RefreshTokenService): RefreshTokenService {
+    val proxies = ProxyFactory(service).apply {
+      isProxyTargetClass = true
+      addAdvice(TransactionInterceptor(transactions as TransactionManager, AnnotationTransactionAttributeSource()))
+    }
+    return proxies.proxy as RefreshTokenService
   }
 
   private fun check(rawToken: String): Int {

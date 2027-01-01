@@ -5,6 +5,7 @@ import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.util.SecureTokens
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
@@ -45,13 +46,16 @@ class RefreshTokenService(
   }
 
   /**
-   * Spends the presented token and hands back its successor.
+   * Spends the presented token and hands back its successor. A token spent moments ago gets that same successor again
+   * while it is unused, so a client that lost the answer can go on and there is still only one token to go on with.
+   *
+   * Reads committed rows: a refresh that waited for another one of the same token has to see what that one did.
    *
    * Deliberately returns a [Rotation] instead of throwing on refusal: the replay branch *writes* -
    * it revokes the family - and an exception thrown from inside this transaction would leave whether
    * that revocation survives resting on Spring's default rollback rules.
    */
-  @Transactional
+  @Transactional(isolation = Isolation.READ_COMMITTED)
   fun rotate(rawToken: String, client: LoginClient = LoginClient.GAME): Rotation {
     val now = LocalDateTime.now()
     val tokenHash = hash(rawToken)
@@ -64,8 +68,9 @@ class RefreshTokenService(
       return Rotation.Refused
     }
 
-    if (tokens.consume(tokenHash, now) != 1) {
-      return refuse(tokenHash, now)
+    val successorSalt = SecureTokens.randomToken()
+    if (tokens.consume(tokenHash, now, successorSalt) != 1) {
+      return successorAgain(rawToken, now) ?: refuse(tokenHash, now)
     }
 
     val consumed = tokens.findById(tokenHash).orElse(null)
@@ -74,7 +79,7 @@ class RefreshTokenService(
     metrics.refreshRotated()
 
     return Rotation.Rotated(
-      token = issue(consumed.accountId, consumed.familyId, consumed.client),
+      token = issue(consumed.accountId, consumed.familyId, consumed.client, successorOf(rawToken, successorSalt)),
       accountId = consumed.accountId
     )
   }
@@ -114,11 +119,10 @@ class RefreshTokenService(
    */
   @Transactional(readOnly = true)
   fun accountOfUsable(rawToken: String, client: LoginClient = LoginClient.GAME): Long? {
+    val now = LocalDateTime.now()
     val presented = tokens.findById(hash(rawToken)).orElse(null) ?: return null
     val usable = presented.client == client &&
-            presented.consumedAt == null &&
-            presented.revokedAt == null &&
-            presented.expiresAt.isAfter(LocalDateTime.now())
+            (isUnused(presented, now) || unusedSuccessorOf(presented, rawToken, now) != null)
 
     return if (usable) presented.accountId else null
   }
@@ -128,8 +132,43 @@ class RefreshTokenService(
     return tokens.countByAccountIdAndRevokedAtIsNullAndConsumedAtIsNull(accountId)
   }
 
-  private fun issue(accountId: Long, familyId: String, client: LoginClient): String {
-    val token = SecureTokens.randomToken()
+  private fun successorAgain(rawToken: String, now: LocalDateTime): Rotation.Rotated? {
+    val spent = tokens.findById(hash(rawToken)).orElse(null) ?: return null
+    val successor = unusedSuccessorOf(spent, rawToken, now) ?: return null
+    LOG.debug { "Gave account ${spent.accountId} the successor of its refresh token again" }
+    metrics.refreshRotated()
+
+    return Rotation.Rotated(successor, spent.accountId)
+  }
+
+  private fun unusedSuccessorOf(spent: RefreshToken, rawToken: String, now: LocalDateTime): String? {
+    val retryUntil = spent.consumedAt?.plusSeconds(config.refreshRetrySeconds) ?: return null
+    val salt = spent.successorSalt ?: return null
+    if (!now.isBefore(retryUntil)) {
+      return null
+    }
+
+    val successor = successorOf(rawToken, salt)
+    val stored = tokens.findById(hash(successor)).orElse(null) ?: return null
+
+    return successor.takeIf { isUnused(stored, now) }
+  }
+
+  private fun isUnused(token: RefreshToken, now: LocalDateTime): Boolean {
+    return token.consumedAt == null && token.revokedAt == null && token.expiresAt.isAfter(now)
+  }
+
+  /** Needs both: the client's token without the row gives nothing, and neither does a copy of the database. */
+  private fun successorOf(rawToken: String, salt: String): String {
+    return SecureTokens.base64Url(SecureTokens.hmacSha256(key = rawToken, message = salt))
+  }
+
+  private fun issue(
+    accountId: Long,
+    familyId: String,
+    client: LoginClient,
+    token: String = SecureTokens.randomToken(),
+  ): String {
     metrics.tokenIssued(LoginMetrics.TokenType.REFRESH)
 
     tokens.save(
@@ -147,7 +186,7 @@ class RefreshTokenService(
 
   /**
    * A token that exists but could not be claimed because it was already spent is the one case worth
-   * acting on: the legitimate client rotated it, so whoever is presenting it now kept a copy. Which
+   * acting on: the legitimate client rotated it and went on, so whoever is presenting it now kept a copy. Which
    * of the two is the thief is unknowable, so the family goes and both sign in again.
    */
   private fun refuse(tokenHash: String, now: LocalDateTime): Rotation {
