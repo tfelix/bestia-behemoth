@@ -45,4 +45,14 @@ class PushSubscription(
 
   @Column(name = "last_ok_at", nullable = true)
   var lastOkAt: LocalDateTime? = null
+
+  /** When the first of the failures since [lastOkAt] was. Null while the last message got through. */
+  @Column(name = "failing_since", nullable = true)
+  var failingSince: LocalDateTime? = null
+
+  /** The last time it was known to work, for picking the one an account needs least. */
+  val lastGoodAt: LocalDateTime
+    get() {
+      return lastOkAt ?: createdAt
+    }
 }

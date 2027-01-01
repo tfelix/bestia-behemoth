@@ -14,6 +14,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import java.util.concurrent.ConcurrentHashMap
@@ -102,6 +103,7 @@ class PushNotifier(
       when (outcome) {
         WebPushSender.Outcome.DELIVERED -> {
           subscription.lastOkAt = LocalDateTime.now()
+          subscription.failingSince = null
           subscriptions.save(subscription)
         }
 
@@ -110,9 +112,23 @@ class PushNotifier(
           subscriptions.delete(subscription)
         }
 
-        WebPushSender.Outcome.FAILED -> {}
+        WebPushSender.Outcome.FAILED -> failed(subscription)
       }
     }
+  }
+
+  /** A push service may be down for a while, but one that refuses for days will not take this subscription again. */
+  private fun failed(subscription: PushSubscription) {
+    val now = LocalDateTime.now()
+    val since = subscription.failingSince ?: now
+    if (since.isBefore(now.minus(GIVE_UP_AFTER))) {
+      LOG.info { "Dropping push subscription ${subscription.id} of account ${subscription.accountId}: failing since $since" }
+      subscriptions.delete(subscription)
+      return
+    }
+
+    subscription.failingSince = since
+    subscriptions.save(subscription)
   }
 
   @Scheduled(cron = "0 0 * * * *")
@@ -121,6 +137,7 @@ class PushNotifier(
   }
 
   private companion object {
+    val GIVE_UP_AFTER: Duration = Duration.ofDays(3)
     val LOG = KotlinLogging.logger { }
   }
 }

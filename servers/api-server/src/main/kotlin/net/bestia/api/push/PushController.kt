@@ -77,6 +77,7 @@ class PushController(
       subscriptions.flush()
     }
     subscriptions.save(PushSubscription(accountId, body.endpoint, hash, body.keys.p256dh, body.keys.auth))
+    dropLeastUseful(accountId)
 
     return ResponseEntity.status(HttpStatus.CREATED).build()
   }
@@ -143,6 +144,12 @@ class PushController(
     return ResponseEntity.accepted().build()
   }
 
+  /** Every device of the account is sent to in turn, on the one thread that notifies everybody. */
+  private fun dropLeastUseful(accountId: Long) {
+    val surplus = subscriptions.findAllByAccountId(accountId).sortedByDescending { it.lastGoodAt }.drop(MAX_PER_ACCOUNT)
+    subscriptions.deleteAll(surplus)
+  }
+
   private fun requireAllowedEndpoint(endpoint: String) {
     val uri = runCatching { URI.create(endpoint) }.getOrNull()
     val host = uri?.host?.lowercase()
@@ -180,6 +187,7 @@ class PushController(
   }
 
   private companion object {
+    const val MAX_PER_ACCOUNT = 10
     const val MAX_ENDPOINT_LENGTH = 1024
     const val AUTH_SECRET_BYTES = 16
   }

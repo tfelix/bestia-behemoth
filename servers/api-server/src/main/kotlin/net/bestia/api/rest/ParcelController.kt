@@ -88,6 +88,7 @@ class ParcelController(private val zone: ZoneClient) {
   /**
    * The bestia takes the lines of a parcel, all of them when none are named, as far as its bag carries. 402: it
    * cannot pay the cash on delivery. 409: its bag is full. 422: anything else, the body names the game's reason.
+   * With an Idempotency-Key, a retry of the same call gets the first one's answer.
    */
   @PostMapping("/{parcelId}/collect")
   @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -95,10 +96,11 @@ class ParcelController(private val zone: ZoneClient) {
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
     @PathVariable parcelId: Long,
+    @RequestHeader("Idempotency-Key", required = false) idempotencyKey: String?,
     @RequestBody order: CollectOrder,
   ) {
     val query = ZoneQuery.CollectParcel(masterId, order.playerBestiaId, parcelId, order.slotIds)
-    refuseIfNot(zone.ask(accountId, query).answerOrThrow())
+    refuseIfNot(zone.ask(accountId, query, idempotencyKey?.take(MAX_KEY_LENGTH)).answerOrThrow())
   }
 
   /** The bestia sends from its bag. 402: it cannot pay the fees. 422: anything else, by the game's reason. */

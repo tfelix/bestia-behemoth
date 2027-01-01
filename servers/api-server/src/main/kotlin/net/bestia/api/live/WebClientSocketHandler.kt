@@ -20,7 +20,8 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * `/v1/web-client/ws`. The first frame must be `{"type":"auth","token":...,"lastEventId":...}`; until then the
  * socket hears nothing. After it, the server sends what the account missed since `lastEventId` (as far as the
- * stream still holds), then `{"type":"ready"}`, then every new event as `{"type":"event",...}`.
+ * stream still holds), then `{"type":"ready"}`, then every new event as `{"type":"event",...}`. A ready with
+ * `"gap":true` says that older events may be missing from the replay, so what the app shows may be out of date.
  *
  * The app never says which events it wants: they are the account's own, by the token.
  */
@@ -36,7 +37,7 @@ class WebClientSocketHandler(
 
   private data class Hello(val type: String, val token: String?, val lastEventId: String?)
 
-  data class Ready(val type: String = "ready", val lastEventId: String)
+  data class Ready(val type: String = "ready", val lastEventId: String, val gap: Boolean)
 
   data class EventFrame(val type: String = "event", val event: LiveEvent)
 
@@ -73,12 +74,14 @@ class WebClientSocketHandler(
     val outbox = sessions.add(verified.accountId, socket, verified.issuedAt, verified.expiresAt)
     appPresence.opened(verified.accountId)
 
+    var isGap = false
     hello.lastEventId?.let { last ->
-      val missed = events.since(last, verified.accountId)
+      val missed = events.since(last, verified.accountId, MAX_REPLAYED)
+      isGap = missed.size == MAX_REPLAYED || events.hasDroppedAfter(last)
       metrics.replayed(missed.size)
       missed.forEach { sessions.send(outbox, EventFrame(event = LiveEvent.of(it))) }
     }
-    sessions.send(outbox, Ready(lastEventId = events.newestId()))
+    sessions.send(outbox, Ready(lastEventId = events.newestId(), gap = isGap))
   }
 
   @Scheduled(fixedDelay = SILENT_CHECK_MILLIS)
@@ -99,6 +102,7 @@ class WebClientSocketHandler(
   private companion object {
     const val ACCOUNT = "accountId"
     const val SILENT_CHECK_MILLIS = 5_000L
+    const val MAX_REPLAYED = 500
     val HELLO_WITHIN: Duration = Duration.ofSeconds(10)
     val UNAUTHORIZED = CloseStatus(4000, "unauthorized")
   }
