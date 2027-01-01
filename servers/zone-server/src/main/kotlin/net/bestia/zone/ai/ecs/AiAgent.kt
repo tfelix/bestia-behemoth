@@ -52,6 +52,13 @@ class AiAgent(
 
   /** How much processing it gets right now; set by [AiDetailSystem], read by every AI stage. */
   var detail: AiDetail = AiDetail.FULL
+    set(value) {
+      if (field != value) {
+        nextPerceptionTick = 0L
+        nextSenseTick = 0L
+      }
+      field = value
+    }
 
   /** A player had it last think: when it does not any more, it settles where it was left. */
   var wasLeftToPlayer: Boolean = false
@@ -101,8 +108,23 @@ class AiAgent(
    */
   var nextThinkTick: Long = 0L
 
+  /** The next tick its [detail] is decided anew. */
+  var nextDetailTick: Long = 0L
+
+  /** The next tick it looks around for friend and foe. */
+  var nextPerceptionTick: Long = 0L
+
+  /** The earliest tick one of its senses is due, so a creature with nothing to sense costs a compare. */
+  var nextSenseTick: Long = 0L
+
   /** Earliest tick the act stage visits this agent again: its next turn, or a waiting leaf's wake tick. */
   var nextActTick: Long = 0L
+
+  /** The earliest tick any stage has something to do for it. A stage with a tick of its own belongs in here. */
+  val nextTurnTick: Long
+    get() {
+      return minOf(minOf(nextDetailTick, nextPerceptionTick, nextSenseTick), nextThinkTick, nextActTick)
+    }
 
   /** The tick the act stage last ticked the current step on, so a skipped stretch is handed its time; -1 if never. */
   var lastActTick: Long = -1L

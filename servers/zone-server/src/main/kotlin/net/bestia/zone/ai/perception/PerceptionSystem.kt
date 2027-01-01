@@ -8,6 +8,7 @@ import net.bestia.zone.ai.domain.bestia.WorkArea
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ai.ecs.AiDetailSystem
 import net.bestia.zone.ai.ecs.AiThrottle
+import net.bestia.zone.ai.ecs.AiTurns
 import net.bestia.zone.ai.ecs.LeashSystem
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.aoi.AoiLayer
@@ -66,6 +67,7 @@ class PerceptionSystem(
   private val farNoticed: FarNoticed,
   private val orderGuarding: OrderGuarding? = null,
   private val weatherSight: WeatherSight? = null,
+  private val turns: AiTurns = AiTurns(),
 ) : EcsSystem {
   override val phase = Phase.AI
   override val after = setOf(AiDetailSystem::class, LeashSystem::class)
@@ -102,12 +104,15 @@ class PerceptionSystem(
     // Half a second at full detail; a lower tier waits a multiple of that. See AiThrottle.
     val period = zoneConfig.tickRate / 2L
 
-    world.query(AiAgent::class, Position::class).each { id ->
+    turns.query(world).each { id ->
       val agent = get<AiAgent>()
-      if (!TickBuckets.isDue(world.tickCount, id, period * throttle.factorOf(agent))) return@each
+      if (world.tickCount < agent.nextPerceptionTick) return@each
 
-      val position = get<Position>()
+      val agentPeriod = period * throttle.factorOf(agent)
+      agent.nextPerceptionTick = TickBuckets.nextDue(world.tickCount, id, agentPeriod)
+      if (!TickBuckets.isDue(world.tickCount, id, agentPeriod)) return@each
 
+      val position = world.get(id, Position::class) ?: return@each
       val profile = profileRegistry.get(agent.profileId) ?: return@each
       val selfPos = position.toVec3L()
       val memory = agent.memory

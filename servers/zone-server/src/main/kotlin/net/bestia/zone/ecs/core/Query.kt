@@ -24,6 +24,7 @@ class Query internal constructor(
   private val excluded: Array<ComponentStore<out Component>>,
   private val isolateFailures: Boolean,
   private val storeOf: (KClass<out Component>) -> ComponentStore<out Component>,
+  private val candidates: EntityIds? = null,
 ) {
   init {
     require(stores.isNotEmpty()) { "World.query() requires at least one component type" }
@@ -31,7 +32,12 @@ class Query internal constructor(
 
   /** The same join, minus every entity that has one of [types]. Their values cannot be read from the [Row]. */
   fun without(vararg types: KClass<out Component>): Query {
-    return Query(stores, excluded + types.map(storeOf), isolateFailures, storeOf)
+    return Query(stores, excluded + types.map(storeOf), isolateFailures, storeOf, candidates)
+  }
+
+  /** The same join, but only over [ids], in their order. One that does not match any more is skipped. */
+  fun among(ids: EntityIds): Query {
+    return Query(stores, excluded, isolateFailures, storeOf, ids)
   }
 
   /**
@@ -60,7 +66,7 @@ class Query internal constructor(
 
   @PublishedApi
   internal fun newPass(): Pass {
-    return Pass(stores, excluded, isolateFailures)
+    return Pass(stores, excluded, isolateFailures, candidates)
   }
 
   /** One walk over the matching entities. Apart from [Row], so that a callback sees nothing of it. */
@@ -69,18 +75,20 @@ class Query internal constructor(
     private val stores: Array<ComponentStore<out Component>>,
     private val excluded: Array<ComponentStore<out Component>>,
     private val isolateFailures: Boolean,
+    private val candidates: EntityIds?,
   ) {
     val row = Row(stores)
 
-    private val driver = smallestStore()
-    private val end = driver.size
+    /** The store whose entities are walked, so they need no check against it; null when [candidates] are walked. */
+    private val driver = if (candidates == null) smallestStore() else null
+    private val end = candidates?.size ?: driver!!.size
     private var next = 0
     private var failures = 0
 
     /** Puts [row] on the next matching entity; false when there is none left. */
     fun advance(): Boolean {
       while (next < end) {
-        val id = driver.entityAt(next++)
+        val id = entityAt(next++)
         if (!matches(id)) continue
 
         row.currentId = id
@@ -88,6 +96,10 @@ class Query internal constructor(
       }
 
       return false
+    }
+
+    private fun entityAt(index: Int): EntityId {
+      return if (driver != null) driver.entityAt(index) else candidates!![index]
     }
 
     private fun smallestStore(): ComponentStore<out Component> {
