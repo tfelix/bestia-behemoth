@@ -12,10 +12,8 @@ signal cue_ended(cue: StringName)
 
 ## What a cue does when its song ends.
 enum Repeat {
-	## Starts again at once.
+	## Starts again without a pause.
 	LOOP,
-	## Starts again after a short silence, so the song does not run into itself.
-	AFTER_SILENCE,
 	## Stops, and says so with [signal cue_ended].
 	ONCE,
 }
@@ -39,6 +37,10 @@ const _RESUME_WITHIN_SECONDS := 90.0
 ## Too close to its end to be worth resuming.
 const _RESUME_TAIL_SECONDS := 10.0
 
+## A looping song starts again this long before its end. The songs close on up to two seconds of near silence,
+## which would sound like a pause.
+const _LOOP_OVERLAP_SECONDS := 2.0
+
 const _MENU_CROSSFADE_SECONDS := 2.5
 const _LAYER_FADE_IN_SECONDS := 1.0
 const _LAYER_FADE_OUT_SECONDS := 3.0
@@ -53,7 +55,6 @@ var library: MusicLibrary
 var _context: StringName = &""
 var _cue: StringName = &""
 var _repeat := Repeat.ONCE
-var _silence := Vector2.ZERO
 
 # Two players, so the outgoing song can fade while the incoming one rises.
 var _current: AudioStreamPlayer
@@ -69,7 +70,6 @@ var _is_layer_on := false
 var _fade: Tween
 var _layer_fade: Tween
 var _duck_tween: Tween
-var _gap: Timer
 
 ## Where each cue was left: cue -> [playback seconds, Time.get_ticks_msec() when it was left].
 var _left_at: Dictionary[StringName, Array] = {}
@@ -85,11 +85,6 @@ func _ready() -> void:
 	_fading = _new_player()
 	_layer = _new_player()
 
-	_gap = Timer.new()
-	_gap.one_shot = true
-	_gap.timeout.connect(_on_gap_timeout)
-	add_child(_gap)
-
 	SceneManager.scene_changed.connect(_on_scene_changed)
 	# The main scene is loaded by the engine rather than through SceneManager, so nothing announces it.
 	_announce_main_scene.call_deferred()
@@ -99,23 +94,23 @@ func _process(_delta: float) -> void:
 	for player in _mix:
 		player.volume_linear = _mix[player] * _duck
 
+	if _repeat == Repeat.LOOP and _current.playing:
+		if _current.get_playback_position() >= _current.stream.get_length() - _LOOP_OVERLAP_SECONDS:
+			_start_again()
+
 
 ## Plays [param cue]'s song, crossfading over [param fade_seconds]. The cue already playing is left alone, so a
 ## caller may ask every time it decides. [code]&""[/code], or a cue whose song is still missing, fades to silence.
-func play_cue(
-	cue: StringName, fade_seconds: float, repeat := Repeat.AFTER_SILENCE, silence := Vector2.ZERO
-) -> void:
+func play_cue(cue: StringName, fade_seconds: float, repeat := Repeat.LOOP) -> void:
 	_repeat = repeat
-	_silence = silence
 	if cue == _cue:
 		return
 
 	_remember_where_left()
 	_cue = cue
-	_gap.stop()
 
 	var stream := _stream_for(cue)
-	_crossfade(stream, _resume_point(cue, stream), fade_seconds)
+	_crossfade(stream, _resume_point(cue, stream), fade_seconds, fade_seconds)
 
 	if stream == null and repeat == Repeat.ONCE:
 		cue_ended.emit.call_deferred(cue)
@@ -167,7 +162,7 @@ func play_context(context: StringName) -> void:
 	_context = context
 	set_combat_layer(false)
 	# The world starts silent; its director picks the first cue as soon as it knows where the player is.
-	play_cue(MENU if context == MENU else &"", _MENU_CROSSFADE_SECONDS, Repeat.AFTER_SILENCE, Vector2.ZERO)
+	play_cue(MENU if context == MENU else &"", _MENU_CROSSFADE_SECONDS)
 
 
 func _announce_main_scene() -> void:
@@ -207,7 +202,14 @@ func _resume_point(cue: StringName, stream: AudioStream) -> float:
 	return position
 
 
-func _crossfade(stream: AudioStream, from_seconds: float, fade_seconds: float) -> void:
+## The song's next round, at full volume at once: it opens as the song was written, over the fading tail.
+func _start_again() -> void:
+	_crossfade(_stream_for(_cue), 0.0, _LOOP_OVERLAP_SECONDS, 0.0)
+
+
+func _crossfade(
+	stream: AudioStream, from_seconds: float, fade_out_seconds: float, fade_in_seconds: float
+) -> void:
 	var outgoing := _current
 	_current = _fading
 	_fading = outgoing
@@ -215,8 +217,8 @@ func _crossfade(stream: AudioStream, from_seconds: float, fade_seconds: float) -
 	if _fade != null:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
-	_fade.tween_method(_set_mix.bind(_fading), _mix[_fading], 0.0, fade_seconds)
-	_fade.chain().tween_callback(_fading.stop)
+	_fade.tween_method(_set_mix.bind(_fading), _mix[_fading], 0.0, fade_out_seconds)
+	_fade.tween_callback(_fading.stop).set_delay(fade_out_seconds)
 
 	_current.stop()
 	if stream == null:
@@ -225,7 +227,7 @@ func _crossfade(stream: AudioStream, from_seconds: float, fade_seconds: float) -
 	_current.stream = stream
 	_mix[_current] = 0.0
 	_current.play(from_seconds)
-	_fade.parallel().tween_method(_set_mix.bind(_current), 0.0, 1.0, fade_seconds)
+	_fade.tween_method(_set_mix.bind(_current), 0.0, 1.0, fade_in_seconds)
 
 
 func _set_mix(value: float, player: AudioStreamPlayer) -> void:
@@ -269,21 +271,9 @@ func _on_track_finished(player: AudioStreamPlayer) -> void:
 
 	match _repeat:
 		Repeat.LOOP:
-			_current.play()
-		Repeat.AFTER_SILENCE:
-			_gap.start(maxf(randf_range(_silence.x, _silence.y), 0.05))
+			_start_again()
 		Repeat.ONCE:
 			cue_ended.emit(_cue)
-
-
-func _on_gap_timeout() -> void:
-	var stream := _stream_for(_cue)
-	if stream == null:
-		return
-
-	_current.stream = stream
-	_mix[_current] = 1.0
-	_current.play()
 
 
 func _on_stinger_finished(stinger: AudioStreamPlayer) -> void:
