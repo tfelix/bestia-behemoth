@@ -258,6 +258,15 @@ var _server_walking: bool = false
 # Height correction that puts the feet on the drawn terrain - see _update_ground_offset.
 var _ground_offset: float = 0.0
 
+# The correction last probed, NAN while unknown, and where. The ground can also change under a body that stands
+# still, when somebody digs or its chunk arrives, so even then it is probed again every so many seconds. A random
+# number of them, so that a crowd does not do it in the same frame.
+const _GROUND_RECHECK_SECONDS_MIN: float = 0.1
+const _GROUND_RECHECK_SECONDS_MAX: float = 0.2
+var _probed_offset: float = NAN
+var _probed_position: Vector3 = Vector3.ZERO
+var _ground_recheck_in: float = 0.0
+
 ## Kind and id of the body built by [method update_visual], so a repeated snapshot can leave it standing.
 var _visual_key: String = ""
 
@@ -617,16 +626,18 @@ func _apply_position() -> void:
 ## Server heights are whole voxels while the terrain is drawn sub-voxel, so a walk would otherwise
 ## ramp between whole numbers over curved ground and read as stepping.
 func _update_ground_offset(delta: float) -> void:
-	var target := _probe_ground_offset()
-	if is_nan(target):
+	_ground_recheck_in -= delta
+	if _logical_position != _probed_position or _ground_recheck_in <= 0.0:
+		_probe_ground_offset()
+	if is_nan(_probed_offset):
 		# Terrain not streamed yet, or swimming/falling: hold the last offset rather than dropping.
 		return
 
 	# Rate limited rather than smoothed: a filter's lag would put back the soft corner at every
 	# waypoint this exists to remove. The limit only bites on a carve underfoot or a chunk arriving.
-	var moved := move_toward(_ground_offset, target, _GROUND_MAX_RATE * delta)
+	var moved := move_toward(_ground_offset, _probed_offset, _GROUND_MAX_RATE * delta)
 
-	# move_toward lands exactly on target, so equality is safe and a settled entity skips the write.
+	# move_toward lands exactly on the target, so equality is safe and a settled entity skips the write.
 	if moved == _ground_offset:
 		return
 
@@ -634,11 +645,14 @@ func _update_ground_offset(delta: float) -> void:
 	_apply_position()
 
 
-## The correction the terrain wants right now, or NAN if it cannot be known. Clamped, because an
+## Reads the correction the terrain wants right now into [member _probed_offset]. Clamped, because an
 ## honest answer is never much more than half a voxel.
-func _probe_ground_offset() -> float:
+func _probe_ground_offset() -> void:
+	_probed_position = _logical_position
+	_probed_offset = NAN
+	_ground_recheck_in = randf_range(_GROUND_RECHECK_SECONDS_MIN, _GROUND_RECHECK_SECONDS_MAX)
 	if ConnectionManager.chunk_stream == null:
-		return NAN
+		return
 
 	# Probed under the model, where the feet are, and off the logical height - feeding the corrected
 	# one back would make the offset measure itself.
@@ -646,10 +660,8 @@ func _probe_ground_offset() -> float:
 		_logical_position.x + TileSpace.CENTRE_OFFSET.x,
 		_logical_position.z + TileSpace.CENTRE_OFFSET.z,
 		_logical_position.y)
-	if is_nan(ground):
-		return NAN
-
-	return clampf(ground - _logical_position.y, -_GROUND_MAX_OFFSET, _GROUND_MAX_OFFSET)
+	if not is_nan(ground):
+		_probed_offset = clampf(ground - _logical_position.y, -_GROUND_MAX_OFFSET, _GROUND_MAX_OFFSET)
 
 
 ## The player's own entities are still sent beyond the streamed terrain, so the map can show them. There the body
@@ -672,9 +684,9 @@ func _update_visible_on_drawn_ground(delta: float) -> void:
 
 ## Puts the entity on the ground this frame instead of easing onto it - for teleports.
 func _snap_ground_offset() -> void:
-	var target := _probe_ground_offset()
-	if not is_nan(target):
-		_ground_offset = target
+	_probe_ground_offset()
+	if not is_nan(_probed_offset):
+		_ground_offset = _probed_offset
 
 	_apply_position()
 
