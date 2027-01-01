@@ -40,10 +40,6 @@ const _FADE_PLACE := 4.0
 const _FADE_BATTLE := 1.5
 const _FADE_SILENCE := 3.0
 
-## Seconds of quiet before a song starts again, a random length between the two: a breath, not a stop.
-const _SETTLEMENT_SILENCE := Vector2(2.0, 5.0)
-const _REGION_SILENCE := Vector2(4.0, 10.0)
-
 const _OLD_PLACE := &"old_place"
 
 ## DamageEntitySMSG.DamageType.Heal; a C# enum reaches GDScript as a plain int.
@@ -121,13 +117,13 @@ func _decide() -> void:
 		music.play_cue(cue, _FADE_PLACE, MusicPlayer.Repeat.ONCE)
 	elif surroundings != null and surroundings.is_own_stronghold:
 		cue = &"own_stronghold"
-		music.play_cue(cue, _FADE_PLACE, MusicPlayer.Repeat.AFTER_SILENCE, _SETTLEMENT_SILENCE)
+		music.play_cue(cue, _FADE_PLACE, MusicPlayer.Repeat.LOOP)
 	elif surroundings != null and surroundings.settlement_tier != &"":
 		cue = StringName("settlement_%s" % surroundings.settlement_tier)
-		music.play_cue(cue, _FADE_PLACE, MusicPlayer.Repeat.AFTER_SILENCE, _SETTLEMENT_SILENCE)
+		music.play_cue(cue, _FADE_PLACE, MusicPlayer.Repeat.LOOP)
 	elif surroundings != null and surroundings.region != &"":
 		cue = StringName("region_%s_%s" % [surroundings.region, "day" if _is_day else "night"])
-		music.play_cue(cue, _FADE_REGION, MusicPlayer.Repeat.AFTER_SILENCE, _REGION_SILENCE)
+		music.play_cue(cue, _FADE_REGION, MusicPlayer.Repeat.LOOP)
 	else:
 		music.play_cue(&"", _FADE_REGION)
 
