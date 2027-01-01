@@ -24,6 +24,7 @@ CollectParcel
 CollectPickup
 CollectProp
 ConfirmTrade
+ConversationEnd
 CraftItem
 CreateGuild
 CreateMaster

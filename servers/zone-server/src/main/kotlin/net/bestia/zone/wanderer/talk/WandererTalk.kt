@@ -42,7 +42,7 @@ class WandererTalk(
 
     return when {
       topicId == WandererTopics.ROOT -> ConversationNode(line(opening()), rootOptions())
-      topicId == WandererTopics.FAREWELL -> ConversationNode(line(CharacterLine.GOODBYE), emptyList())
+      topicId == WandererTopics.FAREWELL -> ConversationNode(line(CharacterLine.GOODBYE), emptyList(), isFarewell = true)
       topicId == WandererTopics.HEADING -> heading()
       topicId == WandererTopics.RIDDLE -> riddle()
       story != null -> story(story)

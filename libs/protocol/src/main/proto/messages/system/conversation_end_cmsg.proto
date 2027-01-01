@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "ConversationEndCmsgProto";
+
+/** The player closed the conversation or walked away from it, so the speaker need not stand still for them. */
+message ConversationEndCMSG {
+  uint64 entity_id = 1;
+}

@@ -5,6 +5,7 @@ import net.bestia.loadtest.WalkOrder
 import net.bestia.protocol.AttackEntityCmsgProto.AttackEntityCMSG
 import net.bestia.protocol.ChatCmsgProto.ChatCMSG
 import net.bestia.protocol.ChatCmsgProto.Mode
+import net.bestia.protocol.ConversationEndCmsgProto.ConversationEndCMSG
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.protocol.EquipItemCMSGProto.EquipItemCMSG
@@ -172,6 +173,11 @@ class Avatar(
 
   fun unequip(slot: Int) {
     connection.send { unequipItem = UnequipItemCMSG.newBuilder().setSlot(slot).build() }
+  }
+
+  /** Lets [person] go, who stands still while they are talked to. */
+  fun endTalk(person: SeenEntity) {
+    connection.send { conversationEnd = ConversationEndCMSG.newBuilder().setEntityId(person.id).build() }
   }
 
   fun say(line: String, mode: Mode) {

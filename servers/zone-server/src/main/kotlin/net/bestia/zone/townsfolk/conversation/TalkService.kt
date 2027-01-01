@@ -47,7 +47,7 @@ class TalkService(
     if (servedAtCounter(accountId, actor, speaker)) return
     if (counters.any { it.serve(accountId, speaker) }) return
 
-    answer(accountId, speaker, coldShoulder(actor, speaker) ?: conversation.open(speaker, Asker(accountId, actor)))
+    answer(accountId, actor, speaker, coldShoulder(actor, speaker) ?: conversation.open(speaker, Asker(accountId, actor)))
   }
 
   /** Whoever [target] is, if they are a townsperson in talking range; else the player is told why not. */
@@ -60,13 +60,21 @@ class TalkService(
     val speaker = reachableSpeaker(accountId, actor, target) ?: return
 
     val node = coldShoulder(actor, speaker) ?: conversation.nodeFor(Asker(accountId, actor), speaker, topicId)
-    answer(accountId, speaker, node)
+    answer(accountId, actor, speaker, node)
+  }
+
+  /** The player closed the conversation or walked away from it. */
+  fun end(actor: EntityId, target: EntityId) {
+    world.post { Attention.release(this, target, actor) }
   }
 
   /** @return true when [target] is a written character, whose own slice answers or who is out of range */
   private fun answeredInWriting(accountId: AccountId, actor: EntityId, target: EntityId, topicId: Int): Boolean {
     val speakers = written.firstOrNull { it.knows(target) } ?: return false
-    if (isInReach(accountId, actor, target)) speakers.answer(accountId, target, topicId)
+    if (isInReach(accountId, actor, target)) {
+      world.post { Attention.give(this, target, actor) }
+      speakers.answer(accountId, target, topicId)
+    }
 
     return true
   }
@@ -119,11 +127,15 @@ class TalkService(
     return false
   }
 
-  private fun answer(accountId: AccountId, speaker: Speaker, node: ConversationNode?) {
+  private fun answer(accountId: AccountId, actor: EntityId, speaker: Speaker, node: ConversationNode?) {
     if (node == null) {
       LOG.debug { "${speaker.identity} has nothing to say to topic asked by $accountId" }
+      // The window closed on the click, and nothing opens it again.
+      end(actor, speaker.entityId)
       return
     }
+
+    world.post { Attention.give(this, speaker.entityId, actor) }
 
     out.sendToPlayer(accountId, ConversationSMSG(speaker.entityId, speaker.name, node))
   }

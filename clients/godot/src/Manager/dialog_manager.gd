@@ -94,6 +94,13 @@ func show_content(content: DialogContent) -> void:
 	_show_next()
 
 
+## Takes back a dialog that no longer holds, whether it is on screen or still waiting.
+func withdraw(content: DialogContent) -> void:
+	_queue.erase(content)
+	if _presenter != null:
+		_presenter.withdraw(content)
+
+
 ## Shows a client-only dialog, named by a key rather than by a server catalogue id.
 ##
 ## The key resolves to [code]DIALOG_<key>_TEXT[/code] and optionally [code]DIALOG_<key>_TITLE[/code] in

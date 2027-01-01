@@ -102,6 +102,15 @@ class ConversationServiceTest {
   }
 
   @Test
+  fun `a goodbye offers nothing more to say`() {
+    val service = ConversationService(listOf(farewell()), clock())
+
+    val node = service.nodeFor(Asker(accountId = 1L, entityId = 1L), speaker(), Topics.FAREWELL)
+
+    assertEquals(emptyList(), assertNotNull(node).options)
+  }
+
+  @Test
   fun `the root topic reopens the conversation`() {
     val service = ConversationService(listOf(provider(Topics.STANDING, pinned = true, offers = 1)), clock())
 
@@ -171,7 +180,7 @@ class ConversationServiceTest {
       }
 
       override fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode {
-        return ConversationNode(TextRef(ConversationKeys.GOODBYE), emptyList())
+        return ConversationNode(TextRef(ConversationKeys.GOODBYE), emptyList(), isFarewell = true)
       }
     }
   }

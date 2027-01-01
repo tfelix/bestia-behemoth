@@ -54,6 +54,7 @@ class AiThinkSystem(
     WorkAssignment::class,
     Casting::class,
     Channel::class,
+    Listening::class,
   ) + PlayerHold.READS
 
   /** Written: the goal/plan/behaviour-tree fields and the agent's memory snapshot. */
@@ -89,6 +90,9 @@ class AiThinkSystem(
 
       // A new plan would have it fight on in the middle of its cast.
       if (world.has(id, Casting::class) || world.has(id, Channel::class)) return@each
+
+      // The plan is kept, so it goes on with its errand once the talk is over.
+      if (world.has(id, Listening::class)) return@each
 
       if (agent.wasLeftToPlayer) {
         agent.wasLeftToPlayer = false

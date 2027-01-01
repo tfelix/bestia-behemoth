@@ -1797,9 +1797,9 @@ func strike(kind: Visual.Strike, is_ordered: bool = false) -> void:
 		visual.strike(kind)
 
 
-## Turns a standing body towards [param logical]; one on its way keeps facing where it walks.
+## Turns a standing body towards [param logical]; one on its way keeps facing where it walks, and a sleeper lies still.
 func face_position(logical: Vector3) -> void:
-	if not _is_moving and not _is_dead:
+	if not _is_moving and not _is_dead and _posture != _POSTURE_SLEEP:
 		_face_direction(logical - _logical_position)
 
 

@@ -225,6 +225,7 @@ import "messages/trade/trade_state_smsg.proto";
 import "messages/system/interact_cmsg.proto";
 import "messages/system/conversation_smsg.proto";
 import "messages/system/conversation_choice_cmsg.proto";
+import "messages/system/conversation_end_cmsg.proto";
 import "messages/fishing/cast_line_cmsg.proto";
 import "messages/fishing/strike_line_cmsg.proto";
 import "messages/breeding/start_breeding_cmsg.proto";
@@ -312,6 +313,7 @@ message Envelope {
     ConversationSMSG conversation = 129;
     ReadableSMSG readable = 130;
     WorldHoldSMSG world_hold = 131;
+    ConversationEndCMSG conversation_end = 132;
 
     // MAP 200
     WorldInfoSMSG world_info = 200;

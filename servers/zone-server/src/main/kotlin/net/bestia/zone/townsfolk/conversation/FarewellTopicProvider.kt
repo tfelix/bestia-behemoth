@@ -34,6 +34,6 @@ class FarewellTopicProvider(
   }
 
   override fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode? {
-    return ConversationNode(lines.lineFor(speaker, ConversationKeys.GOODBYE), emptyList())
+    return ConversationNode(lines.lineFor(speaker, ConversationKeys.GOODBYE), emptyList(), isFarewell = true)
   }
 }

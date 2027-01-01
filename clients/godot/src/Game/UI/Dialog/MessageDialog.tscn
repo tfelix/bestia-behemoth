@@ -53,11 +53,26 @@ theme_type_variation = &"ParchmentFrame"
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Speaker" type="Label" parent="Box/Layout"]
+[node name="Header" type="HBoxContainer" parent="Box/Layout"]
+layout_mode = 2
+
+[node name="Speaker" type="Label" parent="Box/Layout/Header"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 20
+
+[node name="Close" type="Button" parent="Box/Layout/Header"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "READABLE_CLOSE"
+focus_mode = 0
+text = "✕"
 
 [node name="Body" type="RichTextLabel" parent="Box/Layout"]
 unique_name_in_owner = true
