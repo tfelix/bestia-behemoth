@@ -130,12 +130,14 @@ class StreetStallScenarios : BestiaNoSocketScenario() {
     listApples(stall, amount = 1, price = 10L)
     val apple = itemRepository.findByIdentifierOrThrow("apple").id
     grant(apple, 1)
+    val held = durableAmount(apple, seller)
     clientPlayer1.clearMessages()
 
     clientPlayer1.sendMessage(StallListCMSG(seller, stall, heldPileOf(apple, 1), amount = 1, price = 10L))
 
     val error = awaitValue { assertNotNull(clientPlayer1.tryGetLastReceived(OperationErrorSMSG::class)) }
     assertEquals(OpError.STALL_FULL, error.code)
+    assertEquals(held, durableAmount(apple, seller), "the refused goods stay in the bag")
   }
 
   @Test

@@ -94,10 +94,6 @@ class AuctionService(
       return visit.deny(OpError.ITEM_BOUND)
     }
 
-    if (listings.countBySellerMasterId(masterId) >= MAX_LISTINGS_PER_MASTER) {
-      return visit.deny(OpError.AUCTION_LISTING_LIMIT)
-    }
-
     val listingFee = AuctionFees.listingFee(price, terms.days)
     val ownerFee = AuctionFees.ownerFee(price, (at as? AuctionHouses.At.Player)?.house?.feePercent ?: 0)
     val fee = listingFee + ownerFee
@@ -212,6 +208,10 @@ class AuctionService(
 
     if (!inventoryService.consumeAll(masterId, listOf(coinId to fee.toInt()), seller.playerBestiaId)) {
       return Refused(OpError.AUCTION_CANNOT_AFFORD_FEE)
+    }
+    // Only now the seller's bag is locked, so of two listings at once the second one counts the first.
+    if (listings.countBySellerMasterId(masterId) >= MAX_LISTINGS_PER_MASTER) {
+      return Refused(OpError.AUCTION_LISTING_LIMIT)
     }
 
     val container = ItemContainer(ItemContainer.Type.STORAGE)
