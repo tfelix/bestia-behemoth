@@ -1066,11 +1066,14 @@ func _adopt_answer(msg: PathComponentSMSG, answers_click: bool) -> void:
 	_predicted_destination = msg.Path[msg.Path.size() - 1]
 
 
-## The waypoint nearest to where we stand; of several about as near, the one furthest along.
+## The waypoint nearest to where we stand; of several about as near, the one furthest along. None on another storey: a way
+## up the stairs may end right over where it begins.
 func _nearest_waypoint(waypoints: Array[Vector3]) -> int:
 	var best := 0
 	var best_distance := INF
 	for i in waypoints.size():
+		if TileSpace.is_storey_apart(_logical_position.y, waypoints[i].y):
+			continue
 		var distance := _ground_distance(_logical_position, waypoints[i])
 		if distance <= best_distance + (0.5 if i == best + 1 else 0.0):
 			best = i
@@ -1191,7 +1194,9 @@ func _join_index(waypoints: Array[Vector3]) -> int:
 		return -1
 
 	for at in waypoints.size():
-		if _same_column(waypoints[at], _nodes[node]) and _retraces(waypoints, at, node):
+		var is_there := _same_column(waypoints[at], _nodes[node]) \
+				and not TileSpace.is_storey_apart(waypoints[at].y, _nodes[node].y)
+		if is_there and _retraces(waypoints, at, node):
 			return at
 
 	return -1

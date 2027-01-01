@@ -147,7 +147,7 @@ func _is_walk_over() -> bool:
 	_has_set_off = true
 
 	var gap := walker.get_logical_position() - _order.tile
-	return Vector2(gap.x, gap.z).length() < _ARRIVED_TILES
+	return Vector2(gap.x, gap.z).length() < _ARRIVED_TILES and not TileSpace.is_storey_apart(gap.y, 0.0)
 
 
 ## The tile a click would walk to, at the height of the ground under the mouse, or null.
@@ -160,7 +160,7 @@ func _tile_under_mouse() -> Variant:
 	if mouse == null or not (mouse.current_state is MouseStateDefault) or is_instance_valid(mouse.hovered_object):
 		return null
 
-	var hit: Variant = mouse.get_standing_floor_hit_at_mouse()
+	var hit: Variant = mouse.get_walk_target_at_mouse()
 	if hit == null:
 		return null
 

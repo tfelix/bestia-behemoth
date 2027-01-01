@@ -91,7 +91,7 @@ func handle_ground_input_event(mgr: MouseManager, click_position: Vector3, event
 		# client steering, and so stops the moment the player steers themselves. A cast is an order too.
 		mgr.cancel_steering()
 		if not Angler.try_cast(click_position):
-			MovementPilot.get_instance().walk_to(click_position)
+			MovementPilot.get_instance().walk_to(mgr.walk_target_of(click_position))
 
 
 func handle_right_click(mgr: MouseManager, screen_position: Vector2) -> void:

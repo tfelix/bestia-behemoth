@@ -371,13 +371,39 @@ func get_floor_hit_at_mouse() -> Variant:
 	return hit["position"] if not hit.is_empty() else null
 
 
-## [method get_floor_hit_at_mouse], but null on floor too steep to stand on, such as a cliff's face. The walk
-## rules allow 60 degrees between tiles (WalkRules.MaxStep); a little more here for the smoothed mesh.
-func get_standing_floor_hit_at_mouse() -> Variant:
+## Where a click under the cursor walks to, or null where it walks nowhere: off the ground, or on ground too steep to stand
+## on, such as a cliff's face. The walk rules allow 60 degrees between tiles (WalkRules.MaxStep); a little more here for
+## the smoothed mesh.
+func get_walk_target_at_mouse() -> Variant:
 	var hit := _floor_hit_at_mouse()
-	if hit.is_empty() or (hit["normal"] as Vector3).y < cos(deg_to_rad(_STEEPEST_STANDING_DEGREES)):
+	if hit.is_empty():
+		return null
+
+	var built := _built_spot_before(hit["position"])
+	if built.is_finite():
+		return built
+	if (hit["normal"] as Vector3).y < cos(deg_to_rad(_STEEPEST_STANDING_DEGREES)):
 		return null
 	return hit["position"]
+
+
+## Where a click that hit the ground at [param ground] walks to. The floors and stairs of a building have no collider, so
+## a click on one arrives as the ground behind it.
+func walk_target_of(ground: Vector3) -> Vector3:
+	var built := _built_spot_before(ground)
+	return built if built.is_finite() else ground
+
+
+## The spot on a building the cursor points at, in front of [param ground], or [constant Vector3.INF].
+func _built_spot_before(ground: Vector3) -> Vector3:
+	var stream: Node = ConnectionManager.chunk_stream
+	var entity_manager := EntityManager.get_instance()
+	var walker: Entity = entity_manager.get_controlled_entity() if entity_manager != null else null
+	var ray: Variant = get_mouse_ray()
+	if stream == null or walker == null or ray == null:
+		return Vector3.INF
+
+	return stream.BuiltSpotUnderPointer(ray[0], ray[1], ground, walker.get_logical_position())
 
 
 ## The ray's hit on the floor under the cursor, as [method PhysicsDirectSpaceState3D.intersect_ray] gives it, or
