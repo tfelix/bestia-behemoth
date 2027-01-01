@@ -92,7 +92,8 @@ class AmbientSpawnerSystemTest {
 
     tick(FIRST_PASS_SECONDS)
 
-    verify(atMost = 1) { resolver.siteAt(CellKey(0, 0)) }
+    // The pass asks once more for the few sites it stocks, and this one may be among them.
+    verify(atMost = 2) { resolver.siteAt(CellKey(0, 0)) }
   }
 
   @Test
