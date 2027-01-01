@@ -191,7 +191,10 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
 	droplet = 0.0;
 
-	if (part == PART_END_GRAIN) {
+	// A shadow is only the shape: which texels of a leaf card are cut out.
+	if (IN_SHADOW_PASS) {
+		ALPHA = part == PART_LEAF ? texture(leaf_mask, UV).a : 1.0;
+	} else if (part == PART_END_GRAIN) {
 		ALBEDO = texture(end_grain, UV).rgb;
 		ROUGHNESS = 0.85;
 	} else if (part == PART_BARK) {
@@ -203,8 +206,6 @@ void fragment() {
 		vec4 leaf = part == PART_INNER_CROWN ? vec4(1.0) : texture(leaf_mask, UV);
 		ALPHA = leaf.a;
 
-		// Measured from the camera in world space rather than off VERTEX, so the shadow pass, whose camera is the
-		// sun's and far away, never thins a tree's shadow.
 		float near = smoothstep(near_fade_from, near_fade_to, length(world_pos - CAMERA_POSITION_WORLD));
 		if (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= near) {
 			discard;
@@ -232,18 +233,20 @@ void fragment() {
 	}
 
 	// The overlay skips these meshes (see WeatherOverlay.HasCutout), so the weather is drawn here.
-	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
-	vec2 cover = weather_cover(world_pos, up, 1.0, snow_melt_celsius);
-	soaked = clamp(cover.y / wet_saturation, 0.0, 1.0);
-	if (part >= PART_BARK) {
-		ALBEDO *= mix(1.0, bark_wet_darkening, soaked);
-		ROUGHNESS = mix(ROUGHNESS, 0.35, soaked);
-	} else {
-		float grey = dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722));
-		ALBEDO = max(mix(vec3(grey), ALBEDO, 1.0 + leaf_wet_saturation * soaked), 0.0);
-		ALBEDO *= mix(1.0, leaf_wet_darkening, soaked);
+	if (!IN_SHADOW_PASS) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		vec2 cover = weather_cover(world_pos, up, 1.0, snow_melt_celsius);
+		soaked = clamp(cover.y / wet_saturation, 0.0, 1.0);
+		if (part >= PART_BARK) {
+			ALBEDO *= mix(1.0, bark_wet_darkening, soaked);
+			ROUGHNESS = mix(ROUGHNESS, 0.35, soaked);
+		} else {
+			float grey = dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722));
+			ALBEDO = max(mix(vec3(grey), ALBEDO, 1.0 + leaf_wet_saturation * soaked), 0.0);
+			ALBEDO *= mix(1.0, leaf_wet_darkening, soaked);
+		}
+		ALBEDO = mix(ALBEDO, snow_colour, cover.x);
 	}
-	ALBEDO = mix(ALBEDO, snow_colour, cover.x);
 }
 
 void light() {
