@@ -7,6 +7,7 @@
 	import type { AreaWrite, Bestia, BestiaPlace, BestiaPlaces, Catalog, MapMeta, MasterSheet, Place, PlaceDetail, Position, Service } from '#lib/api/model.ts';
 	import { routeTarget } from '#lib/board.ts';
 	import { mapIcon } from '#lib/art.ts';
+	import { coalesced } from '#lib/coalesce.ts';
 	import MapCard, { type Card } from '#lib/components/MapCard.svelte';
 	import MapLegend from '#lib/components/MapLegend.svelte';
 	import TravelSheet from '#lib/components/TravelSheet.svelte';
@@ -15,6 +16,7 @@
 	import { carryRouteOf, headingOf } from '#lib/map/carryRoute.ts';
 	import { ChartCache } from '#lib/map/chartCache.ts';
 	import { chartLayer, habitatLayer, type ChartLayer } from '#lib/map/chartLayer.ts';
+	import { label } from '#lib/map/label.ts';
 	import { LayerSource } from '#lib/map/layerSource.ts';
 	import { keepToSteps, zoomsOf } from '#lib/map/zoomSteps.ts';
 	import { gridLayer } from '#lib/map/gridLayer.ts';
@@ -123,11 +125,11 @@
 		const pictures: ChartLayer[] = [];
 
 		const placeMarkers = async () => {
-			const [sheet, roster] = await Promise.all([
+			const [sheet, roster, { places: named }] = await Promise.all([
 				getJson<MasterSheet>(`/v1/web-client/masters/${id}`),
-				getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`)
+				getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`),
+				getJson<BestiaPlaces>(`/v1/web-client/masters/${id}/places`)
 			]);
-			const named = (await getJson<BestiaPlaces>(`/v1/web-client/masters/${id}/places`)).places;
 			// The page may show another master by now.
 			if (gone) return sheet;
 			workAreas = named.filter((p) => p.kind === 'AREA');
@@ -141,8 +143,19 @@
 			return sheet;
 		};
 
+		const openNotebook = async () => {
+			const kept = new Notebook(id);
+			await Promise.all([kept.load(ROUTES), kept.load(MARKS), kept.load(MAP_PREFS)]);
+			if (!gone) notebook = kept;
+		};
+
 		guarded(async () => {
-			const meta = await getJson<MapMeta>(`/v1/web-client/masters/${id}/map/meta`);
+			// All at once: the first picture can only be asked for when both of these are here.
+			const [meta, sheet] = await Promise.all([
+				getJson<MapMeta>(`/v1/web-client/masters/${id}/map/meta`),
+				placeMarkers(),
+				openNotebook()
+			]);
 			if (gone) return;
 			setMeta(meta);
 			const zooms = zoomsOf(meta);
@@ -176,13 +189,6 @@
 			leaflet.on('moveend', () => leaflet && (readout = refOf(leaflet.getCenter())));
 			grid = gridLayer(meta);
 			if (showGrid) grid.addTo(leaflet);
-			const kept = new Notebook(id);
-			await Promise.all([kept.load(ROUTES), kept.load(MARKS), kept.load(MAP_PREFS)]);
-			if (gone) return;
-			notebook = kept;
-
-			const sheet = await placeMarkers();
-			if (gone) return;
 			leaflet.setView([sheet.position.northMetres, sheet.position.eastMetres], -3);
 			// Last, so what the layers draw first already has the roster.
 			travelLayers = {
@@ -196,10 +202,14 @@
 			};
 		}).catch((e) => (failure = e instanceof Error ? e.message : String(e)));
 
+		const roster = coalesced(() => placeMarkers().catch(() => {}));
+		let markerRevision = 0;
+		const markerLayer = coalesced(() => source?.markersChanged(markerRevision));
 		const unsubscribe = live.on((event) => {
 			// Names no master: a public marker changes everybody's map.
 			if (event.type === 'MapMarkersChanged') {
-				source?.markersChanged(Number(event.data.revision));
+				markerRevision = Math.max(markerRevision, Number(event.data.revision));
+				markerLayer.request();
 				return;
 			}
 			if (event.data.masterId !== id) return;
@@ -208,7 +218,13 @@
 			if (event.type === 'ChartsChanged' || event.type === 'CompendiumChanged') cache.clear();
 			if (event.type === 'ChartsChanged') source?.chartsChanged();
 			if (event.type === 'JourneyEnded') noteJourneyEnded(event.data);
-			void placeMarkers().catch(() => {});
+			roster.request();
+		});
+		const offResume = live.onResume(() => {
+			cache.clear();
+			source?.chartsChanged();
+			void notebook?.reload().catch(() => {});
+			roster.request();
 		});
 
 		const refresh = setInterval(() => {
@@ -221,6 +237,9 @@
 			gone = true;
 			clearInterval(refresh);
 			unsubscribe();
+			offResume();
+			roster.cancel();
+			markerLayer.cancel();
 			travelLayers = null;
 			notebook = null;
 			overlay = null;
@@ -265,7 +284,7 @@
 		layers.areas.clearLayers();
 		for (const area of workAreas) {
 			L.circle([area.northMetres, area.eastMetres], { radius: area.radius, color: '#c9a45c', weight: 2, fillOpacity: 0.08 })
-				.bindTooltip(area.name, { direction: 'center' })
+				.bindTooltip(label(area.name), { direction: 'center' })
 				.addTo(layers.areas);
 		}
 	});
@@ -295,7 +314,7 @@
 			touch(route.from, way);
 			touch(route.to, way);
 			L.polyline([latLng(route.from), latLng(route.to)], { color: colour, weight: 3, dashArray: '2 8', lineCap: 'round' })
-				.bindTooltip(way, { sticky: true })
+				.bindTooltip(label(way), { sticky: true })
 				.addTo(layers.carrying);
 			const halfway = { eastMetres: (route.from.eastMetres + route.to.eastMetres) / 2, northMetres: (route.from.northMetres + route.to.northMetres) / 2 };
 			L.marker(latLng(halfway), {
@@ -321,7 +340,7 @@
 			L.marker([mark.value.north, mark.value.east], {
 				icon: gameIcon('marker_mark', [0.19, 0.9])
 			})
-				.bindTooltip(mark.value.name, { direction: 'top', offset: [ICON * 0.3, -ICON * 0.9] })
+				.bindTooltip(label(mark.value.name), { direction: 'top', offset: [ICON * 0.3, -ICON * 0.9] })
 				.on('click', (e: L.LeafletMouseEvent) => {
 					L.DomEvent.stopPropagation(e);
 					openMark(mark);
@@ -347,7 +366,7 @@
 		for (const [bestiaId, at] of Object.entries(gaveUpAt)) {
 			const b = bestias.find((x) => x.id === Number(bestiaId));
 			L.marker(latLng(at), { icon: gameIcon('marker_failure') })
-				.bindTooltip(`${b?.name ?? 'A Bestia'} gave up here`, { direction: 'top' })
+				.bindTooltip(label(`${b?.name ?? 'A Bestia'} gave up here`), { direction: 'top' })
 				.addTo(layers.failures);
 		}
 
@@ -692,13 +711,9 @@
 	}
 
 	function chestMarker(chest: BestiaPlace, ways: string[]): L.Marker {
-		const tooltip = document.createElement('div');
-		const name = document.createElement('strong');
-		name.textContent = chest.name;
-		tooltip.append(name, ...ways.map((way) => Object.assign(document.createElement('div'), { textContent: way })));
 		return L.marker(latLng(chest), {
 			icon: L.divIcon({ className: 'carry-chest', html: '<span></span>', iconSize: [12, 12], iconAnchor: [6, 6] })
-		}).bindTooltip(tooltip, { direction: 'top', offset: [0, -6] });
+		}).bindTooltip(label(chest.name, ways), { direction: 'top', offset: [0, -6] });
 	}
 
 	function latLng(at: Position): L.LatLngTuple {
@@ -710,7 +725,7 @@
 		return L.marker(at, {
 			title,
 			icon: L.divIcon({ className: classes, html: `<span style="background:${colour}"></span>`, iconSize: [18, 18], iconAnchor: [9, 9] })
-		}).bindTooltip(title, { direction: 'top', offset: [0, -8] });
+		}).bindTooltip(label(title), { direction: 'top', offset: [0, -8] });
 	}
 
 	/** A drafted stop: in route mode it can be dragged to move it, and a tap takes it away. */

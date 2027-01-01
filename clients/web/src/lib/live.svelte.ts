@@ -1,11 +1,14 @@
 import { accessToken, refresh } from '#lib/auth.ts';
+import { backoffMillis } from '#lib/backoff.ts';
+import { coalesced } from '#lib/coalesce.ts';
 
 /** An event from the world, as the api-server relays it. */
 export type LiveEvent = { id: string; type: string; data: Record<string, unknown> };
 
 type Frame = { type: 'ready'; lastEventId: string } | { type: 'event'; event: LiveEvent };
 
-const LAST_EVENT = 'bestia.lastEventId';
+/** Where this browser keeps the last event it saw. Signing out removes it. */
+export const LAST_EVENT = 'bestia.lastEventId';
 const TOKEN_EXPIRED = 4001;
 const UNAUTHORIZED = 4000;
 
@@ -20,8 +23,11 @@ class Live {
 
 	private socket: WebSocket | null = null;
 	private listeners = new Set<(event: LiveEvent) => void>();
+	private resumeListeners = new Set<() => void>();
 	private seen = new Set<string>();
-	private retryMs = 1_000;
+	private failures = 0;
+	private wasCutOff = false;
+	private timer: ReturnType<typeof setTimeout> | undefined;
 	private stopped = true;
 
 	start(): void {
@@ -32,9 +38,18 @@ class Live {
 
 	stop(): void {
 		this.stopped = true;
+		clearTimeout(this.timer);
 		this.socket?.close();
 		this.socket = null;
 		this.connected = false;
+	}
+
+	/** Stops, and drops what was kept of the account's events. */
+	forget(): void {
+		this.stop();
+		this.recent = [];
+		this.seen.clear();
+		localStorage.removeItem(LAST_EVENT);
 	}
 
 	/** Calls [listener] for every event from now on; returns the unsubscribe. */
@@ -43,9 +58,33 @@ class Live {
 		return () => this.listeners.delete(listener);
 	}
 
+	/** Calls [listener] after every reconnect: the stream is short, so its replay may lack some of what was missed. */
+	onResume(listener: () => void): () => void {
+		this.resumeListeners.add(listener);
+		return () => this.resumeListeners.delete(listener);
+	}
+
+	/** Calls [reload] soon after events that [touches] accepts and after a reconnect, once for many together. */
+	keepFresh(touches: (event: LiveEvent) => boolean, reload: () => unknown): () => void {
+		const soon = coalesced(reload);
+		const offEvents = this.on((event) => touches(event) && soon.request());
+		const offResume = this.onResume(soon.request);
+		return () => {
+			offEvents();
+			offResume();
+			soon.cancel();
+		};
+	}
+
 	private async open(): Promise<void> {
-		const token = await accessToken();
-		if (!token || this.stopped) return;
+		let token: string | null;
+		try {
+			token = await accessToken();
+		} catch {
+			this.retry();
+			return;
+		}
+		if (!token || this.stopped || this.socket) return;
 
 		const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/v1/web-client/ws`;
 		const socket = new WebSocket(url);
@@ -56,12 +95,18 @@ class Live {
 		};
 		socket.onmessage = (message) => this.receive(JSON.parse(message.data) as Frame);
 		socket.onclose = (closed) => {
-			this.connected = false;
 			if (this.stopped || this.socket !== socket) return;
+			this.socket = null;
+			this.connected = false;
 			if (closed.code === UNAUTHORIZED) {
-				void refresh().then((session) => session && this.retry());
+				refresh().then(
+					(session) => session && this.retry(),
+					() => this.retry()
+				);
+			} else if (closed.code === TOKEN_EXPIRED) {
+				this.retry(0);
 			} else {
-				this.retry(closed.code === TOKEN_EXPIRED ? 0 : undefined);
+				this.retry();
 			}
 		};
 	}
@@ -69,8 +114,10 @@ class Live {
 	private receive(frame: Frame): void {
 		if (frame.type === 'ready') {
 			this.connected = true;
-			this.retryMs = 1_000;
+			this.failures = 0;
 			localStorage.setItem(LAST_EVENT, frame.lastEventId);
+			if (this.wasCutOff) for (const listener of this.resumeListeners) listener();
+			this.wasCutOff = false;
 			return;
 		}
 
@@ -84,9 +131,12 @@ class Live {
 		for (const listener of this.listeners) listener(event);
 	}
 
-	private retry(delayMs: number = this.retryMs): void {
-		this.retryMs = Math.min(this.retryMs * 2, 30_000);
-		setTimeout(() => void this.open(), delayMs);
+	private retry(delayMs?: number): void {
+		if (this.stopped) return;
+		this.wasCutOff = true;
+		this.failures++;
+		clearTimeout(this.timer);
+		this.timer = setTimeout(() => void this.open(), delayMs ?? backoffMillis(this.failures));
 	}
 }
 

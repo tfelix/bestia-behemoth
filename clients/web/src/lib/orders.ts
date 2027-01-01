@@ -2,7 +2,18 @@
  * Bestia orders as the Fine-tune form edits them, mirroring what the zone accepts: which jobs take a fallback, the
  * limits of each number, and which rule actions each condition allows. The zone checks all of it again.
  */
-import type { Bestia, BestiaOrders, OrderCareItems, OrderGatherFilter, OrderNumbers, OrderRoute, OrderRuleLine, OrderSheet } from '#lib/api/model.ts';
+import type {
+	Bestia,
+	BestiaOrders,
+	BestiaPlace,
+	OrderCareItems,
+	OrderGatherFilter,
+	OrderNumbers,
+	OrderPreset,
+	OrderRoute,
+	OrderRuleLine,
+	OrderSheet
+} from '#lib/api/model.ts';
 
 /** The jobs that can run out of work, and so hand over to a fallback. */
 export const TAKES_FALLBACK = ['GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'COURIER', 'FOLLOW'];
@@ -208,6 +219,17 @@ export function sheetOf(draft: OrderDraft): OrderSheet {
 /** Whether [draft] differs from what [b] has now. */
 export function changed(b: Bestia, draft: OrderDraft): boolean {
 	return JSON.stringify(ordersOf(draft)) !== JSON.stringify(ordersOf(draftOf(b)));
+}
+
+/** Whether [draft], begun from [before], holds changes that can still be given: the preset and places it names exist. */
+export function hasGivableChanges(before: Bestia, draft: OrderDraft, presets: OrderPreset[], places: BestiaPlace[]): boolean {
+	const { presetId, areaPlaceId, chestPlaceId, route } = ordersOf(draft);
+	const named = [areaPlaceId, chestPlaceId, route.fromPlaceId, route.toPlaceId].filter((id) => id != null);
+	return (
+		changed(before, draft) &&
+		named.every((id) => places.some((place) => place.id === id)) &&
+		(presetId == null || presets.some((preset) => preset.id === presetId))
+	);
 }
 
 /** A new rule line, the first condition with its first action. */

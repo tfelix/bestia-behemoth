@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { age } from '#lib/age.ts';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendJson, sendOnce } from '#lib/api/client.ts';
 	import type { Board, Catalog, Commission, CommissionOrder } from '#lib/api/model.ts';
 	import { commissionRefusal, commissionTitle, KIND_NAMES, POST_KINDS, routeLink, RUNS, type PostKind } from '#lib/board.ts';
 	import { guarded } from '#lib/guard.ts';
@@ -28,8 +28,6 @@
 	/** Who acts: null for the master at its home town's board, else one of its bestias at the board it stands at. */
 	let actor = $state<number | null>(null);
 	const actorQuery = $derived(actor === null ? '' : `?bestiaId=${actor}`);
-	// Kept until the commission is surely posted or surely refused, so posting again after a timeout cannot pay twice.
-	let key = crypto.randomUUID();
 
 	const groups = $derived.by(() => {
 		const all = board?.commissions ?? [];
@@ -82,9 +80,7 @@
 		busy = true;
 		note = null;
 		try {
-			const headers = method === 'POST' ? { 'Idempotency-Key': key } : undefined;
-			await guarded(() => sendJson<void>(method, url, body, headers));
-			key = crypto.randomUUID();
+			await guarded(() => (method === 'POST' ? sendOnce<void>(method, url, body) : sendJson<void>(method, url, body)));
 			note = done;
 			posting = false;
 			await load(masterId);
@@ -92,7 +88,6 @@
 			if (e instanceof ApiError && e.status === 504) {
 				note = 'No answer yet - try again to make sure.';
 			} else {
-				key = crypto.randomUUID();
 				note = (e instanceof ApiError && commissionRefusal(e.status)) || String((e as Error).message);
 			}
 		} finally {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Bestia } from '#lib/api/model.ts';
-import { GUILD_STORAGE, MAX_ITEMS, carries, changed, draftOf, fallbacksFor, gathers, mayTake, ordersOf, routeEndOf, ruleOf, sheetOf, withItem, withRouteEnd, withSkip } from './orders';
+import type { Bestia, BestiaPlace, OrderPreset } from '#lib/api/model.ts';
+import { GUILD_STORAGE, MAX_ITEMS, carries, changed, draftOf, fallbacksFor, gathers, hasGivableChanges, mayTake, ordersOf, routeEndOf, ruleOf, sheetOf, withItem, withRouteEnd, withSkip } from './orders';
 
 function bestia(changes: Partial<Bestia>): Bestia {
 	return {
@@ -26,6 +26,24 @@ function bestia(changes: Partial<Bestia>): Bestia {
 		...changes
 	};
 }
+
+describe('hasGivableChanges', () => {
+	const before = bestia({ areaPlaceId: 4 });
+	const places = [{ id: 4, kind: 'AREA' }, { id: 9, kind: 'CHEST' }] as BestiaPlace[];
+	const presets = [{ id: 3 }] as OrderPreset[];
+
+	it('holds for changed orders only', () => {
+		expect(hasGivableChanges(before, draftOf(before), presets, places)).toBe(false);
+		expect(hasGivableChanges(before, { ...draftOf(before), courage: 'BOLD' }, presets, places)).toBe(true);
+		expect(hasGivableChanges(before, { ...draftOf(before), chestPlaceId: 9 }, presets, places)).toBe(true);
+	});
+
+	it('does not hold once a place or preset they name is gone', () => {
+		expect(hasGivableChanges(before, { ...draftOf(before), courage: 'BOLD' }, presets, [])).toBe(false);
+		expect(hasGivableChanges(before, { ...draftOf(before), presetId: 3 }, presets, places)).toBe(true);
+		expect(hasGivableChanges(before, { ...draftOf(before), presetId: 3 }, [], places)).toBe(false);
+	});
+});
 
 describe('orders', () => {
 	it('lets a species take only the jobs it may, and leaves an unknown species to the zone', () => {

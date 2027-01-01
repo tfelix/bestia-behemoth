@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendOnce } from '#lib/api/client.ts';
 	import type { AuctionHouseView, AuctionListing, AuctionOrder } from '#lib/api/model.ts';
 	import ItemIcon from '#lib/components/ItemIcon.svelte';
 	import { guarded } from '#lib/guard.ts';
@@ -16,6 +17,7 @@
 	let pageNo = $state(0);
 	let failure = $state<string | null>(null);
 	let note = $state<string | null>(null);
+	let acting = $state(false);
 	let bids = $state<Record<number, number>>({});
 
 	let listing = $state(false);
@@ -37,23 +39,25 @@
 
 	$effect(() => {
 		void masterId;
-		void load();
+		// Untracked, because each choice loads by itself when it is made.
+		untrack(() => void load());
 	});
 
 	/** What one action needs; the rest of the order stays at its zero. */
 	type Act = Partial<Omit<AuctionOrder, 'playerBestiaId' | 'action'>> & { action: AuctionOrder['action'] };
 
 	async function act(order: Act, done: string) {
-		if (actor === null) return;
+		if (actor === null || acting) return;
+		acting = true;
 		note = null;
 		try {
 			const full: AuctionOrder = { listingId: 0, playerItemId: 0, amount: 0, price: 0, days: 0, ...order, playerBestiaId: actor };
-			await guarded(() =>
-				sendJson<void>('POST', `/v1/web-client/masters/${masterId}/auction/act`, full, { 'Idempotency-Key': crypto.randomUUID() })
-			);
+			await guarded(() => sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/auction/act`, full));
 			note = done;
 		} catch (e) {
 			note = (e instanceof ApiError && auctionRefusal(e.status)) || String((e as Error).message);
+		} finally {
+			acting = false;
 		}
 		await load();
 	}

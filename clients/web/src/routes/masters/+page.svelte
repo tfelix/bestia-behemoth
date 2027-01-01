@@ -52,7 +52,7 @@
 		void loadWorld();
 		void loadCovenant();
 		void load();
-		return live.on((event) => event.type === 'Presence' && void load());
+		return live.keepFresh((event) => event.type === 'Presence', load);
 	});
 </script>
 

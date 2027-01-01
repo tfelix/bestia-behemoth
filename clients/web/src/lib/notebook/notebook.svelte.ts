@@ -32,6 +32,11 @@ export class Notebook {
 		this.collections = { ...this.collections, [collection]: { revision: page.revision, entries: page.entries } };
 	}
 
+	/** Lists every collection again, for when events of it may have been missed. */
+	async reload(): Promise<void> {
+		await Promise.all(Object.keys(this.collections).map((collection) => this.load(collection)));
+	}
+
 	/** A new entry under a key the server picks. */
 	add(collection: string, value: unknown): Promise<void> {
 		return this.write(collection, 'POST', this.path(collection), { value, baseRevision: 0 });

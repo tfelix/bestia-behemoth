@@ -1,3 +1,5 @@
+import { backoffMillis } from '#lib/backoff.ts';
+
 /**
  * Signing in, the game's way: PKCE, the login server's own passkey page, a single-use code back on
  * /auth/callback. The access token lives in memory only; the refresh token is an httpOnly cookie this script
@@ -8,6 +10,8 @@ const PENDING = 'bestia.pendingLogin';
 const REFRESH_LOCK = 'bestia.refresh';
 /** Refreshed this long before it actually expires, so a request never leaves with a token about to die. */
 const EARLY_MS = 30_000;
+/** Tries per refresh, the first included, while the login server gives no answer that settles it. */
+const MAX_REFRESH_TRIES = 4;
 
 type Session = { token: string; accountId: number; expiresAt: number };
 
@@ -81,10 +85,18 @@ export async function finishLogin(callback: {
 	return returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : undefined;
 }
 
-/** A usable access token, refreshing it first when it is about to expire; null when signed out. */
+/**
+ * A usable access token, refreshing it first when it is about to expire; null when signed out. Throws a [LoginError]
+ * when the login server cannot be asked and the token at hand has run out.
+ */
 export async function accessToken(): Promise<string | null> {
 	if (session && session.expiresAt - EARLY_MS > Date.now()) return session.token;
-	return (await refresh())?.token ?? null;
+	try {
+		return (await refresh())?.token ?? null;
+	} catch (e) {
+		if (session && session.expiresAt > Date.now()) return session.token;
+		throw e;
+	}
 }
 
 export function currentAccountId(): number | null {
@@ -95,21 +107,32 @@ export function currentAccountId(): number | null {
  * One refresh at a time, across every tab and window of the app: the cookie is shared by all of them, and the
  * login server reads a second use of a spent cookie as theft and ends the session. Callers in one page share
  * the same promise; other pages wait on the lock and then send the cookie the first one received.
+ *
+ * Null means signed out, which only a 401 or 403 says. Throws a [LoginError] when no try got a clear answer.
  */
 export function refresh(): Promise<Session | null> {
 	refreshing ??= withRefreshLock(async () => {
-		try {
-			const response = await fetch(`${AUTH}/refresh`, { method: 'POST', credentials: 'same-origin' });
-			session = response.ok ? sessionOf(await response.json()) : null;
-			return session;
-		} catch {
-			// Offline: keep what we have, so cached pages still render.
-			return session;
+		for (let failures = 1; ; failures++) {
+			const answer = await askForSession();
+			if (answer !== undefined) return (session = answer);
+			if (failures === MAX_REFRESH_TRIES) throw new LoginError('The login server does not answer. Try again in a moment.');
+			await new Promise((resolve) => setTimeout(resolve, backoffMillis(failures)));
 		}
 	}).finally(() => {
 		refreshing = null;
 	});
 	return refreshing;
+}
+
+/** The renewed session, null when there is none any more, or undefined when the answer says neither. */
+async function askForSession(): Promise<Session | null | undefined> {
+	try {
+		const response = await fetch(`${AUTH}/refresh`, { method: 'POST', credentials: 'same-origin' });
+		if (response.ok) return sessionOf(await response.json());
+		return response.status === 401 || response.status === 403 ? null : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
@@ -118,9 +141,24 @@ function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
 	return navigator.locks.request(REFRESH_LOCK, work).then((value) => value);
 }
 
-export async function logout(): Promise<void> {
+/** Drops the token of this page, so its next request asks the login server whether the session still stands. */
+export function dropToken(): void {
 	session = null;
-	await fetch(`${AUTH}/logout`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+}
+
+/**
+ * Ends the session; false when the login server did not confirm it, so the cookie may still open it. Behind the same
+ * lock as a refresh, which would otherwise swap the cookie meanwhile.
+ */
+export function logout(): Promise<boolean> {
+	return withRefreshLock(async () => {
+		dropToken();
+		try {
+			return (await fetch(`${AUTH}/logout`, { method: 'POST', credentials: 'same-origin' })).ok;
+		} catch {
+			return false;
+		}
+	});
 }
 
 function sessionOf(body: { access_token: string; account_id: number; expires_in: number }): Session {

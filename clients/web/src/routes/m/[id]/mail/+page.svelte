@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { age } from '#lib/age.ts';
-	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
+	import { ApiError, getJson, sendJson, sendOnce } from '#lib/api/client.ts';
 	import type { CollectOrder, Letter, LetterOrder, Mailbox, SendOrder } from '#lib/api/model.ts';
 	import { shown } from '#lib/chatFilter.svelte.ts';
 	import Detail from '#lib/components/Detail.svelte';
@@ -24,8 +25,8 @@
 	let cod = $state(0);
 	let coachOnly = $state(false);
 	let packed = $state<Record<number, number>>({});
-	let parcelKey = crypto.randomUUID();
 	let parcelNote = $state<string | null>(null);
+	let acting = $state(false);
 	let failure = $state<string | null>(null);
 	let openId = $state<number | null>(null);
 	let now = $state(Date.now());
@@ -35,8 +36,6 @@
 	let recipient = $state('');
 	let subject = $state('');
 	let body = $state('');
-	// Kept until the letter is surely sent or surely refused, so sending again after a timeout cannot pay twice.
-	let key = crypto.randomUUID();
 	let sending = $state(false);
 	let note = $state<string | null>(null);
 
@@ -61,8 +60,12 @@
 	$effect(() => {
 		const id = masterId;
 		letters = null;
-		void load(id);
-		return live.on((event) => (event.type === 'LetterArrived' || event.type === 'ParcelArrived') && event.data.masterId === id && void load(id));
+		// Untracked, because picking who acts loads by itself.
+		untrack(() => void load(id));
+		return live.keepFresh(
+			(event) => (event.type === 'LetterArrived' || event.type === 'ParcelArrived') && event.data.masterId === id,
+			() => load(id)
+		);
 	});
 
 	$effect(() => {
@@ -71,11 +74,15 @@
 	});
 
 	async function act(action: () => Promise<void>) {
+		if (acting) return;
+		acting = true;
 		parcelNote = null;
 		try {
 			await guarded(action);
 		} catch (e) {
 			parcelNote = (e instanceof ApiError && parcelRefusal(e.status)) || String((e as Error).message);
+		} finally {
+			acting = false;
 		}
 		await load(masterId);
 	}
@@ -83,7 +90,7 @@
 	function take(parcelId: number, slotIds: number[] = []) {
 		if (actor === null) return;
 		const order: CollectOrder = { playerBestiaId: actor, slotIds };
-		void act(() => sendJson<void>('POST', `/v1/web-client/masters/${masterId}/parcels/${parcelId}/collect`, order));
+		void act(() => sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/parcels/${parcelId}/collect`, order));
 	}
 
 	function sendParcel(e: SubmitEvent) {
@@ -100,8 +107,7 @@
 			coachOnly
 		};
 		void act(async () => {
-			await sendJson<void>('POST', `/v1/web-client/masters/${masterId}/parcels/send`, order, { 'Idempotency-Key': parcelKey });
-			parcelKey = crypto.randomUUID();
+			await sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/parcels/send`, order);
 			posting = false;
 			packed = {};
 			gold = 0;
@@ -145,15 +151,13 @@
 		note = null;
 		try {
 			const order: LetterOrder = { recipientName: recipient.trim(), subject: subject.trim(), body: body.trim() };
-			await guarded(() => sendJson<void>('POST', path, order, { 'Idempotency-Key': key }));
-			key = crypto.randomUUID();
+			await guarded(() => sendOnce<void>('POST', path, order));
 			writing = false;
 			note = `The pigeon flies off to ${order.recipientName}.`;
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 504) {
 				note = 'No answer yet - send again to make sure.';
 			} else {
-				key = crypto.randomUUID();
 				note = (e instanceof ApiError && letterRefusal(e.status)) || String((e as Error).message);
 			}
 		} finally {
