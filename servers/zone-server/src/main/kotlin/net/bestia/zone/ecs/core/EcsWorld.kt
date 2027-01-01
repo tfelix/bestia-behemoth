@@ -36,13 +36,14 @@ class EcsWorld(
   idGenerator: EntityIdGenerator,
   systems: Iterable<System> = emptyList(),
   private val undeclaredAccess: UndeclaredAccess = UndeclaredAccess.OFF,
+  spreadsUpkeep: Boolean = false,
 ) : World, WorldView {
   /** What changed since the last sync; see [DirtyTracked] and [SpatiallyIndexed]. */
   val dirtyLog = DirtyLog()
 
   private val entities = EntityRegistry(idGenerator)
   private val stores = ConcurrentHashMap<KClass<out Component>, ComponentStore<out Component>>()
-  private val scheduler = SystemScheduler(parallelSystems)
+  private val scheduler = SystemScheduler(parallelSystems, spreadsUpkeep = spreadsUpkeep)
   private val deferred = ConcurrentLinkedQueue<() -> Unit>()
 
   /** What [getOrAdd] made this tick and [deferred] has not stored yet. */

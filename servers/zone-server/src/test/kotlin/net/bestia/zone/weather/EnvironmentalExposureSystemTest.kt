@@ -27,7 +27,9 @@ import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.movement.ecs.CoarseMovement
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.navigation.region.RegionGrid
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkService
 import kotlin.test.Test
@@ -192,6 +194,26 @@ class EnvironmentalExposureSystemTest {
       verify(exactly = 0) { statusEffects.applyEffect(any(), underRoof, StatusEffectId.WET, any()) }
       verify { statusEffects.applyEffect(any(), swimmer, StatusEffectId.WET, 1) }
     }
+  }
+
+  @Test
+  fun `the water under a creature nobody can see is looked up once somebody can`() {
+    val statusEffects = mockk<StatusEffectService>(relaxed = true)
+    val water = mockk<RegionGrid> { every { isWaterAt(any()) } returns true }
+    val weighing = EnvironmentalExposureSystem(
+      weatherOf(15.0, WeatherKind.CLEAR), readyChunks(), ExposureConfig(), mockk(relaxed = true),
+      WorldRulesConfig(tickRate = 20), statusEffects = statusEffects, water = water,
+    )
+    val weatherWorld = testWorld(systems = listOf(weighing))
+    val swimmer = weatherWorld.exhausted(at = Vec3L(30, 10, 0))
+    weatherWorld.add(swimmer, CoarseMovement(everyTicks = 8))
+
+    repeat(weighing.periodTicks.toInt()) { weatherWorld.tick(DELTA) }
+    verify(exactly = 0) { water.isWaterAt(any()) }
+
+    weatherWorld.remove(swimmer, CoarseMovement::class)
+    repeat(weighing.periodTicks.toInt()) { weatherWorld.tick(DELTA) }
+    verify { statusEffects.applyEffect(any(), swimmer, StatusEffectId.WET, 1) }
   }
 
   @Test

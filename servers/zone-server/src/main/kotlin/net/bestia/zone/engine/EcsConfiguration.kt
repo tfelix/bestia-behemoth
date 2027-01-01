@@ -43,6 +43,7 @@ class EcsConfiguration {
       parallelSystems = worldConfig.parallelSystems,
       idGenerator = idGenerator,
       undeclaredAccess = worldConfig.undeclaredAccess,
+      spreadsUpkeep = true,
     )
   }
 

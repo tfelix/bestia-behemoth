@@ -62,6 +62,25 @@ class SystemSchedulerTest {
   }
 
   @Test
+  fun `upkeep systems of one period run on different ticks and none waits longer than its period`() {
+    val systems = List(20) { CountingSystem(Schedule.EverySeconds(1f)) }
+    val scheduler = SystemScheduler(spreadsUpkeep = true)
+    scheduler.registerAll(systems)
+    val world = testWorld()
+
+    val runsPerTick = List(20) {
+      val before = systems.sumOf { it.runs }
+      scheduler.tick(world, 0.05f)
+      systems.sumOf { it.runs } - before
+    }
+
+    assertTrue(runsPerTick.max() <= 3, "the runs fell on few ticks: $runsPerTick")
+    repeat(200) { scheduler.tick(world, 0.05f) }
+    assertTrue(systems.all { it.runs in 10..12 }, "each runs once a second: ${systems.map { it.runs }}")
+    assertTrue(systems.all { it.totalDelta <= 11.01f }, "no system is told of time that did not pass")
+  }
+
+  @Test
   fun `the deltas handed to a paced system add up to the time that actually passed`() {
     // 0.1 does not divide 0.25, so every firing carries a remainder into the next period - which is exactly
     // the case that used to be counted twice. A system integrating over these deltas (a countdown, a decay,
