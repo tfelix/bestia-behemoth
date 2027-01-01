@@ -21,7 +21,8 @@ import java.time.LocalDateTime
  *
  * Rotation is what makes theft visible. Redeeming a token consumes its row and issues a successor
  * in the same [familyId], so a token presented twice means a copy is in circulation: the second
- * presentation fails and the whole family goes with it.
+ * presentation fails and the whole family goes with it. Only a client that repeats itself at once is
+ * given the same successor again, see [RefreshTokenService.rotate].
  */
 @Entity
 @Table(
@@ -65,6 +66,10 @@ class RefreshToken(
   /** Set when the token is rotated. A consumed token presented again is evidence of a copy. */
   @Column(nullable = true)
   var consumedAt: LocalDateTime? = null
+
+  /** Set with [consumedAt]. Together with the raw token, which only the client holds, it gives the successor. */
+  @Column(nullable = true, length = 64)
+  var successorSalt: String? = null
 
   @Column(nullable = true)
   var revokedAt: LocalDateTime? = null

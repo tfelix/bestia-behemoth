@@ -20,6 +20,8 @@ webauthn:
 game-login:
   public-base-url: "http://localhost:8080"
   api-base-url: "http://localhost:8095"
+  # Off, so a scenario can present a spent token without waiting. RefreshTokenServiceTest turns it on.
+  refresh-retry-seconds: 0
 
 web-client-login:
   redirect-uris:

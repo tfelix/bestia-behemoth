@@ -119,7 +119,7 @@ class WebClientLoginController(
       tokens(account.id, successor)
     } catch (e: GameLoginException) {
       LOG.debug(e) { "Rejected web client refresh" }
-      failure(e, GrantFlow.REFRESH, clearCookie = true)
+      failure(e, GrantFlow.REFRESH, endsSession = true)
     }
   }
 
@@ -159,7 +159,7 @@ class WebClientLoginController(
   }
 
   /** As at the game's endpoints, the enum is all the client is told; the reason is in the log. */
-  private fun failure(e: GameLoginException, flow: GrantFlow, clearCookie: Boolean = false): ResponseEntity<Failure> {
+  private fun failure(e: GameLoginException, flow: GrantFlow, endsSession: Boolean = false): ResponseEntity<Failure> {
     metrics.grantRefused(LoginClient.WEB_CLIENT, flow, e.reason)
 
     val status = when (e.error) {
@@ -170,7 +170,8 @@ class WebClientLoginController(
     }
 
     val response = ResponseEntity.status(status)
-    if (clearCookie) {
+    // Any other status says nothing about the token, so the browser keeps it and tries again.
+    if (endsSession && (status == HttpStatus.UNAUTHORIZED || status == HttpStatus.FORBIDDEN)) {
       response.header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO))
     }
     return response.body(Failure(e.error))

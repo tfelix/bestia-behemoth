@@ -10,21 +10,25 @@ interface RefreshTokenRepository : JpaRepository<RefreshToken, String> {
 
   /**
    * Claims the token, returning 1 only for the caller that won it. Conditional for the same reason
-   * [AuthorizationCodeRepository.consume] is: two clients refreshing at once must not both come away
-   * with a successor, because the loser's copy would then look like a replay forever after.
+   * [AuthorizationCodeRepository.consume] is: two clients refreshing at once must not come away with two
+   * successors, because one of them would then look like a replay forever after.
    */
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(
     """
     UPDATE RefreshToken t
-    SET t.consumedAt = :now
+    SET t.consumedAt = :now, t.successorSalt = :successorSalt
     WHERE t.tokenHash = :tokenHash
       AND t.consumedAt IS NULL
       AND t.revokedAt IS NULL
       AND t.expiresAt > :now
     """
   )
-  fun consume(@Param("tokenHash") tokenHash: String, @Param("now") now: LocalDateTime): Int
+  fun consume(
+    @Param("tokenHash") tokenHash: String,
+    @Param("now") now: LocalDateTime,
+    @Param("successorSalt") successorSalt: String,
+  ): Int
 
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(

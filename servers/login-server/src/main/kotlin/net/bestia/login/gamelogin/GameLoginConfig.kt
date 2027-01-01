@@ -21,6 +21,12 @@ data class GameLoginConfig(
    */
   val refreshTokenDays: Long = 30,
 
+  /**
+   * How long a spent refresh token still gets the successor it was spent for, while that one is unused. For a client
+   * that never saw the answer: a page reloaded too early, or a line that broke. 0 turns it off.
+   */
+  val refreshRetrySeconds: Long = 30,
+
   /** Base URL the game is told to open. Must be one of `webauthn.origins`. */
   val publicBaseUrl: String,
 

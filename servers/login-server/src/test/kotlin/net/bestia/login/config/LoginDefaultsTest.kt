@@ -29,6 +29,11 @@ class LoginDefaultsTest {
     assertEquals("USER", shipped.getProperty("account.sign-up-role"))
   }
 
+  @Test
+  fun `the packaged server lets a client ask again for a lost refresh answer`() {
+    assertEquals(30, shipped["game-login.refresh-retry-seconds"])
+  }
+
   /** Missing, a deployment with its own profile that forgets them does not boot. */
   @Test
   fun `the packaged server carries no secret and no localhost relying party`() {

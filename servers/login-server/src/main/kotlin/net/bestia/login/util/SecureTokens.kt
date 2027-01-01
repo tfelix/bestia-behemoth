@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * Random identifiers that leave the server, and the digests under which they are stored.
@@ -37,6 +39,14 @@ object SecureTokens {
 
   fun sha256(value: String): ByteArray {
     return sha256(value.toByteArray(StandardCharsets.UTF_8))
+  }
+
+  /** HMAC-SHA256, whose output is as unguessable as [key]. */
+  fun hmacSha256(key: String, message: String): ByteArray {
+    val mac = Mac.getInstance("HmacSHA256")
+    mac.init(SecretKeySpec(key.toByteArray(StandardCharsets.UTF_8), "HmacSHA256"))
+
+    return mac.doFinal(message.toByteArray(StandardCharsets.UTF_8))
   }
 
   fun base64Url(value: ByteArray): String {
