@@ -32,6 +32,7 @@ class Talking(
     if (greeting.hasConversation()) {
       counters.count("talk: conversations")
       converse(person, greeting.conversation)
+      avatar.endTalk(person)
     }
   }
 

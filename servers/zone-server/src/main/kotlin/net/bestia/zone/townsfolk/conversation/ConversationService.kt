@@ -53,9 +53,9 @@ class ConversationService(
 
     val node = provider.nodeFor(asker, speaker, topicId) ?: return null
 
-    // Every leaf needs a way back to the root, or a player who asks one question is stuck with the
+    // Every leaf but a goodbye needs a way back to the root, or a player who asks one question is stuck with the
     // window open and nothing but the close button. Providers that already offer one keep theirs.
-    if (node.options.isEmpty()) {
+    if (node.options.isEmpty() && !node.isFarewell) {
       return node.copy(options = listOf(rootOption()))
     }
 

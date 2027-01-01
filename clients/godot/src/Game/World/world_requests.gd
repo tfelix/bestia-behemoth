@@ -66,6 +66,13 @@ static func answer_conversation(target_entity_id: int, topic_id: int) -> void:
 	ConnectionManager.send(msg)
 
 
+## Tells the server that the player is done talking to [param target_entity_id], who stood still for it.
+static func end_conversation(target_entity_id: int) -> void:
+	var msg = ConversationEndCMSG.new()
+	msg.EntityId = target_entity_id
+	ConnectionManager.send(msg)
+
+
 ## Starts or stops repairing [param entity_id]. A refusal comes back as an OperationError.
 static func repair_structure(entity_id: int) -> void:
 	var msg = RepairStructureCMSG.new()

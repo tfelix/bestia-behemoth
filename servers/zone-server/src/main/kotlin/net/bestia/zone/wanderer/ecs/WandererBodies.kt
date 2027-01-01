@@ -63,20 +63,9 @@ class WandererBodies(
   /** Characters whose body died of something other than a fight. They are back once nobody is near. */
   private val fallen = HashSet<String>()
 
-  /** Characters somebody talks to, and the [elapsed] stamp until which they stay where they are. */
-  private val listeningUntil = HashMap<String, Float>()
-  private var elapsed = 0f
-
-  /** Has a character stand still for whoever talks to it. Tick thread. */
-  fun listen(characterId: String) {
-    listeningUntil[characterId] = elapsed + LISTEN_SECONDS
-  }
-
   override fun update(world: World, deltaTime: Float) {
-    elapsed += deltaTime
     if (!config.enabled || !worldService.isLoaded) return
 
-    listeningUntil.values.removeIf { it <= elapsed }
     val bodies = bodiesOf(world)
     val elsewhere = ghostsOf(world)
     embodied.filterTo(fallen) { it !in bodies && it !in elsewhere }
@@ -148,7 +137,7 @@ class WandererBodies(
     // A game master put the company down somewhere else.
     if (!isNear(body.at, spot.x, spot.y, config.activationRadiusTiles)) return false
 
-    val home = if (member in listeningUntil) body.at else standing(spot) ?: return true
+    val home = standing(spot) ?: return true
     world.get(body.entityId, AiAgent::class)?.memory?.set(CommonKeys.HOME_POSITION, home, Blackboard.PERMANENT)
 
     return true
@@ -187,7 +176,6 @@ class WandererBodies(
   }
 
   private companion object {
-    const val LISTEN_SECONDS = 30f
     const val COMPANY_RADIUS = 3.0
 
     /** Spreads any number of members around the first without two on one spot. */

@@ -64,7 +64,7 @@ class AiActSystem(
   override val after = setOf(AiThinkSystem::class)
 
   override val reads: ComponentClassSet = setOf(
-    Position::class, Dead::class, Channel::class
+    Position::class, Dead::class, Channel::class, Listening::class
   ) + PlayerHold.READS + AiSkillCaster.READS + AttackExecutionService.READS + QuiverAmmoSupply.READS + runtimes.flatMap { it.reads }
 
   /**
@@ -112,6 +112,8 @@ class AiActSystem(
 
       // Casting is all it does until the bar is full or broken off: a step now would walk or swing it out of the cast.
       if (world.has(id, Casting::class) || world.has(id, Channel::class)) return@each
+
+      if (world.has(id, Listening::class)) return@each
 
       val action = agent.currentAction()
       // Before the two early returns: an agent that has just run out of plan is standing about doing nothing,

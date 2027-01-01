@@ -40,6 +40,7 @@ const _BUTTON_LINE := Color(0.55, 0.36, 0.14)
 ## Buttons for a conversation's options, rebuilt per dialog. Empty for everything else.
 @onready var _choices: VBoxContainer = %Choices
 @onready var _continue: Button = %Continue
+@onready var _close: Button = %Close
 
 var _current = null
 
@@ -55,6 +56,8 @@ func _ready() -> void:
 	_style_button(_continue, _EDGE)
 	_continue.text = tr("DIALOG_CONTINUE")
 	_continue.pressed.connect(confirmed.emit)
+	_style_button(_close, _CHOICE)
+	_close.pressed.connect(confirmed.emit)
 	confirmed.connect(_on_confirmed)
 
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
@@ -89,6 +92,7 @@ func show_dialog(content: DialogContent) -> void:
 		)
 
 	_build_choices(content)
+	_close.visible = content.can_leave and not content.options.is_empty()
 	var is_self := _is_own_master(content.speaker_entity_id)
 	_show_speaker(content)
 	# Our own face says who thinks this; the name over it would only say it again.
@@ -173,9 +177,22 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 		_self_portrait.apply_worn_gear(msg)
 
 
-func _on_confirmed() -> void:
+## Called by DialogManager when [param content] no longer holds. Does nothing when another dialog is on screen.
+func withdraw(content: DialogContent) -> void:
+	if _current != content:
+		return
+
 	hide()
 	_on_closed()
+
+
+func _on_confirmed() -> void:
+	var content := _current as DialogContent
+	hide()
+	_on_closed()
+
+	if content != null and content.on_dismissed.is_valid():
+		content.on_dismissed.call()
 
 
 ## Answers the conversation and closes, in that order.

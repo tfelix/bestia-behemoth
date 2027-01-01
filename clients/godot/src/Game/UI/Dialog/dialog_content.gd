@@ -40,6 +40,12 @@ var speaker_entity_id: int = 0
 ## reports which was chosen, and what a choice *means* stays with whoever built the content.
 var on_choice: Callable = Callable()
 
+## Called when the player closes the dialog without picking an option.
+var on_dismissed: Callable = Callable()
+
+## Whether the window shows a close button beside the options.
+var can_leave: bool = false
+
 ## The [code]TextRef[/code] the body came from, when the server sent one. It may name a text written for this
 ## world, which then replaces the template. Null for a dialog out of the catalogue.
 var body_ref = null

@@ -56,6 +56,7 @@ size_flags_horizontal = 0
 
 [node name="ConversationPresenter" type="Node" parent="."]
 script = ExtResource("2_convpres")
+is_staged = true
 
 [node name="Options" parent="." instance=ExtResource("4_opts")]
 layout_mode = 1

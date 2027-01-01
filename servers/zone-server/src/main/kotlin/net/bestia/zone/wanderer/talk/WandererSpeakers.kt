@@ -14,7 +14,6 @@ import net.bestia.zone.wanderer.WandererCatalogue
 import net.bestia.zone.wanderer.WandererCharacter
 import net.bestia.zone.wanderer.WandererTowns
 import net.bestia.zone.wanderer.ecs.Wanderer
-import net.bestia.zone.wanderer.ecs.WandererBodies
 import net.bestia.zone.wanderer.persistence.Acquaintance
 import net.bestia.zone.wanderer.persistence.AcquaintanceRepository
 import net.bestia.zone.wanderer.persistence.StoredCompany.Phase
@@ -31,7 +30,6 @@ class WandererSpeakers(
   private val companies: Companies,
   private val acquaintances: AcquaintanceRepository,
   private val towns: WandererTowns,
-  private val bodies: WandererBodies,
   private val clock: BestiaClock,
   private val connections: ConnectionInfoService,
   private val jobs: AsyncJobExecutor,
@@ -48,7 +46,6 @@ class WandererSpeakers(
     val character = catalogue.character(wanderer.characterId) ?: return
     val company = companies.stateOf(wanderer.companyId) ?: return
     val masterId = connections.getMasterId(accountId)
-    world.post { bodies.listen(character.id) }
 
     jobs.submit(masterId) { say(accountId, masterId, target, character, company, topicId) }
   }

@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.worldgen.pop.Kinship
 import net.bestia.worldgen.pop.Member
+import net.bestia.zone.ai.ecs.Listening
 import net.bestia.zone.ai.core.state.HourWindow
 import net.bestia.zone.economy.shop.Counter
 import net.bestia.zone.economy.shop.MerchantStock
@@ -19,6 +20,8 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.text.TextRef
 import net.bestia.zone.townsfolk.domain.Occupation
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Talking to a merchant at work is asking for their counter; anybody else gets a conversation. */
 class TalkServiceTest {
@@ -119,8 +122,30 @@ class TalkServiceTest {
     verify { out.sendToPlayer(ACCOUNT, any<OperationErrorSMSG>()) }
   }
 
+  @Test
+  fun `whoever is talked to listens until the player ends it`() {
+    every { shops.isOpen(counter) } returns false
+
+    sut.open(ACCOUNT, player, merchant)
+    assertTrue(world.has(merchant, Listening::class))
+
+    sut.end(player, merchant)
+    assertFalse(world.has(merchant, Listening::class))
+  }
+
+  @Test
+  fun `a topic without an answer ends the talk, as the client closed its window on the click`() {
+    every { conversation.nodeFor(any(), speaker, 12) } returns null
+    sut.choose(ACCOUNT, player, merchant, Topics.ROOT)
+
+    sut.choose(ACCOUNT, player, merchant, 12)
+
+    assertFalse(world.has(merchant, Listening::class))
+  }
+
   private fun worldViewOf(world: World): WorldView = mockk<WorldView>().also { view ->
     every { view.read<Any?>(any()) } answers { firstArg<World.() -> Any?>().invoke(world) }
+    every { view.post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) }
   }
 
   private companion object {

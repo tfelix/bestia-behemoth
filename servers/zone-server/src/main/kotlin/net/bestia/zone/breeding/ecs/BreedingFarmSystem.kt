@@ -30,6 +30,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.skill.ecs.KnownSkills
+import net.bestia.zone.townsfolk.conversation.ListeningSystem
 import net.bestia.zone.travel.Journey
 import net.bestia.zone.travel.JourneyService
 import net.bestia.zone.util.EntityId
@@ -57,7 +58,7 @@ class BreedingFarmSystem(
 ) : System {
 
   override val phase = Phase.UPKEEP
-  override val after = setOf(EnvironmentalExposureSystem::class)
+  override val after = setOf(EnvironmentalExposureSystem::class, ListeningSystem::class)
   override val schedule: Schedule = Schedule.EverySeconds(1f)
   override val reads: ComponentClassSet =
     setOf(Position::class, Dead::class, Journey::class, KnownSkills::class) + BreedingLeash.READS
