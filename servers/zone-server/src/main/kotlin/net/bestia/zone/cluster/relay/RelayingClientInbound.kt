@@ -6,6 +6,7 @@ import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.zone.cluster.link.LinkSelf
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.HttpTicketService
@@ -120,7 +121,7 @@ class RelayingClientInbound(
     return link.send(simNode, LinkTopic.CLIENT_DISCONNECTED, RelayCodec.encode(RelayMessage.Disconnected(accountId)))
   }
 
-  @Scheduled(fixedDelay = OWED_RETRY_MILLIS)
+  @Scheduled(fixedDelay = OWED_RETRY_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun tellOwedDisconnects() {
     for (entry in owed) {
       val (simNode, accountId) = entry

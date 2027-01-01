@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.ghost
 
 import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkWatcher
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.ecs.core.World
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -16,7 +17,7 @@ class GhostClock(
   private val world: World,
 ) : LinkWatcher {
 
-  @Scheduled(fixedDelay = ROUND_MILLIS)
+  @Scheduled(fixedDelay = ROUND_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun round() {
     world.post {
       feed.send(this)

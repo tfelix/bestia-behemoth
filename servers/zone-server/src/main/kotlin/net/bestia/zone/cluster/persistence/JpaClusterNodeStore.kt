@@ -9,11 +9,15 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
 
-/** Each call is its own transaction: a claim sleeps between two of them and must hold no lock meanwhile. */
+/**
+ * Each call is its own transaction: a claim sleeps between two of them and must hold no lock meanwhile. The heartbeat
+ * has a connection of its own, see [HeartbeatConnection].
+ */
 @Component
 class JpaClusterNodeStore(
   private val repository: ClusterNodeRepository,
   private val transaction: TransactionTemplate,
+  private val heartbeats: HeartbeatConnection,
 ) : ClusterNodeStore {
 
   override fun find(nodeId: Int): NodeRow? {
@@ -48,7 +52,7 @@ class JpaClusterNodeStore(
   }
 
   override fun beat(nodeId: Int, incarnation: Long): Boolean {
-    return transaction.execute { repository.beat(nodeId, incarnation, Instant.now()) } == 1
+    return heartbeats.beat(nodeId, incarnation, Instant.now())
   }
 
   override fun markStopped(nodeId: Int, incarnation: Long) {

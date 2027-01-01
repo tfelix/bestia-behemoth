@@ -7,6 +7,7 @@ import net.bestia.account.Authority
 import net.bestia.zone.cluster.ClusterConfig
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.session.HttpTicketService
 import net.bestia.zone.message.ClientSockets
 import org.springframework.scheduling.annotation.Scheduled
@@ -55,7 +56,7 @@ class HeldClients(
     return holds.remove(accountId)?.simNodeId
   }
 
-  @Scheduled(fixedDelay = CHECK_MILLIS)
+  @Scheduled(fixedDelay = CHECK_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun endHolds() {
     endHolds(nowNanos = System.nanoTime())
   }

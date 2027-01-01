@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.handoff
 
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.ecs.core.World
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -11,7 +12,7 @@ class HandoffClock(
   private val world: World,
 ) {
 
-  @Scheduled(fixedDelay = ROUND_MILLIS)
+  @Scheduled(fixedDelay = ROUND_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun round() {
     world.post { handoff.round(this) }
   }

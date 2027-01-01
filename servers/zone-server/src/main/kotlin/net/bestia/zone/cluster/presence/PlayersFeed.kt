@@ -6,6 +6,7 @@ import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.LinkWatcher
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.session.ConnectionInfoService
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -32,7 +33,7 @@ class PlayersFeed(
 
   override val topic = LinkTopic.PLAYERS
 
-  @Scheduled(fixedDelay = ROUND_MILLIS)
+  @Scheduled(fixedDelay = ROUND_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   @Synchronized
   fun round() {
     val peers = link.connectedPeers()
