@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component as SpringComponent
 import java.util.EnumMap
 
 /**
+ * First AI stage: gathers who is due this tick, see [AiTurns].
+ *
  * Decides each agent's [AiDetail] once a second, spread over the ticks. The other AI stages only read it.
  *
  * Also lets an agent nobody can see walk in coarse steps, see [CoarseMovement]; its other stages slow down
@@ -23,6 +25,7 @@ class AiDetailSystem(
   private val throttle: AiThrottle,
   private val zoneConfig: WorldRulesConfig,
   private val metrics: AiMetrics = AiMetrics(),
+  private val turns: AiTurns = AiTurns(),
 ) : System {
   override val phase = Phase.AI
 
@@ -40,10 +43,14 @@ class AiDetailSystem(
     val slot = world.tickCount % period
     if (slot == 0L) sweep.clear()
 
-    world.query(AiAgent::class).each { id ->
+    turns.gather(world)
+    turns.query(world).each { id ->
+      val agent = get<AiAgent>()
+      if (world.tickCount < agent.nextDetailTick) return@each
+
+      agent.nextDetailTick = TickBuckets.nextDue(world.tickCount, id, period)
       if (!TickBuckets.isDue(world.tickCount, id, period)) return@each
 
-      val agent = get<AiAgent>()
       agent.detail = throttle.detailOf(world, id, agent)
       sweep.merge(agent.detail, 1, Int::plus)
 

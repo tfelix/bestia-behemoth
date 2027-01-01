@@ -42,6 +42,7 @@ class AiThinkSystem(
   private val sharedMemory: SharedMemoryService,
   private val throttle: AiThrottle,
   private val metrics: AiMetrics = AiMetrics(),
+  private val turns: AiTurns = AiTurns(),
 ) : System {
   override val phase = Phase.AI
   override val after = setOf(AiDriveSystem::class)
@@ -65,11 +66,12 @@ class AiThinkSystem(
     val tick = world.tickCount
     val budget = PlanningBudget(PLANNING_BUDGET_PER_TICK)
 
-    world.query(AiAgent::class, Position::class).each { id ->
+    turns.query(world).each { id ->
       val agent = get<AiAgent>()
 
       // First, because nine visits in ten end here and the checks below each cost a lookup.
       if (tick < agent.nextThinkTick) return@each
+      val position = world.get(id, Position::class) ?: return@each
 
       // An owned bestia keeps its body - and its agent - after it dies, so without this it would go
       // on planning and walk its own corpse away. The plan is dropped rather than frozen, for the
@@ -96,7 +98,7 @@ class AiThinkSystem(
 
       if (agent.wasLeftToPlayer) {
         agent.wasLeftToPlayer = false
-        PlayerHold.settleHome(agent, get<Position>().toVec3L(), world.get(id, WorkAssignment::class)?.position)
+        PlayerHold.settleHome(agent, position.toVec3L(), world.get(id, WorkAssignment::class)?.position)
       }
 
       // Never reason from a memory nothing has been observed into — see AiAgent.hasPerceived. The think tick

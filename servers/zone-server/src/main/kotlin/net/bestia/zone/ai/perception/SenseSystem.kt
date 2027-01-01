@@ -3,6 +3,7 @@ package net.bestia.zone.ai.perception
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ai.ecs.AiThrottle
+import net.bestia.zone.ai.ecs.AiTurns
 import net.bestia.zone.ai.ecs.SharedMemoryService
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -44,6 +45,7 @@ class SenseSystem(
   private val sharedMemory: SharedMemoryService,
   private val throttle: AiThrottle,
   zoneConfig: WorldRulesConfig,
+  private val turns: AiTurns = AiTurns(),
 ) : System {
 
   private val senses = foundSenses.inClassNameOrder()
@@ -73,25 +75,34 @@ class SenseSystem(
     val tick = world.tickCount
     val worldMemory = sharedMemory.worldBoard()
 
-    world.query(AiAgent::class, Position::class).each { id ->
+    turns.query(world).each { id ->
       val agent = get<AiAgent>()
+      if (tick < agent.nextSenseTick) return@each
+
+      val position = world.get(id, Position::class) ?: return@each
       val factor = throttle.factorOf(agent)
       var context: SenseContext? = null
+      var nextTick = Long.MAX_VALUE
 
       senses.forEachIndexed { index, sense ->
         // Offset per sense, so one agent's senses do not all fall on the same tick either.
-        if (!TickBuckets.isDue(tick, id + index * SENSE_OFFSET, periods[index] * factor)) return@forEachIndexed
+        val bucket = id + index * SENSE_OFFSET
+        val period = periods[index] * factor
+        nextTick = minOf(nextTick, TickBuckets.nextDue(tick, bucket, period))
+        if (!TickBuckets.isDue(tick, bucket, period)) return@forEachIndexed
 
         val senseContext = context ?: SenseContext(
           world = world,
           entityId = id,
           agent = agent,
-          position = get<Position>().toVec3L(),
+          position = position.toVec3L(),
           worldMemory = worldMemory,
         ).also { context = it }
 
         sense.sense(senseContext)
       }
+
+      agent.nextSenseTick = nextTick
     }
   }
 

@@ -434,10 +434,12 @@ class AiPipelineFixture(
 
   private val zoneConfig = WorldRulesConfig(tickRate = tickRate)
 
+  private val turns = AiTurns()
+
   /** The AI stages in pipeline order, plus movement so a decision to walk actually moves something. */
   val systems: List<System> = listOf(
-    AiDetailSystem(throttle, zoneConfig),
-    PerceptionSystem(profiles, aoi, clock, throttle, zoneConfig, FarNoticed(), weatherSight = { _, _ -> weatherSightShare }),
+    AiDetailSystem(throttle, zoneConfig, turns = turns),
+    PerceptionSystem(profiles, aoi, clock, throttle, zoneConfig, FarNoticed(), weatherSight = { _, _ -> weatherSightShare }, turns = turns),
     // Spring collects the Sense beans in the live server; a test names the ones its scenario cares about.
     SenseSystem(
       listOf(
@@ -472,10 +474,11 @@ class AiPipelineFixture(
       sharedMemory,
       throttle,
       zoneConfig,
+      turns,
     ),
     AiDriveSystem(sharedMemory, clock, throttle),
-    AiThinkSystem(Planner(), sharedMemory, throttle),
-    AiActSystem(sharedMemory, zoneConfig, throttle, listOf(bestia, townsfolk)),
+    AiThinkSystem(Planner(), sharedMemory, throttle, turns = turns),
+    AiActSystem(sharedMemory, zoneConfig, throttle, listOf(bestia, townsfolk), turns = turns),
     // No terrain in these scenarios, so no ground to snap to; null keeps the waypoint's own z, which is what
     // the flat test navigation produces anyway.
     MoveSystem({ null }, GroundTrample.NONE, TestNavigation.flatGround()),

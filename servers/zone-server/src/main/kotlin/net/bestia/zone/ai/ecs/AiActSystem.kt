@@ -59,6 +59,7 @@ class AiActSystem(
   private val throttle: AiThrottle,
   runtimes: List<AiDomainRuntime>,
   private val metrics: AiMetrics = AiMetrics(),
+  private val turns: AiTurns = AiTurns(),
 ) : System {
   override val phase = Phase.AI
   override val after = setOf(AiThinkSystem::class)
@@ -94,11 +95,12 @@ class AiActSystem(
 
     val tick = world.tickCount
 
-    world.query(AiAgent::class, Position::class).each { id ->
+    turns.query(world).each { id ->
       val agent = get<AiAgent>()
 
       // First: an agent with nothing due - a waiting leaf, or a lower tier between its turns - costs a compare.
       if (tick < agent.nextActTick) return@each
+      if (!world.has(id, Position::class)) return@each
 
       // Same belt-and-braces pairing with the think stage as the PlayerHold check below, for the
       // same reason: a step adopted on the tick before the creature died must not still be carried out

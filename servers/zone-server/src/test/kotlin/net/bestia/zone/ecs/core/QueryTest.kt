@@ -40,6 +40,41 @@ class QueryTest {
   }
 
   @Test
+  fun `a query among some ids visits those of them that match, in their order`() {
+    val world = testWorld()
+    val first = world.createEntity { id -> add(id, QPosition(1f)) }
+    val left = world.createEntity { id -> add(id, QPosition(2f)) }
+    val ghost = world.createEntity { id ->
+      add(id, QPosition(3f))
+      add(id, Ghost(ownerNodeId = 2))
+    }
+    val without = world.createEntity { id -> add(id, QHealth()) }
+    val last = world.createEntity { id -> add(id, QPosition(4f)) }
+    val gone = world.createEntity { id -> add(id, QPosition(5f)) }
+    world.destroy(gone)
+    val ids = EntityIds().apply { listOf(last, ghost, without, gone, first).forEach { add(it) } }
+
+    val visited = world.query(QPosition::class).among(ids).map { it to get<QPosition>().x }
+
+    assertEquals(listOf(last to 4f, first to 1f), visited)
+    assertFalse(left in visited.map { it.first })
+  }
+
+  @Test
+  fun `a list of ids grows and can be filled anew`() {
+    val ids = EntityIds()
+    (0L until 1_000L).forEach { ids.add(it) }
+    assertEquals((0L until 1_000L).toList(), (0 until ids.size).map { ids[it] })
+
+    ids.clear()
+    ids.add(7L)
+
+    assertEquals(1, ids.size)
+    assertEquals(7L, ids[0])
+    assertThrows(IllegalStateException::class.java) { ids[1] }
+  }
+
+  @Test
   fun `a ghost is in no query and no each, unless it is asked for`() {
     val world = testWorld()
     val own = world.createEntity { id -> add(id, QPosition()) }
