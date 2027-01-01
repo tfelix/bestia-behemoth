@@ -1,7 +1,13 @@
 declare module 'virtual:bestia-names' {
-	/** English text by translation key, from the game client's items.csv, bestias.csv and parts of general.csv. */
+	/** English names by translation key, from the game client's items.csv and bestias.csv, and parts of general.csv. */
 	const names: Record<string, string>;
 	export default names;
+}
+
+declare module 'virtual:bestia-descriptions' {
+	/** English text by translation key, for the `_DESC` keys of items.csv and bestias.csv. */
+	const descriptions: Record<string, string>;
+	export default descriptions;
 }
 
 declare module 'virtual:bestia-art' {

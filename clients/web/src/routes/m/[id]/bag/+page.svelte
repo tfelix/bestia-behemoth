@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getJson, sendJson } from '#lib/api/client.ts';
+	import { getJson, sendOnce } from '#lib/api/client.ts';
 	import type { Bestia, Holder, Slot } from '#lib/api/model.ts';
 	import Detail from '#lib/components/Detail.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import ItemIcon from '#lib/components/ItemIcon.svelte';
 	import { chartRefusal } from '#lib/charts.ts';
 	import { guarded } from '#lib/guard.ts';
-	import { itemDescription, itemName, speciesName } from '#lib/names.ts';
+	import { itemDescription } from '#lib/descriptions.ts';
+	import { itemName, speciesName } from '#lib/names.ts';
 
 	const masterId = $derived(Number(page.params.id));
 	let holders = $state<Holder[] | null>(null);
@@ -72,7 +73,7 @@
 		busy = true;
 		chartNote = null;
 		try {
-			await guarded(() => sendJson<void>('POST', `/v1/web-client/masters/${masterId}/charts/${path}`, body, { 'Idempotency-Key': crypto.randomUUID() }));
+			await guarded(() => sendOnce<void>('POST', `/v1/web-client/masters/${masterId}/charts/${path}`, body));
 			chartNote = done;
 			open = null;
 			load(masterId);

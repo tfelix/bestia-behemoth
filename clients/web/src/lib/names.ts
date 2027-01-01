@@ -5,17 +5,9 @@ export function itemName(identifier: string): string {
 	return names[identifier.toUpperCase()] ?? identifier;
 }
 
-export function itemDescription(identifier: string): string | null {
-	return names[`${identifier.toUpperCase()}_DESC`] ?? null;
-}
-
 /** A species' name, from bestias.csv's `BESTIA_<IDENTIFIER>`. */
 export function speciesName(identifier: string): string {
 	return names[`BESTIA_${identifier.toUpperCase()}`] ?? identifier;
-}
-
-export function speciesDescription(identifier: string): string | null {
-	return names[`BESTIA_${identifier.toUpperCase()}_DESC`] ?? null;
 }
 
 /** A biome's name, from general.csv's `BIOME_<NAME>`. */

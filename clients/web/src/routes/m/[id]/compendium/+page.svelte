@@ -8,7 +8,8 @@
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
-	import { biomeName, speciesDescription, speciesName, weatherName } from '#lib/names.ts';
+	import { speciesDescription } from '#lib/descriptions.ts';
+	import { biomeName, speciesName, weatherName } from '#lib/names.ts';
 
 	type Species = Catalog['bestias'][number];
 
@@ -51,7 +52,7 @@
 	$effect(() => {
 		const id = masterId;
 		void load(id);
-		return live.on((event) => touchesMaster(event, id) && void load(id));
+		return live.keepFresh((event) => touchesMaster(event, id), () => load(id));
 	});
 
 	/** "Medium · 60 kg", the line the game's compendium shows under the kind. */
