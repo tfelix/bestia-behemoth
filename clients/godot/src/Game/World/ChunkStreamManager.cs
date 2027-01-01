@@ -24,10 +24,10 @@ namespace BestiaBehemothClient.Game.World
   /// know how a chunk is drawn.
   /// </para>
   ///
-  /// <para><b>Decoding is budgeted.</b> <c>BnetSocket._Process</c> drains its whole receive queue in one frame,
-  /// so a login that streams a hundred and twenty chunks would hand them all over at once. Inflating and
-  /// decoding one is a couple of hundred microseconds and a half-megabyte allocation, so doing them all in one
-  /// frame is a visible hitch. They queue here and <see cref="DecodesPerFrame"/> get done per frame instead.
+  /// <para><b>Decoding runs on worker threads.</b> <c>BnetSocket._Process</c> drains its whole receive queue in one
+  /// frame, so a login that streams a hundred and twenty chunks would hand them all over at once. They go through
+  /// <see cref="ChunkDecodeQueue{TPayload,TPatch}"/>, which keeps each chunk's patches behind its payload, and
+  /// <see cref="DecodesPerFrame"/> of the finished ones are taken in per frame.
   /// </para>
   /// </remarks>
   [GlobalClass]
@@ -36,10 +36,13 @@ namespace BestiaBehemothClient.Game.World
     [Export] public NodePath SocketPath { get; set; }
 
     /// <summary>
-    /// Chunks decoded per frame. Four at sixty frames a second clears a full view volume in about half a
+    /// Decoded chunks taken in per frame. Four at sixty frames a second clears a full view volume in about half a
     /// second, which comfortably outpaces what the server's own send budget delivers.
     /// </summary>
     [Export] public int DecodesPerFrame { get; set; } = 4;
+
+    /// <summary>How many threads decode at once. Few, because the mesher wants the same cores.</summary>
+    [Export] public int DecodeJobs { get; set; } = 2;
 
     /// <summary>Print a line per chunk. Useful while there is nothing to look at; noisy once there is.</summary>
     [Export] public bool VerboseChunkLog { get; set; } = false;
@@ -141,8 +144,8 @@ namespace BestiaBehemothClient.Game.World
         value.Configure(Store, WorldInfo);
 
         // A new renderer has drawn nothing, whatever the last one was given. Cleared before the replay so the
-        // "already applied" guard in ApplyStatics cannot skip a column on behalf of a renderer that is gone.
-        _appliedStatics.Clear();
+        // "already drawn" guard in ApplyStatics cannot skip a column on behalf of a renderer that is gone.
+        _propGround.Clear();
 
         foreach (var column in _staticBatches.Keys)
         {
@@ -192,16 +195,10 @@ namespace BestiaBehemothClient.Game.World
     private readonly Dictionary<ChunkKey, HashSet<long>> _undrawn = new();
 
     /// <summary>
-    /// How many of a column's prop slabs were decoded when its batch was last handed to the renderer.
+    /// Which slabs' props of each column were handed to the renderer. A batch can have props in more than one - a
+    /// crystal in a cave and a tree on the roof of it - and those slabs arrive on separate messages.
     /// </summary>
-    /// <remarks>
-    /// Zero-or-absent means "not drawn yet". The count rather than a flag, because a batch can have props in
-    /// more than one slab - a crystal in a cave and a tree on the roof of it - and those slabs arrive on
-    /// separate messages. Re-applying when the count grows is what draws the second one; not re-applying when
-    /// it has not is what stops every slab of a column tearing the whole column's props down and building
-    /// them again.
-    /// </remarks>
-    private readonly Dictionary<ChunkKey, int> _appliedStatics = new();
+    private readonly PropGround _propGround = new();
 
     /// <summary>What is burning in the columns this client holds. Usually nothing.</summary>
     private readonly ClientGroundFire _fire;
@@ -254,6 +251,11 @@ namespace BestiaBehemothClient.Game.World
       var host = new GroundHost(this);
       _marks = new ClientGroundMarks(WorldLayout.ChunkSize, host, host);
       _fire = new ClientGroundFire(WorldLayout.ChunkSize, host);
+      _toDecode = new ChunkDecodeQueue<ChunkDataSMSG, ChunkPatchSMSG>(data =>
+      {
+        var chunk = data.Decode();
+        return (chunk, ChunkBands.Of(chunk, BlockAppearance.Current));
+      });
     }
 
     /// <summary>The world's chunk grid, for the addresses this class derives rather than receives.</summary>
@@ -280,7 +282,7 @@ namespace BestiaBehemothClient.Game.World
 
     private BnetSocket _socket;
 
-    private readonly Queue<ChunkDataSMSG> _toDecode = new();
+    private readonly ChunkDecodeQueue<ChunkDataSMSG, ChunkPatchSMSG> _toDecode;
 
     private int _decoded;
     private int _patched;
@@ -341,7 +343,7 @@ namespace BestiaBehemothClient.Game.World
     {
       get
       {
-        if (WorldInfo == null || DecodeBacklog > 0 || !(Renderer?.IsIdle ?? true))
+        if (WorldInfo == null || DecodeBacklog > 0 || !(Renderer?.IsIdle ?? true) || StaticEntities is { Backlog: > 0 })
         {
           return false;
         }
@@ -357,11 +359,12 @@ namespace BestiaBehemothClient.Game.World
       }
     }
 
-    /// <summary>Chunk payloads received and not yet decoded.</summary>
+    /// <summary>Chunk payloads received and not yet taken in.</summary>
     public int DecodeBacklog => _toDecode.Count;
 
     /// <summary>
-    /// Everything received and not yet drawn: payloads waiting to decode, and chunks waiting to be meshed.
+    /// Everything received and not yet drawn: payloads waiting to decode, chunks waiting to be meshed, and columns
+    /// of props waiting to be built.
     /// </summary>
     /// <remarks>
     /// The other half of <see cref="ViewLoadProgress"/>, and the reason a loading screen can tell a slow load
@@ -369,7 +372,7 @@ namespace BestiaBehemothClient.Game.World
     /// is still an unmeshed pile; this measures what is left to turn into geometry. Between them, something is
     /// happening exactly while one of the two is still moving.
     /// </remarks>
-    public int BuildBacklog => _toDecode.Count + (Renderer?.Backlog ?? 0);
+    public int BuildBacklog => _toDecode.Count + (Renderer?.Backlog ?? 0) + (StaticEntities?.Backlog ?? 0);
 
     /// <summary>How long the announced set must hold still before it counts as all the server intends to offer.</summary>
     private const double AnnouncedQuietSeconds = 1.0;
@@ -412,11 +415,13 @@ namespace BestiaBehemothClient.Game.World
 
     public override void _Process(double delta)
     {
+      _toDecode.Start(Math.Max(1, DecodeJobs));
+
       var budget = Math.Max(1, DecodesPerFrame);
 
-      for (var done = 0; done < budget && _toDecode.Count > 0; done++)
+      for (var done = 0; done < budget && _toDecode.TryTake(out var landed); done++)
       {
-        Decode(_toDecode.Dequeue());
+        Land(landed);
       }
 
       AgeAnnouncedQuiet(delta);
@@ -475,11 +480,15 @@ namespace BestiaBehemothClient.Game.World
 
         case ChunkDataSMSG data:
           RecordBiome(data);
-          _toDecode.Enqueue(data);
+          _toDecode.Add(data.Key, data);
           break;
 
         case ChunkPatchSMSG patch:
-          OnPatch(patch);
+          if (!_toDecode.TryDefer(patch.Key, patch))
+          {
+            OnPatch(patch);
+          }
+
           break;
 
         case ChunkGroundOverlaySMSG overlay:
@@ -503,22 +512,18 @@ namespace BestiaBehemothClient.Game.World
           break;
 
         case ChunkStaticEntitiesSMSG statics:
-          // Applied straight away rather than queued: a batch is a few hundred transforms and, for the kinds
-          // that have art, a scene instance each - not a decode and a mesh build, so it does not need the
-          // frame budget the chunk queue exists to spread.
-          //
-          // "Already queued" is not good enough any more, though. A prop now reads the terrain under it to
-          // stand on the surface as drawn rather than as rounded, and a batch that lands while its own chunk
-          // is still in _toDecode would find nothing there and silently fall back for the whole column. So it
-          // waits, and Decode applies it - the batch is retained here for late-attaching renderers anyway, so
-          // holding it costs nothing.
+          // A prop reads the terrain under it to stand on the surface as drawn rather than as rounded, and a
+          // batch that lands while its own chunk is still in _toDecode would find nothing there and silently
+          // fall back for the whole column. So it waits, and Land applies it - the batch is retained here for
+          // late-attaching renderers anyway, so holding it costs nothing. Its models are loaded meanwhile.
           //
           // The key is already a column: the server addresses a batch `ChunkPos(x, y, 0)`. See ApplyStatics
           // for why that must not be handed to the slab-keyed store as it stands.
           _staticBatches[statics.Key.Column] = statics;
+          StaticEntities?.Preload(statics.Entries);
           // A batch for a column already drawn replaces it - the zone re-announces a column when a tree falls
           // to its stump or a prop is swapped - so it is drawn again even though no new ground arrived for it.
-          _appliedStatics.Remove(statics.Key.Column);
+          _propGround.Forget(statics.Key.Column);
           ApplyStatics(statics.Key.Column);
           break;
 
@@ -661,12 +666,12 @@ namespace BestiaBehemothClient.Game.World
     /// straight to the slab-keyed <see cref="Store"/>, so the test asked whether slab zero was held. Slab
     /// zero is the ground only in the bottom 256 m of a world whose slabs are 256 m tall, so anywhere higher
     /// the answer was permanently no and the props were never drawn at all: not on arrival, and not from
-    /// <see cref="Decode"/> either, which was looking the batch up under its own slab key and missing it.
+    /// <see cref="Land"/> either, which was looking the batch up under its own slab key and missing it.
     ///
     /// <para>
     /// The slab a prop stands in comes from its own global voxel <c>z</c>, which is what the batch carries it
     /// as. Any slab that is held is enough to draw the props in it; the ones whose slab has not arrived are
-    /// placed when it does.
+    /// placed when it does - see <see cref="PropGround"/>.
     /// </para>
     /// </remarks>
     private void ApplyStatics(ChunkKey column)
@@ -676,16 +681,27 @@ namespace BestiaBehemothClient.Game.World
         return;
       }
 
-      var drawn = BatchWithPieces(batch);
-      var ready = ReadySlabsOf(drawn);
-      if (ready == 0 || ready <= (_appliedStatics.TryGetValue(column, out var done) ? done : 0))
+      var entries = BatchWithPieces(batch).Entries;
+      if (entries.Count == 0)
+      {
+        // The last of what stood here is gone, which no removal message said if it was a building piece.
+        StaticEntities.Remove(column);
+        return;
+      }
+
+      var ready = _propGround.Take(
+        column, entries, key => Store.Get(key) != null, Store.IsAwaited, out var replaces);
+      if (ready == null || (ready.Count == 0 && !replaces))
       {
         return;
       }
 
-      _appliedStatics[column] = ready;
-      StaticEntities.SetRoofs(column, _roofs.TryGetValue(column, out var roofs) ? roofs : null);
-      StaticEntities.Apply(drawn);
+      if (replaces)
+      {
+        StaticEntities.SetRoofs(column, _roofs.TryGetValue(column, out var roofs) ? roofs : null);
+      }
+
+      StaticEntities.Draw(column, ready, replaces);
     }
 
     /// <summary>The column's static batch with its building pieces added, which is how the renderer draws them.</summary>
@@ -792,29 +808,8 @@ namespace BestiaBehemothClient.Game.World
     {
       _structures.ReplaceColumn(column, pieces.Values);
       _enteredIsStale = true;
-      _appliedStatics.Remove(column);
+      _propGround.Forget(column);
       ApplyStatics(column);
-    }
-
-    /// <summary>How many distinct slabs this batch has props in that are decoded and ready to stand on.</summary>
-    private int ReadySlabsOf(ChunkStaticEntitiesSMSG batch)
-    {
-      var ready = 0;
-      var counted = new HashSet<int>();
-
-      foreach (var entry in batch.Entries)
-      {
-        // Floor division, not integer division: a prop in a cave below sea level has a negative voxel z, and
-        // truncation towards zero would name the slab above it.
-        var slab = (int)Math.Floor((double)entry.Position.Y / WorldLayout.ChunkHeight);
-
-        if (counted.Add(slab) && Store.Get(new ChunkKey(batch.Key.X, batch.Key.Y, slab)) != null)
-        {
-          ready++;
-        }
-      }
-
-      return ready;
     }
 
     private void OnWorldInfo(WorldInfoSMSG info)
@@ -870,7 +865,7 @@ namespace BestiaBehemothClient.Game.World
       _entered = null;
       _undrawn.Clear();
       _structures.Clear();
-      _appliedStatics.Clear();
+      _propGround.Clear();
       _fire.Clear();
       _marks.Clear();
       StaticEntities?.Clear();
@@ -888,6 +883,11 @@ namespace BestiaBehemothClient.Game.World
       var candidates = manifest.Reset ? Store.HeldKeys() : manifest.Removed;
 
       var wanted = Store.Reconcile(manifest);
+
+      foreach (var key in manifest.Removed)
+      {
+        _toDecode.Drop(key);
+      }
 
       // Dropped after reconciling, so a reset manifest that re-lists a chunk does not tear down geometry it is
       // about to want back. Not gated on a renderer existing, unlike the terrain removal it used to sit
@@ -921,7 +921,7 @@ namespace BestiaBehemothClient.Game.World
         StaticEntities?.SetRoofs(column, null);
         _structures.DropColumn(column);
         _fire.Drop(column);
-        _appliedStatics.Remove(column);
+        _propGround.Forget(column);
         StaticEntities?.Remove(column);
 
         // The mark texture wraps, so a column left set would show its marks again on ground half a kilometre
@@ -946,8 +946,11 @@ namespace BestiaBehemothClient.Game.World
       _socket.SendMessage(new ChunkRequestCMSG(wanted));
     }
 
-    private void Decode(ChunkDataSMSG data)
+    /// <summary>Takes in a decoded chunk, then the patches that arrived while it was being decoded.</summary>
+    private void Land(ChunkDecodeQueue<ChunkDataSMSG, ChunkPatchSMSG>.Entry landed)
     {
+      var data = landed.Payload;
+
       // Withdrawn while the payload was on its way or waited here. No later manifest names a chunk that is not
       // announced, so nothing would ever drop it again.
       if (!Store.IsAnnounced(data.Key))
@@ -955,43 +958,46 @@ namespace BestiaBehemothClient.Game.World
         return;
       }
 
-      try
-      {
-        var chunk = data.Decode();
-        Store.Put(data.Key, chunk, data.Revision);
-        Renderer?.Invalidate(data.Key);
-
-        // Anything waiting on this ground can now be stood on it. Ordinary rather than exceptional: the
-        // server sends a column's static batch right behind its payload, and decoding is budgeted, so a batch
-        // usually arrives several frames before the chunk it belongs to comes off the queue.
-        ApplyStatics(data.Key.Column);
-
-        _decoded++;
-        _payloadBytes += data.PayloadBytes;
-        _decodedBytes += chunk.Volume * 2;
-
-        if (VerboseChunkLog)
-        {
-          GD.Print(
-            $"[chunk] {data.Key} rev {data.Revision}  {data.PayloadBytes} B" +
-            $"{(data.Deflated ? " deflated" : "")} -> {chunk.Volume} voxels\n" +
-            $"        {Store.Describe(data.Key)}");
-        }
-      }
-      catch (Exception ex)
+      if (landed.Failure != null)
       {
         // A payload that will not decode is not something to retry: it would fail identically. Report it and
         // leave the chunk unheld, so the next manifest offers it again.
-        GD.PushError($"[chunk] {data.Key} rev {data.Revision} failed to decode: {ex.Message}");
+        GD.PushError($"[chunk] {data.Key} rev {data.Revision} failed to decode: {landed.Failure.Message}");
+        return;
       }
+
+      var reach = Store.Put(data.Key, landed.Chunk, data.Revision, landed.Bands);
+      Renderer?.Invalidate(data.Key, reach);
+
+      _decoded++;
+      _payloadBytes += data.PayloadBytes;
+      _decodedBytes += landed.Chunk.Volume * 2;
+
+      if (VerboseChunkLog)
+      {
+        GD.Print(
+          $"[chunk] {data.Key} rev {data.Revision}  {data.PayloadBytes} B" +
+          $"{(data.Deflated ? " deflated" : "")} -> {landed.Chunk.Volume} voxels\n" +
+          $"        {Store.Describe(data.Key)}");
+      }
+
+      foreach (var patch in landed.Patches)
+      {
+        OnPatch(patch);
+      }
+
+      // Anything waiting on this ground can now be stood on it. Ordinary rather than exceptional: the
+      // server sends a column's static batch right behind its payload, and decoding takes a few frames, so a
+      // batch usually arrives before the chunk it belongs to has landed.
+      ApplyStatics(data.Key.Column);
     }
 
     private void OnPatch(ChunkPatchSMSG patch)
     {
-      if (Store.ApplyPatch(patch))
+      if (Store.ApplyPatch(patch, out var reach))
       {
         _patched++;
-        Renderer?.Invalidate(patch.Key);
+        Renderer?.InvalidateEdited(patch.Key, reach);
 
         if (VerboseChunkLog)
         {
@@ -1009,7 +1015,7 @@ namespace BestiaBehemothClient.Game.World
       if (Store.IsAnnounced(patch.Key) && _socket != null)
       {
         // The tile is deliberately left drawing while the replacement is in flight. It is stale, but it
-        // is one round trip stale and Decode re-meshes on arrival - whereas removing it now would open a
+        // is one round trip stale and Land re-meshes on arrival - whereas removing it now would open a
         // hole with no collider beneath a player who is, by definition, standing close enough to it to be
         // subscribed.
         GD.Print($"[patch] {patch.Key} not applicable; re-requesting the chunk");

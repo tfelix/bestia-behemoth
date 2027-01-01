@@ -62,6 +62,11 @@ namespace BestiaBehemothClient.Game.World
   /// plant's slot is parked at a zero basis and the hole is left in the buffer. That is cheap precisely
   /// because the ledger which finds the slot has to exist anyway, to find the picker.
   /// </para>
+  ///
+  /// <para>
+  /// <b>Columns are built a few milliseconds per frame</b> and shown when they are complete, see <see cref="Draw"/>;
+  /// their models are loaded on Godot's own loader threads first.
+  /// </para>
   /// </remarks>
   [GlobalClass]
   public partial class StaticEntityRenderer : Node3D
@@ -95,17 +100,59 @@ namespace BestiaBehemothClient.Game.World
     /// </remarks>
     private readonly Dictionary<ChunkKey, Node3D> _byChunk = new();
 
+    /// <summary>
+    /// One column's props on their way to the screen: all of them, or the ones of a slab whose ground came later.
+    /// </summary>
+    private sealed class Build
+    {
+      internal ChunkKey Column { get; init; }
+
+      internal IReadOnlyList<ChunkStaticEntitiesSMSG.Entry> Entries { get; init; }
+
+      /// <summary>Whether it takes the place of what is drawn for the column, rather than being added to it.</summary>
+      internal bool Replaces { get; init; }
+
+      /// <summary>What has to be loaded before it can start.</summary>
+      internal HashSet<string> Resources { get; init; }
+
+      /// <summary>The node it draws into. Hidden until it is complete if it <see cref="Replaces"/> another.</summary>
+      internal Node3D Container { get; set; }
+
+      internal Dictionary<long, Drawn> Ledger { get; set; }
+
+      /// <summary>Props that were taken away before they were drawn.</summary>
+      internal HashSet<long> Removed { get; } = new();
+
+      internal bool HasIndoorProps { get; set; }
+
+      internal IEnumerator<bool> Steps { get; set; }
+    }
+
+    /// <summary>What is still to be drawn, in the order it is: a slab's props come after the column they join.</summary>
+    private readonly List<Build> _builds = new();
+
+    /// <summary>Main-thread time spent on building props per frame, in microseconds.</summary>
+    private const ulong BuildMicros = 2000;
+
+    /// <summary>
+    /// As <see cref="BuildMicros"/>, with more than <see cref="RushAbove"/> columns to go: after a login or a jump.
+    /// </summary>
+    private const ulong RushMicros = 6000;
+
+    /// <summary>More columns than walking into a new row of chunks, or two at once, asks for.</summary>
+    private const int RushAbove = 24;
+
+    /// <summary>Resource path -> what was loaded from it, or null if it would not load.</summary>
+    private readonly Dictionary<string, Resource> _resources = new();
+
+    /// <summary>Paths handed to Godot's loader threads and not collected yet.</summary>
+    private readonly HashSet<string> _loading = new();
+
     /// <summary>Column -> the pitched roofs to draw with it; see <see cref="SetRoofs"/>.</summary>
     private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
 
-    /// <summary>Scene path -> the scene, loaded once. Keyed by path because a scene kind has several.</summary>
-    private readonly Dictionary<string, PackedScene> _scenes = new();
-
     /// <summary>Scene path -> how wide and deep its meshes stand; see <see cref="FootprintOf"/>.</summary>
     private readonly Dictionary<string, Vector2> _sceneFootprints = new();
-
-    /// <summary>Kind -> its batched art mesh, loaded once. Only holds kinds that have one.</summary>
-    private readonly Dictionary<int, Godot.Mesh> _art = new();
 
     /// <summary>Kind -> the material its art is drawn with, built once. Null for a kind that keeps the mesh's.</summary>
     private readonly Dictionary<int, Material> _materials = new();
@@ -313,7 +360,7 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// Replaces whatever was drawn for this chunk.
+    /// Replaces whatever was drawn for this chunk, before it returns. <see cref="Draw"/> is the one for the game.
     /// </summary>
     /// <remarks>
     /// Replaces rather than merges, because a batch is always the whole truth about a column: the server sends
@@ -329,20 +376,168 @@ namespace BestiaBehemothClient.Game.World
         return;
       }
 
-      var indoorsBefore = _indoors.Count;
-      var container = new Node3D { Name = $"Chunk_{batch.Key.X}_{batch.Key.Y}" };
-      AddChild(container);
-      _byChunk[batch.Key] = container;
+      Advance(new Build { Column = batch.Key, Entries = batch.Entries, Replaces = true }, ulong.MaxValue);
+    }
+
+    /// <summary>
+    /// Draws props over the next frames, within the time <see cref="_Process"/> gives them.
+    /// </summary>
+    /// <param name="replaces">
+    /// Whether they are the whole column, which then takes the place of what was drawn for it once it is complete.
+    /// Otherwise they are added, each in place of what was drawn for the same entity.
+    /// </param>
+    public void Draw(ChunkKey column, IReadOnlyList<ChunkStaticEntitiesSMSG.Entry> entries, bool replaces)
+    {
+      if (replaces)
+      {
+        DropBuilds(column);
+      }
+
+      _builds.Add(new Build
+      {
+        Column = column, Entries = entries, Replaces = replaces, Resources = Preload(entries)
+      });
+    }
+
+    /// <summary>Columns, or later slabs of them, that are not on screen yet.</summary>
+    public int Backlog => _builds.Count;
+
+    /// <summary>
+    /// Whether models are loaded in the background. Not in a headless run: the renderer that stands in there cannot
+    /// create a mesh on two threads at once.
+    /// </summary>
+    private static readonly bool LoadsOnThreads = DisplayServer.GetName() != "headless";
+
+    /// <summary>Has the models of these props loaded in the background, and returns their paths.</summary>
+    public HashSet<string> Preload(IReadOnlyList<ChunkStaticEntitiesSMSG.Entry> entries)
+    {
+      var paths = new HashSet<string>();
+      foreach (var entry in entries)
+      {
+        if (Mesh.StructurePieces.IsPiece(entry.Kind))
+        {
+          paths.UnionWith(StructurePieceModels.Resources);
+          continue;
+        }
+
+        var appearance = PropAppearance.Of(entry.Kind);
+        if (appearance.HasScene)
+        {
+          paths.Add(appearance.SceneFor(entry.Variant).Path);
+        }
+
+        // Also for a standing tree, whose click target is as wide as its stump.
+        if (appearance.HasStumps)
+        {
+          paths.Add(appearance.StumpFor(entry.Variant).Path);
+        }
+
+        if (!appearance.HasScene && appearance.HasMesh)
+        {
+          paths.Add(appearance.MeshPath);
+          if (!string.IsNullOrEmpty(appearance.MaterialPath))
+          {
+            paths.Add(appearance.MaterialPath);
+          }
+        }
+      }
+
+      foreach (var path in paths)
+      {
+        if (LoadsOnThreads && !_resources.ContainsKey(path) && !_loading.Contains(path) &&
+            ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+        {
+          _loading.Add(path);
+        }
+      }
+
+      return paths;
+    }
+
+    public override void _Process(double delta)
+    {
+      var until = Time.GetTicksUsec() + (_builds.Count > RushAbove ? RushMicros : BuildMicros);
+
+      while (_builds.Count > 0)
+      {
+        var build = _builds[0];
+        if (!IsLoaded(build.Resources) || !Advance(build, until))
+        {
+          return;
+        }
+
+        _builds.Remove(build);
+      }
+    }
+
+    private bool IsLoaded(HashSet<string> paths)
+    {
+      foreach (var path in paths)
+      {
+        if (_loading.Contains(path) &&
+            ResourceLoader.LoadThreadedGetStatus(path) == ResourceLoader.ThreadLoadStatus.InProgress)
+        {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    /// <summary>Works on a build until it is complete, which returns true, or the time is up.</summary>
+    /// <param name="until">On the clock of <c>Time.GetTicksUsec</c>.</param>
+    private bool Advance(Build build, ulong until)
+    {
+      build.Steps ??= StepsOf(build).GetEnumerator();
+
+      while (build.Steps.MoveNext())
+      {
+        if (Time.GetTicksUsec() >= until)
+        {
+          return false;
+        }
+      }
+
+      if (build.Replaces)
+      {
+        RemoveDrawn(build.Column);
+        _byChunk[build.Column] = build.Container;
+        _drawn[build.Column] = build.Ledger;
+        build.Container.Visible = true;
+      }
+
+      if (build.HasIndoorProps)
+      {
+        EmitSignal(SignalName.IndoorPropsDrawn);
+      }
+
+      return true;
+    }
+
+    /// <summary>Draws a build's props, handing back after each small piece of work.</summary>
+    private IEnumerable<bool> StepsOf(Build build)
+    {
+      OpenContainer(build);
 
       // Only allocated once this chunk turns out to hold something that is not a tree, which most do.
       Dictionary<int, List<ChunkStaticEntitiesSMSG.Entry>> batched = null;
       List<ChunkStaticEntitiesSMSG.Entry> pieces = null;
 
-      foreach (var batchEntry in batch.Entries)
+      foreach (var batchEntry in build.Entries)
       {
         var entry = batchEntry;
         var appearance = PropAppearance.Of(entry.Kind);
         var stump = entry.Growth == global::Protocol.GrowthStage.Stump;
+
+        if (build.Removed.Contains(entry.EntityId))
+        {
+          continue;
+        }
+
+        if (!build.Replaces)
+        {
+          Undraw(build.Ledger, entry.EntityId);
+        }
 
         if (Mesh.StructurePieces.IsPiece(entry.Kind))
         {
@@ -352,7 +547,8 @@ namespace BestiaBehemothClient.Game.World
 
         if (appearance.HasScene && (!stump || appearance.HasStumps))
         {
-          AddSceneProp(container, batch.Key, entry, appearance);
+          AddSceneProp(build, entry, appearance);
+          yield return true;
           continue;
         }
 
@@ -374,25 +570,56 @@ namespace BestiaBehemothClient.Game.World
 
       if (pieces != null)
       {
-        AddStructurePieces(container, pieces);
+        // Held here, so the models find them loaded.
+        foreach (var path in StructurePieceModels.Resources)
+        {
+          ResourceAt<Resource>(path, $"[props] {path} did not load; the building pieces need it.");
+        }
+
+        foreach (var step in AddStructurePieces(build.Container, pieces))
+        {
+          yield return step;
+        }
       }
 
-      if (_roofs.TryGetValue(batch.Key, out var roofs))
+      if (build.Replaces && _roofs.TryGetValue(build.Column, out var roofs))
       {
-        AddRoofs(container, roofs);
+        AddRoofs(build.Container, roofs);
+        yield return true;
       }
 
       if (batched != null)
       {
         foreach (var (kind, entries) in batched)
         {
-          AddBatch(container, batch.Key, kind, entries);
+          foreach (var step in AddBatch(build, kind, entries))
+          {
+            yield return step;
+          }
         }
       }
+    }
 
-      if (_indoors.Count > indoorsBefore)
+    private void OpenContainer(Build build)
+    {
+      if (!build.Replaces && _byChunk.TryGetValue(build.Column, out var drawn))
       {
-        EmitSignal(SignalName.IndoorPropsDrawn);
+        build.Container = drawn;
+        build.Ledger = _drawn[build.Column];
+        return;
+      }
+
+      build.Container = new Node3D
+      {
+        Name = $"Chunk_{build.Column.X}_{build.Column.Y}", Visible = !build.Replaces
+      };
+      build.Ledger = new Dictionary<long, Drawn>();
+      AddChild(build.Container);
+
+      if (!build.Replaces)
+      {
+        _byChunk[build.Column] = build.Container;
+        _drawn[build.Column] = build.Ledger;
       }
     }
 
@@ -413,7 +640,7 @@ namespace BestiaBehemothClient.Game.World
     /// </para>
     /// </remarks>
     private void AddSceneProp(
-      Node3D container, ChunkKey key, ChunkStaticEntitiesSMSG.Entry entry, PropAppearance.Kind appearance)
+      Build build, ChunkStaticEntitiesSMSG.Entry entry, PropAppearance.Kind appearance)
     {
       var stump = entry.Growth == global::Protocol.GrowthStage.Stump;
       var variant = stump ? appearance.StumpFor(entry.Variant) : appearance.SceneFor(entry.Variant);
@@ -435,7 +662,7 @@ namespace BestiaBehemothClient.Game.World
       var basis = new Basis(Vector3.Up, entry.Yaw) * Basis.FromScale(new Vector3(scale, rise, scale));
 
       node.Transform = new Transform3D(basis, GroundedPositionOf(entry));
-      container.AddChild(node);
+      build.Container.AddChild(node);
       if (!appearance.Indoors && !appearance.KeptDry)
       {
         WeatherOverlay.Register(node, moving: false);
@@ -464,17 +691,19 @@ namespace BestiaBehemothClient.Game.World
         {
           picker.InputRayPickable = false;
           _indoors.Add((node, picker));
+          build.HasIndoorProps = true;
         }
       }
 
-      Record(key, entry.EntityId, new Drawn { Node = node });
+      build.Ledger[entry.EntityId] = new Drawn { Node = node };
     }
 
     /// <summary>
     /// Draws a column's building pieces, one multimesh for each model: a node per piece costs about eight times as much,
     /// and a town is thousands of pieces. Nothing here is clicked: a piece is chosen by its cell.
     /// </summary>
-    private static void AddStructurePieces(Node3D container, List<ChunkStaticEntitiesSMSG.Entry> entries)
+    private static IEnumerable<bool> AddStructurePieces(
+      Node3D container, List<ChunkStaticEntitiesSMSG.Entry> entries)
     {
       var placements = new Dictionary<string, List<(Transform3D Transform, Color Cells)>>();
       void Place(string model, Transform3D transform, Color cells)
@@ -544,6 +773,8 @@ namespace BestiaBehemothClient.Game.World
         {
           Name = $"Pieces_{model}", Multimesh = multi, MaterialOverride = StructurePieceModels.Material
         });
+
+        yield return true;
       }
     }
 
@@ -571,8 +802,7 @@ namespace BestiaBehemothClient.Game.World
     /// a whole town's houses stay one multimesh instead of one draw each.
     /// </para>
     /// </remarks>
-    private void AddBatch(
-      Node3D container, ChunkKey key, int kind, List<ChunkStaticEntitiesSMSG.Entry> entries)
+    private IEnumerable<bool> AddBatch(Build build, int kind, List<ChunkStaticEntitiesSMSG.Entry> entries)
     {
       var appearance = PropAppearance.Of(kind);
 
@@ -605,6 +835,14 @@ namespace BestiaBehemothClient.Game.World
       for (var i = 0; i < entries.Count; i++)
       {
         var entry = entries[i];
+
+        // Taken away since the slots were counted out.
+        if (build.Removed.Contains(entry.EntityId))
+        {
+          multi.SetInstanceTransform(i, Undrawn);
+          continue;
+        }
+
         var position = GroundedPositionOf(entry);
 
         Basis basis;
@@ -651,10 +889,12 @@ namespace BestiaBehemothClient.Game.World
         multi.SetInstanceTransform(i, new Transform3D(basis, position + new Vector3(0f, lift, 0f)));
 
         var picker = appearance.Collectible || appearance.Action != PropAppearance.PropAction.None
-          ? AddPicker(container, entry, position, pickSize, appearance)
+          ? AddPicker(build.Container, entry, position, pickSize, appearance)
           : null;
 
-        Record(key, entry.EntityId, new Drawn { Node = picker, Batch = multi, Slot = i });
+        build.Ledger[entry.EntityId] = new Drawn { Node = picker, Batch = multi, Slot = i };
+
+        yield return true;
       }
 
       var node = new MultiMeshInstance3D { Multimesh = multi };
@@ -676,7 +916,7 @@ namespace BestiaBehemothClient.Game.World
         node.ExtraCullMargin = WindReach;
       }
 
-      container.AddChild(node);
+      build.Container.AddChild(node);
 
       // An overlay cannot follow vertices its own shader does not move, so the swaying kinds read the weather
       // in grass.gdshader instead.
@@ -818,18 +1058,6 @@ namespace BestiaBehemothClient.Game.World
       return width;
     }
 
-    /// <summary>Notes what was drawn for one prop, so <see cref="RemoveEntity"/> can find it again.</summary>
-    private void Record(ChunkKey key, long entityId, Drawn drawn)
-    {
-      if (!_drawn.TryGetValue(key, out var byId))
-      {
-        byId = new Dictionary<long, Drawn>();
-        _drawn[key] = byId;
-      }
-
-      byId[entityId] = drawn;
-    }
-
     /// <summary>
     /// Un-draws one prop, leaving the rest of its chunk alone.
     /// </summary>
@@ -847,14 +1075,31 @@ namespace BestiaBehemothClient.Game.World
     /// <returns>true if something was actually taken away</returns>
     public bool RemoveEntity(ChunkKey key, long entityId)
     {
-      if (!_drawn.TryGetValue(key, out var byId) || !byId.Remove(entityId, out var drawn))
+      var removed = _drawn.TryGetValue(key, out var byId) && Undraw(byId, entityId);
+
+      foreach (var build in _builds)
       {
-        return false;
+        if (!build.Column.Equals(key))
+        {
+          continue;
+        }
+
+        build.Removed.Add(entityId);
+        removed |= build.Ledger != null && Undraw(build.Ledger, entityId);
       }
 
-      if (byId.Count == 0)
+      return removed;
+    }
+
+    /// <summary>Where a batch slot is parked that draws nothing.</summary>
+    private static readonly Transform3D Undrawn =
+      new(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);
+
+    private static bool Undraw(Dictionary<long, Drawn> ledger, long entityId)
+    {
+      if (!ledger.Remove(entityId, out var drawn))
       {
-        _drawn.Remove(key);
+        return false;
       }
 
       // A MultiMesh can only truncate its tail, so an arbitrary instance goes away by being parked at a zero
@@ -862,8 +1107,7 @@ namespace BestiaBehemothClient.Game.World
       // next batch for this chunk rebuilds the whole buffer anyway.
       if (drawn.Batch != null && IsInstanceValid(drawn.Batch))
       {
-        drawn.Batch.SetInstanceTransform(
-          drawn.Slot, new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero));
+        drawn.Batch.SetInstanceTransform(drawn.Slot, Undrawn);
       }
 
       if (drawn.Node != null && IsInstanceValid(drawn.Node))
@@ -901,6 +1145,31 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Drops everything drawn for a chunk. Safe to call for a chunk that was never drawn.</summary>
     public void Remove(ChunkKey key)
     {
+      DropBuilds(key);
+      RemoveDrawn(key);
+    }
+
+    /// <summary>Forgets what a column was still to be given.</summary>
+    private void DropBuilds(ChunkKey column)
+    {
+      _builds.RemoveAll(build =>
+      {
+        if (!build.Column.Equals(column))
+        {
+          return false;
+        }
+
+        if (build.Replaces)
+        {
+          build.Container?.QueueFree();
+        }
+
+        return true;
+      });
+    }
+
+    private void RemoveDrawn(ChunkKey key)
+    {
       // Dropped wholesale rather than per prop: the container's own QueueFree below already takes the scene
       // instances, the multimeshes and the pickers with it, so this is only the ledger catching up.
       _drawn.Remove(key);
@@ -918,6 +1187,11 @@ namespace BestiaBehemothClient.Game.World
 
     public void Clear()
     {
+      foreach (var build in new List<Build>(_builds))
+      {
+        DropBuilds(build.Column);
+      }
+
       foreach (var key in new List<ChunkKey>(_byChunk.Keys))
       {
         Remove(key);
@@ -981,51 +1255,42 @@ namespace BestiaBehemothClient.Game.World
       });
     }
 
-    /// <summary>One of a kind's visual scenes, loaded once, or null if it could not be loaded.</summary>
+    /// <summary>
+    /// What <paramref name="path"/> holds, loaded once: collected from the loader threads if <see cref="Preload"/>
+    /// asked for it, and loaded here and now if not.
+    /// </summary>
+    /// <param name="onFailure">What to say on the log if it will not load. Said once.</param>
     /// <remarks>
     /// A failed load is cached as null too. Retrying it per prop would put a file-not-found error on the log
     /// for every tree in the view rather than once for the model.
     /// </remarks>
-    private PackedScene SceneFor(int kind, string path)
+    private T ResourceAt<T>(string path, string onFailure) where T : Resource
     {
-      if (_scenes.TryGetValue(path, out var cached))
+      if (!_resources.TryGetValue(path, out var resource))
       {
-        return cached;
+        resource = _loading.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path);
+        if (resource is not T)
+        {
+          GD.PushError(onFailure);
+        }
+
+        _resources[path] = resource;
       }
 
-      var scene = ResourceLoader.Load<PackedScene>(path);
-      if (scene == null)
-      {
-        GD.PushError($"[props] kind {kind} names {path}, which did not load; the props given it will not be drawn.");
-      }
-
-      _scenes[path] = scene;
-      return scene;
+      return resource as T;
     }
+
+    /// <summary>One of a kind's visual scenes, or null if it could not be loaded.</summary>
+    private PackedScene SceneFor(int kind, string path) => ResourceAt<PackedScene>(
+      path, $"[props] kind {kind} names {path}, which did not load; the props given it will not be drawn.");
 
     /// <summary>The batched art mesh for a kind, loaded once, or null if it could not be loaded.</summary>
     /// <remarks>
-    /// Cached by kind rather than by path even though six kinds name two meshes between them, because
-    /// <see cref="ResourceLoader"/> already returns the same instance for the same path - so the second kind
-    /// to ask costs a dictionary miss and not a second copy of the mesh.
+    /// Six kinds name two meshes between them, which are held once.
     /// </remarks>
-    private Godot.Mesh ArtFor(int kind, PropAppearance.Kind appearance)
-    {
-      if (_art.TryGetValue(kind, out var cached))
-      {
-        return cached;
-      }
-
-      var mesh = ResourceLoader.Load<Godot.Mesh>(appearance.MeshPath);
-      if (mesh == null)
-      {
-        GD.PushError(
-          $"[props] kind {kind} names {appearance.MeshPath}, which did not load; it falls back to a box.");
-      }
-
-      _art[kind] = mesh;
-      return mesh;
-    }
+    private Godot.Mesh ArtFor(int kind, PropAppearance.Kind appearance) => ResourceAt<Godot.Mesh>(
+      appearance.MeshPath,
+      $"[props] kind {kind} names {appearance.MeshPath}, which did not load; it falls back to a box.");
 
     /// <summary>
     /// The material a kind's art is drawn with, built once, or null to keep the mesh's own.
@@ -1046,15 +1311,12 @@ namespace BestiaBehemothClient.Game.World
 
       if (!string.IsNullOrEmpty(appearance.MaterialPath))
       {
-        var template = ResourceLoader.Load<ShaderMaterial>(appearance.MaterialPath);
+        var template = ResourceAt<ShaderMaterial>(
+          appearance.MaterialPath,
+          $"[props] kind {kind} names {appearance.MaterialPath}, which did not load; " +
+          "it falls back to the mesh's own material.");
 
-        if (template == null)
-        {
-          GD.PushError(
-            $"[props] kind {kind} names {appearance.MaterialPath}, which did not load; " +
-            "it falls back to the mesh's own material.");
-        }
-        else
+        if (template != null)
         {
           var own = (ShaderMaterial)template.Duplicate();
           own.SetShaderParameter(UvVAtTip, appearance.UvVAtTip);
