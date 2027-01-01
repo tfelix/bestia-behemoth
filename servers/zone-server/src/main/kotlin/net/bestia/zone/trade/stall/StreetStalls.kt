@@ -108,11 +108,15 @@ class StreetStalls(
     }
     if (itemTemplates.isBound(held.itemId)) return deny(accountId, OpError.ITEM_BOUND)
 
-    val goods = transactions.execute {
-      if (listings.countByStallEntityId(stallId) >= stall.maxListings) return@execute null
+    val goods = transactions.execute { status ->
       val container = ItemContainer(ItemContainer.Type.STORAGE)
       val moved = inventoryService.moveToEscrow(masterId, held.itemId, held.uniqueId, amount, container, held.provenance)
         ?: return@execute null
+      // Only now the seller's bag is locked, so of two listings at once the second one counts the first.
+      if (listings.countByStallEntityId(stallId) >= stall.maxListings) {
+        status.setRollbackOnly()
+        return@execute null
+      }
       listings.save(StreetStallListing(stallId, masterId, held.itemId, moved.amount, moved.itemLevel, price, container))
       moved
     } ?: return deny(accountId, OpError.STALL_FULL)
@@ -169,7 +173,7 @@ class StreetStalls(
    */
   fun close(stallId: EntityId, stall: StreetStall) {
     asyncJobExecutor.submit(stallId) {
-      val returned = transactions.execute { returnAll(listings.findByStallEntityId(stallId)) }.orEmpty()
+      val returned = transactions.execute { returnAll(listings.findLockedByStallEntityId(stallId)) }.orEmpty()
       if (connections.isPlaying(stall.sellerAccountId, stall.sellerMasterId)) {
         liveBags.grant(stall.sellerEntityId, returned)
       }

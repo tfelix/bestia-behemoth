@@ -9,6 +9,10 @@ interface StreetStallListingRepository : JpaRepository<StreetStallListing, Long>
 
   fun findByStallEntityId(stallEntityId: Long): List<StreetStallListing>
 
+  /** Locked, so a purchase that is under way is over before the rest goes back to the seller. */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  fun findLockedByStallEntityId(stallEntityId: Long): List<StreetStallListing>
+
   fun countByStallEntityId(stallEntityId: Long): Long
 
   /** Locked, so two buyers of one listing are served one after the other and the second finds it gone. */

@@ -17,6 +17,7 @@ import net.bestia.zone.auction.net.BuyAuctionListingCMSG
 import net.bestia.zone.auction.net.CancelAuctionListingCMSG
 import net.bestia.zone.auction.net.ListAuctionItemCMSG
 import net.bestia.zone.auction.net.SearchAuctionsCMSG
+import net.bestia.zone.auction.persistence.AuctionListing
 import net.bestia.zone.auction.persistence.AuctionListingRepository
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
@@ -27,6 +28,7 @@ import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.persistence.findByIdentifierOrThrow
 import net.bestia.zone.message.OperationErrorSMSG
@@ -224,6 +226,32 @@ class AuctionScenarios : BestiaNoSocketScenario() {
     assertEquals(OpError.AUCTION_CANNOT_AFFORD_FEE, error.code)
     assertEquals(applesBefore, durableAmount(apple))
     assertEquals(0L, listings.count())
+  }
+
+  @Test
+  fun `a seller at the limit lists nothing more and keeps the goods and the fee`() {
+    val apple = itemRepository.findByIdentifierOrThrow("apple").id
+    val coin = commodityItems.coinItemId()!!
+    grant(apple, 1)
+    grant(coin, 10)
+    listings.saveAll(List(LISTINGS_PER_MASTER) { listingOf(apple) })
+    val held = durableAmount(apple) to durableAmount(coin)
+    clientPlayer1.clearMessages()
+
+    clientPlayer1.sendMessage(ListAuctionItemCMSG(player, house, heldPileOf(apple, 1), amount = 1, terms = ListingTerms(50L)))
+
+    val error = awaitValue { assertNotNull(clientPlayer1.tryGetLastReceived(OperationErrorSMSG::class)) }
+    assertEquals(OpError.AUCTION_LISTING_LIMIT, error.code)
+    assertEquals(held, durableAmount(apple) to durableAmount(coin))
+    assertEquals(LISTINGS_PER_MASTER.toLong(), listings.count())
+  }
+
+  private fun listingOf(itemId: Long): AuctionListing {
+    return AuctionListing(
+      sellerMasterId = connectionInfoService.getMasterId(player), sellerName = "seller", itemId = itemId, amount = 1,
+      itemLevel = 0, category = AuctionCategory.CONSUMABLE, price = 1L, townName = "town",
+      expiresAt = Instant.now().plusSeconds(3_600), container = ItemContainer(ItemContainer.Type.STORAGE),
+    )
   }
 
   @Test
@@ -493,5 +521,8 @@ class AuctionScenarios : BestiaNoSocketScenario() {
     const val HARE = 7L
     const val ESSENCE_PRICE = 500L
     const val DELETED_MASTER = 999_999L
+
+    /** `AuctionService.MAX_LISTINGS_PER_MASTER`. */
+    const val LISTINGS_PER_MASTER = 20
   }
 }
