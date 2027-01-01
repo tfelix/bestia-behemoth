@@ -96,7 +96,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <summary>
     /// Whether a built floor or roof is over someone whose feet are in voxel <paramref name="feet"/>: a filled cell from
     /// head height up to <see cref="RoofReach"/> above the feet. The server's <c>RoofQuery</c> rule, which decides
-    /// shelter from the weather, so what the client cuts away is what the server calls indoors.
+    /// shelter from the weather, so the client opens a building where the server calls it indoors.
     /// </summary>
     public bool HasRoofOver(long x, long y, long feet)
     {
@@ -134,7 +134,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     }
 
     /// <summary>Voxels a body fills from its feet up: a cell lower than this is the floor stood on, not a roof.</summary>
-    private const int HeadClearance = 2;
+    public const int HeadClearance = 2;
 
     /// <summary>How far up a roof still counts: the server's <c>Roofs.REACH_METRES</c>.</summary>
     private const int RoofReach = 4;

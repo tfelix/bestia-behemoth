@@ -340,3 +340,19 @@ grass_bend_window={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+cutaway_footprints={
+"type": "sampler2D",
+"value": ""
+}
+cutaway_cuts={
+"type": "vec4",
+"value": Vector4(1000000, 0, 1000000, 0)
+}
+cutaway_room_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_room_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

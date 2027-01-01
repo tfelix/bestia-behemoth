@@ -176,6 +176,15 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>The pitched roofs over the column's prefab buildings, drawn with its pieces.</summary>
     private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
 
+    /// <summary>Column -> the ground each of its prefab buildings covers.</summary>
+    private readonly Dictionary<ChunkKey, List<BuildingFootprint>> _buildings = new();
+
+    /// <summary>The building the player is in, or null.</summary>
+    private BuildingFootprint _entered;
+
+    /// <summary>Pieces came or went since <see cref="_entered"/> was worked out.</summary>
+    private bool _enteredIsStale;
+
     /// <summary>
     /// The column's flat roof pieces that a pitched roof is drawn over instead, and the pieces sent as unseen. They
     /// still decide walking, sight and shelter; they are only not drawn.
@@ -722,6 +731,7 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var roofs = new List<PitchedRoof.Spec>();
+      var buildings = new List<BuildingFootprint>();
       var undrawn = new HashSet<long>(structures.Unseen);
       foreach (var placement in structures.Prefabs)
       {
@@ -733,6 +743,7 @@ namespace BestiaBehemothClient.Game.World
 
         var pitched = PrefabCatalogue.RoofsOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns);
         roofs.AddRange(pitched);
+        buildings.Add(BuildingFootprint.Of(prefab, placement));
 
         foreach (var piece in PrefabCatalogue.EntriesOf(prefab, placement))
         {
@@ -746,6 +757,7 @@ namespace BestiaBehemothClient.Game.World
 
       _pieces[column] = pieces;
       _roofs[column] = roofs;
+      _buildings[column] = buildings;
       _undrawn[column] = undrawn;
       PiecesChanged(column, pieces);
     }
@@ -779,6 +791,7 @@ namespace BestiaBehemothClient.Game.World
     private void PiecesChanged(ChunkKey column, Dictionary<long, ChunkStaticEntitiesSMSG.Entry> pieces)
     {
       _structures.ReplaceColumn(column, pieces.Values);
+      _enteredIsStale = true;
       _appliedStatics.Remove(column);
       ApplyStatics(column);
     }
@@ -853,6 +866,8 @@ namespace BestiaBehemothClient.Game.World
       _staticBatches.Clear();
       _pieces.Clear();
       _roofs.Clear();
+      _buildings.Clear();
+      _entered = null;
       _undrawn.Clear();
       _structures.Clear();
       _appliedStatics.Clear();
@@ -900,6 +915,8 @@ namespace BestiaBehemothClient.Game.World
         _staticBatches.Remove(column);
         _pieces.Remove(column);
         _roofs.Remove(column);
+        _buildings.Remove(column);
+        _enteredIsStale = true;
         _undrawn.Remove(column);
         StaticEntities?.SetRoofs(column, null);
         _structures.DropColumn(column);
@@ -1360,17 +1377,41 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// Whether someone standing at [position] has a built floor or roof over their head, the server's <c>RoofQuery</c>
-    /// rule, in Godot's axes: see <see cref="StructureCells.HasRoofOver"/>.
+    /// Opens the building the player at [position] is in, or closes the one they left, and returns whether they are in
+    /// one. Called every frame by <c>game.gd</c>.
     /// </summary>
-    public bool IsUnderRoof(Vector3 position)
+    public bool ShowInside(Vector3 position, float seconds)
     {
       var voxel = WorldLayout.VoxelSizeMetres;
-      var x = (long)Math.Floor(position.X / voxel);
-      var y = (long)Math.Floor(position.Z / voxel);
-      var feet = (long)Math.Floor(position.Y / voxel);
+      _entered = BuildingOver(
+        (long)Math.Floor(position.X / voxel), (long)Math.Floor(position.Z / voxel), (long)Math.Floor(position.Y / voxel));
+      _enteredIsStale = false;
+      StaticEntities?.SetCutaway(_entered, position, seconds);
 
-      return _structures.HasRoofOver(x, y, feet);
+      return _entered != null;
+    }
+
+    /// <summary>
+    /// The building around someone with their feet in this voxel, or null outside. They go in under a roof, as
+    /// <see cref="StructureCells.HasRoofOver"/> tells, and stay in where the next one up is too high for that, as in a
+    /// stairwell.
+    /// </summary>
+    private BuildingFootprint BuildingOver(long x, long y, long feet)
+    {
+      if (_entered == null && !_structures.HasRoofOver(x, y, feet))
+      {
+        return null;
+      }
+
+      if (_entered != null && !_enteredIsStale && _entered.Covers(x, y, feet))
+      {
+        return _entered;
+      }
+
+      var prefabs = _buildings.Values.SelectMany(buildings => buildings).ToList();
+
+      return prefabs.FirstOrDefault(b => b.Covers(x, y, feet))
+        ?? BuildingFootprint.Around(_structures, x, y, feet, (atX, atY) => prefabs.Any(b => b.Contains(atX, atY)));
     }
 
     /// <summary>

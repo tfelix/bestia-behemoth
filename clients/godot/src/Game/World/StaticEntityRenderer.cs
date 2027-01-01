@@ -166,18 +166,8 @@ namespace BestiaBehemothClient.Game.World
     /// </remarks>
     private const float VoxelSize = (float)WorldLayout.VoxelSizeMetres;
 
-    private static readonly StringName CutActive = "cut_active";
-    private static readonly StringName CutCentre = "cut_centre";
-    private static readonly StringName CutHeight = "cut_height";
-
-    /// <summary>
-    /// Half a storey: over a player under a roof, what stands higher than this above their feet is not drawn. The next
-    /// storey shows from half-way up the stairs.
-    /// </summary>
-    private const float CutAboveFeet = 1.5f;
-
-    /// <summary><c>cut_radius</c> of structure_piece.gdshader.</summary>
-    private const float CutRadius = 14f;
+    /// <summary>A prop this far over the ground, or from the player's feet, is on another storey.</summary>
+    private const float HalfStorey = BuildingFootprint.StoreyHeight / 2f;
 
     /// <summary>The top of an upper storey's floor over the voxel it is built in.</summary>
     private const float FloorThickness = 0.5f;
@@ -185,56 +175,50 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>What stands in a room, see <see cref="PropAppearance.Kind.Indoors"/>, and its click target.</summary>
     private readonly List<(Node3D Prop, Area3D Picker)> _indoors = new();
 
-    private bool _playerIsInside;
-    private Vector3 _player;
+    private readonly BuildingCutaway _cutaway = new();
+    private BuildingCutawayGlobals _cutawayGlobals;
+    private float _playerHeight;
 
     /// <summary>A column with <see cref="PropAppearance.Kind.Indoors"/> props was drawn: a body may lie in one of them.</summary>
     [Signal]
     public delegate void IndoorPropsDrawnEventHandler();
 
     /// <summary>
-    /// Shows the inside of the building around [position] by not drawing the storeys above it, or draws everything
-    /// again. Called every frame by <c>game.gd</c> with whether the player stands under a roof.
+    /// Shows the inside of <paramref name="building"/> by dissolving what stands over the player's storey, or brings it
+    /// back where that is null. Takes some frames: to be called in each, with the <paramref name="seconds"/> since the last.
     /// </summary>
-    public void SetCutaway(bool active, Vector3 position)
+    public void SetCutaway(BuildingFootprint building, Vector3 player, float seconds)
     {
-      StructurePieceModels.Material.SetShaderParameter(CutActive, active);
-      var stays = active == _playerIsInside;
-      _playerIsInside = active;
-      _player = position;
-      if (active || !stays)
-      {
-        ShowIndoorProps();
-      }
-
-      if (!active)
+      var wasActive = _cutaway.IsActive;
+      _playerHeight = player.Y;
+      _cutaway.Follow(building, player.Y, seconds);
+      if (!wasActive && !_cutaway.IsActive)
       {
         return;
       }
 
-      StructurePieceModels.Material.SetShaderParameter(CutCentre, position);
-      StructurePieceModels.Material.SetShaderParameter(CutHeight, position.Y + CutAboveFeet);
+      _cutawayGlobals ??= new BuildingCutawayGlobals(_cutaway);
+      _cutawayGlobals.Publish();
+      ShowIndoorProps();
     }
+
+    public override void _ExitTree() => BuildingCutawayGlobals.Unpublish();
 
     /// <summary>Whether <paramref name="position"/> is on a storey over the player that is not drawn for now.</summary>
-    public bool IsCutAway(Vector3 position) => IsAroundPlayerInside(position) && position.Y - _player.Y > CutAboveFeet;
-
-    private bool IsAroundPlayerInside(Vector3 position)
-    {
-      var offset = position - _player;
-      return _playerIsInside && new Vector2(offset.X, offset.Z).Length() < CutRadius;
-    }
+    public bool IsCutAway(Vector3 position) => _cutaway.IsCut(position);
 
     /// <summary>Hides the props on the storeys that are cut away, and lets the ones on the player's own be clicked.</summary>
     private void ShowIndoorProps()
     {
+      var entered = _cutaway.Entered;
       _indoors.RemoveAll(indoors => !IsInstanceValid(indoors.Prop));
       foreach (var (prop, picker) in _indoors)
       {
         var position = prop.GlobalPosition;
-        prop.Visible = !IsCutAway(position);
-        picker.InputRayPickable =
-          IsAroundPlayerInside(position) && Mathf.Abs(position.Y - _player.Y) <= CutAboveFeet;
+        prop.Visible = !_cutaway.IsCut(position);
+        picker.InputRayPickable = entered != null
+          && entered.Contains(Mathf.FloorToInt(position.X), Mathf.FloorToInt(position.Z))
+          && Mathf.Abs(position.Y - _playerHeight) <= HalfStorey;
       }
     }
 
@@ -320,7 +304,7 @@ namespace BestiaBehemothClient.Game.World
       }
 
       // Upstairs. The floor itself cannot be asked: the building may belong to a column that is not here yet.
-      if (PropAppearance.Of(entry.Kind).Indoors && entry.Position.Y - surface > CutAboveFeet)
+      if (PropAppearance.Of(entry.Kind).Indoors && entry.Position.Y - surface > HalfStorey)
       {
         return placed + new Vector3(0f, FloorThickness, 0f);
       }
@@ -489,45 +473,66 @@ namespace BestiaBehemothClient.Game.World
     /// </summary>
     private static void AddStructurePieces(Node3D container, List<ChunkStaticEntitiesSMSG.Entry> entries)
     {
-      var placements = new Dictionary<string, List<Transform3D>>();
-      void Place(string model, Transform3D transform)
+      var placements = new Dictionary<string, List<(Transform3D Transform, Color Cells)>>();
+      void Place(string model, Transform3D transform, Color cells)
       {
         if (!placements.TryGetValue(model, out var list))
         {
-          list = new List<Transform3D>();
+          list = new List<(Transform3D, Color)>();
           placements[model] = list;
         }
 
-        list.Add(transform.ScaledLocal(Vector3.One * VoxelSize));
+        list.Add((transform.ScaledLocal(Vector3.One * VoxelSize), cells));
       }
 
       var pieces = new List<PrefabCatalogue.Piece>(entries.Count);
+      var loose = new HashSet<PrefabCatalogue.Piece>();
       foreach (var entry in entries)
       {
         // Entry.Position is in Godot's axis order: its z is the server's y.
         var (x, y, z) = (entry.Position.X, entry.Position.Z, entry.Position.Y);
-        pieces.Add(new PrefabCatalogue.Piece(entry.Kind, x, y, z, Mesh.StructurePieces.QuarterTurnsOf(entry.Yaw)));
-        Place(
-          StructurePieceModels.ModelOf(entry.Kind, entry.Variant),
-          StructurePieceVisual.TransformOf(x, y, z, entry.Yaw, VoxelSize));
+        var piece = new PrefabCatalogue.Piece(entry.Kind, x, y, z, Mesh.StructurePieces.QuarterTurnsOf(entry.Yaw));
+        pieces.Add(piece);
+        if (!PrefabCatalogue.IsPrefabPiece(entry.EntityId))
+        {
+          loose.Add(piece);
+        }
+
+        var transform = StructurePieceVisual.TransformOf(x, y, z, entry.Yaw, VoxelSize);
+        Place(StructurePieceModels.ModelOf(entry.Kind, entry.Variant), transform, CellsOf(piece, transform.Origin));
       }
 
       foreach (var post in WallPosts.Of(pieces))
       {
-        Place(StructurePieceModels.Post, new Transform3D(Basis.Identity, new Vector3(post.X, post.Z, post.Y) * VoxelSize));
+        var at = new Vector3(post.At.X, post.At.Z, post.At.Y) * VoxelSize;
+        Place(StructurePieceModels.Post, new Transform3D(Basis.Identity, at), CellsOf(post.Wall, at));
       }
 
-      foreach (var (model, transforms) in placements)
+      // The way from a model to the cells its piece may belong to, for structure_piece.gdshader: the piece's own, which
+      // is inside its building in a prefab, and for a player's wall also the one behind it.
+      Color CellsOf(PrefabCatalogue.Piece piece, Vector3 from)
+      {
+        var own = StructurePieceVisual.TransformOf(piece.X, piece.Y, piece.Z, piece.Turns * Mathf.Pi / 2f, VoxelSize);
+        var isWall = piece.Kind is Mesh.StructurePieces.Wall or Mesh.StructurePieces.Doorway;
+        var first = own.Origin - from;
+        var second = isWall && loose.Contains(piece) ? first + own.Basis.X * VoxelSize : first;
+
+        return new Color(first.X, first.Z, second.X, second.Z);
+      }
+
+      foreach (var (model, placed) in placements)
       {
         var multi = new MultiMesh
         {
           TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+          UseCustomData = true,
           Mesh = StructurePieceModels.MeshOf(model),
-          InstanceCount = transforms.Count
+          InstanceCount = placed.Count
         };
-        for (var i = 0; i < transforms.Count; i++)
+        for (var i = 0; i < placed.Count; i++)
         {
-          multi.SetInstanceTransform(i, transforms[i]);
+          multi.SetInstanceTransform(i, placed[i].Transform);
+          multi.SetInstanceCustomData(i, placed[i].Cells);
         }
 
         // Not in the weather overlay: an overlay is drawn as a pass of its own, and would put back the roof the
@@ -933,7 +938,7 @@ namespace BestiaBehemothClient.Game.World
       _roofs[column] = roofs;
     }
 
-    /// <summary>Tells <c>structure_piece.gdshader</c> to cut this mesh pixel by pixel.</summary>
+    /// <summary>Tells <c>structure_piece.gdshader</c> that this mesh is a roof.</summary>
     private const float RoofFlag = 1f;
 
     /// <summary>
@@ -943,9 +948,14 @@ namespace BestiaBehemothClient.Game.World
     {
       var tool = new SurfaceTool();
       tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
+      tool.SetCustomFormat(0, SurfaceTool.CustomFormat.RgFloat);
 
       foreach (var roof in roofs)
       {
+        // The middle of a cell, so that it is well inside the building.
+        var middleX = Mathf.Floor(roof.MinX + roof.SizeX / 2f) + 0.5f;
+        var middleZ = Mathf.Floor(roof.MinZ + roof.SizeZ / 2f) + 0.5f;
+        tool.SetCustom(0, new Color(middleX, middleZ, 0f) * VoxelSize);
         foreach (var face in RoofShell.Of(roof))
         {
           tool.SetNormal(face.Normal);

@@ -12,13 +12,17 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     /// <summary>A corner between four cells, by the cell to its x+ and y+ side. Coordinates are the server's.</summary>
     public readonly record struct Corner(long X, long Y, long Z);
 
+    /// <param name="Wall">One of the walls that meet or end there.</param>
+    public readonly record struct Post(Corner At, PrefabCatalogue.Piece Wall);
+
     private const int AlongX = StructurePieces.EdgeXPlus | StructurePieces.EdgeXMinus;
     private const int AlongY = StructurePieces.EdgeYPlus | StructurePieces.EdgeYMinus;
 
-    public static List<Corner> Of(IEnumerable<PrefabCatalogue.Piece> pieces)
+    public static List<Post> Of(IEnumerable<PrefabCatalogue.Piece> pieces)
     {
       // The directions walls leave each corner in.
       var walls = new Dictionary<Corner, int>();
+      var owners = new Dictionary<Corner, PrefabCatalogue.Piece>();
       foreach (var piece in pieces)
       {
         if (piece.Kind != StructurePieces.Wall && piece.Kind != StructurePieces.Doorway)
@@ -30,14 +34,16 @@ namespace BestiaBehemothClient.Game.World.Prefabs
         var direction = StructurePieces.EdgesCrossedBy(to.X - from.X, to.Y - from.Y);
         walls[from] = walls.GetValueOrDefault(from) | direction;
         walls[to] = walls.GetValueOrDefault(to) | StructurePieces.OppositeEdges(direction);
+        owners[from] = piece;
+        owners[to] = piece;
       }
 
-      var posts = new List<Corner>();
+      var posts = new List<Post>();
       foreach (var (corner, directions) in walls)
       {
         if (directions != AlongX && directions != AlongY)
         {
-          posts.Add(corner);
+          posts.Add(new Post(corner, owners[corner]));
         }
       }
 
