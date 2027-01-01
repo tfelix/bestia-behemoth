@@ -995,7 +995,7 @@ func _area_under(at: Vector2) -> Dictionary:
 func area_label(marker: Dictionary) -> String:
 	var named := _text_of(marker, "label")
 	if not named.is_empty():
-		return named
+		return tr("MAP_PROVINCE_NAME") % named if _text_of(marker, "style") == "PROVINCE" else named
 	var key := "MAP_AREA_" + _text_of(marker, "style")
 	var text := tr(key)
 	return "" if text == key else text
@@ -1440,16 +1440,50 @@ func _lay_out_place(layout: MapLayout, place: Dictionary, font: Font, always := 
 		layout.try_name(site, text, font, _LABEL_SIZE_DEFAULT, MapSites.INK_PIXELS * 0.5, always)
 
 
-## The names of the marked areas across their middle, where they are wide enough for them.
+## The names of the marked areas, where they are wide enough for them: across the middle of a circle, and inside the
+## border of any other shape.
 func _lay_out_area_names(layout: MapLayout) -> void:
+	var font := _spaced_font(_AREA_NAME_POINTS)
+	var holes := _holes_by_owner()
 	for area in _areas:
-		var named := _text_of(area["marker"], "label")
-		var box: Rect2 = area["box"]
-		if not named.is_empty():
+		var marker: Dictionary = area["marker"]
+		if _text_of(marker, "label").is_empty():
+			continue
+
+		var named := area_label(marker)
+		if marker.get("radius") != null:
+			var box: Rect2 = area["box"]
 			layout.try_lettering(
-				MapLayout.Role.AREA, area, box.get_center(), named, _spaced_font(_AREA_NAME_POINTS), _AREA_NAME_POINTS,
-				box.size.x / _level_metres()
+				MapLayout.Role.AREA, area, box.get_center(), named, font, _AREA_NAME_POINTS, box.size.x / _level_metres()
 			)
+			continue
+
+		var outline := _corners_of(marker["points"])
+		if not _is_hole(outline):
+			var own_holes: Array[PackedVector2Array] = []
+			own_holes.assign(holes.get(_owner_of(marker), []))
+			layout.try_lettering_inside(MapLayout.Role.AREA, area, outline, own_holes, named, font, _AREA_NAME_POINTS)
+
+
+## The enclaves in the provinces, by the province around them.
+func _holes_by_owner() -> Dictionary[String, Array]:
+	var holes: Dictionary[String, Array] = {}
+	for area in _areas:
+		if area["marker"].get("radius") == null:
+			var outline := _corners_of(area["marker"]["points"])
+			if _is_hole(outline):
+				holes.get_or_add(_owner_of(area["marker"]), []).append(outline)
+	return holes
+
+
+## The server's outlines run with their province on the left, so the one round an enclave goes the other way round.
+static func _is_hole(outline: PackedVector2Array) -> bool:
+	return Geometry2D.is_polygon_clockwise(outline)
+
+
+## The server numbers the outlines of one province [code]province:<index>-<outline>[/code].
+func _owner_of(marker: Dictionary) -> String:
+	return _text_of(marker, "id").get_slice("-", 0)
 
 
 ## The largest first, and smaller letters where the name does not fit at its proper size.

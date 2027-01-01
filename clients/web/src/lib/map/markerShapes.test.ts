@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MapMarker } from "#lib/api/model.ts";
-import { latLngsOf, markersToDraw } from "./markerShapes";
+import { latLngsOf, markerName, markersToDraw } from "./markerShapes";
 
 const marker = (id: string, style: string): MapMarker => ({
   id,
@@ -23,6 +23,17 @@ describe("markersToDraw", () => {
       [marker("war-zone:1", "WAR_ZONE"), marker("province:1", "PROVINCE")],
     ]).map((m) => m.id);
     expect(ids).toEqual(["province:1", "war-zone:1"]);
+  });
+});
+
+describe("markerName", () => {
+  it("tells a province from the capital it is named after", () => {
+    expect(markerName({ ...marker("province:1-0", "PROVINCE"), label: "Ulangol" })).toBe("Province of Ulangol");
+    expect(markerName({ ...marker("town:1", "SETTLEMENT"), label: "Ulangol" })).toBe("Ulangol");
+  });
+
+  it("falls back to what the marker marks", () => {
+    expect(markerName(marker("war-zone:1", "WAR_ZONE"))).toBe("War zone");
   });
 });
 

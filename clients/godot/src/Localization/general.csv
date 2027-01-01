@@ -1169,6 +1169,7 @@ MAP_HOVER_SERVICES,%d services,%d Dienste
 MAP_HOVER_GROUP,%s ×%d,%s ×%d
 MAP_HOVER_GROUP_OPEN,%d open now,%d jetzt geöffnet
 MAP_GROUP_MORE,and %d more further away,und %d weitere in größerer Entfernung
+MAP_PROVINCE_NAME,Province of %s,Provinz %s
 MAP_AREA_WAR_ZONE,War Zone,Kriegsgebiet
 MAP_AREA_PROTECTED_ZONE,Protected Ground,Geschütztes Gebiet
 MAP_AREA_TREASURE,Your treasure map points here,Hierhin weist deine Schatzkarte

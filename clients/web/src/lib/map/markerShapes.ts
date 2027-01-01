@@ -18,6 +18,12 @@ export const MARKER_STYLES: Record<string, MarkerStyle> = {
 
 const ORDER = Object.keys(MARKER_STYLES);
 
+/** What a marker is called. A province has its capital's name, so it says which of the two it is. */
+export function markerName(marker: MapMarker): string {
+	if (!marker.label) return (MARKER_STYLES[marker.style] ?? MARKER_STYLES.PROVINCE).name;
+	return marker.style === 'PROVINCE' ? `Province of ${marker.label}` : marker.label;
+}
+
 /** Leaflet's CRS.Simple has latitude = north metres and longitude = east metres. */
 export function latLngsOf(points: readonly number[]): [number, number][] {
 	const latLngs: [number, number][] = [];

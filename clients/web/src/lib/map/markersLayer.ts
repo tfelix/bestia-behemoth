@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import type { MapMarker } from '#lib/api/model.ts';
 import type { LayerSource } from './layerSource';
-import { latLngsOf, MARKER_STYLES, markersToDraw } from './markerShapes';
+import { latLngsOf, MARKER_STYLES, markerName, markersToDraw } from './markerShapes';
 
 /** How near the pointer has to come to a border to be told what it is, in pixels. */
 const HOVER_WIDTH = 14;
@@ -24,7 +24,7 @@ export function markersLayer(source: LayerSource): L.LayerGroup {
 			shape(marker, { color: style.color, weight: style.weight, fill: filled, fillOpacity: style.fill, interactive: false }).addTo(group);
 			// A wider one on top that cannot be seen takes the pointer. Leaflet passes a path's clicks on to the map.
 			shape(marker, { opacity: 0, weight: HOVER_WIDTH, fill: filled, fillOpacity: 0, className: 'marker-hover' })
-				.bindTooltip(marker.label ?? style.name, { sticky: true })
+				.bindTooltip(markerName(marker), { sticky: true })
 				.addTo(group);
 		}
 	});
