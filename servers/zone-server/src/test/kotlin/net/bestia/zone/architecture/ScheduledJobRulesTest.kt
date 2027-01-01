@@ -63,6 +63,15 @@ class ScheduledJobRulesTest {
     assertEquals(annotations, scheduledJobs().size)
   }
 
+  /** They run up to ten times a second, and on the shared thread each would wait for the queries of the jobs before it. */
+  @Test
+  fun `the rounds between the nodes of a cluster have a thread of their own`() {
+    val onSharedThread = Regex("""@Scheduled\((?![^\n]*SchedulingConfig\.CLUSTER_CLOCKS)""")
+    val shared = sources().filter { (file, text) -> file.startsWith("cluster/") && onSharedThread.containsMatchIn(text) }
+
+    assertEquals(listOf("cluster/move/CellBalancer.kt"), shared.map { it.first })
+  }
+
   private class Job(val name: String, val body: String)
 
   private fun scheduledJobs(): List<Job> {

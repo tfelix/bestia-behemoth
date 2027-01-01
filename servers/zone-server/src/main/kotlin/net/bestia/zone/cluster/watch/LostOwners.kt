@@ -4,6 +4,7 @@ import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkWatcher
 import net.bestia.zone.cluster.relay.RelayMessage
 import net.bestia.zone.cluster.relay.RoutingOutMessageHandler
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.VanishEntitySMSG
 import net.bestia.zone.message.EntityUpdate
@@ -37,7 +38,7 @@ class LostOwners(
     world.post { sender.ownerIsBehind(nodeId) }
   }
 
-  @Scheduled(fixedDelay = TELL_AGAIN_MILLIS)
+  @Scheduled(fixedDelay = TELL_AGAIN_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun tellAgain() {
     world.post { sender.tellAgain() }
   }

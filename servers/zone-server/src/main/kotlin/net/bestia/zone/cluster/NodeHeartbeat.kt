@@ -36,8 +36,13 @@ class NodeHeartbeat(
     lookForPeers()
 
     val interval = config.heartbeatInterval.toMillis()
-    timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "zone-node-heartbeat").apply { isDaemon = true } }
-      .also { it.scheduleAtFixedRate(::beat, interval, interval, TimeUnit.MILLISECONDS) }
+    // One thread for each of the two: what the node looks up shares its connections with the whole zone, and a wait
+    // for one must not hold up the heartbeat.
+    timer = Executors.newScheduledThreadPool(2) { Thread(it, "zone-node-heartbeat").apply { isDaemon = true } }
+      .also {
+        it.scheduleAtFixedRate(::beat, interval, interval, TimeUnit.MILLISECONDS)
+        it.scheduleAtFixedRate(::lookAround, interval, interval, TimeUnit.MILLISECONDS)
+      }
   }
 
   /** A database that is away for a moment must not end the timer: an exception would cancel every later beat. */
@@ -48,6 +53,9 @@ class NodeHeartbeat(
     } catch (e: Exception) {
       LOG.warn(e) { "Could not write this node's heartbeat" }
     }
+  }
+
+  private fun lookAround() {
     try {
       leases.renewAll()
     } catch (e: Exception) {

@@ -4,6 +4,7 @@ import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkReceiver
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.ecs.core.World
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -33,7 +34,7 @@ class SessionCancels(
   }
 
   /** A node whose link is gone ends the sessions of this node's clients by itself. */
-  @Scheduled(fixedDelay = RETRY_MILLIS)
+  @Scheduled(fixedDelay = RETRY_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun retry() {
     val connected = link.connectedPeers().mapTo(HashSet()) { it.nodeId }
 

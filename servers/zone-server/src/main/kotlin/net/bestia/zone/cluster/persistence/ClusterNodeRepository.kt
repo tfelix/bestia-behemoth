@@ -29,13 +29,6 @@ interface ClusterNodeRepository : JpaRepository<ClusterNode, Int> {
   ): Int
 
   @Modifying
-  @Query(
-    "update ClusterNode n set n.beat = n.beat + 1, n.heartbeatAt = :now " +
-      "where n.nodeId = :nodeId and n.incarnation = :incarnation"
-  )
-  fun beat(@Param("nodeId") nodeId: Int, @Param("incarnation") incarnation: Long, @Param("now") now: Instant): Int
-
-  @Modifying
   @Query("update ClusterNode n set n.stopped = true where n.nodeId = :nodeId and n.incarnation = :incarnation")
   fun markStopped(@Param("nodeId") nodeId: Int, @Param("incarnation") incarnation: Long): Int
 }

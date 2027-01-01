@@ -9,6 +9,7 @@ import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.LinkWatcher
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.config.SchedulingConfig
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.codec.ValueCodec
 import org.springframework.scheduling.annotation.Scheduled
@@ -47,7 +48,7 @@ class NodeLoads(
     return ofOthers.values.filter { it.atNanos - fresh > 0 }.map { it.load } + own
   }
 
-  @Scheduled(fixedDelay = ROUND_MILLIS)
+  @Scheduled(fixedDelay = ROUND_MILLIS, scheduler = SchedulingConfig.CLUSTER_CLOCKS)
   fun round() {
     own = measure()
     val payload = ValueCodec.encode(own)

@@ -20,7 +20,14 @@ class SchedulingConfig {
     return builder.threadNamePrefix("planning-").build()
   }
 
+  /** For the rounds in which nodes tell each other what they simulate: ten a second, too many to wait for a query. */
+  @Bean(CLUSTER_CLOCKS)
+  fun clusterClockScheduler(builder: ThreadPoolTaskSchedulerBuilder): ThreadPoolTaskScheduler {
+    return builder.threadNamePrefix("cluster-clock-").build()
+  }
+
   companion object {
     const val PLANNING = "planningScheduler"
+    const val CLUSTER_CLOCKS = "clusterClockScheduler"
   }
 }
