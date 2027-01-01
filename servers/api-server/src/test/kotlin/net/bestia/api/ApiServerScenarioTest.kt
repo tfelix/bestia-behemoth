@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
+import net.bestia.api.push.PushSubscriptionRepository
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.BusRequest
 import net.bestia.bus.contract.LastWorld
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertTimeout
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -61,6 +63,9 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
 
   @Autowired
   private lateinit var push: RecordingPush
+
+  @Autowired
+  private lateinit var subscriptions: PushSubscriptionRepository
 
   @LocalServerPort
   private var port: Int = 0
@@ -576,6 +581,35 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
+  fun `an account keeps its ten newest push subscriptions`() {
+    val endpoints = List(12) { "https://fcm.googleapis.com/fcm/send/device-$it" }
+    for (endpoint in endpoints) {
+      assertEquals(201, post("/v1/web-client/push/subscriptions", subscriptionOf(endpoint), accountId = 57).statusCode.value())
+    }
+
+    assertEquals(endpoints.takeLast(10).toSet(), subscriptions.findAllByAccountId(57).map { it.endpoint }.toSet())
+  }
+
+  @Test
+  fun `while Valkey is away a call is answered 503 after a short wait`() {
+    val valkey = ApiTestContainers.valkey
+    valkey.dockerClient.pauseContainerCmd(valkey.containerId).exec()
+    try {
+      assertTimeout(Duration.ofSeconds(10)) {
+        assertEquals(503, get("/v1/web-client/masters", accountId = 58).statusCode.value())
+        assertEquals(503, get("/v1/web-client/world", accountId = 58).statusCode.value())
+      }
+    } finally {
+      valkey.dockerClient.unpauseContainerCmd(valkey.containerId).exec()
+    }
+
+    answer = { BusReply.ok(it.correlationId, ZoneAnswer.Masters(emptyList())) }
+    await().atMost(Duration.ofSeconds(10)).until { get("/v1/web-client/masters", accountId = 58).statusCode.value() == 200 }
+    answer = { BusReply.ok(it.correlationId, ZoneAnswer.WorldData("Arvel", 12, null, null)) }
+    await().atMost(Duration.ofSeconds(10)).until { get("/v1/web-client/world", accountId = 58).statusCode.value() == 200 }
+  }
+
+  @Test
   fun `a chat line from the app is said in the zone, and its refusals become statuses`() {
     var refusal: String? = null
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.ChatSent(refusal)) }
@@ -735,6 +769,14 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     }
     Thread.sleep(500)
     assertTrue(push.sent.none { it.first == 51L })
+  }
+
+  private fun subscriptionOf(endpoint: String): Map<String, Any> {
+    val keys = mapOf(
+      "p256dh" to "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko",
+      "auth" to "AAAAAAAAAAAAAAAAAAAAAA",
+    )
+    return mapOf("endpoint" to endpoint, "keys" to keys)
   }
 
   private fun connect(accountId: Long, lastEventId: String?, frames: MutableList<JsonNode>): WebSocketSession {
