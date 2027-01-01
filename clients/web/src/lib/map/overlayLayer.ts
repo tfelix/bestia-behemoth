@@ -2,6 +2,7 @@ import L from 'leaflet';
 import type { MapMeta, Place, Service } from '#lib/api/model.ts';
 import { mapIcon } from '#lib/art.ts';
 import { pixelOf, type Point } from './boxes';
+import { label } from './label';
 import { layOut, spotKey, type Layout } from './layout';
 import type { LayerSource } from './layerSource';
 import { ASCENT, TIERS, type Measure, type PlaceName } from './placeNames';
@@ -148,7 +149,7 @@ function tapped(marker: L.Marker, run: () => void): L.Marker {
 
 function symbolMarker(at: L.LatLng, place: Place): L.Marker {
 	const size = Math.max(MIN_TAP, 2 * (TIERS[place.tier ?? '']?.radius ?? 0));
-	return L.marker(at, { pane: 'sites', icon: L.divIcon({ className: '', iconSize: [size, size] }) }).bindTooltip(titleOf(place), {
+	return L.marker(at, { pane: 'sites', icon: L.divIcon({ className: '', iconSize: [size, size] }) }).bindTooltip(label(titleOf(place)), {
 		direction: 'top',
 		offset: [0, -size / 2]
 	});
@@ -158,7 +159,7 @@ function nameMarker(at: L.LatLng, { place, text, size, lift }: PlaceName): L.Mar
 	const span = element('span', text);
 	span.style.fontSize = `${size}px`;
 	span.style.top = `${-lift - ASCENT * size}px`;
-	return L.marker(at, { pane: 'names', icon: L.divIcon({ className: 'place-name', html: span, iconSize: [0, 0] }) }).bindTooltip(titleOf(place), {
+	return L.marker(at, { pane: 'names', icon: L.divIcon({ className: 'place-name', html: span, iconSize: [0, 0] }) }).bindTooltip(label(titleOf(place)), {
 		direction: 'top',
 		offset: [0, -lift - size]
 	});
@@ -170,7 +171,7 @@ function siteMarker(at: L.LatLng, { place }: SiteSymbol): L.Marker {
 	return L.marker(at, {
 		pane: 'sites',
 		icon: L.divIcon({ className: 'site', html: icon, iconSize: [MIN_TAP, MIN_TAP] })
-	}).bindTooltip(titleOf(place), { direction: 'top', offset: [0, -SITE_ICON / 2] });
+	}).bindTooltip(label(titleOf(place)), { direction: 'top', offset: [0, -SITE_ICON / 2] });
 }
 
 function serviceMarker(at: L.LatLng, { kind, members }: ServiceGroup): L.Marker {
@@ -184,7 +185,7 @@ function serviceMarker(at: L.LatLng, { kind, members }: ServiceGroup): L.Marker 
 	return L.marker(at, {
 		pane: 'services',
 		icon: L.divIcon({ className: 'service', html: icon, iconSize: [SERVICE_ICON, SERVICE_ICON] })
-	}).bindTooltip(members.length > 1 ? several : serviceName(members[0]), { direction: 'top', offset: [0, -10] });
+	}).bindTooltip(label(members.length > 1 ? several : serviceName(members[0])), { direction: 'top', offset: [0, -10] });
 }
 
 function regionMarker(at: L.LatLng, { region, lines, size, tracking }: RegionName): L.Marker {

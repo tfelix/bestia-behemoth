@@ -6,15 +6,16 @@ import java.text.Normalizer
 /**
  * The rule for a name other players read, such as a master's or a party's. Printable ASCII with single spaces: a
  * name must not hide control or direction characters, pass for another with a look-alike letter, or differ from
- * another only in its spacing, and must not use a word of [WordFilter].
+ * another only in its spacing, and must not use a word of [WordFilter]. The characters of markup are left out too,
+ * so a name reads the same wherever it is shown.
  */
 object DisplayName {
 
   private val SPACES = Regex(" +")
 
-  /** The name as it is stored, or null when it is blank, longer than [maxLength] or not printable ASCII. */
+  /** The name as it is stored, or null when it is blank, longer than [maxLength] or has a character not allowed. */
   fun normalizeOrNull(raw: String, maxLength: Int): String? {
-    return normalize(raw, maxLength) { it.code in PRINTABLE_ASCII }
+    return normalize(raw, maxLength) { it.code in PRINTABLE_ASCII && it !in MARKUP }
   }
 
   /**
@@ -45,6 +46,8 @@ object DisplayName {
   }
 
   private val PRINTABLE_ASCII = 32..126
+
+  private const val MARKUP = "<>&\""
 
   /** Latin-1 Supplement and Latin Extended-A, where `isLetter` leaves out the signs × and ÷ sitting among the letters. */
   private val ACCENTED_LATIN = 'À'..'ž'
