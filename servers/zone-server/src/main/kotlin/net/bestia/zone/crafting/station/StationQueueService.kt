@@ -56,8 +56,17 @@ class StationQueueService(
   private val masterWorkplaces: MasterWorkplaces,
 ) : StationSpill {
 
-  /** How many payments the database has yet to confirm, by station. An unpaid entry must not be refunded. */
-  private val openPayments = HashMap<Long, Int>()
+  /** The payments the database has yet to confirm, by station. An unpaid entry must be neither refunded nor spilled. */
+  private val openPayments = HashMap<Long, OpenPayments>()
+
+  private class OpenPayments {
+    var count = 0
+
+    /** Set when the station fell in the meantime: what it held, to drop once every payment is settled. */
+    var spill: Spill? = null
+  }
+
+  private class Spill(val station: StructureEntry, val at: Vec3L, val held: MutableMap<Long, Int>)
 
   /**
    * Queues from next to the station, paying from the master's bag first and the rest from the chest next to it.
@@ -122,23 +131,33 @@ class StationQueueService(
     val held = station.held.toMutableMap()
     paid.forEach { (itemId, amount) -> held.merge(itemId, amount, Int::plus) }
     structures.setStationContents(station.id, station.queue + entry, held)
-    openPayments.merge(station.id, 1, Int::plus)
+    openPayments.getOrPut(station.id) { OpenPayments() }.count++
 
     val masterId = station.ownerMasterId
     asyncJobExecutor.submit(masterId) {
       val isPaid = payDurably(masterId, shares)
       if (!isPaid) LOG.warn { "Master $masterId lost the ingredients queued at station ${station.id}; giving them back" }
       world.post {
-        openPayments.computeIfPresent(station.id) { _, open -> (open - 1).takeIf { it > 0 } }
-        if (!isPaid) {
-          taken.forEach { (payer, items) -> payer.goods.addItems(items) }
-          unpay(station.id, entry, paid)
-        }
+        if (!isPaid) taken.forEach { (payer, items) -> payer.goods.addItems(items) }
+        settle(station.id, entry, paid, isPaid)
       }
     }
 
     sendState(world, station.id)
     return null
+  }
+
+  private fun settle(structureId: Long, entry: QueueEntry, paid: Map<Long, Int>, isPaid: Boolean) {
+    val open = openPayments.getValue(structureId)
+    val spill = open.spill
+
+    if (!isPaid && spill == null) unpay(structureId, entry, paid)
+    if (!isPaid && spill != null) paid.forEach { (itemId, amount) -> spill.held.merge(itemId, -amount, Int::plus) }
+
+    open.count--
+    if (open.count > 0) return
+    openPayments.remove(structureId)
+    spill?.let(::drop)
   }
 
   /** How much of each ingredient each payer gives, in their order, as far as it holds; null when they cannot pay. */
@@ -327,12 +346,20 @@ class StationQueueService(
    * fire is gone.
    */
   override fun spill(world: World, station: StructureEntry, at: Vec3L) {
-    val piles = station.held.map { (itemId, amount) -> PropertySpill.Pile(itemId, amount) }
-    propertySpill.drop(station.ownerMasterId, station.ownerAccountId, at, piles)
+    val spill = Spill(station, at, station.held.toMutableMap())
+    val open = openPayments[station.id]
+    if (open == null) drop(spill) else open.spill = spill
+
     work.forget(station.id)
     workers.unassign(world, station.id)
+  }
 
-    if (station.held.isNotEmpty()) LOG.info { "Station ${station.id} spilled ${station.held} at $at" }
+  private fun drop(spill: Spill) {
+    val station = spill.station
+    val piles = spill.held.filterValues { it > 0 }.map { (itemId, amount) -> PropertySpill.Pile(itemId, amount) }
+    propertySpill.drop(station.ownerMasterId, station.ownerAccountId, spill.at, piles)
+
+    if (piles.isNotEmpty()) LOG.info { "Station ${station.id} spilled $piles at ${spill.at}" }
   }
 
   private fun sendState(world: World, structureId: Long) {

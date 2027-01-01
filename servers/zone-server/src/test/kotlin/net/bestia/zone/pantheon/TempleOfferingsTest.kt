@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.worldgen.core.Domain
 import net.bestia.zone.economy.Commodity
 import net.bestia.zone.economy.CommodityItems
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.honor.HonorAct
 import net.bestia.zone.honor.HonorService
@@ -41,7 +42,13 @@ class TempleOfferingsTest {
   private val clock = mockk<BestiaClock> { every { now() } answers { now } }
   private val honor = mockk<HonorService>(relaxed = true)
   private val ledger = ContributionLedger()
-  private val bag = mockk<DeviceBag> { every { take(any(), any(), any(), any()) } returns true }
+  private var isPaid = true
+  private val bag = mockk<DeviceBag> {
+    every { take(any(), any(), any(), any(), any(), any()) } answers {
+      if (isPaid) arg<World.() -> Unit>(4).invoke(world)
+      true
+    }
+  }
   private val items = mockk<ItemTemplateRegistry> {
     every { templateOf(any()) } returns null
     every { templateOf(ARROW) } returns template(ARROW, Item.ItemType.AMMO)
@@ -74,6 +81,17 @@ class TempleOfferingsTest {
     assertEquals(Outcome.Scored(40, favoured = true), offerings.offer(world, master, TOWN, ARROW))
     assertEquals(Outcome.Scored(10, favoured = false), offerings.offer(world, master, TOWN, HERB))
     assertEquals(50.0, ledger.sharesOf(TempleOfferings.contestKey(TOWN, FEAST_START)).single().first.total)
+  }
+
+  @Test
+  fun `an offering scores nothing when the database does not hold it`() {
+    val master = master()
+    feasting = true
+    isPaid = false
+
+    offerings.offer(world, master, TOWN, ARROW)
+
+    assertEquals(emptyList(), ledger.sharesOf(TempleOfferings.contestKey(TOWN, FEAST_START)))
   }
 
   @Test

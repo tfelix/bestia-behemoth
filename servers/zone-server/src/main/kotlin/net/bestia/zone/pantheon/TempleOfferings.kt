@@ -55,11 +55,12 @@ class TempleOfferings(
       .distinct()
   }
 
+  /** What the offering earns is credited once the database took the item, too. */
   fun offer(world: World, master: EntityId, settlement: Int, itemId: Long): Outcome {
     val patron = patrons.of(settlement) ?: return Outcome.NoGod
     val masterInfo = world.get(master, Master::class) ?: return Outcome.NoGod
     val kind = kindOf(itemId) ?: return Outcome.NotHeld
-    if (itemId !in offerable(world, master) || !bag.take(world, master, itemId, 1)) return Outcome.NotHeld
+    if (itemId !in offerable(world, master)) return Outcome.NotHeld
 
     val now = clock.now()
     val today = now.absoluteDay.toLong()
@@ -67,19 +68,32 @@ class TempleOfferings(
     if (feast?.kind == FeastKind.PATRON) {
       val favoured = kind == DomainCustoms.of(patron.domain).favoured
       val points = worthOf(itemId) * if (favoured) FAVOURED_FACTOR else 1
-      ledger.add(contestKey(settlement, feast.startDay), masterInfo.masterId, masterInfo.name, AXIS, points.toDouble())
-      return Outcome.Scored(points, favoured)
+      val contest = contestKey(settlement, feast.startDay)
+      val isTaken = bag.take(world, master, itemId, 1, whenPaid = {
+        ledger.add(contest, masterInfo.masterId, masterInfo.name, AXIS, points.toDouble())
+      })
+      return if (isTaken) Outcome.Scored(points, favoured) else Outcome.NotHeld
     }
 
-    if (kind != OfferingKind.FOOD || now.dayPart != DayPart.DUSK) return Outcome.Accepted
+    val custom = masterInfo.masterId to settlement
+    val keepsCustom = kind == OfferingKind.FOOD && now.dayPart == DayPart.DUSK && custom !in keptOn(today)
+    val isTaken = bag.take(world, master, itemId, 1, whenPaid = {
+      if (keepsCustom) honor.recordWith(this, HonorAct.KEEP_CUSTOM, master, settlement)
+    })
+    if (!isTaken) return Outcome.NotHeld
+    if (!keepsCustom) return Outcome.Accepted
+    keptToday.add(custom)
+
+    return Outcome.KeptCustom
+  }
+
+  private fun keptOn(today: Long): Set<Pair<Long, Int>> {
     if (today != day) {
       day = today
       keptToday.clear()
     }
-    if (!keptToday.add(masterInfo.masterId to settlement)) return Outcome.Accepted
-    honor.recordWith(world, HonorAct.KEEP_CUSTOM, master, settlement)
 
-    return Outcome.KeptCustom
+    return keptToday
   }
 
   /** Null for what no god takes: gear, which does not stack, is filtered before this. */

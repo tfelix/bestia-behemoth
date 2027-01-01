@@ -29,6 +29,9 @@ class HarvesterDevice(
 
   override val kind = StaticEntityKind.MANA_HARVESTER
 
+  /** How many loads the database has yet to confirm, by harvester. Unpaid dust must not be taken out. */
+  private val openPayments = HashMap<Long, Int>()
+
   override fun view(world: World, device: StructureEntry): DeviceView {
     val harvester = harvesters.of(device.id)
     val now = clock.instant()
@@ -77,7 +80,7 @@ class HarvesterDevice(
     if (room <= 0) return OpError.DEVICE_INPUT_FULL
 
     val loading = amount.coerceAtMost(room)
-    if (!bag.take(world, masterEntityId, itemId, loading)) return OpError.DEVICE_NOT_POSSIBLE
+    if (!payDust(world, masterEntityId, device.id, itemId, loading)) return OpError.DEVICE_NOT_POSSIBLE
 
     val loaded = harvester.copy(
       seedItemId = itemId,
@@ -88,6 +91,39 @@ class HarvesterDevice(
     work.advance(loaded, device.position)
 
     return null
+  }
+
+  /**
+   * Takes [amount] of the dust [seedId] from [holderId]'s bag for the harvester [structureId], whose record the
+   * caller changes. The dust leaves the harvester again if the database refuses it.
+   *
+   * @return false when the bag does not hold it
+   */
+  fun payDust(world: World, holderId: EntityId, structureId: Long, seedId: Long, amount: Int): Boolean {
+    val isTaken = bag.take(
+      world, holderId, seedId, amount,
+      whenPaid = { closePayment(structureId) },
+      whenRefused = {
+        closePayment(structureId)
+        unload(structureId, amount)
+      },
+    )
+    if (isTaken) openPayments.merge(structureId, 1, Int::plus)
+
+    return isTaken
+  }
+
+  private fun closePayment(structureId: Long) {
+    openPayments.computeIfPresent(structureId) { _, open -> (open - 1).takeIf { it > 0 } }
+  }
+
+  private fun unload(structureId: Long, amount: Int) {
+    val harvester = harvesters.all().firstOrNull { it.structureId == structureId } ?: return
+    val left = harvester.seedAmount - amount
+    // Below zero, the crystal growing took one of the seeds nobody paid for.
+    val owed = if (left < 0) harvester.idle() else harvester
+
+    harvesters.put(owed.copy(seedItemId = if (left > 0) harvester.seedItemId else 0L, seedAmount = maxOf(left, 0)))
   }
 
   override fun takeOutput(world: World, masterEntityId: EntityId, device: StructureEntry, stack: Int?): OpError? {
@@ -109,7 +145,7 @@ class HarvesterDevice(
 
   override fun takeInput(world: World, masterEntityId: EntityId, device: StructureEntry, input: Int): OpError? {
     val harvester = harvesters.of(device.id)
-    if (input != 0 || harvester.seedAmount <= 0) return OpError.DEVICE_NOT_POSSIBLE
+    if (input != 0 || harvester.seedAmount <= 0 || device.id in openPayments) return OpError.DEVICE_NOT_POSSIBLE
 
     val dust = listOf(DeviceView.Stack(harvester.seedItemId, harvester.seedAmount))
     if (!bag.fits(world, masterEntityId, dust)) return OpError.DEVICE_NO_ROOM
