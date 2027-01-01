@@ -4,12 +4,12 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import io.netty.channel.Channel
-import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.zone.message.SMSG
 import net.bestia.zone.message.StateBatchSMSG
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.RejectedExecutionException
 import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.OutMessageHandler
 import net.bestia.zone.message.SharedSMSG
@@ -97,14 +97,13 @@ class ChannelRegistry(
       return
     }
 
-    write(playerId, channel, outMessage)
-    channel.flush()
+    channel.writeAndFlush(outgoing(playerId, channel, outMessage))
   }
 
   /**
    * One flush for the whole batch, which is the only reason this overload exists - see
-   * [OutMessageHandler.sendMessages]. `write` queues onto the channel's event loop without touching
-   * the socket, so the messages are framed in order and leave together.
+   * [OutMessageHandler.sendMessages]. The batch goes to the channel's event loop as one task: a task per
+   * message would be most of what sending to a crowd costs the tick.
    */
   override fun sendMessages(playerId: Long, outMessages: Collection<SMSG>) {
     if (outMessages.isEmpty()) return
@@ -115,8 +114,25 @@ class ChannelRegistry(
       return
     }
 
-    outMessages.forEach { write(playerId, channel, it) }
-    channel.flush()
+    val outgoing = outMessages.map { outgoing(playerId, channel, it) }
+    onEventLoop(channel) {
+      outgoing.forEach { channel.write(it) }
+      channel.flush()
+    }
+  }
+
+  private fun onEventLoop(channel: Channel, task: () -> Unit) {
+    val loop = channel.eventLoop()
+    if (loop.inEventLoop()) {
+      task()
+      return
+    }
+
+    try {
+      loop.execute(task)
+    } catch (e: RejectedExecutionException) {
+      LOG.debug { "The socket server is shutting down; dropped a batch for ${channel.remoteAddress()}" }
+    }
   }
 
   override fun shared(message: SMSG): SMSG {
@@ -177,27 +193,16 @@ class ChannelRegistry(
     return writeFramed(accountIds, EnvelopeFraming.frame(ByteBufAllocator.DEFAULT, envelope), skipBusy)
   }
 
-  private fun write(playerId: Long, channel: Channel, outMessage: SMSG) {
-    when (outMessage) {
-      is StateBatchSMSG -> {
-        val framed = EnvelopeFraming.frame(channel.alloc(), outMessage)
-        traffic.sent(MessageCase.STATE_BATCH, framed.readableBytes())
-        channel.write(framed)
-      }
+  /** What to write for [outMessage]. Anything that may still change is read here, on the sender's thread. */
+  private fun outgoing(playerId: Long, channel: Channel, outMessage: SMSG): Any {
+    val outgoing: Any = when (outMessage) {
+      // Framed and counted by StateBatchEncoder.
+      is StateBatchSMSG -> outMessage
 
-      // Each channel gets a buffer of its own, which its write releases: nothing is left to count for an
-      // account that has gone.
-      is SharedSMSG -> {
-        val framed = EnvelopeFraming.frame(channel.alloc(), outMessage.encoded)
-        traffic.sent(outMessage.toBnetEnvelope().messageCase, framed.readableBytes())
-        channel.write(framed)
-      }
+      // Framed and counted by SharedEventEncoder, which finds the envelope built.
+      is SharedSMSG -> outMessage.also { it.toBnetEnvelope() }
 
-      else -> {
-        val envelope = outMessage.toBnetEnvelope()
-        traffic.sent(envelope.messageCase, EnvelopeFraming.frameSize(envelope))
-        channel.write(envelope)
-      }
+      else -> outMessage.toBnetEnvelope().also { traffic.sent(it.messageCase, EnvelopeFraming.frameSize(it)) }
     }
 
     if (LOG.isTraceEnabled()) {
@@ -206,6 +211,8 @@ class ChannelRegistry(
         LOG.trace { "TX player: $playerId - ${channel.remoteAddress()}: $envelope" }
       }
     }
+
+    return outgoing
   }
 
   companion object {

@@ -9,7 +9,7 @@ import net.bestia.zone.message.StateBatchSMSG
 /**
  * The outbound frame: a big-endian four-byte length followed by the serialised envelope.
  *
- * Extracted so there is exactly one definition of it. There are two writers - the per-message encoder in
+ * Extracted so there is exactly one definition of it. There are several writers - the encoders in
  * the Netty pipeline, and [net.bestia.zone.message.ChunkFanOut], which frames once and hands the same bytes to many channels - and
  * a frame format with two implementations is a frame format that will eventually have two behaviours.
  */
@@ -20,20 +20,6 @@ object EnvelopeFraming {
   fun frame(alloc: ByteBufAllocator, envelope: EnvelopeProto.Envelope): ByteBuf {
     val buffer = alloc.buffer(frameSize(envelope))
     writeFrame(envelope, buffer)
-
-    return buffer
-  }
-
-  /** Frames [batch] from its updates' cached bytes, so an update shared by many batches is serialised once. */
-  fun frame(alloc: ByteBufAllocator, batch: StateBatchSMSG): ByteBuf {
-    val bodySize = batch.envelopeSize()
-    val buffer = alloc.buffer(LENGTH_FIELD_BYTES + bodySize)
-    buffer.writeInt(bodySize)
-
-    val body = CodedOutputStream.newInstance(buffer.nioBuffer(buffer.writerIndex(), bodySize))
-    batch.writeEnvelope(body)
-    body.checkNoSpaceLeft()
-    buffer.writerIndex(buffer.writerIndex() + bodySize)
 
     return buffer
   }
@@ -51,15 +37,27 @@ object EnvelopeFraming {
     return LENGTH_FIELD_BYTES + envelope.serializedSize
   }
 
+  fun frameSize(batch: StateBatchSMSG): Int {
+    return LENGTH_FIELD_BYTES + batch.envelopeSize()
+  }
+
+  /** Frames [batch] from its updates' cached bytes, so an update shared by many batches is serialised once. */
+  fun writeFrame(batch: StateBatchSMSG, out: ByteBuf) {
+    writeFrame(batch.envelopeSize(), out, batch::writeEnvelope)
+  }
+
   /** Serialises straight into [out]'s memory, so no byte array is made and nothing is copied. */
   fun writeFrame(envelope: EnvelopeProto.Envelope, out: ByteBuf) {
-    val bodySize = envelope.serializedSize
+    writeFrame(envelope.serializedSize, out, envelope::writeTo)
+  }
+
+  private inline fun writeFrame(bodySize: Int, out: ByteBuf, writeBody: (CodedOutputStream) -> Unit) {
     out.ensureWritable(LENGTH_FIELD_BYTES + bodySize)
     // writeInt is big-endian regardless of the buffer's nominal order.
     out.writeInt(bodySize)
 
     val body = CodedOutputStream.newInstance(out.nioBuffer(out.writerIndex(), bodySize))
-    envelope.writeTo(body)
+    writeBody(body)
     body.checkNoSpaceLeft()
     out.writerIndex(out.writerIndex() + bodySize)
   }

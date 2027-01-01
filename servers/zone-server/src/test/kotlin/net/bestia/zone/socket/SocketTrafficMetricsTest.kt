@@ -6,7 +6,10 @@ import io.netty.channel.embedded.EmbeddedChannel
 import net.bestia.protocol.EnvelopeProto
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.protocol.PingOuterClass
+import net.bestia.zone.entity.VanishEntitySMSG
+import net.bestia.zone.message.EntityUpdate
 import net.bestia.zone.message.SMSG
+import net.bestia.zone.message.StateBatchSMSG
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -45,6 +48,42 @@ class SocketTrafficMetricsTest {
     assertEquals(1.0, sent(MessageCase.PONG))
     assertEquals(EnvelopeFraming.frameSize(pong.toBnetEnvelope()).toDouble(), bytes(MessageCase.PONG))
     channel.finishAndReleaseAll()
+  }
+
+  @Test
+  fun `a state batch leaves as its serialised envelope and is counted with its framed size`() {
+    val channel = EmbeddedChannel(StateBatchEncoder(traffic)).also { registry.registerChannel(1L, it) }
+    val batch = StateBatchSMSG(serverTick = 7, updates = listOf(EntityUpdate(5L, listOf(VanishEntitySMSG(5L, VanishEntitySMSG.VanishKind.GONE)))))
+
+    registry.sendMessage(1L, batch)
+
+    val frame = channel.readOutbound<ByteBuf>()
+    assertEquals(frame.readableBytes().toDouble(), bytes(MessageCase.STATE_BATCH))
+    assertEquals(1.0, sent(MessageCase.STATE_BATCH))
+
+    val body = ByteArray(frame.readInt()).also { frame.readBytes(it) }
+    assertEquals(batch.toBnetEnvelope(), EnvelopeProto.Envelope.parseFrom(body))
+    assertEquals(0, frame.readableBytes())
+    frame.release()
+  }
+
+  @Test
+  fun `an event for several accounts leaves each connection whole and is counted there`() {
+    val channels = (1L..2L).associateWith {
+      EmbeddedChannel(SharedEventEncoder(traffic)).also { c -> registry.registerChannel(it, c) }
+    }
+    val event = registry.shared(pong)
+
+    channels.keys.forEach { registry.sendMessages(it, listOf(event)) }
+
+    assertEquals(2.0, sent(MessageCase.PONG))
+    channels.values.forEach { channel ->
+      val frame = channel.readOutbound<ByteBuf>()
+      val body = ByteArray(frame.readInt()).also { frame.readBytes(it) }
+      assertEquals(pong.toBnetEnvelope(), EnvelopeProto.Envelope.parseFrom(body))
+      assertEquals(0, frame.readableBytes())
+      frame.release()
+    }
   }
 
   @Test

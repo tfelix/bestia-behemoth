@@ -10,7 +10,9 @@ import net.bestia.protocol.EnvelopeProto
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.socket.BigEndianLengthFieldPrepender
 import net.bestia.zone.socket.ChannelRegistry
+import net.bestia.zone.socket.SharedEventEncoder
 import net.bestia.zone.socket.SocketServerConfig
+import net.bestia.zone.socket.SocketTraffic
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,7 +24,7 @@ class SharedMessageDeliveryTest {
   private val buffers = UnpooledByteBufAllocator(false)
 
   private class Client(alloc: ByteBufAllocator) {
-    val channel = EmbeddedChannel(BigEndianLengthFieldPrepender()).apply { config().allocator = alloc }
+    val channel = EmbeddedChannel(BigEndianLengthFieldPrepender(), SharedEventEncoder(SocketTraffic())).apply { config().allocator = alloc }
   }
 
   private class CountedSMSG(private val number: Long) : SMSG {
