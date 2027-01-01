@@ -16,7 +16,7 @@ data class LootSnapshot(
   val x: Long,
   val y: Long,
   val z: Long,
-  /** Null for a unique item, which does not decay, and for rows written before items decayed. */
+  /** Null for a unique item, which does not decay, and for a drop saved before it lay there: it gets the full time. */
   val despawnAt: Instant? = null,
   /** 0 for an unharmed item, and for rows written before items could be damaged. */
   val integrityLost: Int = 0,

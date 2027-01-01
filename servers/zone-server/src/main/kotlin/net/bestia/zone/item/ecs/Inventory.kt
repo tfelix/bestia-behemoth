@@ -72,6 +72,27 @@ data class Inventory(
     val isStackable: Boolean get() = stackable && uniqueId == 0L
     val isBroken: Boolean get() = maxDurability > 0 && durability <= 0
     val totalWeight get() = amount * weight
+
+    /** A detached copy of [amount] of this held item, to give back or to name to the database. */
+    fun portion(amount: Int): Item {
+      return Item(
+        itemId = itemId,
+        amount = amount,
+        weight = weight,
+        uniqueId = uniqueId,
+        stackable = stackable,
+        durability = durability,
+        maxDurability = maxDurability,
+        slots = slots,
+        upgradeLevel = upgradeLevel,
+        itemLevel = itemLevel,
+        rolledStats = rolledStats,
+        provenance = provenance,
+        essences = essences,
+        heldEssence = heldEssence,
+        enchantments = enchantments,
+      )
+    }
   }
 
   val totalWeight get() = items.sumOf { it.totalWeight }

@@ -7,12 +7,16 @@ import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.ecs.core.SequentialEntityIdGenerator
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.item.ecs.DropSave
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.persistence.ItemContainer
+import net.bestia.zone.item.persistence.LootItemEntityPersister
+import net.bestia.zone.item.persistence.LootSnapshot
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.EquipmentSlots
 import net.bestia.zone.item.loot.LootItemEntitySpawner
@@ -30,14 +34,15 @@ import net.bestia.zone.item.enchant.ItemEnchantmentId
 import java.time.Instant
 
 /**
- * The database removal comes first and gates the ground item, so a drop can never copy an item. Both halves have
- * to take the same thing, or the item ends up on the ground and in the bag at once.
+ * The item leaves the live bag at once, and lies on the ground only after the database moved it there, so a drop can
+ * never copy an item. Both halves have to take the same thing.
  */
 class DropItemHandlerTest {
 
   private val world = testWorld()
   private val inventoryService = mockk<InventoryService>()
   private val spawner = mockk<LootItemEntitySpawner>(relaxed = true)
+  private val groundItems = mockk<LootItemEntityPersister>(relaxed = true)
 
   /** Holds the submitted job instead of running it, so the test decides when the database answers. */
   private var pending: (() -> Unit)? = null
@@ -60,7 +65,10 @@ class DropItemHandlerTest {
   private val itemTemplates = mockk<ItemTemplateRegistry> { every { isBound(any()) } returns false }
   private val outMessages = mockk<OutMessageProcessor>(relaxed = true)
 
-  private val sut = DropItemHandler(inventoryService, spawner, connections, DeadActionGuard(), executor, world, itemTemplates, outMessages)
+  private val sut = DropItemHandler(
+    DropSave(inventoryService, groundItems), spawner, connections, DeadActionGuard(), executor, world, itemTemplates,
+    outMessages, SequentialEntityIdGenerator(start = GROUND_ITEM),
+  )
 
   private val drop = DropItemCMSG(playerId = ACCOUNT_ID, playerItemId = arrows.playerItemId, amount = 4)
 
@@ -70,7 +78,19 @@ class DropItemHandlerTest {
 
     assertNotNull(pending)
     verify(exactly = 0) { inventoryService.removeNamedFromOwner(any(), any(), any(), any(), any(), any()) }
-    verify(exactly = 0) { spawner.spawnLootItem(any(), any(), any(), any(), any(), any()) }
+    verifyNothingSpawned()
+  }
+
+  @Test
+  fun `what is dropped leaves the bag at once, so nothing else can wear or spend it`() {
+    val inventory = world.get(entity, Inventory::class)!!
+    inventory.addItem(Inventory.Item(SWORD, amount = 1, uniqueId = 77L, stackable = false))
+
+    sut.handle(world, drop)
+    sut.handle(world, DropItemCMSG(ACCOUNT_ID, playerItemId = 77L, amount = 1))
+
+    assertEquals(6, inventory.getItem(ARROW.toInt())?.amount)
+    assertNull(inventory.byPlayerItemId(77L))
   }
 
   @Test
@@ -83,28 +103,54 @@ class DropItemHandlerTest {
     verify { outMessages.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.ITEM_BOUND)) }
   }
 
+  /** The live bag showed more than the database holds, so giving it back would bring back an item that is not there. */
   @Test
-  fun `a removal the database refuses spawns nothing and leaves the bag alone`() {
+  fun `a drop the database does not hold spawns nothing and stays out of the bag`() {
     every { inventoryService.removeNamedFromOwner(MASTER_ID, null, ARROW, 4, 0L, null) } returns null
 
     sut.handle(world, drop)
     pending!!.invoke()
 
-    verify(exactly = 0) { spawner.spawnLootItem(any(), any(), any(), any(), any(), any()) }
+    verifyNothingSpawned()
+    verify(exactly = 0) { groundItems.persist(any(), any()) }
+    assertEquals(6, world.get(entity, Inventory::class)!!.getItem(ARROW.toInt())?.amount)
+  }
+
+  @Test
+  fun `a drop that is rolled back spawns nothing and goes back into the bag`() {
+    every { inventoryService.removeNamedFromOwner(MASTER_ID, null, ARROW, 4, 0L, null) } returns
+      ItemContainer.RemovedItem(uniqueId = 0L, instance = null)
+    every { groundItems.persist(any(), any()) } throws IllegalStateException("no database")
+
+    sut.handle(world, drop)
+    pending!!.invoke()
+
+    verifyNothingSpawned()
     assertEquals(10, world.get(entity, Inventory::class)!!.getItem(ARROW.toInt())?.amount)
   }
 
   @Test
-  fun `a removal the live bag cannot mirror spawns nothing`() {
+  fun `the row on the ground is written with the removal, and the item lies there under its id`() {
     every { inventoryService.removeNamedFromOwner(MASTER_ID, null, ARROW, 4, 0L, null) } returns
       ItemContainer.RemovedItem(uniqueId = 0L, instance = null)
 
     sut.handle(world, drop)
-    // Used up in between, by a job that ran first.
-    world.get(entity, Inventory::class)!!.clearItems()
     pending!!.invoke()
 
-    verify(exactly = 0) { spawner.spawnLootItem(any(), any(), any(), any(), any(), any()) }
+    verify {
+      groundItems.persist(
+        match { rows ->
+          val row = rows.single() as LootSnapshot
+          Triple(row.entityId, row.itemId, row.amount) == Triple(GROUND_ITEM, ARROW, 4)
+        },
+        any(),
+      )
+    }
+    verify {
+      spawner.spawnLootItem(
+        world, itemId = ARROW, amount = 4, pos = any(), uniqueId = 0L, entityId = GROUND_ITEM, isRehydrated = false
+      )
+    }
   }
 
   @Test
@@ -116,7 +162,11 @@ class DropItemHandlerTest {
     pending!!.invoke()
 
     assertEquals(6, world.get(entity, Inventory::class)!!.getItem(ARROW.toInt())?.amount)
-    verify { spawner.spawnLootItem(world, itemId = ARROW, amount = 4, pos = any(), uniqueId = 0L) }
+    verify {
+      spawner.spawnLootItem(
+        world, itemId = ARROW, amount = 4, pos = any(), uniqueId = 0L, entityId = any(), isRehydrated = false
+      )
+    }
   }
 
   @Test
@@ -157,7 +207,11 @@ class DropItemHandlerTest {
     pending!!.invoke()
 
     assertEquals(listOf(78L), inventory.getItems().filter { it.itemId == SWORD }.map { it.uniqueId })
-    verify { spawner.spawnLootItem(world, itemId = SWORD, amount = 1, pos = any(), uniqueId = 77L) }
+    verify {
+      spawner.spawnLootItem(
+        world, itemId = SWORD, amount = 1, pos = any(), uniqueId = 77L, entityId = any(), isRehydrated = false
+      )
+    }
   }
 
   @Test
@@ -174,7 +228,10 @@ class DropItemHandlerTest {
     pending!!.invoke()
 
     verify {
-      spawner.spawnLootItem(world, itemId = SWORD, amount = 1, pos = any(), uniqueId = 77L, enchantments = listOf(endow))
+      spawner.spawnLootItem(
+        world, itemId = SWORD, amount = 1, pos = any(), uniqueId = 77L, entityId = any(), enchantments = listOf(endow),
+        isRehydrated = false,
+      )
     }
   }
 
@@ -199,7 +256,14 @@ class DropItemHandlerTest {
     assertNull(pending)
   }
 
+  private fun verifyNothingSpawned() {
+    verify(exactly = 0) {
+      spawner.spawnLootItem(any(), any(), any(), any(), any(), any(), enchantments = any(), isRehydrated = any())
+    }
+  }
+
   private companion object {
+    const val GROUND_ITEM = 5_000L
     const val ACCOUNT_ID = 1L
     const val MASTER_ID = 9L
     const val PLAYER_BESTIA_ID = 21L

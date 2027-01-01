@@ -23,6 +23,9 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
+import net.bestia.zone.item.persistence.LootItemEntityPersister
+import net.bestia.zone.persistence.EntitySnapshot
 
 class ChestStoragesTest {
 
@@ -35,9 +38,14 @@ class ChestStoragesTest {
   private val inlineJobs = mockk<AsyncJobExecutor> {
     every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
+  private val saved = mutableListOf<EntitySnapshot>()
+  private val groundItems = mockk<LootItemEntityPersister> {
+    every { persist(any(), any()) } answers { saved += firstArg<List<EntitySnapshot>>() }
+  }
   private val propertySpill = PropertySpill(
     { master -> if (master == OWNER_MASTER) OWNER_LEVEL else 0 }, inlineJobs, world,
     LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true), ItemStatCatalog()), ItemStatCatalog(),
+    groundItems, SnowflakeEntityIdGenerator(),
   )
   private val sut = ChestStorages(structures, mockk(), ItemStatCatalog(), propertySpill)
 
@@ -67,6 +75,28 @@ class ChestStoragesTest {
     assertTrue(lying.all { (_, spilled) -> spilled.ownerAccountId == OWNER })
     assertTrue(lying.all { (_, spilled) -> spilled.ownerHonorableCitizen == OWNER_LEVEL })
     assertTrue(sut.contentsOf(CHEST_ID).isEmpty(), "the chest is forgotten")
+  }
+
+  @Test
+  fun `what a chest spills is saved before it lies there, under the same ids`() {
+    sut.contentsOf(CHEST_ID).addItem(Inventory.Item(itemId = 40L, amount = 7))
+
+    sut.spill(CHEST_ID, OWNER_MASTER, OWNER, Vec3L(5, 5, 0))
+    assertEquals(1, saved.size)
+    world.runPostedUntil(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(50))
+
+    assertEquals(saved.map { it.entityId }, world.query(GroundItemStack::class).map { it })
+  }
+
+  @Test
+  fun `goods still spill while the database is away`() {
+    every { groundItems.persist(any(), any()) } throws IllegalStateException("database is away")
+    sut.contentsOf(CHEST_ID).addItem(Inventory.Item(itemId = 40L, amount = 7))
+
+    sut.spill(CHEST_ID, OWNER_MASTER, OWNER, Vec3L(5, 5, 0))
+    world.runPostedUntil(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(50))
+
+    assertEquals(listOf(7), world.query(GroundItemStack::class).map { get<GroundItemStack>().amount })
   }
 
   private companion object {

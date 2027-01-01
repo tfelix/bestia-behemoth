@@ -228,7 +228,7 @@ class PlayerHouseService(
       TillGoes.Post -> postCoins(row.ownerMasterId, till)
       is TillGoes.Spill -> {
         val coins = PropertySpill.Pile(coin().id, till)
-        propertySpill.drop(row.ownerMasterId, row.ownerAccountId, onTill.at, listOf(coins))
+        propertySpill.dropWithin(row.ownerMasterId, row.ownerAccountId, onTill.at, listOf(coins))
       }
     }
   }

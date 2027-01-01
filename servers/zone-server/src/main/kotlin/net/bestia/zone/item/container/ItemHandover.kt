@@ -78,27 +78,6 @@ class ItemHandover(
     return listOf(from.holder, to.holder).firstOrNull { it is ItemHolder.GuildStorage } ?: masterId
   }
 
-  /** A detached copy of [amount] of this held item, to give back or to name to the database. */
-  private fun Inventory.Item.portion(amount: Int): Inventory.Item {
-    return Inventory.Item(
-      itemId = itemId,
-      amount = amount,
-      weight = weight,
-      uniqueId = uniqueId,
-      stackable = stackable,
-      durability = durability,
-      maxDurability = maxDurability,
-      slots = slots,
-      upgradeLevel = upgradeLevel,
-      itemLevel = itemLevel,
-      rolledStats = rolledStats,
-      provenance = provenance,
-      essences = essences,
-      heldEssence = heldEssence,
-      enchantments = enchantments,
-    )
-  }
-
   /** One end of a handover: the live entity and the container it stands for. */
   data class Party(val entityId: EntityId, val holder: ItemHolder)
 

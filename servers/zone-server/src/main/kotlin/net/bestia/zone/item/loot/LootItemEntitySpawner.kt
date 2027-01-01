@@ -17,6 +17,8 @@ import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.LootClaim
 import net.bestia.zone.item.ecs.LootProtection
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.item.persistence.LootSnapshot
+import net.bestia.zone.persistence.FirstSaves
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.geometry.Vec3L
 import org.springframework.stereotype.Component
@@ -31,7 +33,8 @@ class LootItemEntitySpawner(
   private val zoneConfig: WorldRulesConfig,
   private val enchantmentScripts: ItemEnchantmentScripts,
   private val itemStats: ItemStatCatalog,
-  private val clock: Clock = Clock.systemUTC()
+  private val clock: Clock = Clock.systemUTC(),
+  private val firstSaves: FirstSaves = FirstSaves(),
 ) {
 
   /**
@@ -40,7 +43,8 @@ class LootItemEntitySpawner(
    * A [lootOwner] alone may pick it up for [lootProtectionSeconds]. Kill loot passes its [lootClaims] instead.
    *
    * The [enchantments] are the instance's own rows. A rehydrated item passes [enchantedSince] too, and its
-   * enchantments are not told again that they were dropped.
+   * enchantments are not told again that they were dropped. A drop that already has a row passes the [entityId] of
+   * that row and [isRehydrated] false.
    */
   fun spawnLootItem(
     world: World,
@@ -64,6 +68,7 @@ class LootItemEntitySpawner(
     heldWeight: Int? = null,
     /** What a wild creature left behind goes away sooner than what a player put down. */
     isKillLoot: Boolean = false,
+    isRehydrated: Boolean = entityId != null,
   ): EntityId {
     val configure: World.(EntityId) -> Unit = { id ->
       add(id, Position.fromVec3(pos))
@@ -97,14 +102,32 @@ class LootItemEntitySpawner(
       }
     }
 
-    // Rehydrated ground items keep their persisted id; freshly dropped ones get a new one.
-    if (entityId != null) {
-      return world.createEntity(entityId, configure)
+    val spawned = if (entityId != null) world.createEntity(entityId, configure) else world.createEntity(configure)
+    if (!isRehydrated) {
+      enchantments.forEach { enchantmentScripts.of(it.enchantment).onDropped(world, spawned, it) }
     }
 
-    val dropped = world.createEntity(configure)
-    enchantments.forEach { enchantmentScripts.of(it.enchantment).onDropped(world, dropped, it) }
+    if (entityId == null) firstSaves.expect(spawned)
 
-    return dropped
+    return spawned
+  }
+
+  /** Spawns a drop whose row [saved] was just written, so it lies there under the id of that row. */
+  fun spawnSaved(world: World, saved: LootSnapshot, lootOwner: Long? = null): EntityId {
+    return spawnLootItem(
+      world,
+      itemId = saved.itemId,
+      amount = saved.amount,
+      pos = Vec3L(saved.x, saved.y, saved.z),
+      uniqueId = saved.uniqueId,
+      entityId = saved.entityId,
+      lootOwner = lootOwner,
+      provenance = saved.provenance,
+      roll = saved.roll,
+      itemLevel = saved.itemLevel,
+      enchantments = saved.enchantments,
+      heldWeight = saved.heldWeight,
+      isRehydrated = false,
+    )
   }
 }
