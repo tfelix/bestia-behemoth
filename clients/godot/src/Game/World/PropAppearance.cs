@@ -237,6 +237,9 @@ namespace BestiaBehemothClient.Game.World
       /// </summary>
       public bool Indoors { get; init; }
 
+      /// <summary>Only ever stands under a roof, so no rain wets it. True of every <see cref="Indoors"/> kind too.</summary>
+      public bool KeptDry { get; init; }
+
       /// <summary>
       /// How tall a prop of this kind stands, in metres, for the kinds that are also drawn as ordinary
       /// entities.
@@ -1075,12 +1078,12 @@ namespace BestiaBehemothClient.Game.World
 
       // A god's house, see the server's `TempleFurnishings`. Primitive placeholders until there is art; the altar, idol,
       // banner and fallen idol wear the town god's domain colour, see DomainMarked.
-      new Kind { Scenes = TempleScene("TempleAltar", 1f), PlaceholderWidth = 1.8f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // TEMPLE_ALTAR
+      new Kind { KeptDry = true, Scenes = TempleScene("TempleAltar", 1f), PlaceholderWidth = 1.8f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // TEMPLE_ALTAR
       new Kind { Scenes = TempleScene("TempleIdol", 3f), PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f), Action = PropAction.Use }, // TEMPLE_IDOL
-      new Kind { Scenes = TempleScene("TempleBrazier", 1f), PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f) }, // TEMPLE_BRAZIER
-      new Kind { Scenes = TempleScene("TemplePew", 1f), PlaceholderWidth = 2.4f, PlaceholderColour = new Color(0.46f, 0.32f, 0.20f) }, // TEMPLE_PEW
-      new Kind { Scenes = TempleScene("OfferingBowl", 1f), PlaceholderWidth = 0.8f, PlaceholderColour = new Color(0.60f, 0.38f, 0.26f), Action = PropAction.Use }, // OFFERING_BOWL
-      new Kind { Scenes = TempleScene("TempleBanner", 3f), PlaceholderWidth = 1.1f, PlaceholderColour = new Color(0.85f, 0.85f, 0.85f) }, // TEMPLE_BANNER
+      new Kind { KeptDry = true, Scenes = TempleScene("TempleBrazier", 1f), PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f) }, // TEMPLE_BRAZIER
+      new Kind { KeptDry = true, Scenes = TempleScene("TemplePew", 1f), PlaceholderWidth = 2.4f, PlaceholderColour = new Color(0.46f, 0.32f, 0.20f) }, // TEMPLE_PEW
+      new Kind { KeptDry = true, Scenes = TempleScene("OfferingBowl", 1f), PlaceholderWidth = 0.8f, PlaceholderColour = new Color(0.60f, 0.38f, 0.26f), Action = PropAction.Use }, // OFFERING_BOWL
+      new Kind { KeptDry = true, Scenes = TempleScene("TempleBanner", 3f), PlaceholderWidth = 1.1f, PlaceholderColour = new Color(0.85f, 0.85f, 0.85f) }, // TEMPLE_BANNER
       new Kind { Scenes = TempleScene("SacredStatue", 3f), PlaceholderWidth = 1.4f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // SACRED_STATUE
       new Kind { Scenes = TempleScene("TempleBell", 3f), PlaceholderWidth = 1.5f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f), Action = PropAction.Use }, // TEMPLE_BELL
       new Kind { Scenes = TempleScene("FallenIdol", 1f), PlaceholderWidth = 2.0f, PlaceholderColour = new Color(0.50f, 0.54f, 0.46f), Action = PropAction.Use }, // FALLEN_IDOL
