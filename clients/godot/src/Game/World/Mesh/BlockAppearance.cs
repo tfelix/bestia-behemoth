@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace BestiaBehemothClient.Game.World.Mesh
@@ -573,6 +575,15 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
     /// <summary>Built on demand and kept, because a pass asks for one per chunk. See <see cref="BackedMaskOf"/>.</summary>
     private readonly byte[][] _backed = new byte[SurfaceKinds][];
+
+    /// <summary>
+    /// The materials the terrain pass does not draw: the fluids, and any this palette does not know. Air is not among
+    /// them, so a patch holding none of these is ground and air alone.
+    /// </summary>
+    public SearchValues<byte> NotGround => _notGround ??= SearchValues.Create(
+      Enumerable.Range(1, Ids - 1).Where(id => _mask[(int)SurfaceKind.Terrain][id] == 0).Select(id => (byte)id).ToArray());
+
+    private SearchValues<byte> _notGround;
 
     /// <summary>Whether any block belongs to this surface, so an empty pass can be skipped.</summary>
     public bool Occupies(SurfaceKind kind) => _present[(int)kind];

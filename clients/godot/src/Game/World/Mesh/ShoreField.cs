@@ -69,7 +69,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     private const int Margin = VertexMargin + 1;
 
     /// <summary>Columns past the chunk's edge whose kind is read: the blur's ring, then the search.</summary>
-    private const int ClassMargin = Margin + 1 + Reach;
+    public const int ClassMargin = Margin + 1 + Reach;
 
     /// <summary>The distance to every offset in the search square, so the search takes no square roots.</summary>
     private static readonly float[] Offsets = BuildOffsets();
