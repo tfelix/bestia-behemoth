@@ -129,6 +129,18 @@ class RiverWaterSampler(features: List<VectorFeature>, private val voxelSize: Do
     return strongest
   }
 
+  /** Whether a column lies between the banks of some channel, without the reach past them [surfaceAt] has. */
+  fun isInChannel(worldX: Double, worldY: Double): Boolean {
+    val point = Vec2d(worldX, worldY)
+
+    return channels.any { channel ->
+      if (!channel.feature.bbox.contains(worldX, worldY)) return@any false
+
+      val projection = channel.feature.centerline.project(point)
+      projection.distance <= channel.feature.stations.sample(channel.width, projection.u) * 0.5
+    }
+  }
+
   private companion object {
     /**
      * Extra lateral reach beyond the wetted half-width, as a share of the channel width.
