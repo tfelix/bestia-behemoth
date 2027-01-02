@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/work_burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://Game/VFX/WorkFx/debris.gdshader" id="2_debris"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/chip.glb" id="3_chip"]
+[ext_resource type="Shader" path="res://Game/VFX/WorkFx/comic_puff.gdshader" id="4_puff"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0000, 0.0000, 1, 1, Vector2(0.75, 1), 0.0000, -4.0000, 1, 1, Vector2(1, 0), -4.0000, 0.0000, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+width = 64
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="Curve" id="Curve_dust"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0.3), 0.0000, 4.0000, 1, 1, Vector2(0.15, 0.9), 4.0000, 0.3529, 1, 1, Vector2(1, 1.2), 0.3529, 0.0000, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_dust"]
+width = 64
+curve = SubResource("Curve_dust")
+
+[sub_resource type="ShaderMaterial" id="Material_pieces"]
+shader = ExtResource("2_debris")
+shader_parameter/contrast = 0.25
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_pieces"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.35
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0.12, 0.12)
+direction = Vector3(0, 1, 0)
+spread = 38.0
+initial_velocity_min = 2.6
+initial_velocity_max = 5.0
+gravity = Vector3(0, -11, 0)
+scale_min = 0.12
+scale_max = 0.32
+scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="ShaderMaterial" id="Material_dust"]
+shader = ExtResource("4_puff")
+shader_parameter/rim_width = 0.15
+shader_parameter/lit_colour = Color(1, 1, 1, 1)
+shader_parameter/shade_colour = Color(0.8, 0.79, 0.78, 1)
+shader_parameter/rim_colour = Color(0.6, 0.58, 0.56, 1)
+shader_parameter/dissolve_from = 0.25
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_dust"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.3
+emission_shape = 3
+emission_box_extents = Vector3(0.18, 0.06, 0.18)
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.4
+gravity = Vector3(0, 0.3, 0)
+damping_min = 1.5
+damping_max = 2.5
+scale_min = 0.25
+scale_max = 0.55
+scale_curve = SubResource("CurveTexture_dust")
+
+[sub_resource type="SphereMesh" id="Sphere_dust"]
+material = SubResource("Material_dust")
+radius = 0.4
+height = 0.8
+radial_segments = 16
+rings = 8
+
+[node name="SoilClods" type="Node3D" node_paths=PackedStringArray("tinted")]
+script = ExtResource("1_burst")
+tinted = [NodePath("Pieces"), NodePath("Dust")]
+
+[node name="Pieces" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_pieces")
+emitting = false
+amount = 14
+lifetime = 0.85
+one_shot = true
+local_coords = true
+explosiveness = 0.95
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+process_material = SubResource("Motion_pieces")
+draw_pass_1 = ExtResource("3_chip")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 5
+lifetime = 0.7
+one_shot = true
+local_coords = true
+explosiveness = 0.9
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+process_material = SubResource("Motion_dust")
+draw_pass_1 = SubResource("Sphere_dust")

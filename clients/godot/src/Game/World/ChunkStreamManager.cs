@@ -1229,6 +1229,22 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>The colour <paramref name="blockId"/> is drawn in, so the sonar lights each ore in its own.</summary>
     public Color BlockColour(int blockId) => BlockAppearance.Current.ColourOf((byte)blockId);
 
+    /// <summary>
+    /// The colour of the block in <paramref name="voxel"/>, in Godot's axes, for what flies when it is dug. The ground
+    /// there if the voxel itself is air, grey where no terrain is held.
+    /// </summary>
+    public Color BlockColourAt(Vector3 voxel)
+    {
+      var (x, y, z) = ((long)voxel.X, (long)voxel.Z, (int)voxel.Y);
+      var block = OreSonar.BlockAt(Store, _wrap, x, y, z, WorldLayout.ChunkSize, WorldLayout.ChunkHeight);
+      if (block <= 0)
+      {
+        block = SurfaceProbe.BlockAt(Store, x, y, z, WorldLayout.ChunkSize, WorldLayout.ChunkHeight, _wrap);
+      }
+
+      return block > 0 ? BlockColour(block) : Colors.Gray;
+    }
+
     /// <summary>Which block ids the sonar shows, read once from the palette's names.</summary>
     private static bool[] _oreBlocks;
 

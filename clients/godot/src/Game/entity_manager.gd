@@ -15,6 +15,7 @@ const _SHOT_FROM_HEIGHT := 1.2
 const _SHOT_AT_HEIGHT := 0.8
 
 @export var skill_fx: SkillFxPlayer
+@export var prop_work: PropWorkFx
 
 # TODO not sure if int is enough here. Sadly we can not seem to be able to use long for
 #   entity IDs. Maybe we need to convert into a string.
@@ -192,6 +193,13 @@ func get_mana_born_entities() -> Array[Entity]:
 
 func get_entity(entity_id: int) -> Entity:
 	return _entities.get(entity_id)
+
+
+## Where an entity or a prop that is drawn with the world stands, null for one not in view.
+func position_of(entity_id: int) -> Variant:
+	if _entities.has(entity_id):
+		return _entities[entity_id].global_position
+	return prop_work.position_of(entity_id) if prop_work.is_prop(entity_id) else null
 
 
 ## Lays the bodies that sleep in a bed into it, once it is drawn.
@@ -410,6 +418,10 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		skill_fx.play(msg, _entities.get(int(msg.EntityId)), _entities.get(int(msg.TargetEntityId)))
 		return
 
+	if msg is DamageEntitySMSG and prop_work.is_prop(msg.EntityId):
+		_strike_prop(msg)
+		return
+
 	# Something that happened to an entity out of view, not news of one coming into it.
 	if msg is DamageEntitySMSG and not _entities.has(msg.EntityId):
 		return
@@ -468,10 +480,13 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		# MasterProfile, same as InventoryComponentSMSG below.
 		pass
 	elif msg is CastingComponentSMSG:
+		entity.work.update_casting(msg)
 		if msg.Removed:
 			entity.end_casting(msg)
 		else:
 			entity.update_casting(msg)
+	elif msg is BuilderComponentSMSG:
+		entity.work.update_building(msg)
 	elif msg is ConstructionComponentSMSG:
 		# No branch on Removed, unlike the cast above: a site that finishes or is destroyed is destroyed as an
 		# entity too, so VanishEntitySMSG is what ends it.
@@ -630,6 +645,21 @@ func _show_strike(target: Entity, msg: DamageEntitySMSG) -> void:
 		return
 	source.face_position(target.get_logical_position())
 	source.strike(Visual.Strike.SHOT if msg.ProjectileItemId != 0 else Visual.Strike.BLOW)
+
+
+## A tree or a boulder is drawn with the world and has no [Entity] here.
+func _strike_prop(msg: DamageEntitySMSG) -> void:
+	var source: Entity = _entities.get(int(msg.SourceEntityId))
+	if source == null or msg.Type == DamageType.MISS:
+		return
+	var at := prop_work.position_of(msg.EntityId)
+	var seconds := prop_work.impact_seconds
+	if msg.AttackId != 0:
+		seconds = skill_fx.seconds_until_landed(msg.SourceEntityId, msg.AttackId)
+	else:
+		source.face_position(at - TileSpace.CENTRE_OFFSET)
+		source.strike(Visual.Strike.SHOT if msg.ProjectileItemId != 0 else Visual.Strike.BLOW)
+	prop_work.strike(msg.EntityId, source.global_position, seconds)
 
 
 ## One bobber per angler, kept until the line is pulled in.

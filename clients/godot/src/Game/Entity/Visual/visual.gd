@@ -9,16 +9,27 @@ enum ClickAction { NONE, SELECT, INTERACT, ATTACK }
 ## How a body acts on another, see [method strike].
 enum Strike { BLOW, SHOT, SPELL }
 
+## What a body does over a while, see [method set_work].
+enum Work { NONE, DIGGING, MINING, BUILDING }
+
 ## The body's meshes changed after it was built, such as a weapon drawn into a hand.
 signal meshes_changed
+
+## The work under way lands a blow: now bits may fly.
+signal work_struck
 
 var ChatText = preload("res://Game/Entity/ChatText/ChatText.tscn")
 
 const _CAST_BAR := preload("res://Game/VFX/CastBar/CastBar.tscn")
 const _CHAT_NODE_NAME = "ChatText"
 const _LUNGE_METRES := 0.25
+const _WORK_BLOW_EVERY_SECONDS := 1.1
+## From the start of a strike until it hits.
+const _WORK_BLOW_LANDS_SECONDS := 0.2
 
 var _lunge: Tween = null
+## Repeats the blows of a body that has no clip for its work, null while it does none.
+var _work_blows: Tween = null
 ## Null until [method _make_cast_bar].
 var _cast_bar: CastBar = null
 
@@ -108,6 +119,21 @@ func strike(_kind: Strike) -> void:
 	_lunge = create_tween()
 	_lunge.tween_property(self, "position", rest + forward, 0.07).set_ease(Tween.EASE_OUT)
 	_lunge.tween_property(self, "position", rest, 0.13).set_ease(Tween.EASE_IN)
+
+
+## Goes through the motion of [param work] until told [constant Work.NONE], sending [signal work_struck] with each blow.
+## A body with no clip for it strikes over and over.
+func set_work(work: Work) -> void:
+	if _work_blows != null:
+		_work_blows.kill()
+		_work_blows = null
+	if work == Work.NONE:
+		return
+	_work_blows = create_tween().set_loops()
+	_work_blows.tween_callback(strike.bind(Strike.BLOW))
+	_work_blows.tween_interval(_WORK_BLOW_LANDS_SECONDS)
+	_work_blows.tween_callback(work_struck.emit)
+	_work_blows.tween_interval(_WORK_BLOW_EVERY_SECONDS - _WORK_BLOW_LANDS_SECONDS)
 
 
 ## Shows how far along a construction site is. Only StructureVisual does anything with this.

@@ -40,6 +40,9 @@ const _OFFER_MARKER_HEIGHT := 3.0
 ## that glows far past what it is.
 @export var pick_size := Vector3.ZERO
 
+## Covers a construction site while it makes way for what was built.
+@export var site_puff: PackedScene
+
 var _formatter := QuestFormatter.new()
 var _offer_marker: Label3D
 var _offer_low: int = 0
@@ -140,6 +143,18 @@ func update_construction(msg: ConstructionComponentSMSG) -> void:
 	_remaining_seconds = msg.RemainingSeconds
 	_active = msg.Active
 	_apply_progress()
+
+
+func vanish(msg: VanishEntitySMSG) -> void:
+	if is_construction_site() and not msg.IsOutOfSight():
+		var box: Vector3 = _pick_shape.shape.size
+		var puff: WorkBurst = site_puff.instantiate()
+		puff.size = clampf(maxf(box.x, box.z) * 0.5, 0.8, 2.5)
+		puff.density = 1.6
+		puff.reach = box * 0.5 / puff.size
+		puff.position = global_position + Vector3.UP * box.y * 0.5
+		EntityManager.get_instance().add_child(puff)
+	get_parent().queue_free()
 
 
 func _process(delta: float) -> void:

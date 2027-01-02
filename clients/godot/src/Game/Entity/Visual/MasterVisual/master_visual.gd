@@ -24,6 +24,9 @@ var _selected: bool = false
 @export var pick_area: Area3D
 ## Off for a portrait, which is rendered once and must not catch a blink.
 @export var blinks := true
+## The item taken in hand to build, whatever is worn there. An id, as a reference from here to an item resource would
+## load in a circle.
+@export var building_tool_id := 146
 
 @onready var _name_tag = $NameTag
 @onready var _health_bar: HealthBar = $HealthBar
@@ -41,6 +44,9 @@ var _carried_light: CarriedLight = null
 var _glow: LuminanceGlow = null
 ## The emote this body is showing, so IDLE can stand it back up rather than snap.
 var _emote_clips: EmoteClips = null
+var _work := Work.NONE
+## Where the work clip was a frame ago, to notice it pass a blow.
+var _work_clip_at := 0.0
 
 const _IDLE_CLIP := &"Idle"
 const _WALK_CLIP := &"Jog_Fwd"
@@ -56,6 +62,20 @@ const _STRIKE_CLIPS := {
 const _STRIKE_BLEND_SECONDS := 0.06
 ## The clips wind up slowly; a blow has to be seen by the time its number is.
 const _STRIKE_SPEED := 1.6
+
+## Looping clips, and the seconds into each at which the tool hits.
+const _WORK_CLIPS := {
+	Work.DIGGING: &"Digging",
+	Work.MINING: &"Pickaxing",
+	Work.BUILDING: &"Hammering",
+}
+const _WORK_BLOWS := {
+	Work.DIGGING: [0.45],
+	Work.MINING: [0.25, 2.12],
+	Work.BUILDING: [0.27, 1.6],
+}
+const _WORK_SPEED := 1.4
+const _WORK_BLEND_SECONDS := 0.2
 
 ## From the library bed_clips.tres, which both bodies bring.
 static var _BED_CLIPS := _lasting(&"bed/Lie_Down", &"bed/Lie_Idle", &"bed/Lie_StandUp")
@@ -93,8 +113,20 @@ func setup_visual(msg: MasterVisualComponentSMSG) -> void:
 ## the @onready children are still null there. The name and look are kept and applied again from here,
 ## the first moment their nodes exist.
 func _ready() -> void:
+	set_process(false)
 	_apply_name_tag()
 	_apply_look()
+
+
+## Only runs while the body works.
+func _process(_delta: float) -> void:
+	if _anim_player.current_animation != _WORK_CLIPS[_work]:
+		return
+	var at := _anim_player.current_animation_position
+	for blow: float in _WORK_BLOWS[_work]:
+		if _work_clip_at < blow and blow <= at:
+			work_struck.emit()
+	_work_clip_at = at
 
 
 func _apply_look() -> void:
@@ -132,7 +164,10 @@ func update_worn_gear(msg: WornGearComponentSMSG) -> void:
 
 ## Gear without a model for this body is not drawn yet, and hides no hair either.
 func _apply_worn_gear() -> void:
-	if _worn_gear == null or _body == null:
+	if _body == null:
+		return
+	if _worn_gear == null:
+		_hold({})
 		return
 	var parts: Array[String] = []
 	var hide_hair := false
@@ -152,12 +187,21 @@ func _apply_worn_gear() -> void:
 		# By the slot it is worn in, not the item's own: a second sword goes into the left hand.
 		in_hand[_worn_gear.Slots[i]] = item
 	var parts_changed := _body.wear(parts, hide_hair, wide_legs)
-	var hands_changed := _body.held_gear.hold(
-		in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND))
-	if parts_changed or hands_changed:
+	if not _hold(in_hand) and parts_changed:
 		meshes_changed.emit()
 	_carry_light(light)
 	_glow = LuminanceGlow.shown_on(self, _glow, _worn_gear.GlowMetres)
+
+
+## Returns whether any hand changed what it shows.
+func _hold(in_hand: Dictionary) -> bool:
+	if _work == Work.BUILDING:
+		in_hand = {EquipmentSlot.Slot.RIGHT_HAND: ItemDB.get_instance().get_item(building_tool_id)}
+	var changed := _body.held_gear.hold(
+		in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND))
+	if changed:
+		meshes_changed.emit()
+	return changed
 
 
 func _carry_light(light: ItemResource) -> void:
@@ -294,8 +338,23 @@ func strike(kind: Strike) -> void:
 	_anim_player.clear_queue()
 	_anim_player.stop(true)
 	_anim_player.play(_STRIKE_CLIPS[kind][0], _STRIKE_BLEND_SECONDS, _STRIKE_SPEED)
-	for clip: StringName in _STRIKE_CLIPS[kind].slice(1) + [_IDLE_CLIP]:
+	for clip: StringName in _STRIKE_CLIPS[kind].slice(1) + [_resting_clip()]:
 		_anim_player.queue(clip)
+
+
+func set_work(work: Work) -> void:
+	var was_resting := _anim_player.current_animation == _resting_clip()
+	_work = work
+	_work_clip_at = 0.0
+	set_process(work != Work.NONE)
+	_apply_worn_gear()
+	if was_resting:
+		_play_pose(_resting_clip(), _WORK_BLEND_SECONDS)
+
+
+## What a body does that is not told anything else.
+func _resting_clip() -> StringName:
+	return _WORK_CLIPS.get(_work, _IDLE_CLIP)
 
 
 ## Death is entity state, not one of the server's AnimationKinds, so it bypasses
@@ -327,7 +386,7 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 		return
 
 	if _emote_clips != null:
-		_emote_clips.end_on(_anim_player, _IDLE_CLIP)
+		_emote_clips.end_on(_anim_player, _resting_clip())
 		_emote_clips = null
 		return
 
@@ -349,7 +408,12 @@ func update_animation_from_client(animation_name: String) -> void:
 
 
 func _play_pose(clip: StringName, blend_seconds := -1.0) -> void:
-	_anim_player.play(clip, blend_seconds, _WALK_CLIP_SPEED if clip == _WALK_CLIP else 1.0)
+	var speed := 1.0
+	if clip == _WALK_CLIP:
+		speed = _WALK_CLIP_SPEED
+	elif clip == _WORK_CLIPS.get(_work):
+		speed = _WORK_SPEED
+	_anim_player.play(clip, blend_seconds, speed)
 
 
 func _map_animation_name(server_anim_kind: String) -> StringName:
@@ -357,7 +421,7 @@ func _map_animation_name(server_anim_kind: String) -> StringName:
 	if aninmation == "WALK":
 		return _WALK_CLIP
 	elif aninmation == "IDLE":
-		return _IDLE_CLIP
+		return _resting_clip()
 	else:
 		printerr("MasterVisual: Unknown server animation: %s" % [server_anim_kind])
 		return _IDLE_CLIP

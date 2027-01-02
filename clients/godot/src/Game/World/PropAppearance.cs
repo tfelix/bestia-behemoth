@@ -120,6 +120,21 @@ namespace BestiaBehemothClient.Game.World
       Forage,
     }
 
+    /// <summary>What flies off a prop when it is struck or gathered.</summary>
+    public enum PropDebris
+    {
+      Plant,
+      Wood,
+      Rock,
+      Crystal,
+    }
+
+    private static readonly string[] DebrisNames =
+      Enum.GetValues<PropDebris>().Select(debris => EnumName.Of(debris)).ToArray();
+
+    /// <summary>The name <see cref="PropDebris"/> travels to <c>PropPicker.debris</c> under.</summary>
+    public static string DebrisName(PropDebris debris) => DebrisNames[(int)debris];
+
     private static readonly string[] NeedNames =
       Enum.GetValues<PropNeed>().Select(need => EnumName.Of(need)).ToArray();
 
@@ -287,6 +302,21 @@ namespace BestiaBehemothClient.Game.World
       /// <see cref="PropAction.None"/> is scenery and gets no click target at all.
       /// </remarks>
       public PropAction Action { get; init; }
+
+      /// <summary>Follows from <see cref="Action"/> unless the row says otherwise.</summary>
+      public PropDebris Debris
+      {
+        get => _debris ?? Action switch
+        {
+          PropAction.Chop => PropDebris.Wood,
+          PropAction.Break => PropDebris.Rock,
+          PropAction.Mine => PropDebris.Crystal,
+          _ => PropDebris.Plant
+        };
+        init => _debris = value;
+      }
+
+      private readonly PropDebris? _debris;
 
       /// <summary>
       /// The item a click takes, mirrored from the kind's <c>collect</c> block in <c>prop-kinds.yml</c>, or 0. The
@@ -605,7 +635,7 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         Scenes = new[] { new SceneVariant { Path = RockDir + "Pebble_Round_3.gltf", NaturalHeight = 0.097f } },
-        PlaceholderWidth = 0.4f, PlaceholderColour = new Color(0.60f, 0.58f, 0.54f), Collectible = true,
+        Debris = PropDebris.Rock, PlaceholderWidth = 0.4f, PlaceholderColour = new Color(0.60f, 0.58f, 0.54f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 116
       }, // LOOSE_STONE
@@ -613,7 +643,7 @@ namespace BestiaBehemothClient.Game.World
       // A fallen stick. A long, low box in bark brown until it has a model: the free MegaKit has none.
       new Kind
       {
-        PlaceholderWidth = 0.7f, PlaceholderColour = new Color(0.40f, 0.29f, 0.18f), Collectible = true,
+        Debris = PropDebris.Wood, PlaceholderWidth = 0.7f, PlaceholderColour = new Color(0.40f, 0.29f, 0.18f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 118
       }, // STICK
@@ -687,7 +717,7 @@ namespace BestiaBehemothClient.Game.World
       // A lump of resin under the conifers, ground loot like the stick: a small amber box until it has a model.
       new Kind
       {
-        PlaceholderWidth = 0.25f, PlaceholderColour = new Color(0.85f, 0.55f, 0.15f), Collectible = true,
+        Debris = PropDebris.Crystal, PlaceholderWidth = 0.25f, PlaceholderColour = new Color(0.85f, 0.55f, 0.15f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 142
       }, // RESIN
@@ -810,7 +840,7 @@ namespace BestiaBehemothClient.Game.World
       // The crystal a world boss is bound in, on its seal's plinth. Breaking it sets the boss free.
       new Kind
       {
-        PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.55f, 0.85f, 0.95f), Action = PropAction.Break,
+        Debris = PropDebris.Crystal, PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.55f, 0.85f, 0.95f), Action = PropAction.Break,
         NameKey = "PROP_SEAL_CRYSTAL"
       }, // FIXTURE_SEAL_CRYSTAL
 
@@ -846,26 +876,26 @@ namespace BestiaBehemothClient.Game.World
       // A pile of sand on a beach, picked up as it lies: a small pale cube until it has a model.
       new Kind
       {
-        PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.86f, 0.78f, 0.52f), Collectible = true,
+        Debris = PropDebris.Rock, PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.86f, 0.78f, 0.52f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 230
       }, // SAND_PILE
       // What lies on a battlefield: low boxes until they have models. Bones and broken arms are picked up.
       new Kind
       {
-        PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.86f, 0.83f, 0.74f), Collectible = true,
+        Debris = PropDebris.Rock, PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.86f, 0.83f, 0.74f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 108
       }, // FIXTURE_BONES
       new Kind
       {
-        PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.52f, 0.33f, 0.20f), Collectible = true,
+        Debris = PropDebris.Rock, PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.52f, 0.33f, 0.20f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 612
       }, // FIXTURE_RUSTED_BLADE
       new Kind
       {
-        PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.45f, 0.36f, 0.28f), Collectible = true,
+        Debris = PropDebris.Wood, PlaceholderWidth = 0.6f, PlaceholderColour = new Color(0.45f, 0.36f, 0.28f), Collectible = true,
         Action = PropAction.Collect,
         YieldItemId = 612
       }, // FIXTURE_BROKEN_SHIELD
@@ -938,7 +968,7 @@ namespace BestiaBehemothClient.Game.World
       // A small amethyst cluster, picked up as it lies: a violet crystal until it has a model.
       new Kind
       {
-        PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.60f, 0.40f, 0.85f), Shape = PlaceholderShape.Crystal,
+        Debris = PropDebris.Crystal, PlaceholderWidth = 0.3f, PlaceholderColour = new Color(0.60f, 0.40f, 0.85f), Shape = PlaceholderShape.Crystal,
         PlaceholderGlow = 0.3f, Collectible = true, Action = PropAction.Collect,
         YieldItemId = 131
       }, // AMETHYST_CLUSTER

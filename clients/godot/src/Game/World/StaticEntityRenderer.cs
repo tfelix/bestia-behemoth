@@ -89,6 +89,9 @@ namespace BestiaBehemothClient.Game.World
 
       /// <summary>Which slot, meaningless without <see cref="Batch"/>.</summary>
       public int Slot { get; init; }
+
+      /// <summary>The click target, which for a prop drawn as a scene is a child of its <see cref="Node"/>.</summary>
+      public Area3D Picker { get; init; }
     }
 
     /// <summary>
@@ -229,6 +232,16 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>A column with <see cref="PropAppearance.Kind.Indoors"/> props was drawn: a body may lie in one of them.</summary>
     [Signal]
     public delegate void IndoorPropsDrawnEventHandler();
+
+    /// <summary>A clickable prop is gone from a column that stays: it was gathered, felled or broken, or is redrawn as another.</summary>
+    /// <param name="picker">Its click target, which is freed after this.</param>
+    /// <param name="model">
+    /// The scene it was drawn as, null if it was a slot in a batch. Freed after this, unless a listener gives it
+    /// another parent.
+    /// </param>
+    /// <param name="isNamed">Whether the server took this very prop away, rather than sending the column without it.</param>
+    [Signal]
+    public delegate void PropGoneEventHandler(long entityId, Area3D picker, Node3D model, bool isNamed);
 
     /// <summary>
     /// Shows the inside of <paramref name="building"/> by dissolving what stands over the player's storey, or brings it
@@ -500,6 +513,7 @@ namespace BestiaBehemothClient.Game.World
 
       if (build.Replaces)
       {
+        AnnounceMissing(build);
         RemoveDrawn(build.Column);
         _byChunk[build.Column] = build.Container;
         _drawn[build.Column] = build.Ledger;
@@ -536,7 +550,7 @@ namespace BestiaBehemothClient.Game.World
 
         if (!build.Replaces)
         {
-          Undraw(build.Ledger, entry.EntityId);
+          Undraw(build.Container, build.Ledger, entry.EntityId);
         }
 
         if (Mesh.StructurePieces.IsPiece(entry.Kind))
@@ -671,9 +685,9 @@ namespace BestiaBehemothClient.Game.World
       // A child of the model, so it goes when the model does. The scale is uniform, so the box is sized in the
       // model's own units. A kind that leaves a stump is clicked at its trunk, as wide as that stump and
       // TrunkPickHeight tall: a box the size of the crown claims ground metres away from the tree.
+      Area3D picker = null;
       if (!stump && (appearance.Collectible || appearance.Action != PropAppearance.PropAction.None))
       {
-        Area3D picker;
         if (appearance.HasStumps)
         {
           var across = TrunkWidthOf(entry.Kind, appearance.StumpFor(entry.Variant), node);
@@ -695,7 +709,7 @@ namespace BestiaBehemothClient.Game.World
         }
       }
 
-      build.Ledger[entry.EntityId] = new Drawn { Node = node };
+      build.Ledger[entry.EntityId] = new Drawn { Node = node, Picker = picker };
     }
 
     /// <summary>
@@ -892,7 +906,7 @@ namespace BestiaBehemothClient.Game.World
           ? AddPicker(build.Container, entry, position, pickSize, appearance)
           : null;
 
-        build.Ledger[entry.EntityId] = new Drawn { Node = picker, Batch = multi, Slot = i };
+        build.Ledger[entry.EntityId] = new Drawn { Node = picker, Batch = multi, Slot = i, Picker = picker };
 
         yield return true;
       }
@@ -946,7 +960,7 @@ namespace BestiaBehemothClient.Game.World
     /// <paramref name="size"/> is along and across the prop's yaw, the same frame its mesh is scaled in.
     /// </para>
     /// </remarks>
-    private Node3D AddPicker(
+    private Area3D AddPicker(
       Node3D container, ChunkStaticEntitiesSMSG.Entry entry, Vector3 position, Vector2 size,
       PropAppearance.Kind appearance)
     {
@@ -992,6 +1006,9 @@ namespace BestiaBehemothClient.Game.World
       area.Set("yield_item_id", appearance.YieldItemId);
       area.Set("name_key", appearance.NameKey ?? "");
       area.Set("needs", PropAppearance.NeedName(appearance.Needs));
+      area.Set("height_metres", entry.Height);
+      area.Set("debris", PropAppearance.DebrisName(appearance.Debris));
+      area.Set("debris_colour", appearance.PlaceholderColour);
       area.Set("nearest_wall_tiles", entry.HasFootprint ? Mathf.Min(entry.HalfLength, entry.HalfWidth) : 0f);
 
       // Physics picking is a signal on the collision object, and a node built in code has to wire it itself.
@@ -1075,7 +1092,12 @@ namespace BestiaBehemothClient.Game.World
     /// <returns>true if something was actually taken away</returns>
     public bool RemoveEntity(ChunkKey key, long entityId)
     {
-      var removed = _drawn.TryGetValue(key, out var byId) && Undraw(byId, entityId);
+      if (_drawn.TryGetValue(key, out var byId) && byId.TryGetValue(entityId, out var drawn))
+      {
+        Announce(entityId, drawn, isNamed: true);
+      }
+
+      var removed = byId != null && Undraw(_byChunk[key], byId, entityId);
 
       foreach (var build in _builds)
       {
@@ -1085,17 +1107,44 @@ namespace BestiaBehemothClient.Game.World
         }
 
         build.Removed.Add(entityId);
-        removed |= build.Ledger != null && Undraw(build.Ledger, entityId);
+        removed |= build.Ledger != null && Undraw(build.Container, build.Ledger, entityId);
       }
 
       return removed;
+    }
+
+    /// <summary>Announces what is drawn for a column and is not in the build that takes its place.</summary>
+    private void AnnounceMissing(Build build)
+    {
+      if (!_drawn.TryGetValue(build.Column, out var before))
+      {
+        return;
+      }
+
+      foreach (var (entityId, drawn) in before)
+      {
+        if (!build.Ledger.ContainsKey(entityId))
+        {
+          Announce(entityId, drawn, isNamed: false);
+        }
+      }
+    }
+
+    private void Announce(long entityId, Drawn drawn, bool isNamed)
+    {
+      if (drawn.Picker == null || !IsInstanceValid(drawn.Picker))
+      {
+        return;
+      }
+
+      EmitSignal(SignalName.PropGone, entityId, drawn.Picker, drawn.Batch == null ? drawn.Node : null, isNamed);
     }
 
     /// <summary>Where a batch slot is parked that draws nothing.</summary>
     private static readonly Transform3D Undrawn =
       new(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);
 
-    private static bool Undraw(Dictionary<long, Drawn> ledger, long entityId)
+    private static bool Undraw(Node3D container, Dictionary<long, Drawn> ledger, long entityId)
     {
       if (!ledger.Remove(entityId, out var drawn))
       {
@@ -1110,7 +1159,8 @@ namespace BestiaBehemothClient.Game.World
         drawn.Batch.SetInstanceTransform(drawn.Slot, Undrawn);
       }
 
-      if (drawn.Node != null && IsInstanceValid(drawn.Node))
+      // Elsewhere if a listener of PropGone took it.
+      if (drawn.Node != null && IsInstanceValid(drawn.Node) && drawn.Node.GetParent() == container)
       {
         drawn.Node.QueueFree();
       }
@@ -1129,17 +1179,29 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>The node <see cref="PositionOf"/> finds, or null.</summary>
-    public Node3D NodeOf(long entityId)
+    public Node3D NodeOf(long entityId) =>
+      TryFind(entityId, out var drawn) && IsInstanceValid(drawn.Node) ? drawn.Node : null;
+
+    /// <summary>The click target of a clickable prop, or null once it is gone.</summary>
+    public Area3D PickerOf(long entityId) =>
+      TryFind(entityId, out var drawn) && IsInstanceValid(drawn.Picker) ? drawn.Picker : null;
+
+    /// <summary>The scene a prop is drawn as, or null if it is a slot in a batch or gone.</summary>
+    public Node3D ModelOf(long entityId) =>
+      TryFind(entityId, out var drawn) && drawn.Batch == null && IsInstanceValid(drawn.Node) ? drawn.Node : null;
+
+    private bool TryFind(long entityId, out Drawn drawn)
     {
       foreach (var byId in _drawn.Values)
       {
-        if (byId.TryGetValue(entityId, out var drawn) && drawn.Node != null && IsInstanceValid(drawn.Node))
+        if (byId.TryGetValue(entityId, out drawn))
         {
-          return drawn.Node;
+          return true;
         }
       }
 
-      return null;
+      drawn = default;
+      return false;
     }
 
     /// <summary>Drops everything drawn for a chunk. Safe to call for a chunk that was never drawn.</summary>

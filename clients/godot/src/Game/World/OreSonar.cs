@@ -49,7 +49,8 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Whether <paramref name="name"/>, a palette name, is an ore or a gem the sonar shows.</summary>
     public static bool IsOreName(string name) => name.StartsWith("ORE_") || name.StartsWith("GEM_");
 
-    private static int BlockAt(IChunkSource source, ChunkWrap wrap, long x, long y, int z, int chunkSize, int chunkHeight)
+    /// <summary>The block in one voxel, -1 where no terrain is held.</summary>
+    internal static int BlockAt(IChunkSource source, ChunkWrap wrap, long x, long y, int z, int chunkSize, int chunkHeight)
     {
       var chunkX = (int)Math.Floor((double)x / chunkSize);
       var chunkY = (int)Math.Floor((double)y / chunkSize);

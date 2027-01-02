@@ -14,6 +14,7 @@ weight = 350
 level = 10
 type = 1
 equip_slot = 6
+held_scene = "res://Game/Item/Equipment/73_pickaxe.tscn"
 weapon_type = "TOOL"
 item_script = ExtResource("2_dig_use")
 min_level = 5

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/work_burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://Game/VFX/WorkFx/comic_puff.gdshader" id="2_puff"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="Curve" id="Curve_swell"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0.15), 0.0000, 7.0000, 1, 1, Vector2(0.1, 0.85), 7.0000, 1.0000, 1, 1, Vector2(0.25, 1.0), 1.0000, 0.2000, 1, 1, Vector2(1, 1.15), 0.2000, 0.0000, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_swell"]
+width = 64
+curve = SubResource("Curve_swell")
+
+[sub_resource type="ShaderMaterial" id="Material_puff"]
+shader = ExtResource("2_puff")
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_balls"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.35
+emission_shape = 3
+emission_box_extents = Vector3(0.5, 0.5, 0.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.6
+gravity = Vector3(0, 0.5, 0)
+damping_min = 1.5
+damping_max = 2.5
+scale_min = 0.45
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_swell")
+
+[sub_resource type="SphereMesh" id="Sphere_ball"]
+material = SubResource("Material_puff")
+radius = 0.75
+height = 1.5
+radial_segments = 28
+rings = 14
+
+[node name="ComicPuff" type="Node3D" node_paths=PackedStringArray("tinted")]
+script = ExtResource("1_burst")
+tinted = [NodePath("Balls")]
+
+[node name="Balls" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 20
+lifetime = 1.4
+one_shot = true
+local_coords = true
+cast_shadow = 0
+explosiveness = 0.85
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+process_material = SubResource("Motion_balls")
+draw_pass_1 = SubResource("Sphere_ball")
