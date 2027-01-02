@@ -1,13 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/World/Fixtures/Lantern/everflame.gd" id="1_flame"]
+[ext_resource type="Material" path="res://Game/World/Props/prop.tres" id="prop"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_post"]
 size = Vector3(0.14, 2.45, 0.14)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_post"]
-albedo_color = Color(0.24, 0.17, 0.11, 1)
-roughness = 0.9
 
 [sub_resource type="BoxMesh" id="BoxMesh_arm"]
 size = Vector3(0.5, 0.08, 0.08)
@@ -38,14 +35,16 @@ emission_energy_multiplier = 1.0
 script = ExtResource("1_flame")
 
 [node name="Post" type="MeshInstance3D" parent="."]
+instance_shader_parameters/prop_colour = Color(0.24, 0.17, 0.11, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0)
 mesh = SubResource("BoxMesh_post")
-surface_material_override/0 = SubResource("StandardMaterial3D_post")
+surface_material_override/0 = ExtResource("prop")
 
 [node name="Arm" type="MeshInstance3D" parent="."]
+instance_shader_parameters/prop_colour = Color(0.24, 0.17, 0.11, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 2.4, 0)
 mesh = SubResource("BoxMesh_arm")
-surface_material_override/0 = SubResource("StandardMaterial3D_post")
+surface_material_override/0 = ExtResource("prop")
 
 [node name="Cage" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 2.18, 0)

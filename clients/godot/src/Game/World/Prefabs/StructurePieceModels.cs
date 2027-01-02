@@ -32,6 +32,9 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     /// <summary>Stands where walls meet or end; see <see cref="WallPosts"/>.</summary>
     public const string Post = "post";
 
+    // Plaster, wood, brick, tiles, glass: the layer order of build_structure_pieces.py.
+    private static readonly float[] LayerRoughness = { 0.95f, 0.8f, 0.9f, 0.75f, 0.2f };
+
     private static Dictionary<string, Godot.Mesh> _meshes;
     private static ShaderMaterial _material;
 
@@ -53,6 +56,8 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     private static ShaderMaterial NewMaterial()
     {
       var material = new ShaderMaterial { Shader = GD.Load<Shader>(PieceShader) };
+      material.SetShaderParameter("layered", true);
+      material.SetShaderParameter("layer_roughness", LayerRoughness);
       material.SetShaderParameter("albedo_layers", GD.Load<TextureLayered>(Albedo));
       material.SetShaderParameter("normal_layers", GD.Load<TextureLayered>(Normal));
 

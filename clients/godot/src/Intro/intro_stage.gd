@@ -114,6 +114,7 @@ func _furnish_the_house() -> void:
 	var furniture: Node3D = _HOUSE_FURNITURE.instantiate()
 	get_tree().current_scene.add_child(furniture)
 	furniture.global_position = Vector3(floor_rect.position.x, intro.GroundY, floor_rect.position.y)
+	ConnectionManager.weather.KeepDry(furniture)
 
 
 ## A hair above the ground: the apple on the floor lies on the ground and stays in sight, and clicks still land on the

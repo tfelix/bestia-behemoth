@@ -10,7 +10,7 @@ namespace BestiaBehemothClient.Game.World.Props.Temple
 
     public void ShowVariant(int variant)
     {
-      Mark.MaterialOverride = DomainColours.MaterialOf(variant);
+      PropMaterial.Colour(Mark, DomainColours.Of(variant));
     }
   }
 }

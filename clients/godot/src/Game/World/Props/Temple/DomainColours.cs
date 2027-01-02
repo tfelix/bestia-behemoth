@@ -28,14 +28,6 @@ namespace BestiaBehemothClient.Game.World.Props.Temple
       new(0.08f, 0.10f, 0.26f), // NIGHT
     };
 
-    /// <summary>Shared by every prop of one domain, so a temple district holds 19 materials at most.</summary>
-    private static readonly StandardMaterial3D[] Materials = new StandardMaterial3D[Colours.Length];
-
-    public static StandardMaterial3D MaterialOf(int domain)
-    {
-      var index = (int)((uint)domain % (uint)Colours.Length);
-
-      return Materials[index] ??= new StandardMaterial3D { AlbedoColor = Colours[index], Roughness = 0.85f };
-    }
+    public static Color Of(int domain) => Colours[(int)((uint)domain % (uint)Colours.Length)];
   }
 }

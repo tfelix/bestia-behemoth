@@ -715,6 +715,12 @@ namespace BestiaBehemothClient.Game.World
       WeatherOverlay.Register(root, moving);
     }
 
+    /// <summary>Keeps every prop under <paramref name="root"/> dry. For GDScript callers.</summary>
+    public void KeepDry(Node root)
+    {
+      WeatherOverlay.KeepDry(root);
+    }
+
     private void UpdateOverlay()
     {
       var threshold = WeatherOverlay.Active ? OverlayOffBelow : OverlayOnAbove;

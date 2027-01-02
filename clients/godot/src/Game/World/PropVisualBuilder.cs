@@ -32,6 +32,10 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var instance = new MeshInstance3D { Mesh = MeshFor(appearance) };
+      if (!appearance.HasMesh)
+      {
+        PropMaterial.Colour(instance, appearance.PlaceholderColour, appearance.PlaceholderGlow);
+      }
 
       // A BoxMesh is centred on its own origin, so a box drawn at ground level would be half underground -
       // the same lift StaticEntityRenderer applies to its placeholder instances.
@@ -268,13 +272,7 @@ namespace BestiaBehemothClient.Game.World
 
       var height = HeightOf(appearance);
       var width = appearance.PlaceholderWidth;
-      var material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour };
-      if (appearance.PlaceholderGlow > 0f)
-      {
-        material.EmissionEnabled = true;
-        material.Emission = appearance.PlaceholderColour;
-        material.EmissionEnergyMultiplier = appearance.PlaceholderGlow;
-      }
+      var material = PropMaterial.Plain;
 
       return appearance.Shape switch
       {

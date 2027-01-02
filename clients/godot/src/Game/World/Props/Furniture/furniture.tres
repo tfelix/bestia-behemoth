@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/World/Shader/prop.gdshader" id="1_shader"]
+[ext_resource type="Texture2DArray" path="res://Game/World/Props/Furniture/furniture_albedo.webp" id="2_albedo"]
+[ext_resource type="Texture2DArray" path="res://Game/World/Props/Furniture/furniture_normal.webp" id="3_normal"]
+
+[resource]
+resource_name = "furniture"
+shader = ExtResource("1_shader")
+shader_parameter/layered = true
+shader_parameter/albedo_layers = ExtResource("2_albedo")
+shader_parameter/normal_layers = ExtResource("3_normal")
+shader_parameter/layer_roughness = PackedFloat32Array(0.85, 0.95, 0.85, 0.45, 0)
+shader_parameter/layer_metallic = PackedFloat32Array(0, 0, 1, 0.6, 0)

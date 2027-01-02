@@ -41,20 +41,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"cloth": {
+"furniture": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Game/World/Props/Furniture/cloth.tres",
-"use_external/path": "res://Game/World/Props/Furniture/cloth.tres"
-},
-"iron": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://Game/World/Props/Furniture/iron.tres",
-"use_external/path": "res://Game/World/Props/Furniture/iron.tres"
-},
-"wood": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://Game/World/Props/Furniture/wood.tres",
-"use_external/path": "res://Game/World/Props/Furniture/wood.tres"
+"use_external/fallback_path": "res://Game/World/Props/Furniture/furniture.tres",
+"use_external/path": "res://Game/World/Props/Furniture/furniture.tres"
 }
 }
 }

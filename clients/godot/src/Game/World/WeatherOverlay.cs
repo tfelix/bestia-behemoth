@@ -3,7 +3,7 @@ using Godot;
 namespace BestiaBehemothClient.Game.World
 {
   /// <summary>
-  /// Puts the weather onto everything that is not terrain, by laying <c>weather_overlay.gdshader</c> over it.
+  /// Puts the weather onto what does not draw it itself, by laying <c>weather_overlay.gdshader</c> over it.
   /// </summary>
   /// <remarks>
   /// An overlay is a second draw per object, so it is attached only while the ground is wet or snow is
@@ -14,6 +14,7 @@ namespace BestiaBehemothClient.Game.World
   {
     private const string ShaderPath = "res://Game/World/Shader/weather_overlay.gdshader";
     private const string EntityUberShaderPath = "res://Game/Entity/Fx/Shader/entity_uber.gdshader";
+    private const string PropShaderPath = "res://Game/World/Shader/prop.gdshader";
     private const string TreeShaderPath = "res://Game/Terrain/Trees/tree.gdshader";
 
     private static readonly StringName Group = "weather_overlay";
@@ -24,17 +25,17 @@ namespace BestiaBehemothClient.Game.World
     private static ShaderMaterial _still;
     private static ShaderMaterial _moving;
 
-    /// <summary>Whether the overlay is on, which every newly registered object follows too.</summary>
     private static readonly StringName DryGroup = "stays_dry";
 
+    /// <summary>Whether the overlay is on, which every newly registered object follows too.</summary>
     public static bool Active { get; private set; }
 
     /// <summary>
     /// Lets every mesh under <paramref name="root"/> get wet and snowy.
     /// </summary>
     /// <remarks>
-    /// A character body drawn with the entity uber material is skipped: that material draws its own weather in
-    /// the same pass, so an overlay would only cost a second draw.
+    /// A character drawn with the entity uber material or a prop drawn with the prop shader is skipped: they draw
+    /// their own weather in the same pass, so an overlay would only cost a second draw.
     ///
     /// <para>
     /// So is a mesh with an alpha-scissored surface, such as a tree's leaf cards. The overlay is a second pass
@@ -72,6 +73,20 @@ namespace BestiaBehemothClient.Game.World
       }
     }
 
+    /// <summary>Keeps every prop under <paramref name="root"/> dry, for what stands under a roof.</summary>
+    public static void KeepDry(Node root)
+    {
+      if (root is GeometryInstance3D geometry && ShaderOf(geometry) == PropShaderPath)
+      {
+        PropMaterial.KeepDry(geometry);
+      }
+
+      foreach (var child in root.GetChildren())
+      {
+        KeepDry(child);
+      }
+    }
+
     public static void SetActive(SceneTree tree, bool active)
     {
       if (active == Active)
@@ -90,15 +105,23 @@ namespace BestiaBehemothClient.Game.World
       }
     }
 
-    private static bool DrawsOwnWeather(GeometryInstance3D geometry)
+    private static bool DrawsOwnWeather(GeometryInstance3D geometry) =>
+      ShaderOf(geometry) is EntityUberShaderPath or PropShaderPath;
+
+    /// <summary>The path of the shader the node's first surface is drawn with, or null if that is no shader of ours.</summary>
+    private static string ShaderOf(GeometryInstance3D geometry)
     {
-      if (geometry is not MeshInstance3D { Mesh: { } mesh } instance || mesh.GetSurfaceCount() == 0)
+      var material = geometry.MaterialOverride;
+      if (material == null && geometry is MeshInstance3D { Mesh: { } mesh } instance && mesh.GetSurfaceCount() > 0)
       {
-        return false;
+        material = instance.GetActiveMaterial(0);
+      }
+      else if (material == null && geometry is MultiMeshInstance3D { Multimesh.Mesh: { } shared } && shared.GetSurfaceCount() > 0)
+      {
+        material = shared.SurfaceGetMaterial(0);
       }
 
-      var material = instance.GetSurfaceOverrideMaterial(0) ?? mesh.SurfaceGetMaterial(0);
-      return material is ShaderMaterial { Shader: { } shader } && shader.ResourcePath == EntityUberShaderPath;
+      return (material as ShaderMaterial)?.Shader?.ResourcePath;
     }
 
     private static bool HasCutout(GeometryInstance3D geometry)

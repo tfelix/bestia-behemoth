@@ -74,7 +74,8 @@ so a hole that is invisible in Blender shows the ground behind the prop in the g
 
 Files go to `clients/godot/src/Game/World/Fixtures/<Name>/`. Copy the setup of `StreetTorch/`:
 
-1. `<name>.tres`: a `StandardMaterial3D` with the albedo, specular 0.2, roughness 0.95.
+1. `<name>.tres`: a `ShaderMaterial` with `prop.gdshader` and the albedo, specular 0.2, roughness 0.95. See
+   [One shader for solid props](#one-shader-for-solid-props).
 2. Both `.import` files from `StreetTorch/`, with the names replaced and the `uid`, `path` and `dest_files` lines
    removed. They hold the external material and the VRAM compression with mipmaps.
 3. `<Name>.tscn`: the model, and a `Marker3D` where an effect will sit (`FlameAnchor` on the torch).
@@ -88,6 +89,22 @@ DISPLAY=:0 godot --path clients/godot/src --resolution 1600x900 res://Dev/PropHa
 ```
 
 `--kind` is the ordinal of the `StaticEntityKind`. Also take one with `--distance=3` and one with `--hour=23`.
+
+`--wet=1` and `--snow` show it in the weather. `Dev/StructureHarness` takes both too, for houses.
+
+#### One shader for solid props
+
+Everything solid is drawn with `Game/World/Shader/prop.gdshader`: it draws rain and snow in the same pass. A
+`StandardMaterial3D` works too, but gets the weather as an overlay, which is a second draw. Only what is see-through or
+unshaded, like a flame, keeps one.
+
+- **One mesh, one surface.** Every surface is a draw of its own. A model that needs several textures names a layer of a
+  texture array per vertex in its second UV, like the furniture (`build_furniture.py`, `furniture.tres`).
+- **One material for many.** A prop in one plain colour uses `Props/prop.tres` and sets its colour on the node:
+  `instance_shader_parameters/prop_colour`. `prop_glow` lets it glow. Never duplicate a material for a colour.
+- **`prop_dry`** is for what stands under a roof. `Indoors` and `KeptDry` in `PropAppearance` set it.
+- Set these on a node only where they differ: each node that has one takes a block of a buffer of limited size.
+- Houses use the same code as `structure_piece.gdshader`, which also dissolves the storeys over the player.
 
 ### 5. Server
 

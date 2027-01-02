@@ -15,10 +15,11 @@ namespace BestiaBehemothClient.Dev
   /// <remarks>
   /// <c>DISPLAY=:0 godot --path clients/godot/src res://Dev/StructureHarness/StructureHarness.tscn --
   /// [--view=street|door|inside|upstairs|roof|pieces|stations|sites] [--prefabs=1,2,20] [--gap=5] [--opened=SECONDS]
-  /// [--game-light] [--out=DIR]</c>. Several views, comma separated, are written one after the other. The first prefab
-  /// is the one the inside and upstairs views open, and <c>--opened</c> stops them that long after the player went in. The green tiles in the door view
-  /// are the cells the server lets a body through. A player lies in the first bed and a resident in the second. The
-  /// sites view has the stations half built, and in front of them as their kits show them.
+  /// [--game-light] [--wet=1] [--snow] [--out=DIR]</c>. Several views, comma separated, are written one after the
+  /// other. The first prefab is the one the inside and upstairs views open, and <c>--opened</c> stops them that long
+  /// after the player went in. The green tiles in the door view are the cells the server lets a body through. A player
+  /// lies in the first bed and a resident in the second. The sites view has the stations half built, and in front of
+  /// them as their kits show them.
   /// </remarks>
   public partial class StructureHarness : Node3D
   {
@@ -50,6 +51,7 @@ namespace BestiaBehemothClient.Dev
         _args[parts[0]] = parts.Length > 1 ? parts[1] : "true";
       }
 
+      HarnessWeather.Apply(this, _args);
       BuildStage();
       _renderer = new StaticEntityRenderer();
       AddChild(_renderer);
@@ -83,7 +85,7 @@ namespace BestiaBehemothClient.Dev
 
       if (view == "pieces")
       {
-        Draw(LoosePieces(), new List<PitchedRoof.Spec>());
+        Draw(LoosePieces(), new List<PitchedRoof.Spec>(), NoPieces);
         LookFrom(new Vector3(6, 6, 17), new Vector3(6, 1.2f, 3));
         return;
       }
@@ -97,6 +99,7 @@ namespace BestiaBehemothClient.Dev
       var prefabs = _args.GetValueOrDefault("prefabs", view == "street" ? "1,2,20,15" : "1").Split(',').Select(int.Parse);
       var pieces = new List<PrefabCatalogue.Piece>();
       var roofs = new List<PitchedRoof.Spec>();
+      var undrawn = new List<PrefabCatalogue.Piece>();
       var gap = int.Parse(_args.GetValueOrDefault("gap", DefaultGap));
       BuildingFootprint first = null;
       var x = 0L;
@@ -113,13 +116,15 @@ namespace BestiaBehemothClient.Dev
         var pitched = PrefabCatalogue.RoofsOf(prefab, originX, 0, 0, 2);
         roofs.AddRange(pitched);
         first ??= BuildingFootprint.Of(prefab, new ChunkStructuresSMSG.PrefabPlacement(id, 2, originX, 0, 0));
-        pieces.AddRange(PrefabCatalogue.Place(prefab, originX, 0, 0, 2)
-          .Where(p => pitched.Count == 0 || p.Kind != StructurePieces.Roof));
+        var byDrawn = PrefabCatalogue.Place(prefab, originX, 0, 0, 2)
+          .ToLookup(p => pitched.Count == 0 || p.Kind != StructurePieces.Roof);
+        pieces.AddRange(byDrawn[true]);
+        undrawn.AddRange(byDrawn[false]);
         pieces.AddRange(PrefabCatalogue.Place(prefab with { Pieces = BedsOf(id) }, originX, 0, 0, 2));
         x += prefab.Width + gap;
       }
 
-      Draw(pieces, roofs);
+      Draw(pieces, roofs, undrawn);
       var door = pieces.First(p => p.Kind == StructurePieces.Doorway);
       var middle = new Vector3(door.X, 0, door.Y + 1);
       MarkOpenCells(door);
@@ -192,9 +197,19 @@ namespace BestiaBehemothClient.Dev
       _marks.AddChild(site);
     }
 
-    private void Draw(List<PrefabCatalogue.Piece> pieces, List<PitchedRoof.Spec> roofs)
+    private static readonly List<PrefabCatalogue.Piece> NoPieces = new();
+
+    /// <param name="undrawn">The flat roof pieces under the pitched roofs, which still keep the rain out.</param>
+    private void Draw(
+      List<PrefabCatalogue.Piece> pieces, List<PitchedRoof.Spec> roofs, List<PrefabCatalogue.Piece> undrawn)
     {
-      Draw(pieces.Select((piece, index) => new ChunkStaticEntitiesSMSG.Entry
+      _renderer.Structures = new StructureCells();
+      _renderer.Structures.ReplaceColumn(new ChunkKey(0, 0, 0), EntriesOf(pieces.Concat(undrawn)));
+      Draw(EntriesOf(pieces), roofs);
+    }
+
+    private static List<ChunkStaticEntitiesSMSG.Entry> EntriesOf(IEnumerable<PrefabCatalogue.Piece> pieces) =>
+      pieces.Select((piece, index) => new ChunkStaticEntitiesSMSG.Entry
       {
         EntityId = index + 1,
         Kind = piece.Kind,
@@ -202,8 +217,7 @@ namespace BestiaBehemothClient.Dev
         Position = new Vector3I((int)piece.X, (int)piece.Z, (int)piece.Y),
         Yaw = piece.Turns * Mathf.Pi / 2f,
         Height = 1f
-      }).ToList(), roofs);
-    }
+      }).ToList();
 
     private void Draw(List<ChunkStaticEntitiesSMSG.Entry> entries, List<PitchedRoof.Spec> roofs)
     {

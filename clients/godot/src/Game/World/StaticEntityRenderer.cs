@@ -151,6 +151,9 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Paths handed to Godot's loader threads and not collected yet.</summary>
     private readonly HashSet<string> _loading = new();
 
+    /// <summary>The pieces of every building, which say what of one stands in the rain. Without them all of it does.</summary>
+    public Mesh.StructureCells Structures { get; set; }
+
     /// <summary>Column -> the pitched roofs to draw with it; see <see cref="SetRoofs"/>.</summary>
     private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
 
@@ -677,7 +680,11 @@ namespace BestiaBehemothClient.Game.World
 
       node.Transform = new Transform3D(basis, GroundedPositionOf(entry));
       build.Container.AddChild(node);
-      if (!appearance.Indoors && !appearance.KeptDry)
+      if (appearance.Indoors || appearance.KeptDry)
+      {
+        WeatherOverlay.KeepDry(node);
+      }
+      else
       {
         WeatherOverlay.Register(node, moving: false);
       }
@@ -716,19 +723,19 @@ namespace BestiaBehemothClient.Game.World
     /// Draws a column's building pieces, one multimesh for each model: a node per piece costs about eight times as much,
     /// and a town is thousands of pieces. Nothing here is clicked: a piece is chosen by its cell.
     /// </summary>
-    private static IEnumerable<bool> AddStructurePieces(
+    private IEnumerable<bool> AddStructurePieces(
       Node3D container, List<ChunkStaticEntitiesSMSG.Entry> entries)
     {
-      var placements = new Dictionary<string, List<(Transform3D Transform, Color Cells)>>();
+      var placements = new Dictionary<string, List<(Transform3D Transform, Color Cells, Color Sky)>>();
       void Place(string model, Transform3D transform, Color cells)
       {
         if (!placements.TryGetValue(model, out var list))
         {
-          list = new List<(Transform3D, Color)>();
+          list = new List<(Transform3D, Color, Color)>();
           placements[model] = list;
         }
 
-        list.Add((transform.ScaledLocal(Vector3.One * VoxelSize), cells));
+        list.Add((transform.ScaledLocal(Vector3.One * VoxelSize), cells, PieceSky.Of(Structures, model, transform, VoxelSize)));
       }
 
       var pieces = new List<PrefabCatalogue.Piece>(entries.Count);
@@ -772,6 +779,7 @@ namespace BestiaBehemothClient.Game.World
         {
           TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
           UseCustomData = true,
+          UseColors = true,
           Mesh = StructurePieceModels.MeshOf(model),
           InstanceCount = placed.Count
         };
@@ -779,10 +787,9 @@ namespace BestiaBehemothClient.Game.World
         {
           multi.SetInstanceTransform(i, placed[i].Transform);
           multi.SetInstanceCustomData(i, placed[i].Cells);
+          multi.SetInstanceColor(i, placed[i].Sky);
         }
 
-        // Not in the weather overlay: an overlay is drawn as a pass of its own, and would put back the roof the
-        // cut-away leaves out.
         container.AddChild(new MultiMeshInstance3D
         {
           Name = $"Pieces_{model}", Multimesh = multi, MaterialOverride = StructurePieceModels.Material
@@ -928,6 +935,10 @@ namespace BestiaBehemothClient.Game.World
         // rather than a computed AABB because the displacement has a hard ceiling: `wind_max_lean` times the
         // tallest thing drawn this way, which is a reed at about 2.3 m.
         node.ExtraCullMargin = WindReach;
+      }
+      else
+      {
+        PropMaterial.Colour(node, appearance.PlaceholderColour);
       }
 
       build.Container.AddChild(node);
@@ -1278,8 +1289,8 @@ namespace BestiaBehemothClient.Game.World
       _roofs[column] = roofs;
     }
 
-    /// <summary>Tells <c>structure_piece.gdshader</c> that this mesh is a roof.</summary>
-    private const float RoofFlag = 1f;
+    /// <summary><c>ROOF</c> of <c>prop.gdshaderinc</c>, in place of the quarter of a piece.</summary>
+    private const float RoofFlag = PieceSky.Quarters;
 
     /// <summary>
     /// Draws a column's pitched roofs as one mesh, in the pieces' material so the cut-away opens them too.
@@ -1414,12 +1425,10 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var appearance = PropAppearance.Of(kind);
-      var material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour };
-
       Godot.Mesh mesh = new BoxMesh
       {
         Size = new Vector3(appearance.PlaceholderWidth, 1f, appearance.PlaceholderWidth),
-        Material = material
+        Material = PropMaterial.Plain
       };
 
       _placeholders[kind] = mesh;
