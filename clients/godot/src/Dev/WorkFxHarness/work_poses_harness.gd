@@ -103,6 +103,7 @@ func _cast(entity_id: int, work: String, spot: Vector3, is_over: bool) -> void:
 	cast.RemainingSeconds = _DONE_AFTER
 	cast.Work = work
 	cast.TargetPosition = spot
+	cast.HasTarget = true
 	cast.Removed = is_over
 	cast.Completed = is_over
 	_send(cast)

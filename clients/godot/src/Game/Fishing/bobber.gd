@@ -8,6 +8,11 @@ const _LINE_FROM_HEIGHT := 1.4
 const _BOB_HEIGHT := 0.04
 const _BOB_SPEED := 2.5
 const _PLUNGE_DEPTH := 0.18
+const _BITE_SPLASH := 0.7
+## A fish that comes out of the water, or gets away, makes more of it than the float.
+const _CATCH_SPLASH := 1.6
+
+@export var splash: PackedScene
 
 ## The angler's entity id.
 var angler_id: int = 0
@@ -25,9 +30,26 @@ func _ready() -> void:
 
 
 func show_line(msg: FishingComponentSMSG) -> void:
+	var is_cast := angler_id == 0
+	var starts_biting: bool = msg.Biting and not is_biting
 	angler_id = int(msg.EntityId)
 	is_biting = msg.Biting
 	global_position = TileSpace.tile_centre(msg.Bobber)
+	if is_cast or starts_biting:
+		_splash(_BITE_SPLASH if starts_biting else 1.0)
+
+
+func pull_in() -> void:
+	if is_biting:
+		_splash(_CATCH_SPLASH)
+	queue_free()
+
+
+func _splash(size: float) -> void:
+	var burst: WorkBurst = splash.instantiate()
+	burst.size = size
+	burst.position = global_position
+	add_sibling(burst)
 
 
 func is_own() -> bool:

@@ -31,118 +31,120 @@ namespace Protocol {
             "YXR1c192YWx1ZXNfc21zZy5wcm90bxo2bWVzc2FnZXMvY29tcG9uZW50L2Nh",
             "cnJ5X2NhcGFjaXR5X2NvbXBvbmVudF9zbXNnLnByb3RvGiptZXNzYWdlcy9j",
             "b21wb25lbnQvY29tYmF0X3N0YXRzX3Ntc2cucHJvdG8aL21lc3NhZ2VzL2Nv",
-            "bXBvbmVudC9idWlsZGVyX2NvbXBvbmVudF9zbXNnLnByb3RvGi9tZXNzYWdl",
-            "cy9jb21wb25lbnQvY2FzdGluZ19jb21wb25lbnRfc21zZy5wcm90bxo0bWVz",
-            "c2FnZXMvY29tcG9uZW50L2NvbnN0cnVjdGlvbl9jb21wb25lbnRfc21zZy5w",
-            "cm90bxosbWVzc2FnZXMvY29tcG9uZW50L2RlYWRfY29tcG9uZW50X3Ntc2cu",
-            "cHJvdG8aMW1lc3NhZ2VzL2NvbXBvbmVudC9kZXRlY3RpbmdfY29tcG9uZW50",
-            "X3Ntc2cucHJvdG8aL21lc3NhZ2VzL2NvbXBvbmVudC9maXNoaW5nX2NvbXBv",
-            "bmVudF9zbXNnLnByb3RvGjFtZXNzYWdlcy9jb21wb25lbnQvZW50aXR5X2Z4",
-            "X2NvbXBvbmVudF9zbXNnLnByb3RvGjFtZXNzYWdlcy9jb21wb25lbnQvZXF1",
-            "aXBtZW50X2NvbXBvbmVudF9zbXNnLnByb3RvGittZXNzYWdlcy9jb21wb25l",
-            "bnQvZXhwX2NvbXBvbmVudF9zbXNnLnByb3RvGjFtZXNzYWdlcy9jb21wb25l",
-            "bnQvZ3VpbGRfbWVtYmVyX2JlYWNvbl9zbXNnLnByb3RvGjFtZXNzYWdlcy9j",
-            "b21wb25lbnQvcGFydHlfbWVtYmVyX2JlYWNvbl9zbXNnLnByb3RvGjFtZXNz",
-            "YWdlcy9jb21wb25lbnQvZ3VpbGRfdGFnX2NvbXBvbmVudF9zbXNnLnByb3Rv",
-            "Gi5tZXNzYWdlcy9jb21wb25lbnQvaGVhbHRoX2NvbXBvbmVudF9zbXNnLnBy",
-            "b3RvGi1tZXNzYWdlcy9jb21wb25lbnQvaG9ub3JfY29tcG9uZW50X3Ntc2cu",
-            "cHJvdG8aMW1lc3NhZ2VzL2NvbXBvbmVudC9pbnZlbnRvcnlfY29tcG9uZW50",
-            "X3Ntc2cucHJvdG8aOW1lc3NhZ2VzL2NvbXBvbmVudC9pdGVtX2VuY2hhbnRt",
-            "ZW50c19jb21wb25lbnRfc21zZy5wcm90bxovbWVzc2FnZXMvY29tcG9uZW50",
-            "L2pvdXJuZXlfY29tcG9uZW50X3Ntc2cucHJvdG8aLW1lc3NhZ2VzL2NvbXBv",
-            "bmVudC9sZXZlbF9jb21wb25lbnRfc21zZy5wcm90bxozbWVzc2FnZXMvY29t",
-            "cG9uZW50L21hcmtlZF9wcmV5X2NvbXBvbmVudF9zbXNnLnByb3RvGittZXNz",
-            "YWdlcy9jb21wb25lbnQvbG9nb3V0X2ludGVudF9zbXNnLnByb3RvGixtZXNz",
-            "YWdlcy9jb21wb25lbnQvbWFuYV9jb21wb25lbnRfc21zZy5wcm90bxo1bWVz",
-            "c2FnZXMvY29tcG9uZW50L21hc3Rlcl92aXN1YWxfY29tcG9uZW50X3Ntc2cu",
-            "cHJvdG8aLG1lc3NhZ2VzL2NvbXBvbmVudC9wYXRoX2NvbXBvbmVudF9zbXNn",
-            "LnByb3RvGi1tZXNzYWdlcy9jb21wb25lbnQvcGxhY2VfY29tcG9uZW50X3Nt",
-            "c2cucHJvdG8aK21lc3NhZ2VzL2NvbXBvbmVudC9wb3NpdGlvbl9jb21wb25l",
-            "bnQucHJvdG8aKG1lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9saXN0X3Ntc2cu",
-            "cHJvdG8aKm1lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9wb2ludHNfc21zZy5w",
-            "cm90bxotbWVzc2FnZXMvY29tcG9uZW50L3NwZWVkX2NvbXBvbmVudF9zbXNn",
-            "LnByb3RvGi9tZXNzYWdlcy9jb21wb25lbnQvc3RhbWluYV9jb21wb25lbnRf",
-            "c21zZy5wcm90bxowbWVzc2FnZXMvY29tcG9uZW50L3N0YXR1c19lZmZlY3Rf",
-            "bGlzdF9zbXNnLnByb3RvGittZXNzYWdlcy9jb21wb25lbnQvc3RhdHVzX3Bv",
-            "aW50c19zbXNnLnByb3RvGittZXNzYWdlcy9jb21wb25lbnQvc3RhdHVzX3Zh",
-            "bHVlc19zbXNnLnByb3RvGjhtZXNzYWdlcy9jb21wb25lbnQvdG93bnNmb2xr",
-            "X3Zpc3VhbF9jb21wb25lbnRfc21zZy5wcm90bxopbWVzc2FnZXMvY29tcG9u",
-            "ZW50L3Zpc3VhbF9jb21wb25lbnQucHJvdG8aMW1lc3NhZ2VzL2NvbXBvbmVu",
-            "dC93b3JuX2dlYXJfY29tcG9uZW50X3Ntc2cucHJvdG8aMm1lc3NhZ2VzL2Nv",
-            "bXBvbmVudC93YXJwX21hcmtzX2NvbXBvbmVudF9zbXNnLnByb3RvGjhtZXNz",
-            "YWdlcy9jb21wb25lbnQvYmxhY2tib2FyZF9vZmZlcl9jb21wb25lbnRfc21z",
-            "Zy5wcm90bxoybWVzc2FnZXMvY29tcG9uZW50L2Jlc3RpYV90YWdfY29tcG9u",
-            "ZW50X3Ntc2cucHJvdG8aMm1lc3NhZ2VzL2NvbXBvbmVudC9sb290X2NsYWlt",
-            "X2NvbXBvbmVudF9zbXNnLnByb3RvGjVtZXNzYWdlcy9jb21wb25lbnQvZmFj",
-            "dGlvbl9iYWRnZV9jb21wb25lbnRfc21zZy5wcm90bxoobWVzc2FnZXMvZW50",
-            "aXR5L3ZhbmlzaF9lbnRpdHlfc21zZy5wcm90byJmCg5TdGF0ZUJhdGNoU01T",
-            "RxITCgtzZXJ2ZXJfdGljaxgBIAEoBBInCgd1cGRhdGVzGAIgAygLMhYucHJv",
-            "dG9jb2wuRW50aXR5VXBkYXRlEhYKDnNlcnZlcl90aW1lX21zGAMgASgEInsK",
-            "DEVudGl0eVVwZGF0ZRIRCgllbnRpdHlfaWQYASABKAYSLAoKY29tcG9uZW50",
-            "cxgCIAMoCzIYLnByb3RvY29sLkNvbXBvbmVudERlbHRhEioKBnZhbmlzaBgD",
-            "IAEoCzIaLnByb3RvY29sLlZhbmlzaEVudGl0eVNNU0cilBMKDkNvbXBvbmVu",
-            "dERlbHRhEi8KCHBvc2l0aW9uGAEgASgLMhsucHJvdG9jb2wuUG9zaXRpb25D",
-            "b21wb25lbnRIABIrCgRwYXRoGAIgASgLMhsucHJvdG9jb2wuUGF0aENvbXBv",
-            "bmVudFNNU0dIABIvCgZoZWFsdGgYAyABKAsyHS5wcm90b2NvbC5IZWFsdGhD",
-            "b21wb25lbnRTTVNHSAASNQoJYW5pbWF0aW9uGAQgASgLMiAucHJvdG9jb2wu",
-            "QW5pbWF0aW9uQ29tcG9uZW50U01TR0gAEi0KBXNwZWVkGAUgASgLMhwucHJv",
-            "dG9jb2wuU3BlZWRDb21wb25lbnRTTVNHSAASKwoEbWFuYRgGIAEoCzIbLnBy",
-            "b3RvY29sLk1hbmFDb21wb25lbnRTTVNHSAASMQoHY2FzdGluZxgHIAEoCzIe",
-            "LnByb3RvY29sLkNhc3RpbmdDb21wb25lbnRTTVNHSAASKwoEZGVhZBgIIAEo",
-            "CzIbLnByb3RvY29sLkRlYWRDb21wb25lbnRTTVNHSAASKwoGdmlzdWFsGAkg",
-            "ASgLMhkucHJvdG9jb2wuVmlzdWFsQ29tcG9uZW50SAASMQoHZWZmZWN0cxgK",
-            "IAEoCzIeLnByb3RvY29sLlN0YXR1c0VmZmVjdExpc3RTTVNHSAASMQoHc3Rh",
-            "bWluYRgLIAEoCzIeLnByb3RvY29sLlN0YW1pbmFDb21wb25lbnRTTVNHSAAS",
-            "PAoNbWFzdGVyX3Zpc3VhbBgMIAEoCzIjLnByb3RvY29sLk1hc3RlclZpc3Vh",
-            "bENvbXBvbmVudFNNU0dIABJCChB0b3duc2ZvbGtfdmlzdWFsGA0gASgLMiYu",
-            "cHJvdG9jb2wuVG93bnNmb2xrVmlzdWFsQ29tcG9uZW50U01TR0gAEi0KBWxl",
-            "dmVsGA4gASgLMhwucHJvdG9jb2wuTGV2ZWxDb21wb25lbnRTTVNHSAASNAoJ",
-            "YXJlYV9uYW1lGA8gASgLMh8ucHJvdG9jb2wuQXJlYU5hbWVDb21wb25lbnRT",
-            "TVNHSAASKQoDZXhwGBAgASgLMhoucHJvdG9jb2wuRXhwQ29tcG9uZW50U01T",
-            "R0gAEjUKCWludmVudG9yeRgRIAEoCzIgLnByb3RvY29sLkludmVudG9yeUNv",
-            "bXBvbmVudFNNU0dIABIxCgxza2lsbF9wb2ludHMYEiABKAsyGS5wcm90b2Nv",
-            "bC5Ta2lsbFBvaW50c1NNU0dIABItCgpza2lsbF9saXN0GBMgASgLMhcucHJv",
-            "dG9jb2wuU2tpbGxMaXN0U01TR0gAEjMKDWxvZ291dF9pbnRlbnQYFCABKAsy",
-            "Gi5wcm90b2NvbC5Mb2dvdXRJbnRlbnRTTVNHSAASPgoOY2FycnlfY2FwYWNp",
-            "dHkYFSABKAsyJC5wcm90b2NvbC5DYXJyeUNhcGFjaXR5Q29tcG9uZW50U01T",
-            "R0gAEjUKCWVxdWlwbWVudBgWIAEoCzIgLnByb3RvY29sLkVxdWlwbWVudENv",
-            "bXBvbmVudFNNU0dIABIzCg1zdGF0dXNfdmFsdWVzGBcgASgLMhoucHJvdG9j",
-            "b2wuU3RhdHVzVmFsdWVzU01TR0gAEjMKDXN0YXR1c19wb2ludHMYGCABKAsy",
-            "Gi5wcm90b2NvbC5TdGF0dXNQb2ludHNTTVNHSAASPAoSYmFzZV9zdGF0dXNf",
-            "dmFsdWVzGBkgASgLMh4ucHJvdG9jb2wuQmFzZVN0YXR1c1ZhbHVlc1NNU0dI",
-            "ABItCgVwbGFjZRgaIAEoCzIcLnByb3RvY29sLlBsYWNlQ29tcG9uZW50U01T",
-            "R0gAEjsKDGNvbnN0cnVjdGlvbhgbIAEoCzIjLnByb3RvY29sLkNvbnN0cnVj",
-            "dGlvbkNvbXBvbmVudFNNU0dIABIxCgxjb21iYXRfc3RhdHMYHCABKAsyGS5w",
-            "cm90b2NvbC5Db21iYXRTdGF0c1NNU0dIABI0Cgl3b3JuX2dlYXIYHSABKAsy",
-            "Hy5wcm90b2NvbC5Xb3JuR2VhckNvbXBvbmVudFNNU0dIABI+ChNndWlsZF9t",
-            "ZW1iZXJfYmVhY29uGB4gASgLMh8ucHJvdG9jb2wuR3VpbGRNZW1iZXJCZWFj",
-            "b25TTVNHSAASNAoJZ3VpbGRfdGFnGB8gASgLMh8ucHJvdG9jb2wuR3VpbGRU",
-            "YWdDb21wb25lbnRTTVNHSAASMQoHam91cm5leRggIAEoCzIeLnByb3RvY29s",
-            "LkpvdXJuZXlDb21wb25lbnRTTVNHSAASLQoCZngYISABKAsyHy5wcm90b2Nv",
-            "bC5FbnRpdHlGeENvbXBvbmVudFNNU0dIABItCgVob25vchgiIAEoCzIcLnBy",
-            "b3RvY29sLkhvbm9yQ29tcG9uZW50U01TR0gAEjUKCWRldGVjdGluZxgjIAEo",
-            "CzIgLnByb3RvY29sLkRldGVjdGluZ0NvbXBvbmVudFNNU0dIABJEChFpdGVt",
-            "X2VuY2hhbnRtZW50cxgkIAEoCzInLnByb3RvY29sLkl0ZW1FbmNoYW50bWVu",
-            "dHNDb21wb25lbnRTTVNHSAASMQoHZmlzaGluZxglIAEoCzIeLnByb3RvY29s",
-            "LkZpc2hpbmdDb21wb25lbnRTTVNHSAASNgoKd2FycF9tYXJrcxgmIAEoCzIg",
-            "LnByb3RvY29sLldhcnBNYXJrc0NvbXBvbmVudFNNU0dIABI4CgttYXJrZWRf",
-            "cHJleRgnIAEoCzIhLnByb3RvY29sLk1hcmtlZFByZXlDb21wb25lbnRTTVNH",
-            "SAASQgoQYmxhY2tib2FyZF9vZmZlchgoIAEoCzImLnByb3RvY29sLkJsYWNr",
-            "Ym9hcmRPZmZlckNvbXBvbmVudFNNU0dIABI2CgpiZXN0aWFfdGFnGCkgASgL",
-            "MiAucHJvdG9jb2wuQmVzdGlhVGFnQ29tcG9uZW50U01TR0gAEjYKCmxvb3Rf",
-            "Y2xhaW0YKiABKAsyIC5wcm90b2NvbC5Mb290Q2xhaW1Db21wb25lbnRTTVNH",
-            "SAASPAoNZmFjdGlvbl9iYWRnZRgrIAEoCzIjLnByb3RvY29sLkZhY3Rpb25C",
-            "YWRnZUNvbXBvbmVudFNNU0dIABI+ChNwYXJ0eV9tZW1iZXJfYmVhY29uGCwg",
-            "ASgLMh8ucHJvdG9jb2wuUGFydHlNZW1iZXJCZWFjb25TTVNHSAASMQoHYnVp",
-            "bGRlchgtIAEoCzIeLnByb3RvY29sLkJ1aWxkZXJDb21wb25lbnRTTVNHSABC",
-            "CwoJY29tcG9uZW50QioKE25ldC5iZXN0aWEucHJvdG9jb2xCE1N0YXRlQmF0",
-            "Y2hTbXNnUHJvdG9iBnByb3RvMw=="));
+            "bXBvbmVudC9idWlsZGVyX2NvbXBvbmVudF9zbXNnLnByb3RvGjRtZXNzYWdl",
+            "cy9jb21wb25lbnQvc3RhdGlvbl93b3JrX2NvbXBvbmVudF9zbXNnLnByb3Rv",
+            "Gi9tZXNzYWdlcy9jb21wb25lbnQvY2FzdGluZ19jb21wb25lbnRfc21zZy5w",
+            "cm90bxo0bWVzc2FnZXMvY29tcG9uZW50L2NvbnN0cnVjdGlvbl9jb21wb25l",
+            "bnRfc21zZy5wcm90bxosbWVzc2FnZXMvY29tcG9uZW50L2RlYWRfY29tcG9u",
+            "ZW50X3Ntc2cucHJvdG8aMW1lc3NhZ2VzL2NvbXBvbmVudC9kZXRlY3Rpbmdf",
+            "Y29tcG9uZW50X3Ntc2cucHJvdG8aL21lc3NhZ2VzL2NvbXBvbmVudC9maXNo",
+            "aW5nX2NvbXBvbmVudF9zbXNnLnByb3RvGjFtZXNzYWdlcy9jb21wb25lbnQv",
+            "ZW50aXR5X2Z4X2NvbXBvbmVudF9zbXNnLnByb3RvGjFtZXNzYWdlcy9jb21w",
+            "b25lbnQvZXF1aXBtZW50X2NvbXBvbmVudF9zbXNnLnByb3RvGittZXNzYWdl",
+            "cy9jb21wb25lbnQvZXhwX2NvbXBvbmVudF9zbXNnLnByb3RvGjFtZXNzYWdl",
+            "cy9jb21wb25lbnQvZ3VpbGRfbWVtYmVyX2JlYWNvbl9zbXNnLnByb3RvGjFt",
+            "ZXNzYWdlcy9jb21wb25lbnQvcGFydHlfbWVtYmVyX2JlYWNvbl9zbXNnLnBy",
+            "b3RvGjFtZXNzYWdlcy9jb21wb25lbnQvZ3VpbGRfdGFnX2NvbXBvbmVudF9z",
+            "bXNnLnByb3RvGi5tZXNzYWdlcy9jb21wb25lbnQvaGVhbHRoX2NvbXBvbmVu",
+            "dF9zbXNnLnByb3RvGi1tZXNzYWdlcy9jb21wb25lbnQvaG9ub3JfY29tcG9u",
+            "ZW50X3Ntc2cucHJvdG8aMW1lc3NhZ2VzL2NvbXBvbmVudC9pbnZlbnRvcnlf",
+            "Y29tcG9uZW50X3Ntc2cucHJvdG8aOW1lc3NhZ2VzL2NvbXBvbmVudC9pdGVt",
+            "X2VuY2hhbnRtZW50c19jb21wb25lbnRfc21zZy5wcm90bxovbWVzc2FnZXMv",
+            "Y29tcG9uZW50L2pvdXJuZXlfY29tcG9uZW50X3Ntc2cucHJvdG8aLW1lc3Nh",
+            "Z2VzL2NvbXBvbmVudC9sZXZlbF9jb21wb25lbnRfc21zZy5wcm90bxozbWVz",
+            "c2FnZXMvY29tcG9uZW50L21hcmtlZF9wcmV5X2NvbXBvbmVudF9zbXNnLnBy",
+            "b3RvGittZXNzYWdlcy9jb21wb25lbnQvbG9nb3V0X2ludGVudF9zbXNnLnBy",
+            "b3RvGixtZXNzYWdlcy9jb21wb25lbnQvbWFuYV9jb21wb25lbnRfc21zZy5w",
+            "cm90bxo1bWVzc2FnZXMvY29tcG9uZW50L21hc3Rlcl92aXN1YWxfY29tcG9u",
+            "ZW50X3Ntc2cucHJvdG8aLG1lc3NhZ2VzL2NvbXBvbmVudC9wYXRoX2NvbXBv",
+            "bmVudF9zbXNnLnByb3RvGi1tZXNzYWdlcy9jb21wb25lbnQvcGxhY2VfY29t",
+            "cG9uZW50X3Ntc2cucHJvdG8aK21lc3NhZ2VzL2NvbXBvbmVudC9wb3NpdGlv",
+            "bl9jb21wb25lbnQucHJvdG8aKG1lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9s",
+            "aXN0X3Ntc2cucHJvdG8aKm1lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9wb2lu",
+            "dHNfc21zZy5wcm90bxotbWVzc2FnZXMvY29tcG9uZW50L3NwZWVkX2NvbXBv",
+            "bmVudF9zbXNnLnByb3RvGi9tZXNzYWdlcy9jb21wb25lbnQvc3RhbWluYV9j",
+            "b21wb25lbnRfc21zZy5wcm90bxowbWVzc2FnZXMvY29tcG9uZW50L3N0YXR1",
+            "c19lZmZlY3RfbGlzdF9zbXNnLnByb3RvGittZXNzYWdlcy9jb21wb25lbnQv",
+            "c3RhdHVzX3BvaW50c19zbXNnLnByb3RvGittZXNzYWdlcy9jb21wb25lbnQv",
+            "c3RhdHVzX3ZhbHVlc19zbXNnLnByb3RvGjhtZXNzYWdlcy9jb21wb25lbnQv",
+            "dG93bnNmb2xrX3Zpc3VhbF9jb21wb25lbnRfc21zZy5wcm90bxopbWVzc2Fn",
+            "ZXMvY29tcG9uZW50L3Zpc3VhbF9jb21wb25lbnQucHJvdG8aMW1lc3NhZ2Vz",
+            "L2NvbXBvbmVudC93b3JuX2dlYXJfY29tcG9uZW50X3Ntc2cucHJvdG8aMm1l",
+            "c3NhZ2VzL2NvbXBvbmVudC93YXJwX21hcmtzX2NvbXBvbmVudF9zbXNnLnBy",
+            "b3RvGjhtZXNzYWdlcy9jb21wb25lbnQvYmxhY2tib2FyZF9vZmZlcl9jb21w",
+            "b25lbnRfc21zZy5wcm90bxoybWVzc2FnZXMvY29tcG9uZW50L2Jlc3RpYV90",
+            "YWdfY29tcG9uZW50X3Ntc2cucHJvdG8aMm1lc3NhZ2VzL2NvbXBvbmVudC9s",
+            "b290X2NsYWltX2NvbXBvbmVudF9zbXNnLnByb3RvGjVtZXNzYWdlcy9jb21w",
+            "b25lbnQvZmFjdGlvbl9iYWRnZV9jb21wb25lbnRfc21zZy5wcm90bxoobWVz",
+            "c2FnZXMvZW50aXR5L3ZhbmlzaF9lbnRpdHlfc21zZy5wcm90byJmCg5TdGF0",
+            "ZUJhdGNoU01TRxITCgtzZXJ2ZXJfdGljaxgBIAEoBBInCgd1cGRhdGVzGAIg",
+            "AygLMhYucHJvdG9jb2wuRW50aXR5VXBkYXRlEhYKDnNlcnZlcl90aW1lX21z",
+            "GAMgASgEInsKDEVudGl0eVVwZGF0ZRIRCgllbnRpdHlfaWQYASABKAYSLAoK",
+            "Y29tcG9uZW50cxgCIAMoCzIYLnByb3RvY29sLkNvbXBvbmVudERlbHRhEioK",
+            "BnZhbmlzaBgDIAEoCzIaLnByb3RvY29sLlZhbmlzaEVudGl0eVNNU0ci0BMK",
+            "DkNvbXBvbmVudERlbHRhEi8KCHBvc2l0aW9uGAEgASgLMhsucHJvdG9jb2wu",
+            "UG9zaXRpb25Db21wb25lbnRIABIrCgRwYXRoGAIgASgLMhsucHJvdG9jb2wu",
+            "UGF0aENvbXBvbmVudFNNU0dIABIvCgZoZWFsdGgYAyABKAsyHS5wcm90b2Nv",
+            "bC5IZWFsdGhDb21wb25lbnRTTVNHSAASNQoJYW5pbWF0aW9uGAQgASgLMiAu",
+            "cHJvdG9jb2wuQW5pbWF0aW9uQ29tcG9uZW50U01TR0gAEi0KBXNwZWVkGAUg",
+            "ASgLMhwucHJvdG9jb2wuU3BlZWRDb21wb25lbnRTTVNHSAASKwoEbWFuYRgG",
+            "IAEoCzIbLnByb3RvY29sLk1hbmFDb21wb25lbnRTTVNHSAASMQoHY2FzdGlu",
+            "ZxgHIAEoCzIeLnByb3RvY29sLkNhc3RpbmdDb21wb25lbnRTTVNHSAASKwoE",
+            "ZGVhZBgIIAEoCzIbLnByb3RvY29sLkRlYWRDb21wb25lbnRTTVNHSAASKwoG",
+            "dmlzdWFsGAkgASgLMhkucHJvdG9jb2wuVmlzdWFsQ29tcG9uZW50SAASMQoH",
+            "ZWZmZWN0cxgKIAEoCzIeLnByb3RvY29sLlN0YXR1c0VmZmVjdExpc3RTTVNH",
+            "SAASMQoHc3RhbWluYRgLIAEoCzIeLnByb3RvY29sLlN0YW1pbmFDb21wb25l",
+            "bnRTTVNHSAASPAoNbWFzdGVyX3Zpc3VhbBgMIAEoCzIjLnByb3RvY29sLk1h",
+            "c3RlclZpc3VhbENvbXBvbmVudFNNU0dIABJCChB0b3duc2ZvbGtfdmlzdWFs",
+            "GA0gASgLMiYucHJvdG9jb2wuVG93bnNmb2xrVmlzdWFsQ29tcG9uZW50U01T",
+            "R0gAEi0KBWxldmVsGA4gASgLMhwucHJvdG9jb2wuTGV2ZWxDb21wb25lbnRT",
+            "TVNHSAASNAoJYXJlYV9uYW1lGA8gASgLMh8ucHJvdG9jb2wuQXJlYU5hbWVD",
+            "b21wb25lbnRTTVNHSAASKQoDZXhwGBAgASgLMhoucHJvdG9jb2wuRXhwQ29t",
+            "cG9uZW50U01TR0gAEjUKCWludmVudG9yeRgRIAEoCzIgLnByb3RvY29sLklu",
+            "dmVudG9yeUNvbXBvbmVudFNNU0dIABIxCgxza2lsbF9wb2ludHMYEiABKAsy",
+            "GS5wcm90b2NvbC5Ta2lsbFBvaW50c1NNU0dIABItCgpza2lsbF9saXN0GBMg",
+            "ASgLMhcucHJvdG9jb2wuU2tpbGxMaXN0U01TR0gAEjMKDWxvZ291dF9pbnRl",
+            "bnQYFCABKAsyGi5wcm90b2NvbC5Mb2dvdXRJbnRlbnRTTVNHSAASPgoOY2Fy",
+            "cnlfY2FwYWNpdHkYFSABKAsyJC5wcm90b2NvbC5DYXJyeUNhcGFjaXR5Q29t",
+            "cG9uZW50U01TR0gAEjUKCWVxdWlwbWVudBgWIAEoCzIgLnByb3RvY29sLkVx",
+            "dWlwbWVudENvbXBvbmVudFNNU0dIABIzCg1zdGF0dXNfdmFsdWVzGBcgASgL",
+            "MhoucHJvdG9jb2wuU3RhdHVzVmFsdWVzU01TR0gAEjMKDXN0YXR1c19wb2lu",
+            "dHMYGCABKAsyGi5wcm90b2NvbC5TdGF0dXNQb2ludHNTTVNHSAASPAoSYmFz",
+            "ZV9zdGF0dXNfdmFsdWVzGBkgASgLMh4ucHJvdG9jb2wuQmFzZVN0YXR1c1Zh",
+            "bHVlc1NNU0dIABItCgVwbGFjZRgaIAEoCzIcLnByb3RvY29sLlBsYWNlQ29t",
+            "cG9uZW50U01TR0gAEjsKDGNvbnN0cnVjdGlvbhgbIAEoCzIjLnByb3RvY29s",
+            "LkNvbnN0cnVjdGlvbkNvbXBvbmVudFNNU0dIABIxCgxjb21iYXRfc3RhdHMY",
+            "HCABKAsyGS5wcm90b2NvbC5Db21iYXRTdGF0c1NNU0dIABI0Cgl3b3JuX2dl",
+            "YXIYHSABKAsyHy5wcm90b2NvbC5Xb3JuR2VhckNvbXBvbmVudFNNU0dIABI+",
+            "ChNndWlsZF9tZW1iZXJfYmVhY29uGB4gASgLMh8ucHJvdG9jb2wuR3VpbGRN",
+            "ZW1iZXJCZWFjb25TTVNHSAASNAoJZ3VpbGRfdGFnGB8gASgLMh8ucHJvdG9j",
+            "b2wuR3VpbGRUYWdDb21wb25lbnRTTVNHSAASMQoHam91cm5leRggIAEoCzIe",
+            "LnByb3RvY29sLkpvdXJuZXlDb21wb25lbnRTTVNHSAASLQoCZngYISABKAsy",
+            "Hy5wcm90b2NvbC5FbnRpdHlGeENvbXBvbmVudFNNU0dIABItCgVob25vchgi",
+            "IAEoCzIcLnByb3RvY29sLkhvbm9yQ29tcG9uZW50U01TR0gAEjUKCWRldGVj",
+            "dGluZxgjIAEoCzIgLnByb3RvY29sLkRldGVjdGluZ0NvbXBvbmVudFNNU0dI",
+            "ABJEChFpdGVtX2VuY2hhbnRtZW50cxgkIAEoCzInLnByb3RvY29sLkl0ZW1F",
+            "bmNoYW50bWVudHNDb21wb25lbnRTTVNHSAASMQoHZmlzaGluZxglIAEoCzIe",
+            "LnByb3RvY29sLkZpc2hpbmdDb21wb25lbnRTTVNHSAASNgoKd2FycF9tYXJr",
+            "cxgmIAEoCzIgLnByb3RvY29sLldhcnBNYXJrc0NvbXBvbmVudFNNU0dIABI4",
+            "CgttYXJrZWRfcHJleRgnIAEoCzIhLnByb3RvY29sLk1hcmtlZFByZXlDb21w",
+            "b25lbnRTTVNHSAASQgoQYmxhY2tib2FyZF9vZmZlchgoIAEoCzImLnByb3Rv",
+            "Y29sLkJsYWNrYm9hcmRPZmZlckNvbXBvbmVudFNNU0dIABI2CgpiZXN0aWFf",
+            "dGFnGCkgASgLMiAucHJvdG9jb2wuQmVzdGlhVGFnQ29tcG9uZW50U01TR0gA",
+            "EjYKCmxvb3RfY2xhaW0YKiABKAsyIC5wcm90b2NvbC5Mb290Q2xhaW1Db21w",
+            "b25lbnRTTVNHSAASPAoNZmFjdGlvbl9iYWRnZRgrIAEoCzIjLnByb3RvY29s",
+            "LkZhY3Rpb25CYWRnZUNvbXBvbmVudFNNU0dIABI+ChNwYXJ0eV9tZW1iZXJf",
+            "YmVhY29uGCwgASgLMh8ucHJvdG9jb2wuUGFydHlNZW1iZXJCZWFjb25TTVNH",
+            "SAASMQoHYnVpbGRlchgtIAEoCzIeLnByb3RvY29sLkJ1aWxkZXJDb21wb25l",
+            "bnRTTVNHSAASOgoMc3RhdGlvbl93b3JrGC4gASgLMiIucHJvdG9jb2wuU3Rh",
+            "dGlvbldvcmtDb21wb25lbnRTTVNHSABCCwoJY29tcG9uZW50QioKE25ldC5i",
+            "ZXN0aWEucHJvdG9jb2xCE1N0YXRlQmF0Y2hTbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Protocol.AnimationComponentSmsgReflection.Descriptor, global::Protocol.AreaNameComponentSmsgReflection.Descriptor, global::Protocol.BaseStatusValuesSmsgReflection.Descriptor, global::Protocol.CarryCapacityComponentSmsgReflection.Descriptor, global::Protocol.CombatStatsSmsgReflection.Descriptor, global::Protocol.BuilderComponentSmsgReflection.Descriptor, global::Protocol.CastingComponentSmsgReflection.Descriptor, global::Protocol.ConstructionComponentSmsgReflection.Descriptor, global::Protocol.DeadComponentSmsgReflection.Descriptor, global::Protocol.DetectingComponentSmsgReflection.Descriptor, global::Protocol.FishingComponentSmsgReflection.Descriptor, global::Protocol.EntityFxComponentSmsgReflection.Descriptor, global::Protocol.EquipmentComponentSmsgReflection.Descriptor, global::Protocol.ExpComponentSmsgReflection.Descriptor, global::Protocol.GuildMemberBeaconSmsgReflection.Descriptor, global::Protocol.PartyMemberBeaconSmsgReflection.Descriptor, global::Protocol.GuildTagComponentSmsgReflection.Descriptor, global::Protocol.HealthComponentSmsgReflection.Descriptor, global::Protocol.HonorComponentSmsgReflection.Descriptor, global::Protocol.InventoryComponentSmsgReflection.Descriptor, global::Protocol.ItemEnchantmentsComponentSmsgReflection.Descriptor, global::Protocol.JourneyComponentSmsgReflection.Descriptor, global::Protocol.LevelComponentSmsgReflection.Descriptor, global::Protocol.MarkedPreyComponentSmsgReflection.Descriptor, global::Protocol.LogoutIntentSmsgReflection.Descriptor, global::Protocol.ManaComponentSmsgReflection.Descriptor, global::Protocol.MasterVisualComponentSmsgReflection.Descriptor, global::Protocol.PathComponentSmsgReflection.Descriptor, global::Protocol.PlaceComponentSmsgReflection.Descriptor, global::Protocol.PositionComponentReflection.Descriptor, global::Protocol.SkillListSmsgReflection.Descriptor, global::Protocol.SkillPointsSmsgReflection.Descriptor, global::Protocol.SpeedComponentSmsgReflection.Descriptor, global::Protocol.StaminaComponentSmsgReflection.Descriptor, global::Protocol.StatusEffectListSmsgReflection.Descriptor, global::Protocol.StatusPointsSmsgReflection.Descriptor, global::Protocol.StatusValuesSmsgReflection.Descriptor, global::Protocol.TownsfolkVisualComponentSmsgReflection.Descriptor, global::Protocol.VisualComponentReflection.Descriptor, global::Protocol.WornGearComponentSmsgReflection.Descriptor, global::Protocol.WarpMarksComponentSmsgReflection.Descriptor, global::Protocol.BlackboardOfferComponentSmsgReflection.Descriptor, global::Protocol.BestiaTagComponentSmsgReflection.Descriptor, global::Protocol.LootClaimComponentSmsgReflection.Descriptor, global::Protocol.FactionBadgeComponentSmsgReflection.Descriptor, global::Protocol.VanishEntitySmsgReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Protocol.AnimationComponentSmsgReflection.Descriptor, global::Protocol.AreaNameComponentSmsgReflection.Descriptor, global::Protocol.BaseStatusValuesSmsgReflection.Descriptor, global::Protocol.CarryCapacityComponentSmsgReflection.Descriptor, global::Protocol.CombatStatsSmsgReflection.Descriptor, global::Protocol.BuilderComponentSmsgReflection.Descriptor, global::Protocol.StationWorkComponentSmsgReflection.Descriptor, global::Protocol.CastingComponentSmsgReflection.Descriptor, global::Protocol.ConstructionComponentSmsgReflection.Descriptor, global::Protocol.DeadComponentSmsgReflection.Descriptor, global::Protocol.DetectingComponentSmsgReflection.Descriptor, global::Protocol.FishingComponentSmsgReflection.Descriptor, global::Protocol.EntityFxComponentSmsgReflection.Descriptor, global::Protocol.EquipmentComponentSmsgReflection.Descriptor, global::Protocol.ExpComponentSmsgReflection.Descriptor, global::Protocol.GuildMemberBeaconSmsgReflection.Descriptor, global::Protocol.PartyMemberBeaconSmsgReflection.Descriptor, global::Protocol.GuildTagComponentSmsgReflection.Descriptor, global::Protocol.HealthComponentSmsgReflection.Descriptor, global::Protocol.HonorComponentSmsgReflection.Descriptor, global::Protocol.InventoryComponentSmsgReflection.Descriptor, global::Protocol.ItemEnchantmentsComponentSmsgReflection.Descriptor, global::Protocol.JourneyComponentSmsgReflection.Descriptor, global::Protocol.LevelComponentSmsgReflection.Descriptor, global::Protocol.MarkedPreyComponentSmsgReflection.Descriptor, global::Protocol.LogoutIntentSmsgReflection.Descriptor, global::Protocol.ManaComponentSmsgReflection.Descriptor, global::Protocol.MasterVisualComponentSmsgReflection.Descriptor, global::Protocol.PathComponentSmsgReflection.Descriptor, global::Protocol.PlaceComponentSmsgReflection.Descriptor, global::Protocol.PositionComponentReflection.Descriptor, global::Protocol.SkillListSmsgReflection.Descriptor, global::Protocol.SkillPointsSmsgReflection.Descriptor, global::Protocol.SpeedComponentSmsgReflection.Descriptor, global::Protocol.StaminaComponentSmsgReflection.Descriptor, global::Protocol.StatusEffectListSmsgReflection.Descriptor, global::Protocol.StatusPointsSmsgReflection.Descriptor, global::Protocol.StatusValuesSmsgReflection.Descriptor, global::Protocol.TownsfolkVisualComponentSmsgReflection.Descriptor, global::Protocol.VisualComponentReflection.Descriptor, global::Protocol.WornGearComponentSmsgReflection.Descriptor, global::Protocol.WarpMarksComponentSmsgReflection.Descriptor, global::Protocol.BlackboardOfferComponentSmsgReflection.Descriptor, global::Protocol.BestiaTagComponentSmsgReflection.Descriptor, global::Protocol.LootClaimComponentSmsgReflection.Descriptor, global::Protocol.FactionBadgeComponentSmsgReflection.Descriptor, global::Protocol.VanishEntitySmsgReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.StateBatchSMSG), global::Protocol.StateBatchSMSG.Parser, new[]{ "ServerTick", "Updates", "ServerTimeMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.EntityUpdate), global::Protocol.EntityUpdate.Parser, new[]{ "EntityId", "Components", "Vanish" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.ComponentDelta), global::Protocol.ComponentDelta.Parser, new[]{ "Position", "Path", "Health", "Animation", "Speed", "Mana", "Casting", "Dead", "Visual", "Effects", "Stamina", "MasterVisual", "TownsfolkVisual", "Level", "AreaName", "Exp", "Inventory", "SkillPoints", "SkillList", "LogoutIntent", "CarryCapacity", "Equipment", "StatusValues", "StatusPoints", "BaseStatusValues", "Place", "Construction", "CombatStats", "WornGear", "GuildMemberBeacon", "GuildTag", "Journey", "Fx", "Honor", "Detecting", "ItemEnchantments", "Fishing", "WarpMarks", "MarkedPrey", "BlackboardOffer", "BestiaTag", "LootClaim", "FactionBadge", "PartyMemberBeacon", "Builder" }, new[]{ "Component" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.ComponentDelta), global::Protocol.ComponentDelta.Parser, new[]{ "Position", "Path", "Health", "Animation", "Speed", "Mana", "Casting", "Dead", "Visual", "Effects", "Stamina", "MasterVisual", "TownsfolkVisual", "Level", "AreaName", "Exp", "Inventory", "SkillPoints", "SkillList", "LogoutIntent", "CarryCapacity", "Equipment", "StatusValues", "StatusPoints", "BaseStatusValues", "Place", "Construction", "CombatStats", "WornGear", "GuildMemberBeacon", "GuildTag", "Journey", "Fx", "Honor", "Detecting", "ItemEnchantments", "Fishing", "WarpMarks", "MarkedPrey", "BlackboardOffer", "BestiaTag", "LootClaim", "FactionBadge", "PartyMemberBeacon", "Builder", "StationWork" }, new[]{ "Component" }, null, null, null)
           }));
     }
     #endregion
@@ -872,6 +874,9 @@ namespace Protocol {
         case ComponentOneofCase.Builder:
           Builder = other.Builder.Clone();
           break;
+        case ComponentOneofCase.StationWork:
+          StationWork = other.StationWork.Clone();
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -1423,6 +1428,18 @@ namespace Protocol {
       }
     }
 
+    /// <summary>Field number for the "station_work" field.</summary>
+    public const int StationWorkFieldNumber = 46;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Protocol.StationWorkComponentSMSG StationWork {
+      get { return componentCase_ == ComponentOneofCase.StationWork ? (global::Protocol.StationWorkComponentSMSG) component_ : null; }
+      set {
+        component_ = value;
+        componentCase_ = value == null ? ComponentOneofCase.None : ComponentOneofCase.StationWork;
+      }
+    }
+
     private object component_;
     /// <summary>Enum of possible cases for the "component" oneof.</summary>
     public enum ComponentOneofCase {
@@ -1472,6 +1489,7 @@ namespace Protocol {
       FactionBadge = 43,
       PartyMemberBeacon = 44,
       Builder = 45,
+      StationWork = 46,
     }
     private ComponentOneofCase componentCase_ = ComponentOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1547,6 +1565,7 @@ namespace Protocol {
       if (!object.Equals(FactionBadge, other.FactionBadge)) return false;
       if (!object.Equals(PartyMemberBeacon, other.PartyMemberBeacon)) return false;
       if (!object.Equals(Builder, other.Builder)) return false;
+      if (!object.Equals(StationWork, other.StationWork)) return false;
       if (ComponentCase != other.ComponentCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -1600,6 +1619,7 @@ namespace Protocol {
       if (componentCase_ == ComponentOneofCase.FactionBadge) hash ^= FactionBadge.GetHashCode();
       if (componentCase_ == ComponentOneofCase.PartyMemberBeacon) hash ^= PartyMemberBeacon.GetHashCode();
       if (componentCase_ == ComponentOneofCase.Builder) hash ^= Builder.GetHashCode();
+      if (componentCase_ == ComponentOneofCase.StationWork) hash ^= StationWork.GetHashCode();
       hash ^= (int) componentCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -1799,6 +1819,10 @@ namespace Protocol {
         output.WriteRawTag(234, 2);
         output.WriteMessage(Builder);
       }
+      if (componentCase_ == ComponentOneofCase.StationWork) {
+        output.WriteRawTag(242, 2);
+        output.WriteMessage(StationWork);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1989,6 +2013,10 @@ namespace Protocol {
         output.WriteRawTag(234, 2);
         output.WriteMessage(Builder);
       }
+      if (componentCase_ == ComponentOneofCase.StationWork) {
+        output.WriteRawTag(242, 2);
+        output.WriteMessage(StationWork);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2133,6 +2161,9 @@ namespace Protocol {
       }
       if (componentCase_ == ComponentOneofCase.Builder) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(Builder);
+      }
+      if (componentCase_ == ComponentOneofCase.StationWork) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(StationWork);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2416,6 +2447,12 @@ namespace Protocol {
             Builder = new global::Protocol.BuilderComponentSMSG();
           }
           Builder.MergeFrom(other.Builder);
+          break;
+        case ComponentOneofCase.StationWork:
+          if (StationWork == null) {
+            StationWork = new global::Protocol.StationWorkComponentSMSG();
+          }
+          StationWork.MergeFrom(other.StationWork);
           break;
       }
 
@@ -2843,6 +2880,15 @@ namespace Protocol {
             Builder = subBuilder;
             break;
           }
+          case 370: {
+            global::Protocol.StationWorkComponentSMSG subBuilder = new global::Protocol.StationWorkComponentSMSG();
+            if (componentCase_ == ComponentOneofCase.StationWork) {
+              subBuilder.MergeFrom(StationWork);
+            }
+            input.ReadMessage(subBuilder);
+            StationWork = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -3265,6 +3311,15 @@ namespace Protocol {
             }
             input.ReadMessage(subBuilder);
             Builder = subBuilder;
+            break;
+          }
+          case 370: {
+            global::Protocol.StationWorkComponentSMSG subBuilder = new global::Protocol.StationWorkComponentSMSG();
+            if (componentCase_ == ComponentOneofCase.StationWork) {
+              subBuilder.MergeFrom(StationWork);
+            }
+            input.ReadMessage(subBuilder);
+            StationWork = subBuilder;
             break;
           }
         }

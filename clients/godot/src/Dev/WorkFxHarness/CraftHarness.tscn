@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Dev/WorkFxHarness/WorkPosesHarness.tscn" id="1_poses"]
+[ext_resource type="Script" path="res://Dev/WorkFxHarness/craft_harness.gd" id="2_craft"]
+
+[node name="CraftHarness" node_paths=PackedStringArray("entities") instance=ExtResource("1_poses")]
+script = ExtResource("2_craft")
+entities = NodePath("EntityManager")
+
+[node name="Camera" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 0.819, 0.574, 0, -0.574, 0.819, 1.5, 9, 13.5)
+fov = 45.0

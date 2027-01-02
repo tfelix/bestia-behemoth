@@ -26,21 +26,26 @@ namespace Protocol {
           string.Concat(
             "Ci9tZXNzYWdlcy9jb21wb25lbnQvY2FzdGluZ19jb21wb25lbnRfc21zZy5w",
             "cm90bxIIcHJvdG9jb2waI21lc3NhZ2VzL2NvbXBvbmVudC9za2lsbF9hcmVh",
-            "LnByb3RvGhNtZXNzYWdlcy92ZWMzLnByb3RvIocCChRDYXN0aW5nQ29tcG9u",
+            "LnByb3RvGhNtZXNzYWdlcy92ZWMzLnByb3RvIp8CChRDYXN0aW5nQ29tcG9u",
             "ZW50U01TRxIZChFyZW1haW5pbmdfc2Vjb25kcxgCIAEoAhIVCg10b3RhbF9z",
             "ZWNvbmRzGAMgASgCEg8KB3JlbW92ZWQYBCABKAgSEAoIc2tpbGxfaWQYBSAB",
             "KA0SJgoHb3V0Y29tZRgGIAEoDjIVLnByb3RvY29sLkNhc3RPdXRjb21lEiEK",
             "BGFyZWEYByABKAsyEy5wcm90b2NvbC5Ta2lsbEFyZWESJwoPdGFyZ2V0X3Bv",
             "c2l0aW9uGAggASgLMg4ucHJvdG9jb2wuVmVjMxIgCgR3b3JrGAkgASgOMhIu",
-            "cHJvdG9jb2wuQ2FzdFdvcmtKBAgBEAIqNwoLQ2FzdE91dGNvbWUSFAoQQ0FT",
-            "VF9JTlRFUlJVUFRFRBAAEhIKDkNBU1RfQ09NUExFVEVEEAEqSwoIQ2FzdFdv",
-            "cmsSEgoOQ0FTVF9XT1JLX05PTkUQABIVChFDQVNUX1dPUktfRElHR0lORxAB",
-            "EhQKEENBU1RfV09SS19NSU5JTkcQAkIwChNuZXQuYmVzdGlhLnByb3RvY29s",
-            "QhlDYXN0aW5nQ29tcG9uZW50U21zZ1Byb3RvYgZwcm90bzM="));
+            "cHJvdG9jb2wuQ2FzdFdvcmsSFgoOZm91bmRfdHJlYXN1cmUYCiABKAhKBAgB",
+            "EAIqNwoLQ2FzdE91dGNvbWUSFAoQQ0FTVF9JTlRFUlJVUFRFRBAAEhIKDkNB",
+            "U1RfQ09NUExFVEVEEAEqhwIKCENhc3RXb3JrEhIKDkNBU1RfV09SS19OT05F",
+            "EAASFQoRQ0FTVF9XT1JLX0RJR0dJTkcQARIUChBDQVNUX1dPUktfTUlOSU5H",
+            "EAISFgoSQ0FTVF9XT1JLX1NNSVRISU5HEAMSFAoQQ0FTVF9XT1JLX0ZJUklO",
+            "RxAEEhQKEENBU1RfV09SS19TQVdJTkcQBRIVChFDQVNUX1dPUktfQ09PS0lO",
+            "RxAGEhUKEUNBU1RfV09SS19CUkVXSU5HEAcSFQoRQ0FTVF9XT1JLX0NVVFRJ",
+            "TkcQCBIYChRDQVNUX1dPUktfRU5DSEFOVElORxAJEhcKE0NBU1RfV09SS19I",
+            "QU5ESVdPUksQCkIwChNuZXQuYmVzdGlhLnByb3RvY29sQhlDYXN0aW5nQ29t",
+            "cG9uZW50U21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Protocol.SkillAreaReflection.Descriptor, global::Protocol.Vec3Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.CastOutcome), typeof(global::Protocol.CastWork), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed", "SkillId", "Outcome", "Area", "TargetPosition", "Work" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Protocol.CastingComponentSMSG), global::Protocol.CastingComponentSMSG.Parser, new[]{ "RemainingSeconds", "TotalSeconds", "Removed", "SkillId", "Outcome", "Area", "TargetPosition", "Work", "FoundTreasure" }, null, null, null, null)
           }));
     }
     #endregion
@@ -65,6 +70,23 @@ namespace Protocol {
     [pbr::OriginalName("CAST_WORK_NONE")] None = 0,
     [pbr::OriginalName("CAST_WORK_DIGGING")] Digging = 1,
     [pbr::OriginalName("CAST_WORK_MINING")] Mining = 2,
+    [pbr::OriginalName("CAST_WORK_SMITHING")] Smithing = 3,
+    /// <summary>
+    /// At a furnace, where metal or glass melts.
+    /// </summary>
+    [pbr::OriginalName("CAST_WORK_FIRING")] Firing = 4,
+    [pbr::OriginalName("CAST_WORK_SAWING")] Sawing = 5,
+    [pbr::OriginalName("CAST_WORK_COOKING")] Cooking = 6,
+    [pbr::OriginalName("CAST_WORK_BREWING")] Brewing = 7,
+    /// <summary>
+    /// A gem or a stone.
+    /// </summary>
+    [pbr::OriginalName("CAST_WORK_CUTTING")] Cutting = 8,
+    [pbr::OriginalName("CAST_WORK_ENCHANTING")] Enchanting = 9,
+    /// <summary>
+    /// Anything else made with bare hands.
+    /// </summary>
+    [pbr::OriginalName("CAST_WORK_HANDIWORK")] Handiwork = 10,
   }
 
   #endregion
@@ -113,6 +135,7 @@ namespace Protocol {
       area_ = other.area_ != null ? other.area_.Clone() : null;
       targetPosition_ = other.targetPosition_ != null ? other.targetPosition_.Clone() : null;
       work_ = other.work_;
+      foundTreasure_ = other.foundTreasure_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -207,7 +230,8 @@ namespace Protocol {
     public const int TargetPositionFieldNumber = 8;
     private global::Protocol.Vec3 targetPosition_;
     /// <summary>
-    /// The tile the area is aimed at, unset when it is centred on the caster. With work set, the voxel worked on.
+    /// The tile the area is aimed at, unset when it is centred on the caster. With work set, the voxel worked on or
+    /// the station worked at; unset for a craft that needs no station.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -227,6 +251,21 @@ namespace Protocol {
       get { return work_; }
       set {
         work_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "found_treasure" field.</summary>
+    public const int FoundTreasureFieldNumber = 10;
+    private bool foundTreasure_;
+    /// <summary>
+    /// Set together with removed: the work has laid open a treasure.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool FoundTreasure {
+      get { return foundTreasure_; }
+      set {
+        foundTreasure_ = value;
       }
     }
 
@@ -253,6 +292,7 @@ namespace Protocol {
       if (!object.Equals(Area, other.Area)) return false;
       if (!object.Equals(TargetPosition, other.TargetPosition)) return false;
       if (Work != other.Work) return false;
+      if (FoundTreasure != other.FoundTreasure) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -268,6 +308,7 @@ namespace Protocol {
       if (area_ != null) hash ^= Area.GetHashCode();
       if (targetPosition_ != null) hash ^= TargetPosition.GetHashCode();
       if (Work != global::Protocol.CastWork.None) hash ^= Work.GetHashCode();
+      if (FoundTreasure != false) hash ^= FoundTreasure.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -318,6 +359,10 @@ namespace Protocol {
         output.WriteRawTag(72);
         output.WriteEnum((int) Work);
       }
+      if (FoundTreasure != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(FoundTreasure);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -360,6 +405,10 @@ namespace Protocol {
         output.WriteRawTag(72);
         output.WriteEnum((int) Work);
       }
+      if (FoundTreasure != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(FoundTreasure);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -393,6 +442,9 @@ namespace Protocol {
       }
       if (Work != global::Protocol.CastWork.None) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Work);
+      }
+      if (FoundTreasure != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -435,6 +487,9 @@ namespace Protocol {
       }
       if (other.Work != global::Protocol.CastWork.None) {
         Work = other.Work;
+      }
+      if (other.FoundTreasure != false) {
+        FoundTreasure = other.FoundTreasure;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -493,6 +548,10 @@ namespace Protocol {
             Work = (global::Protocol.CastWork) input.ReadEnum();
             break;
           }
+          case 80: {
+            FoundTreasure = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -548,6 +607,10 @@ namespace Protocol {
           }
           case 72: {
             Work = (global::Protocol.CastWork) input.ReadEnum();
+            break;
+          }
+          case 80: {
+            FoundTreasure = input.ReadBool();
             break;
           }
         }

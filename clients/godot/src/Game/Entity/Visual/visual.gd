@@ -10,7 +10,9 @@ enum ClickAction { NONE, SELECT, INTERACT, ATTACK }
 enum Strike { BLOW, SHOT, SPELL }
 
 ## What a body does over a while, see [method set_work].
-enum Work { NONE, DIGGING, MINING, BUILDING }
+enum Work {
+	NONE, DIGGING, MINING, BUILDING, SMITHING, FIRING, SAWING, COOKING, BREWING, CUTTING, ENCHANTING, HANDIWORK
+}
 
 ## The body's meshes changed after it was built, such as a weapon drawn into a hand.
 signal meshes_changed
@@ -24,6 +26,8 @@ const _CAST_BAR := preload("res://Game/VFX/CastBar/CastBar.tscn")
 const _CHAT_NODE_NAME = "ChatText"
 const _LUNGE_METRES := 0.25
 const _WORK_BLOW_EVERY_SECONDS := 1.1
+## At a station, where the same body may stand for hours.
+const _CRAFT_BLOW_EVERY_SECONDS := 2.6
 ## From the start of a strike until it hits.
 const _WORK_BLOW_LANDS_SECONDS := 0.2
 
@@ -129,11 +133,12 @@ func set_work(work: Work) -> void:
 		_work_blows = null
 	if work == Work.NONE:
 		return
+	var seconds := _CRAFT_BLOW_EVERY_SECONDS if work >= Work.SMITHING else _WORK_BLOW_EVERY_SECONDS
 	_work_blows = create_tween().set_loops()
 	_work_blows.tween_callback(strike.bind(Strike.BLOW))
 	_work_blows.tween_interval(_WORK_BLOW_LANDS_SECONDS)
 	_work_blows.tween_callback(work_struck.emit)
-	_work_blows.tween_interval(_WORK_BLOW_EVERY_SECONDS - _WORK_BLOW_LANDS_SECONDS)
+	_work_blows.tween_interval(seconds - _WORK_BLOW_LANDS_SECONDS)
 
 
 ## Shows how far along a construction site is. Only StructureVisual does anything with this.

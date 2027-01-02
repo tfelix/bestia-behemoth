@@ -14,16 +14,23 @@ var _held_scenes: Dictionary = {}
 
 ## Pass null for an empty hand. Returns whether any hand changed what it shows.
 func hold(right: ItemResource, left: ItemResource) -> bool:
+	return _hold_scenes(
+		right.get_held_scene() if right != null else null, left.get_held_scene() if left != null else null)
+
+
+## Puts [param tool] into the right hand and nothing into the left. Null for two empty hands. Returns as [method hold].
+func hold_tool(tool: PackedScene) -> bool:
+	return _hold_scenes(tool, null)
+
+
+func _hold_scenes(right: PackedScene, left: PackedScene) -> bool:
 	var right_changed := _hold_in(right_grip, right)
 	var left_changed := _hold_in(left_grip, left)
 	return right_changed or left_changed
 
 
-func _hold_in(grip: Node3D, item: ItemResource) -> bool:
-	if grip == null:
-		return false
-	var scene := item.get_held_scene() if item != null else null
-	if _held_scenes.get(grip) == scene:
+func _hold_in(grip: Node3D, scene: PackedScene) -> bool:
+	if grip == null or _held_scenes.get(grip) == scene:
 		return false
 
 	for shown in grip.get_children():

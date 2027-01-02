@@ -17,6 +17,7 @@ import net.bestia.zone.util.EntityId
  * breaks it: see `CastCancelService.cancelCraft`.
  *
  * @param cache the treasure cache below, or null when nothing is buried here.
+ * @param uncoversLoot whether this metre lays open a cache that still holds something.
  */
 class Digging(
   val accountId: Long,
@@ -24,6 +25,7 @@ class Digging(
   val trench: TreasureTrench,
   val toDepth: Double,
   val totalSeconds: Float,
+  val uncoversLoot: Boolean = false,
 ) : Countdown(totalSeconds), Removable {
 
   init {
@@ -38,7 +40,8 @@ class Digging(
       removed = removed,
       outcome = if (hasElapsed()) CastOutcome.CAST_COMPLETED else CastOutcome.CAST_INTERRUPTED,
       targetPosition = trench.voxelBelow(0.0),
-      work = CastWork.CAST_WORK_DIGGING
+      work = CastWork.CAST_WORK_DIGGING,
+      foundTreasure = uncoversLoot && removed && hasElapsed()
     )
   }
 

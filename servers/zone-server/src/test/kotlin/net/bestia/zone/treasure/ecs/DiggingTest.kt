@@ -6,6 +6,8 @@ import net.bestia.zone.battle.ecs.skill.CastingComponentSMSG
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.treasure.TreasureTrench
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DiggingTest {
@@ -28,6 +30,21 @@ class DiggingTest {
     digging.countdown(2f)
 
     assertEquals(CastOutcome.CAST_COMPLETED, endOf(digging))
+  }
+
+  @Test
+  fun `only the finished metre that lays loot open tells of a treasure`() {
+    val last = Digging(accountId = 1, cache = null, trench = trench, toDepth = 2.0, totalSeconds = 2f, uncoversLoot = true)
+    assertFalse(foundBy(last))
+
+    last.countdown(2f)
+
+    assertTrue(foundBy(last))
+    assertFalse((last.toEntityMessage(DIGGER, removed = false) as CastingComponentSMSG).foundTreasure)
+  }
+
+  private fun foundBy(digging: Digging): Boolean {
+    return (digging.toEntityMessage(DIGGER, removed = true) as CastingComponentSMSG).foundTreasure
   }
 
   private fun endOf(digging: Digging): CastOutcome {

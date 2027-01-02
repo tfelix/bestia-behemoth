@@ -143,7 +143,8 @@ class DigService(
     val speed = 1.0 - TIME_CUT_PER_EXCAVATION_LEVEL * excavationLevelOf(world, entityId)
     val essenceCut = world.get(entityId, CombatStats::class)?.values?.toolPercent(ToolTerm.DIGGING_TIME_CUT) ?: 0
     val seconds = SECONDS_PER_METRE * (toDepth - fromDepth) * speed * (100 - essenceCut) / 100.0
-    world.add(entityId, Digging(accountId, cache, trench, toDepth, seconds.toFloat()))
+    val uncoversLoot = cache != null && toDepth >= cache.depth && !registry.wasEmptied(cache.id)
+    world.add(entityId, Digging(accountId, cache, trench, toDepth, seconds.toFloat(), uncoversLoot))
   }
 
   private fun open(world: World, entityId: EntityId, cache: TreasureCache) {

@@ -487,6 +487,8 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 			entity.update_casting(msg)
 	elif msg is BuilderComponentSMSG:
 		entity.work.update_building(msg)
+	elif msg is StationWorkComponentSMSG:
+		entity.work.update_station(msg)
 	elif msg is ConstructionComponentSMSG:
 		# No branch on Removed, unlike the cast above: a site that finishes or is destroyed is destroyed as an
 		# entity too, so VanishEntitySMSG is what ends it.
@@ -669,7 +671,7 @@ func _show_fishing_line(msg: FishingComponentSMSG) -> void:
 
 	if msg.Removed:
 		if bobber != null:
-			bobber.queue_free()
+			bobber.pull_in()
 			_bobbers.erase(angler_id)
 		return
 

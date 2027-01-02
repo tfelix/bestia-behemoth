@@ -1,6 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://b7fishbobber01"]
 
 [ext_resource type="Script" path="res://Game/Fishing/bobber.gd" id="1_bobber"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Splash.tscn" id="2_splash"]
 
 [sub_resource type="SphereShape3D" id="Shape_pick"]
 radius = 0.8
@@ -39,6 +40,7 @@ input_ray_pickable = true
 monitoring = false
 monitorable = false
 script = ExtResource("1_bobber")
+splash = ExtResource("2_splash")
 
 [node name="PickShape" type="CollisionShape3D" parent="."]
 shape = SubResource("Shape_pick")
