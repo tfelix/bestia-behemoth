@@ -112,6 +112,11 @@ class EmpyriteSeedRegistryTest {
   }
 
   @Test
+  fun `the best seed's rank 0 is not taken for a row that was never saved`() {
+    assertFalse(EmpyriteSeedState(rank = 0).isNew())
+  }
+
+  @Test
   fun `a new town keeps its distance from an awake seed`() {
     registry.restoreAll()
     registry.wakeUpTo(1)

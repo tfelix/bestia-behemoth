@@ -4,6 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.springframework.data.domain.Persistable
 
 /**
  * One province's room for events: a budget that grows a little every Bestia day and pays for each event, and the
@@ -29,4 +30,14 @@ class EventProvince(
   /** No new event starts here before this Bestia second. */
   @Column(name = "quiet_until_second", nullable = false)
   var quietUntilSecond: Long = 0,
-)
+) : Persistable<Int> {
+
+  override fun getId(): Int {
+    return provinceIndex
+  }
+
+  /** Every save merges: Spring takes an id of 0, the first province's index, for a row that was never saved. */
+  override fun isNew(): Boolean {
+    return false
+  }
+}

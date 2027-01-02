@@ -4,6 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.springframework.data.domain.Persistable
 import java.time.Instant
 
 /**
@@ -40,4 +41,14 @@ class EmpyriteSeedState(
 
   @Column(name = "moved_y")
   var movedY: Double? = null,
-)
+) : Persistable<Int> {
+
+  override fun getId(): Int {
+    return rank
+  }
+
+  /** Every save merges: Spring takes an id of 0, the best seed's rank, for a row that was never saved. */
+  override fun isNew(): Boolean {
+    return false
+  }
+}

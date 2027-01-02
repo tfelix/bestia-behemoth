@@ -8,6 +8,7 @@ import jakarta.persistence.Table
 import java.time.Instant
 import net.bestia.zone.economy.LedgerState
 import org.hibernate.Length
+import org.springframework.data.domain.Persistable
 
 /**
  * One settlement's books, for a settlement that has any.
@@ -64,10 +65,19 @@ class SettlementLedger(
 
   @Column(name = "pipeline_version", nullable = false)
   var pipelineVersion: Long = 0,
-) {
+) : Persistable<Int> {
   /** Wall clock, for a human reading the table. Never read by code. */
   @Column(name = "updated_at", nullable = false)
   var updatedAt: Instant = Instant.now()
+
+  override fun getId(): Int {
+    return settlement
+  }
+
+  /** Every save merges: Spring takes an id of 0, the first town's index, for a row that was never saved. */
+  override fun isNew(): Boolean {
+    return false
+  }
 
   fun toState(): LedgerState {
     return LedgerState(
