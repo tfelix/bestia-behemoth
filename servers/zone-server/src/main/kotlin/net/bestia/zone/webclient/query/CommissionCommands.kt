@@ -159,7 +159,7 @@ class CommissionCommands(
       var nearest: BoardAt? = null
       query(Blackboard::class, Position::class).each { id ->
         val boardAt = get<Position>().toVec3L()
-        if (boardAt.distance(at) <= BOARD_REACH && (nearest == null || boardAt.distance(at) < nearest!!.position.distance(at))) {
+        if (boardAt.distance(at) <= BOARD_REACH && (nearest == null || boardAt.distance(at) < nearest.position.distance(at))) {
           nearest = BoardAt(id, boardAt)
         }
       }
