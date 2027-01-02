@@ -9,6 +9,7 @@ var _slot_index := 0
 
 @onready var _slot_label = %SlotLabel
 @onready var _highlight = %Highlight
+@onready var _backdrop: PortraitBackdrop = %Backdrop
 
 
 func setup(slot_index: int) -> void:
@@ -17,6 +18,7 @@ func setup(slot_index: int) -> void:
 
 func _ready() -> void:
 	_slot_label.text = tr("MASTER_SELECT_SLOT") % (_slot_index + 1)
+	_backdrop.scatter_for(_slot_index)
 	_highlight.hide()
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)

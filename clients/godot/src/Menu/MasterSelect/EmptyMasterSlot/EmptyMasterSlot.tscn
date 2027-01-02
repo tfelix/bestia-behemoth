@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://dyc4c1l2p0iho"]
+[gd_scene format=3 uid="uid://dyc4c1l2p0iho"]
 
 [ext_resource type="Script" uid="uid://be3tkfa7m2fkk" path="res://Menu/MasterSelect/EmptyMasterSlot/empty_master_slot.gd" id="1_ds7cu"]
 [ext_resource type="LabelSettings" uid="uid://k7yxyg5xi86r" path="res://Menu/Shared/muted_text_label_settings.tres" id="1_jvv08"]
+[ext_resource type="PackedScene" path="res://Menu/MasterSelect/PortraitBackdrop/PortraitBackdrop.tscn" id="3_backdrop"]
 
 [node name="EmptyMasterSlot" type="Control" unique_id=1841555960]
 custom_minimum_size = Vector2(200, 350)
@@ -22,10 +23,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="VBoxContainer" unique_id=751261442]
+[node name="Backdrop" parent="VBoxContainer" instance=ExtResource("3_backdrop")]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.45)
+custom_minimum_size = Vector2(0, 252)
 layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
 
 [node name="SlotLabel" type="Label" parent="VBoxContainer" unique_id=293868698]
 unique_name_in_owner = true
