@@ -31,6 +31,9 @@ const _CLAIMED_BY_OTHERS_TRANSPARENCY := 0.5
 
 var _glow: LootGlow = null
 
+## One material per item for all its drops, so drops of a kind are drawn together.
+static var _icon_materials: Dictionary[int, ShaderMaterial] = {}
+
 
 func setup_visual(msg: VisualComponentSMSG) -> void:
 	_entity_id = msg.EntityId
@@ -38,10 +41,15 @@ func setup_visual(msg: VisualComponentSMSG) -> void:
 	_glow = _glow_for(msg.ItemLevel).instantiate()
 	add_child(_glow)
 	if icon_billboard != null:
-		# The scene's material is shared by every billboard drop, so each gets a copy for its own icon.
+		icon_billboard.material_override = _icon_material_of(_item_id)
+
+
+func _icon_material_of(item_id: int) -> ShaderMaterial:
+	if not _icon_materials.has(item_id):
 		var material := icon_billboard.material_override.duplicate() as ShaderMaterial
-		material.set_shader_parameter("icon", ItemDB.get_instance().get_item(_item_id).get_icon())
-		icon_billboard.material_override = material
+		material.set_shader_parameter("icon", ItemDB.get_instance().get_item(item_id).get_icon())
+		_icon_materials[item_id] = material
+	return _icon_materials[item_id]
 
 
 func _ready() -> void:
