@@ -21,7 +21,7 @@ x-server: &server
 services:
   zone:
     <<: *server
-    image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
+    image: ghcr.io/tfelix/bestia-zone-server:0.6.0 # x-release-please-version
     environment:
       <<: *server-env
       # Half of this host's memory: the zone is the one service without a memory limit. The others need up to 7 GB
@@ -114,7 +114,7 @@ services:
 
   login:
     <<: *server
-    image: ghcr.io/tfelix/bestia-login-server:0.5.0 # x-release-please-version
+    image: ghcr.io/tfelix/bestia-login-server:0.6.0 # x-release-please-version
     mem_limit: 1g
     environment:
       <<: *server-env
@@ -141,7 +141,7 @@ services:
 
   api:
     <<: *server
-    image: ghcr.io/tfelix/bestia-api-server:0.5.0 # x-release-please-version
+    image: ghcr.io/tfelix/bestia-api-server:0.6.0 # x-release-please-version
     mem_limit: 1g
     environment:
       <<: *server-env

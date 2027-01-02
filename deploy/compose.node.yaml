@@ -15,7 +15,7 @@ x-logging: &logging
 
 services:
   zone:
-    image: ghcr.io/tfelix/bestia-zone-server:0.5.0 # x-release-please-version
+    image: ghcr.io/tfelix/bestia-zone-server:0.6.0 # x-release-please-version
     restart: unless-stopped
     logging: *logging
     environment:
