@@ -22,6 +22,7 @@ import net.bestia.zone.master.MasterFactory
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.mocks.GameClientMockFactory
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.navigation.local.LocalWalkQuery
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.persistence.SkillRepository
 import net.bestia.zone.spawn.BestiaEntitySpawner
@@ -63,6 +64,9 @@ class WildCastScenario : BestiaNoSocketScenario(autoClientConnect = false) {
   @Autowired
   private lateinit var catalogue: BestiaCatalogue
 
+  @Autowired
+  private lateinit var walk: LocalWalkQuery
+
   private lateinit var client: GameClientMock
 
   private var snowcap: EntityId? = null
@@ -99,12 +103,13 @@ class WildCastScenario : BestiaNoSocketScenario(autoClientConnect = false) {
   @Test
   @Order(1)
   fun `the master sees where the frost will land before it does`() {
-    val standsAt = positionOf(master())
+    val standsAt = levelGroundNear(positionOf(master()))
+    world.modify(master()) { id -> get(id, Position::class)!!.apply { x = standsAt.x; y = standsAt.y; z = standsAt.z } }
     // Loads the learnset now: the spawner reads it inside the lease, where SQL is refused.
     val species = catalogue.byIdentifier("snowcap").id
     catalogue.learnset(species)
     toughen()
-    val mob = world.read { spawner.spawnMob(this, species, standsAt + Vec3L(2, 0, 0), persistent = false, level = 34) }
+    val mob = world.read { spawner.spawnMob(this, species, standsAt + Vec3L(SNOWCAP_TILES, 0, 0), persistent = false, level = 34) }
     snowcap = mob
 
     await { assertTrue(client.receivedAny(CastingComponentSMSG::class) { it.entityId == mob && !it.removed }) }
@@ -129,7 +134,7 @@ class WildCastScenario : BestiaNoSocketScenario(autoClientConnect = false) {
     clearCooldowns(mob)
 
     await { assertTrue(client.receivedAny(CastingComponentSMSG::class) { it.entityId == mob && !it.removed }) }
-    world.modify(master()) { id -> get(id, Position::class)!!.apply { y += 4 } }
+    world.modify(master()) { id -> get(id, Position::class)!!.apply { y += STEP_OUT_TILES } }
 
     await {
       assertTrue(client.receivedAny(CastingComponentSMSG::class) { it.entityId == mob && it.outcome == CastOutcome.CAST_COMPLETED })
@@ -149,6 +154,35 @@ class WildCastScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
     await {
       assertTrue(client.receivedAny(DamageEntitySMSG::class) { it.sourceEntityId == mob && it.attackId != frostBreath().toInt() })
+    }
+  }
+
+  /**
+   * The nearest tile with level ground to where the Snowcap appears and to where the master steps out. The master
+   * starts at a random tile, and another scenario digs a hole next to the ward stone.
+   */
+  private fun levelGroundNear(around: Vec3L): Vec3L {
+    val offsets = (-LEVEL_SEARCH_TILES..LEVEL_SEARCH_TILES)
+    val tiles = offsets.flatMap { dx -> offsets.map { dy -> Vec3L(dx, dy, 0) } }
+      .sortedBy { it.x * it.x + it.y * it.y }
+      .map { around + it }
+    var level: Vec3L? = null
+    await {
+      level = tiles.firstNotNullOfOrNull { tile ->
+        world.read { walk.surfaceAt(tile) }?.let { tile.copy(z = it) }?.takeIf(::isLevelAround)
+      }
+      assertNotNull(level, "no level ground near the master")
+    }
+
+    return level!!
+  }
+
+  private fun isLevelAround(tile: Vec3L): Boolean {
+    val toSnowcap = (0L..SNOWCAP_TILES).map { tile + Vec3L(it, 0, 0) }
+    val toStepOut = (0L..STEP_OUT_TILES).map { tile + Vec3L(0, it, 0) }
+
+    return listOf(toSnowcap, toStepOut).all { line ->
+      line.zipWithNext().all { (from, to) -> world.read { walk.surfaceAt(to) == tile.z && walk.canStep(from, to) } }
     }
   }
 
@@ -186,5 +220,8 @@ class WildCastScenario : BestiaNoSocketScenario(autoClientConnect = false) {
   private companion object {
     const val LOGIN_ACCOUNT_ID = 71L
     const val HEALTH = 100_000
+    const val SNOWCAP_TILES = 2L
+    const val STEP_OUT_TILES = 4L
+    const val LEVEL_SEARCH_TILES = 12
   }
 }
