@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "BuilderComponentSMSGProto";
+
+// An entity working on a construction site or mending a structure, sent to everyone in range so that they see it
+// swing a hammer. removed = true when it stops, whatever the reason.
+message BuilderComponentSMSG {
+  // What it works on.
+  uint64 target_entity_id = 1;
+  bool removed = 2;
+}

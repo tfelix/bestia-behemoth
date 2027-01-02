@@ -2,9 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bcje74o2ve5tv" path="res://Game/Entity/entity.gd" id="1_675qa"]
 [ext_resource type="Script" path="res://Game/Entity/Fx/entity_fx.gd" id="2_fx"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Work/EntityWork.tscn" id="3_work"]
 
 [node name="Entity" type="Node3D"]
 script = ExtResource("1_675qa")
 
 [node name="Fx" type="Node" parent="."]
 script = ExtResource("2_fx")
+
+[node name="Work" parent="." instance=ExtResource("3_work")]

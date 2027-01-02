@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.31, 0.19, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.5, 0.52, 0.57, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.3, 0.31, 0.35, 1)
+roughness = 0.6
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.018000000000000002
+bottom_radius = 0.022000000000000002
+height = 0.46
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("iron")
+size = Vector3(0.2, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="collar"]
+material = SubResource("band")
+size = Vector3(0.05, 0.1, 0.1)
+
+[node name="IronHammer" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("handle")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+mesh = SubResource("head")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+mesh = SubResource("collar")

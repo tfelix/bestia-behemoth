@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.31, 0.19, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.55, 0.53, 0.5, 1)
+roughness = 0.95
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.3, 0.31, 0.35, 1)
+roughness = 0.6
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.018000000000000002
+bottom_radius = 0.022000000000000002
+height = 0.58
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="head"]
+material = SubResource("stone")
+top_radius = 0.04
+bottom_radius = 0.085
+height = 0.2
+radial_segments = 5
+rings = 0
+
+[sub_resource type="BoxMesh" id="binding"]
+material = SubResource("band")
+size = Vector3(0.06, 0.07, 0.06)
+
+[node name="StoneHatchet" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("handle")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 0.45, 0.05, 0.37, 0)
+mesh = SubResource("head")
+
+[node name="Binding" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("binding")

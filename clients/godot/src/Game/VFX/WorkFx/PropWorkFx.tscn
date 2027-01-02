@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/prop_work_fx.gd" id="1_fx"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/PlantBits.tscn" id="2_plant"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/WoodChips.tscn" id="3_wood"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/RockChips.tscn" id="4_rock"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/CrystalChips.tscn" id="5_crystal"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/LeafFall.tscn" id="6_leaves"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/ComicPuff.tscn" id="7_puff"]
+
+[node name="PropWorkFx" type="Node3D"]
+script = ExtResource("1_fx")
+debris = Dictionary[StringName, PackedScene]({
+&"crystal": ExtResource("5_crystal"),
+&"plant": ExtResource("2_plant"),
+&"rock": ExtResource("4_rock"),
+&"wood": ExtResource("3_wood")
+})
+leaves = ExtResource("6_leaves")
+puff = ExtResource("7_puff")

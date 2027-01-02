@@ -2,6 +2,7 @@ package net.bestia.zone.battle.ecs.skill
 
 import net.bestia.protocol.CastingComponentSmsgProto
 import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
+import net.bestia.protocol.CastingComponentSmsgProto.CastWork
 import net.bestia.protocol.StateBatchSmsgProto
 import net.bestia.protocol.Vec3OuterClass
 import net.bestia.zone.geometry.Vec3L
@@ -22,8 +23,9 @@ data class CastingComponentSMSG(
   val outcome: CastOutcome = CastOutcome.CAST_INTERRUPTED,
   /** Null for a cast that hits no area. */
   val area: SkillArea? = null,
-  /** Where [area] is aimed, null when it is centred on the caster. */
+  /** Where [area] is aimed, null when it is centred on the caster. For [work], the voxel worked on. */
   val targetPosition: Vec3L? = null,
+  val work: CastWork = CastWork.CAST_WORK_NONE,
 ) : EntitySMSG {
 
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
@@ -33,6 +35,7 @@ data class CastingComponentSMSG(
       .setRemoved(removed)
       .setSkillId(skillId.toInt())
       .setOutcome(outcome)
+      .setWork(work)
     area?.let { proto.setArea(it.toProto()) }
     targetPosition?.let { proto.setTargetPosition(Vec3OuterClass.Vec3.newBuilder().setX(it.x).setY(it.y).setZ(it.z)) }
 

@@ -42,6 +42,7 @@ var _display_name: String = ""
 
 ## Plays effects on this entity's body: a teleport's dissolve, a status effect's tint.
 @onready var fx: EntityFx = $Fx
+@onready var work: EntityWork = $Work
 
 # Latest state pushed by the server, cached because the window or HUD showing it may be closed.
 #

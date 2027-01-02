@@ -13,5 +13,6 @@ description_key = "SHOVEL_DESC"
 weight = 220
 type = 1
 equip_slot = 6
+held_scene = "res://Game/Item/Equipment/121_shovel.tscn"
 item_script = ExtResource("2_dig_use")
 tool_kind = "DIGGING"

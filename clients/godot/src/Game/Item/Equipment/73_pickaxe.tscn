@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.31, 0.19, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.5, 0.52, 0.57, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.3, 0.31, 0.35, 1)
+roughness = 0.6
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.019799999999999998
+bottom_radius = 0.0242
+height = 0.92
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="spike"]
+material = SubResource("iron")
+top_radius = 0.006
+bottom_radius = 0.04
+height = 0.32
+radial_segments = 4
+rings = 0
+
+[sub_resource type="BoxMesh" id="collar"]
+material = SubResource("band")
+size = Vector3(0.1, 0.09, 0.08)
+
+[node name="Pickaxe" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("handle")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("collar")
+
+[node name="SpikeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.20791, 0.97815, 0, -0.97815, -0.20791, 0, 0, 0, 1, 0.19, 0.555, 0)
+mesh = SubResource("spike")
+
+[node name="SpikeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.20791, -0.97815, 0, 0.97815, -0.20791, 0, 0, 0, 1, -0.19, 0.555, 0)
+mesh = SubResource("spike")

@@ -53,6 +53,7 @@ func _ready() -> void:
 	_props.name = "Props"
 	_props.IndoorPropsDrawn.connect($EntityManager.on_beds_drawn)
 	add_child(_props)
+	$PropWorkFx.props = _props
 
 	# The decorative grass field, which is the terrain's and not the props'. It is a sample of the ground
 	# rather than something standing on it, so it has to be rebuilt whenever the ground is - which is why the

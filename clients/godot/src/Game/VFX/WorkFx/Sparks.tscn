@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/work_burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_streak.gdshader" id="2_streak"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="ShaderMaterial" id="Material_spark"]
+shader = ExtResource("2_streak")
+shader_parameter/belly = 0.75
+shader_parameter/fade_from = 0.35
+shader_parameter/energy = 1.5
+shader_parameter/edge_colour = Color(1, 0.5, 0.08, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_sparks"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.6
+emission_shape = 1
+emission_sphere_radius = 0.04
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 1.8
+initial_velocity_max = 4.5
+gravity = Vector3(0, -8, 0)
+damping_min = 0.5
+damping_max = 2.0
+scale_min = 0.5
+scale_max = 1.2
+
+[sub_resource type="QuadMesh" id="Quad_spark"]
+material = SubResource("Material_spark")
+size = Vector2(0.05, 0.3)
+
+[node name="Sparks" type="Node3D"]
+script = ExtResource("1_burst")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 12
+lifetime = 0.5
+one_shot = true
+local_coords = true
+explosiveness = 0.95
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+cast_shadow = 0
+transform_align = 3
+process_material = SubResource("Motion_sparks")
+draw_pass_1 = SubResource("Quad_spark")

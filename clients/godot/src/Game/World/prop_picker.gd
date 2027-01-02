@@ -42,6 +42,13 @@ var name_key: String = ""
 ## What gathering it takes, as a PropAppearance.PropNeed name - see PropTooltip.
 var needs: StringName = &"none"
 
+## How tall the prop stands, in metres.
+var height_metres: float = 0.0
+
+## What flies off it when it is struck or gathered, as a PropAppearance.PropDebris name, and in which colour.
+var debris: StringName = &"plant"
+var debris_colour: Color = Color.WHITE
+
 ## How far the nearest wall stands from the centre. Zero for anything without walls.
 var nearest_wall_tiles: float = 0.0
 

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/WorkFxHarness/work_fx_harness.gd" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/ComicPuff.tscn" id="3_puff"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/LeafFall.tscn" id="4_leaves"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/WoodChips.tscn" id="5_wood"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/SoilClods.tscn" id="6_soil"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/RockChips.tscn" id="7_rock"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/CrystalChips.tscn" id="8_crystal"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/PlantBits.tscn" id="9_plant"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Sparks.tscn" id="10_sparks"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.33, 0.43, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(400, 400)
+
+[node name="WorkFxHarness" type="Node3D"]
+script = ExtResource("1_harness")
+bursts = Array[PackedScene]([ExtResource("3_puff"), ExtResource("4_leaves"), ExtResource("5_wood"), ExtResource("6_soil"), ExtResource("7_rock"), ExtResource("8_crystal"), ExtResource("9_plant"), ExtResource("10_sparks")])
+tints = Array[Color]([Color(1, 1, 1, 1), Color(0.34, 0.6, 0.2, 1), Color(0.72, 0.52, 0.32, 1), Color(0.45, 0.32, 0.2, 1), Color(0.55, 0.54, 0.52, 1), Color(0.35, 0.6, 0.95, 1), Color(0.4, 0.62, 0.25, 1), Color(1, 1, 1, 1)])
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 4.1, 8.5)
+current = true
+fov = 55.0

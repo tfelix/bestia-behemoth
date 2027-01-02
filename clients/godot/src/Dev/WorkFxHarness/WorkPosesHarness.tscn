@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/WorkFxHarness/work_poses_harness.gd" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+[ext_resource type="Script" path="res://Game/entity_manager.gd" id="3_entities"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="4_skillfx"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/PropWorkFx.tscn" id="5_work"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.33, 0.43, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(400, 400)
+
+[node name="WorkPosesHarness" type="Node3D" node_paths=PackedStringArray("entities")]
+script = ExtResource("1_harness")
+entities = NodePath("EntityManager")
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="EntityManager" type="Node" parent="." node_paths=PackedStringArray("skill_fx", "prop_work")]
+script = ExtResource("3_entities")
+skill_fx = NodePath("../SkillFxPlayer")
+prop_work = NodePath("../PropWorkFx")
+
+[node name="SkillFxPlayer" type="Node3D" parent="."]
+script = ExtResource("4_skillfx")
+
+[node name="PropWorkFx" parent="." instance=ExtResource("5_work")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906, 0.423, 0, -0.423, 0.906, 2, 4.8, 9.5)
+current = true
+fov = 50.0

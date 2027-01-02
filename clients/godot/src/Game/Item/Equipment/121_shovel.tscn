@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.31, 0.19, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.5, 0.52, 0.57, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.018000000000000002
+bottom_radius = 0.022000000000000002
+height = 0.95
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="blade"]
+material = SubResource("iron")
+size = Vector3(0.2, 0.2, 0.02)
+
+[sub_resource type="PrismMesh" id="tip"]
+material = SubResource("iron")
+left_to_right = 0.5
+size = Vector3(0.2, 0.1, 0.02)
+
+[sub_resource type="BoxMesh" id="grip"]
+material = SubResource("wood")
+size = Vector3(0.13, 0.03, 0.03)
+
+[node name="Shovel" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("handle")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("blade")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
+mesh = SubResource("tip")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+mesh = SubResource("grip")

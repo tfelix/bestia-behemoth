@@ -1,9 +1,11 @@
 [gd_scene load_steps=2 format=3 uid="uid://codcc6v3ghm3f"]
 
 [ext_resource type="Script" uid="uid://dahqd4jxv1toe" path="res://Game/Entity/Visual/StructureVisual/structure_visual.gd" id="1_strv0"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/ComicPuff.tscn" id="2_puff"]
 
 [node name="StructureVisual" type="Node3D"]
 script = ExtResource("1_strv0")
+site_puff = ExtResource("2_puff")
 
 [node name="Area3D" type="Area3D" parent="."]
 monitoring = false

@@ -23,7 +23,13 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>The ground the cast is about to hit, null when it hits no area.</summary>
     public SkillArea Area { get; set; }
 
-    /// <summary>The tile <see cref="Area"/> is aimed at; zero when it lies around the caster.</summary>
+    /// <summary>The name of the work the bar stands for, as <c>EntityWork</c> knows it; empty for none.</summary>
+    [Export] public string Work { get; set; } = "";
+
+    /// <summary>
+    /// The tile <see cref="Area"/> is aimed at; zero when it lies around the caster. With <see cref="Work"/>, the
+    /// voxel worked on.
+    /// </summary>
     [Export] public Vector3 TargetPosition { get; set; }
 
     public static CastingComponentSMSG FromProto(ulong entityId, global::Protocol.CastingComponentSMSG proto)
@@ -39,6 +45,12 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         SkillId = (int)proto.SkillId,
         Completed = proto.Outcome == global::Protocol.CastOutcome.CastCompleted,
         Area = SkillArea.FromProto(proto.Area),
+        Work = proto.Work switch
+        {
+          global::Protocol.CastWork.Digging => "digging",
+          global::Protocol.CastWork.Mining => "mining",
+          _ => ""
+        },
         // Server z-up to Godot y-up.
         TargetPosition = target != null ? new Vector3(target.X, target.Z, target.Y) : Vector3.Zero
       };

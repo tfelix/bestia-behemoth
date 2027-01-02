@@ -1,5 +1,7 @@
 package net.bestia.zone.treasure.ecs
 
+import net.bestia.protocol.CastingComponentSmsgProto.CastOutcome
+import net.bestia.protocol.CastingComponentSmsgProto.CastWork
 import net.bestia.worldgen.treasure.TreasureCache
 import net.bestia.zone.battle.ecs.skill.CastingComponentSMSG
 import net.bestia.zone.ecs.core.World
@@ -33,7 +35,10 @@ class Digging(
       entityId = entityId,
       remainingSeconds = remainingSeconds.coerceAtLeast(0f),
       totalSeconds = totalSeconds,
-      removed = removed
+      removed = removed,
+      outcome = if (hasElapsed()) CastOutcome.CAST_COMPLETED else CastOutcome.CAST_INTERRUPTED,
+      targetPosition = trench.voxelBelow(0.0),
+      work = CastWork.CAST_WORK_DIGGING
     )
   }
 
