@@ -95,3 +95,5 @@ Thumbs.db
 ### Project-specific exceptions ###
 # Allow tracking of .gdextension files
 !**/*.gdextension
+# Local secrets written by `elevenlabs onboard`
+/.env
