@@ -5,8 +5,8 @@ description: Where the ready-made art packs are on disk (the bestia-assets repo 
 
 # Asset Library
 
-Downloaded packs live unchanged in the `bestia-assets` repo, checked out next to this one, not in this repo. Its
-`third_party/README.md` lists every pack with content, use, licence and source. **Read that file first**, this skill
+Downloaded packs live unchanged in `bestia-assets`, the repo next to this one. They are in **no** repo, Git ignores them
+there, so they exist only on this machine. `third_party/README.md` is the exception: it lists every pack with content, use, licence and source. **Read that file first**, this skill
 does not repeat the list. The path also works from a worktree:
 
 ```bash
@@ -34,6 +34,6 @@ their folder, look at it before you pick a file.
    "Download". The user gets a save dialog, so do not click twice. Never pay, log in or enter an email address.
 4. Unpack into `third_party/<author>_<pack>_<version>/`, unchanged and with its licence file. Leave the version out if
    the licence file names none.
-5. Add a table row and an entry to `third_party/README.md` in the same commit. This skill needs no change.
+5. Add a table row and an entry to `third_party/README.md` and commit only that. This skill needs no change.
 
 Models and icons made for this game are not packs. They have their own folders, see the README of `bestia-assets`.
