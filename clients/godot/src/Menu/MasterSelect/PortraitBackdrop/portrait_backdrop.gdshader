@@ -4,6 +4,7 @@ shader_type canvas_item;
 uniform vec4 deep : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 raised : source_color = vec4(0.2, 0.2, 0.2, 1.0);
 uniform vec4 accent : source_color = vec4(1.0);
+uniform float edge_fade : hint_range(0.0, 1.0) = 0.0;
 // Gives every slot its own motes.
 instance uniform float scatter = 0.0;
 
@@ -41,5 +42,6 @@ void fragment() {
 	float glow = exp(-dot(from_chest, from_chest) * 5.5) * 0.42 + exp(-dot(from_feet, from_feet) * 7.0) * 0.38;
 	colour += accent.rgb * (glow + motes(UV, square));
 	colour *= mix(1.0, 0.45, smoothstep(0.35, 0.95, length(UV - 0.5) * 1.1));
-	COLOR.rgb = colour;
+	vec2 inwards = smoothstep(vec2(0.0), vec2(0.4), min(UV, 1.0 - UV));
+	COLOR = vec4(colour, mix(1.0, inwards.x * inwards.y, edge_fade));
 }

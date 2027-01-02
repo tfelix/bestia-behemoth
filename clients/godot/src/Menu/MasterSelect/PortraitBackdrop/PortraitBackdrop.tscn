@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://Menu/MasterSelect/PortraitBackdrop/portrait_backdrop.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="Material_glow"]
+resource_local_to_scene = true
 shader = ExtResource("2_shader")
 
 [node name="PortraitBackdrop" type="ColorRect"]

@@ -25,9 +25,9 @@ mouse_filter = 2
 
 [node name="Backdrop" parent="VBoxContainer" instance=ExtResource("3_backdrop")]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.45)
 custom_minimum_size = Vector2(0, 252)
 layout_mode = 2
+is_lit = false
 
 [node name="SlotLabel" type="Label" parent="VBoxContainer" unique_id=293868698]
 unique_name_in_owner = true
