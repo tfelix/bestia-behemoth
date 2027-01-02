@@ -1735,7 +1735,7 @@ ERROR_PORTAL_SPENT,The portal is closing or has let everyone through it can.,"Da
 ERROR_PORTAL_OFF_MARK,The disturbance threw your portal off course: its far end opened %s m from the mark.,Die Störung hat dein Portal abgelenkt: Sein anderes Ende öffnete sich %s m neben der Markierung.
 PORTAL_MARK_SPOT,Mark this spot (%d of %d saved),Diesen Ort markieren (%d von %d gespeichert)
 SCRY_RETURN,Return to body,Zurück in den Körper
-SCRY_PICK_ON_MAP,A spot on the map...,Ein Ort auf der Karte ...
+SCRY_PICK_ON_MAP,A spot on the map...,Ein Ort auf der Karte...
 SCRY_PARTY_MEMBER,Where %s stands,Wo %s steht
 PORTAL_TO_HOME,To your home,Zu deinem Zuhause
 PORTAL_TO_SPOT,"To spot %d (%s, %.1f km)","Zu Ort %d (%s, %.1f km)"
@@ -2274,7 +2274,7 @@ QUEST_REWARD_EXP,%d EXP,%d EXP
 QUEST_REWARD_ITEM,%d × %s,%d × %s
 QUEST_LOG_TRACK,Track,Verfolgen
 QUEST_LOG_DROP,Drop quest,Auftrag aufgeben
-QUEST_LOG_DECIDE,Decide ...,Entscheiden ...
+QUEST_LOG_DECIDE,Decide...,Entscheiden...
 QUEST_DECIDE_FINAL,A decision is final.,Eine Entscheidung ist endgültig.
 QUEST_DECIDE_LATER,Not now,Nicht jetzt
 QUEST_LOG_CLEAR,Clear,Leeren
@@ -2463,7 +2463,7 @@ CREATE_MASTER_PRESET_CUSTOM_HELP,"New here? Pick Brawler, Scout or Scholar for a
 CREATE_MASTER_COST,costs %s,kostet %s
 CREATE_MASTER_HOME_TITLE,Where do you begin?,Wo beginnst du?
 CREATE_MASTER_HOME_HINT,Your home settlement is where your journey starts.,In deiner Heimatsiedlung beginnt deine Reise.
-CREATE_MASTER_HOME_LOADING,Looking for homes...,Suche nach Heimatorten ...
+CREATE_MASTER_HOME_LOADING,Looking for homes...,Suche nach Heimatorten...
 CREATE_MASTER_HOME_SUGGESTED,Suggested,Empfohlen
 CREATE_MASTER_NAME_TITLE,Name your master,Benenne deinen Meister
 CREATE_MASTER_NAME_HINT,Other players see this name. It must be unique.,Andere Spieler sehen diesen Namen. Er muss einzigartig sein.
@@ -2478,7 +2478,7 @@ CREATE_MASTER_CREATE,Create master,Meister erstellen
 CREATE_MASTER_ERROR_NO_NAME,Please enter a character name.,Bitte gib einen Charakternamen ein.
 CREATE_MASTER_ERROR_NO_HOME,Please choose a starting location.,Bitte wähle einen Startort.
 CREATE_MASTER_ERROR_POINTS_LEFT,Please distribute all %s effort points (%s left).,Bitte verteile alle %s Attributpunkte (%s übrig).
-CREATE_MASTER_CREATING,Creating character...,Charakter wird erstellt ...
+CREATE_MASTER_CREATING,Creating character...,Charakter wird erstellt...
 CREATE_MASTER_ERROR_NAME_TAKEN,That name is already taken.,Dieser Name ist bereits vergeben.
 CREATE_MASTER_ERROR_MAX_MASTERS,You have reached the maximum number of characters.,Du hast die maximale Anzahl an Charakteren erreicht.
 CREATE_MASTER_ERROR_INVALID_NAME,"That name is not valid: one or two words of letters and digits, and no word that is not allowed.","Dieser Name ist ungültig: ein oder zwei Wörter aus Buchstaben und Ziffern, und kein unerlaubtes Wort."
@@ -2499,19 +2499,19 @@ MAIN_MENU_CREDITS,Credits,Mitwirkende
 MAIN_MENU_QUIT,Quit,Beenden
 MAIN_MENU_GITHUB_TIP,Bestia on GitHub,Bestia auf GitHub
 MAIN_MENU_DISCORD_TIP,Bestia on Discord,Bestia auf Discord
-MAIN_MENU_SIGNING_IN,Signing you in...,Du wirst angemeldet ...
-MAIN_MENU_OPENING_BROWSER,Opening your browser...,Dein Browser wird geöffnet ...
+MAIN_MENU_SIGNING_IN,Signing you in...,Du wirst angemeldet...
+MAIN_MENU_OPENING_BROWSER,Opening your browser...,Dein Browser wird geöffnet...
 MAIN_MENU_SIGNED_OUT,Signed out on this computer.,Auf diesem Computer abgemeldet.
 MAIN_MENU_FINISH_PASSKEY,Finish signing in with your passkey in the browser window.,Schließe die Anmeldung mit deinem Passkey im Browserfenster ab.
 MAIN_MENU_SIGN_IN_FAILED,Sign-in failed,Anmeldung fehlgeschlagen
 MASTER_SELECT_TITLE,Select Your Master,Wähle deinen Meister
-MASTER_SELECT_LOADING,Loading ...,Wird geladen ...
+MASTER_SELECT_LOADING,Loading...,Wird geladen...
 MASTER_SELECT_DELETE,Delete,Löschen
 MASTER_SELECT_DELETE_CANCEL,Cancel,Abbrechen
 MASTER_SELECT_DELETE_TITLE,Delete Character,Charakter löschen
 MASTER_SELECT_DELETE_WARNING,"Deleting %s cannot be undone. The character, its bestias, its items and everything it has learned are lost for good.","Das Löschen von %s kann nicht rückgängig gemacht werden. Der Charakter, seine Bestien, seine Gegenstände und alles, was er gelernt hat, gehen für immer verloren."
 MASTER_SELECT_DELETE_PROMPT,Type %s below to confirm.,Gib zur Bestätigung unten %s ein.
-MASTER_SELECT_DELETING,Deleting %s ...,%s wird gelöscht ...
+MASTER_SELECT_DELETING,Deleting %s...,%s wird gelöscht...
 MASTER_SELECT_EMPTY_SLOT,< Empty >,< Leer >
 MASTER_SELECT_SLOT,Slot %s,Platz %s
 MASTER_SELECT_LEVEL,Level %s,Stufe %s
@@ -2520,10 +2520,10 @@ MASTER_SELECT_ERROR_NAME_MISMATCH,The name did not match. The character was not 
 MASTER_SELECT_ERROR_IN_USE,That character is still in the world. Please try again in a moment.,Dieser Charakter ist noch in der Welt. Bitte versuche es gleich noch einmal.
 MASTER_SELECT_ERROR_GENERAL,Could not delete the character. Please try again.,Der Charakter konnte nicht gelöscht werden. Bitte versuche es erneut.
 NOTICE_OK,OK,OK
-SESSION_SIGNING_IN,Signing in...,Anmeldung läuft ...
+SESSION_SIGNING_IN,Signing in...,Anmeldung läuft...
 SESSION_SIGNED_IN,Signed in.,Angemeldet.
-SESSION_WORLD_HELD,The world stands still. Waiting for the server...,Die Welt steht still. Warte auf den Server ...
-SESSION_RECONNECTING,Connection lost. Reconnecting (%d/%d)...,Verbindung verloren. Neuer Verbindungsversuch (%d/%d) ...
+SESSION_WORLD_HELD,The world stands still. Waiting for the server...,Die Welt steht still. Warte auf den Server...
+SESSION_RECONNECTING,Connection lost. Reconnecting (%d/%d)...,Verbindung verloren. Neuer Verbindungsversuch (%d/%d)...
 SESSION_CLIENT_OUTDATED_TITLE,Client outdated,Client veraltet
 SESSION_CLIENT_OUTDATED_TEXT,This client is outdated. Please update it to play.,"Dieser Client ist veraltet. Bitte aktualisiere ihn, um zu spielen."
 SESSION_CONNECTION_LOST_TITLE,Connection lost,Verbindung verloren
@@ -2532,13 +2532,13 @@ BUG_REPORT_BUTTON_TIP,Found a bug? Tell us what happened.,"Einen Fehler gefunden
 BUG_REPORT_BUTTON,Report Bug,Fehler melden
 BUG_REPORT_TITLE,Report a bug,Fehler melden
 BUG_REPORT_HINT,"What happened, and what did you expect? The first line becomes the title. Technical data about your game and computer is sent with it; nothing that names you.","Was ist passiert, und was hast du erwartet? Die erste Zeile wird zum Titel. Technische Daten über dein Spiel und deinen Computer werden mitgeschickt, aber nichts, was dich namentlich nennt."
-BUG_REPORT_PLACEHOLDER,The wolf walked through the wall of my house...,Der Wolf ist durch die Wand meines Hauses gelaufen ...
+BUG_REPORT_PLACEHOLDER,The wolf walked through the wall of my house...,Der Wolf ist durch die Wand meines Hauses gelaufen...
 BUG_REPORT_ATTACH_SCREENSHOT,Attach this screenshot,Diesen Screenshot anhängen
 BUG_REPORT_CANCEL,Cancel,Abbrechen
 BUG_REPORT_SEND,Send,Senden
 BUG_REPORT_EMPTY,Please describe what went wrong.,"Bitte beschreibe, was schiefgelaufen ist."
 BUG_REPORT_NOT_CONNECTED,"Not connected to the server, or a report is still being sent.","Keine Verbindung zum Server, oder ein Bericht wird noch gesendet."
-BUG_REPORT_SENDING,Sending...,Wird gesendet ...
+BUG_REPORT_SENDING,Sending...,Wird gesendet...
 BUG_REPORT_SENT,Thank you! Your report was sent.,Danke! Dein Bericht wurde gesendet.
 BUG_REPORT_RATE_LIMITED,You sent many reports lately. Please try again later.,Du hast in letzter Zeit viele Berichte gesendet. Bitte versuch es später noch einmal.
 BUG_REPORT_FAILED,Sending failed (%d). Please try again.,Senden fehlgeschlagen (%d). Bitte versuch es noch einmal.
@@ -2608,7 +2608,7 @@ CRAFTING_MAKE,Make,Herstellen
 CRAFTING_MAKE_N,Make %d,%d herstellen
 CRAFTING_ETCHING_STARTED,The etching runs at the table now.,Die Ätzung läuft jetzt am Tisch.
 CRAFTING_BINDING_STARTED,The binding runs at the Altar now. The item comes back by post.,Die Bindung läuft jetzt am Altar. Der Gegenstand kommt per Post zurück.
-CRAFTING_WORKING,Working...,In Arbeit ...
+CRAFTING_WORKING,Working...,In Arbeit...
 CRAFTING_QUEUE_EMPTY,Nothing queued.,Nichts in der Warteschlange.
 CRAFTING_QUEUE_PROGRESS,%d of %d,%d von %d
 CRAFTING_QUEUE_REMOVE,Take off the queue,Aus der Warteschlange nehmen
@@ -2622,7 +2622,7 @@ CRAFTING_BACK_TO_RECIPES,‹ Back to the recipes,‹ Zurück zu den Rezepten
 CRAFTING_QUEUE_TITLE,Queue,Warteschlange
 CRAFTING_WORKER,Worker,Arbeiter
 DISCOVERY_OUTCOME_LEARNED,You grasp the pattern - blueprint learned! It is in the list now.,Du erfasst das Muster - Bauplan gelernt! Er steht jetzt in der Liste.
-DISCOVERY_OUTCOME_SLIPPED,A pattern resonates here but slips away... The same mix can work next time.,"Ein Muster klingt an, entgleitet dir aber ... Dieselbe Mischung kann beim nächsten Mal klappen."
+DISCOVERY_OUTCOME_SLIPPED,A pattern resonates here but slips away... The same mix can work next time.,"Ein Muster klingt an, entgleitet dir aber... Dieselbe Mischung kann beim nächsten Mal klappen."
 DISCOVERY_OUTCOME_BEYOND_SKILL,Something faint lies beyond your skill. Raise the skill rather than change the mix.,"Etwas Schwaches liegt jenseits deines Könnens. Steigere lieber die Fertigkeit, statt die Mischung zu ändern."
 DISCOVERY_OUTCOME_NOTHING,These materials resonate with nothing.,Diese Materialien klingen mit nichts an.
 DISCOVERY_TITLE,Discover,Entdecken
@@ -2632,7 +2632,7 @@ DISCOVERY_COMPARE_NOTHING,Nothing,Nichts
 DISCOVERY_RECIPE_FALLBACK,Recipe %d,Rezept %d
 DISCOVERY_NOT_A_MATERIAL,That is not a crafting material.,Das ist kein Handwerksmaterial.
 DISCOVERY_DROP_HINT,Drag materials here from your bag.,Zieh Materialien aus deiner Tasche hierher.
-DISCOVERY_TRYING,Trying...,Wird versucht ...
+DISCOVERY_TRYING,Trying...,Wird versucht...
 DISCOVERY_MIX_IS,The mix is %s.,Die Mischung ist %s.
 ETCHING_LOCKED_HERE,Locked into this table,In diesem Tisch eingeschlossen
 ETCHING_NONE_OF_YOURS,None of your Bestias.,Keine deiner Bestien.
