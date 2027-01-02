@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c43p2m2e0oqpi"
+path="res://.godot/imported/novice_helmet_male_covers.png-60f57aa445f38b2d21c5f1fd1c32bb14.image"
+
+[deps]
+
+source_file="res://Game/Master/Gear/NoviceHelmet/novice_helmet_male_covers.png"
+dest_files=["res://.godot/imported/novice_helmet_male_covers.png-60f57aa445f38b2d21c5f1fd1c32bb14.image"]
+
+[params]
+

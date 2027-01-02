@@ -13,3 +13,5 @@ weight = 40
 type = 1
 equip_slot = 1
 armor_type = 2
+worn_part = "Gear_NoviceHelmet"
+hides_hair = true

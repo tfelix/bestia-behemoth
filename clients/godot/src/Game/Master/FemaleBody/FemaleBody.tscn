@@ -15,7 +15,11 @@
 [ext_resource type="Resource" path="res://Game/Master/Hair/Dreadlocks/dreadlocks_female.tres" id="13_dreadlocks"]
 [ext_resource type="Resource" path="res://Game/Master/Hair/Long/long_female.tres" id="14_long"]
 [ext_resource type="AnimationLibrary" path="res://Game/World/Props/Bed/bed_clips.tres" id="15_bed"]
-[ext_resource type="PackedScene" path="res://Game/Master/Gear/NoviceDress/novice_dress_female.glb" id="16_dress"]
+[ext_resource type="Script" path="res://Game/Master/Gear/worn_piece.gd" id="20_piece"]
+[ext_resource type="Resource" path="res://Game/Master/Gear/NoviceDress/novice_dress_female_piece.tres" id="16_dress"]
+[ext_resource type="Resource" path="res://Game/Master/Gear/NoviceArmor/novice_armor_female_piece.tres" id="17_armor"]
+[ext_resource type="Resource" path="res://Game/Master/Gear/NoviceBoots/novice_boots_female_piece.tres" id="18_boots"]
+[ext_resource type="Resource" path="res://Game/Master/Gear/NoviceHelmet/novice_helmet_female_piece.tres" id="19_helmet"]
 
 [node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "skeleton", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
 script = ExtResource("1_body")
@@ -27,8 +31,11 @@ portrait_view = NodePath("PortraitView")
 skin_meshes = [NodePath("Model/Rig/Skeleton3D/base_female"), NodePath("Model/Rig/Skeleton3D/scalp_bald")]
 scalp = NodePath("Model/Rig/Skeleton3D/scalp_bald")
 hairstyles = Array[HairstyleModel]([ExtResource("4_undercut"), ExtResource("5_mohawk"), ExtResource("6_slickback"), ExtResource("7_spikes"), ExtResource("8_topknot"), ExtResource("9_bob"), ExtResource("10_ponytail"), ExtResource("11_pigtails"), ExtResource("12_braid"), ExtResource("13_dreadlocks"), ExtResource("14_long")])
-worn_parts = Dictionary[String, PackedScene]({
-"Gear_NoviceDress": ExtResource("16_dress")
+worn_parts = Dictionary[String, ExtResource("20_piece")]({
+"Gear_NoviceDress": ExtResource("16_dress"),
+"Gear_NoviceArmor": ExtResource("17_armor"),
+"Gear_NoviceBoots": ExtResource("18_boots"),
+"Gear_NoviceHelmet": ExtResource("19_helmet")
 })
 blink_timer = NodePath("BlinkTimer")
 

@@ -13,3 +13,4 @@ weight = 60
 type = 1
 equip_slot = 6
 weapon_type = "DAGGER"
+held_scene = "res://Game/Item/Equipment/81_novice_knife.glb"

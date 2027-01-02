@@ -130,12 +130,13 @@ func update_worn_gear(msg: WornGearComponentSMSG) -> void:
 	_apply_worn_gear()
 
 
-## Gear whose item names no part is not drawn yet, but it can still hide the hair.
+## Gear without a model for this body is not drawn yet, and hides no hair either.
 func _apply_worn_gear() -> void:
 	if _worn_gear == null or _body == null:
 		return
 	var parts: Array[String] = []
 	var hide_hair := false
+	var wide_legs := false
 	var light: ItemResource = null
 	var in_hand := {}
 	for i in _worn_gear.ItemIds.size():
@@ -144,12 +145,13 @@ func _apply_worn_gear() -> void:
 			continue
 		if item.worn_part != "":
 			parts.append(item.worn_part)
-		hide_hair = hide_hair or item.hides_hair
+		hide_hair = hide_hair or item.hides_hair and _body.has_part(item.worn_part)
+		wide_legs = wide_legs or item.wide_legs
 		if EquipmentSlot.from_item_value(item.equip_slot) == EquipmentSlot.Slot.LIGHT_SOURCE:
 			light = item
 		# By the slot it is worn in, not the item's own: a second sword goes into the left hand.
 		in_hand[_worn_gear.Slots[i]] = item
-	var parts_changed := _body.wear(parts, hide_hair)
+	var parts_changed := _body.wear(parts, hide_hair, wide_legs)
 	var hands_changed := _body.held_gear.hold(
 		in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND))
 	if parts_changed or hands_changed:

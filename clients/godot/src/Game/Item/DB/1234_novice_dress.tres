@@ -14,3 +14,4 @@ type = 1
 equip_slot = 3
 armor_type = 1
 worn_part = "Gear_NoviceDress"
+wide_legs = true

@@ -48,6 +48,7 @@ COLUMNS = [
     ("gem_blue", (50, 110, 230)),
     ("gem_green", (40, 180, 100)),
     ("gem_purple", (150, 70, 200)),
+    ("pine", (186, 112, 52)),
 ]
 assert len(COLUMNS) <= COLUMN_COUNT
 INDEX = {name: i for i, (name, _) in enumerate(COLUMNS)}
