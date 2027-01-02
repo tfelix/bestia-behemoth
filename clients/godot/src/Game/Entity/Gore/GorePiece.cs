@@ -17,8 +17,7 @@ namespace BestiaBehemothClient.Game.Entity.Gore
     private static readonly StringName Tint = "fx_tint";
     private static readonly StringName Inside = "fx_inside";
     private static readonly StringName Dissolve = "fx_dissolve";
-    private static readonly StringName DissolveOrigin = "fx_origin";
-    private static readonly StringName DissolveExtent = "fx_extent";
+    private static readonly StringName DissolveSweep = "fx_sweep";
     private static readonly StringName EyeCell = "eye_cell";
 
     private MeshInstance3D _look;
@@ -98,8 +97,8 @@ namespace BestiaBehemothClient.Game.Entity.Gore
 
       if (_secondsLeft < DissolveSeconds)
       {
-        _look.SetInstanceShaderParameter(DissolveOrigin, GlobalPosition);
-        _look.SetInstanceShaderParameter(DissolveExtent, _extent);
+        var middle = GlobalPosition;
+        _look.SetInstanceShaderParameter(DissolveSweep, new Vector4(middle.X, middle.Y, middle.Z, _extent));
         _look.SetInstanceShaderParameter(Dissolve, 1.0f - (float)(_secondsLeft / DissolveSeconds));
       }
     }

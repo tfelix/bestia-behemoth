@@ -1442,6 +1442,7 @@ func update_speed(msg: SpeedComponentSMSG) -> void:
 ## Lying dead, or back on its feet. Also stops the local walk/idle heuristic in _update_movement.
 func update_dead(msg: DeadComponentSMSG) -> void:
 	_is_dead = not msg.Removed
+	fx.hold_pulses(_is_dead)
 
 	# Going down interrupts the walk: the body stays where it fell, so a leftover path would drag it.
 	if _is_dead:

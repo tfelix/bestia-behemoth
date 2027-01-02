@@ -7,10 +7,14 @@ enum ParticlesAt { NONE, START, END }
 
 ## The server's EntityFxId this def answers ("WING_VANISH"), or empty for an effect only the client plays.
 @export var kind := ""
-## A status effect id this look stays on for as long as the effect lasts, or 0. Fades in over [member duration].
+## A status effect id this look stays on for as long as the effect lasts, or 0. Its curves run once over
+## [member duration] and stay at their end, unless it [member pulses].
 @export var status_effect_id := 0
 ## Seconds. A server-driven effect is stretched to the duration the server sends instead.
 @export var duration := 0.5
+## Starts the curves over for as long as a status effect lasts, for a look that pulses. Each curve should end at the
+## value it begins with, or the look jumps.
+@export var pulses := false
 ## Plays the curves from 1 back to 0, so one def can serve as both a vanish and an appear.
 @export var reverse := false
 ## Holds the body's animation still while the effect plays.
