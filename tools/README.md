@@ -60,6 +60,29 @@ A round of 2 candidates costs about $0.05. Keep it at 2: a larger round needs th
 cd tools/client && python3 -m unittest
 ```
 
+## client/generate_sounds.py
+
+Generates the sound effects listed in `client/sounds.yml` with [ElevenLabs](https://elevenlabs.io/):
+
+```bash
+pip install elevenlabs pyyaml
+python3 tools/client/generate_sounds.py                            # list the sounds and the cost, no API call
+python3 tools/client/generate_sounds.py --only rain_loop,wind_loop # only these
+python3 tools/client/generate_sounds.py --missing                  # all the client does not have yet
+```
+
+The key is `ELEVENLABS_API_KEY`, from the environment or from `.env` in the repository root. To get one, run
+`npx -y @elevenlabs/cli@latest onboard init` there. A worktree without a `.env` uses the one of the main checkout.
+
+1. Each sound gets two candidates in `elevenlabs/<id>/` of `bestia-assets`. Each one costs 40 credits per second of
+   sound.
+2. Listen to them. Copy the one you like to the path the script prints, or convert it to `.ogg` with ffmpeg first. Loops
+   come as MP3, the rest as WAV.
+3. Open the Godot editor once for the `.import` file, and set the sound on the node or resource that plays it.
+
+The [terms](https://elevenlabs.io/sound-effects-terms) allow the sounds inside a game, but not as isolated audio files.
+This repository is public, so settle that before you commit one.
+
 ## client/build_tree_stumps.py
 
 Cuts each tree model in `clients/godot/src/Game/Terrain/Trees/` down to the stump a removed tree leaves
