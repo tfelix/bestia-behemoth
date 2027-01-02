@@ -22,7 +22,8 @@ import clothkit  # noqa: E402
 from clothkit import (  # noqa: E402
     ARM, CLOTH, CUFF, Canvas, LEG, MASTER, RIM, SUPERSAMPLING, bake_occlusion, band, bleed, blobs, border_loops,
     corners_of, cover, cut, export, face_towards, fold, follow_the_shin, hang, keep_to_own_side, mark_seams, points_on,
-    relax, report, rigged, save_picture, shrink, smooth, subdivide, thin_out, tidy, trouser_cloth, unwrap)
+    relax, report, rigged, save_picture, shrink, smooth, subdivide, thin_out, tidy, trouser_cloth,
+    turn_in, turned_up_cuff, unwrap)
 
 QUILT, TROUSERS, WOOD, BELT, IRON, LEATHER, SOLE, CORD = range(8)  # the parts, each painted in its own way
 HARD = (WOOD, IRON, SOLE)                                          # the ones with sharp edges
@@ -220,25 +221,6 @@ def wide_trousers(body, hem, crotch):
         if loop[0].co.z < 0.5:
             turn_in(bm, loop, Vector((0, 0, 1)))
     return bm
-
-
-def turn_in(bm, loop, up, deep=0.012):
-    """The smallest border there is: one strip that goes back in, so that nobody looks through between cloth and skin."""
-    centre = sum((v.co for v in loop), Vector()) / len(loop)
-    at = {v: v.co.copy() for v in loop}
-    rim = band(bm, loop, [lambda v: at[v] + (centre - at[v]).normalized() * 0.008 + up * deep], RIM)
-    face_towards(rim, lambda co: centre - co)
-
-
-def turned_up_cuff(bm, loop, up, height, thick):
-    centre = sum((v.co for v in loop), Vector()) / len(loop)
-    for v in loop:  # thinning out left the edge ragged
-        v.co -= up * (v.co - centre).dot(up)
-    out = {v: (v.co - centre).normalized() for v in loop}
-    at = {v: v.co.copy() for v in loop}
-    cuff = band(bm, loop, [lambda v: at[v] + out[v] * thick + up * height, lambda v: at[v] - out[v] * 0.004 + up * height], CUFF)
-    face_towards(cuff, lambda co: (co - centre) - up * (co - centre).dot(up))
-    turn_in(bm, loop, up)
 
 
 def convex(points):

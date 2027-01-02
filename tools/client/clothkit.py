@@ -274,22 +274,23 @@ def face_towards(faces, way):
             f.normal_flip()
 
 
-def finish_border(bm, loop, up, height, thick, inside=0.012):
-    """A turned-up cuff, or with no height a plain hem: a rim that shows how thick the cloth is."""
+def turn_in(bm, loop, up, deep=0.012):
+    """The smallest border there is: one strip that goes back in, so that nobody looks through between cloth and skin."""
     centre = sum((v.co for v in loop), Vector()) / len(loop)
-    out = {v: ((v.co - centre) - up * (v.co - centre).dot(up)).normalized() for v in loop}
     at = {v: v.co.copy() for v in loop}
+    rim = band(bm, loop, [lambda v: at[v] + (centre - at[v]).normalized() * 0.008 + up * deep], RIM)
+    face_towards(rim, lambda co: centre - co)
 
-    def outward(co):
-        return (co - centre) - up * (co - centre).dot(up)
-    if height:
-        cuff = band(bm, loop, [
-            lambda v: at[v] + out[v] * thick - up * 0.002,
-            lambda v: at[v] + out[v] * (thick + 0.002) + up * height,
-            lambda v: at[v] - out[v] * 0.004 + up * (height - 0.002)], CUFF)
-        face_towards(cuff, outward)
-    rim = band(bm, loop, [lambda v: at[v] - out[v] * 0.007 + up * 0.002, lambda v: at[v] - out[v] * 0.008 + up * inside], RIM)
-    face_towards(rim, lambda co: -outward(co))
+
+def turned_up_cuff(bm, loop, up, height, thick):
+    centre = sum((v.co for v in loop), Vector()) / len(loop)
+    for v in loop:  # thinning out left the edge ragged
+        v.co -= up * (v.co - centre).dot(up)
+    out = {v: (v.co - centre).normalized() for v in loop}
+    at = {v: v.co.copy() for v in loop}
+    cuff = band(bm, loop, [lambda v: at[v] + out[v] * thick + up * height, lambda v: at[v] - out[v] * 0.004 + up * height], CUFF)
+    face_towards(cuff, lambda co: (co - centre) - up * (co - centre).dot(up))
+    turn_in(bm, loop, up)
 
 
 def mark_seams(bm):

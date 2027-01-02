@@ -18,9 +18,9 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from clothkit import (  # noqa: E402
     ARM, Body, CLOTH, COLLAR, CUFF, Canvas, MASTER, RIM, SUPERSAMPLING, bake_occlusion, bleed, blobs,
-    border_loops, corners_of, cover, cut, dashes, export, face_towards, finish_border, fold, follow_the_shin, hang,
-    keep_to_own_side, mark_seams, points_on, relax, report, rigged, save_picture, shrink, smooth, subdivide, tidy, trouser_cloth,
-    unwrap)
+    border_loops, corners_of, cover, cut, dashes, export, face_towards, fold, follow_the_shin, hang,
+    keep_to_own_side, mark_seams, points_on, relax, report, rigged, save_picture, shrink, smooth, subdivide,
+    thin_out, tidy, trouser_cloth, turn_in, turned_up_cuff, unwrap)
 
 OUT = MASTER / "Gear" / "NoviceDress"
 
@@ -30,6 +30,7 @@ NECK_FRONT_Y, NECK_BACK_Y = -0.05, 0.10
 OPEN_WIDTH = 0.042
 UNDER_THE_SHIRT = 0.18  # how far the jeans go on above the shirt's hem, as a lining between shirt and skin
 SHIRT, JEANS = 0, 1
+SHIRT_TRIANGLES, JEANS_TRIANGLES = 740, 650  # before the borders are sewn on
 
 
 class Fit:
@@ -166,6 +167,7 @@ def build(name):
     tidy(jeans)
     relax(jeans, body.tree, lambda v: 0.008, 4)
     straighten_legs(jeans, body, fit)
+    thin_out(jeans, JEANS_TRIANGLES)
     legs = points_on(body.bm, lambda v: fit.ankle < v.co.z < fit.waist
                      and sum(body.share(v, layer, f"{b}.{s}") for b in ARM for s in "lr") < 0.3)
     cover(jeans, legs, 0.006)
@@ -174,29 +176,32 @@ def build(name):
 
     shirt = shirt_cloth(body, fit)
     tidy(shirt)
-    mark_neckline(shirt, fit)
     hang(shirt, body, fit, body.bones["chest"].z + 0.06)
     chest = body.bones["chest"].z
 
     def clearance(v):
         """More below the chest, where the body folds when it bends."""
         return 0.012 + 0.012 * min(1.0, max(0.0, (chest + 0.02 - v.co.z) / 0.08))
+    mark_neckline(shirt, fit)
     relax(shirt, body.tree, clearance, 6)
+    thin_out(shirt, SHIRT_TRIANGLES)
     jeans.normal_update()
     cover(shirt, [p for bm in (body.bm, jeans) for p in corners_of(bm, lambda v: v.co.z > fit.hem)], 0.008)
     sew_collar(shirt, body, fit)
 
     for loop in list(border_loops(jeans)):
         if loop[0].co.z < 0.5:
-            finish_border(jeans, loop, Vector((0, 0, 1)), 0.055, 0.007)
+            turned_up_cuff(jeans, loop, Vector((0, 0, 1)), 0.055, 0.009)
     for loop in list(border_loops(shirt)):
         middle = sum((v.co for v in loop), Vector()) / len(loop)
         if abs(middle.x) > 0.1:
             side = "l" if middle.x > 0 else "r"
             up = (body.bones[f"lowerarm.{side}"] - body.bones[f"wrist.{side}"]).normalized()
-            finish_border(shirt, loop, up, 0.04, 0.006)
+            turned_up_cuff(shirt, loop, up, 0.04, 0.008)
         elif middle.z < body.bones["chest"].z:
-            finish_border(shirt, loop, Vector((0, 0, 1)), 0, 0)
+            for v in loop:  # thinning out left the edge ragged
+                v.co.z = fit.hem
+            turn_in(shirt, loop, Vector((0, 0, 1)))
     return body, shirt, jeans
 
 
