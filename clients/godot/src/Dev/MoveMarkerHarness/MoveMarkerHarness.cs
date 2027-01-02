@@ -21,6 +21,7 @@ namespace BestiaBehemothClient.Dev
   /// [--color=gold] [--distance=14] [--pitch=-45]</c>. With <c>--out=DIR</c> it saves the brackets, the click and the
   /// goal on every ground as <c>ground_moment.png</c> and quits; add <c>--fixed-fps 60</c> before the scene for that.
   /// <c>--area=TILES[+STRAY]</c> lays an area marker there instead, the red one with <c>--harmful</c>.
+  /// <c>--own=STYLE</c> stands the player's own master there instead, highlighted as <c>OwnHighlight.Style</c> numbers it.
   /// </remarks>
   public partial class MoveMarkerHarness : Node3D
   {
@@ -64,6 +65,9 @@ namespace BestiaBehemothClient.Dev
     private Node3D _marker;
     private Node3D _areaMarker;
 
+    /// <summary>Null unless it is what the stage shows.</summary>
+    private Node3D _ownHighlight;
+
     public override void _Ready()
     {
       foreach (var arg in OS.GetCmdlineUserArgs())
@@ -95,6 +99,20 @@ namespace BestiaBehemothClient.Dev
         _areaMarker.Call("show_area", _args["area"], _args.ContainsKey("harmful"));
       }
 
+      var ownHighlight = GetNode<Node3D>("OwnHighlight");
+      if (_args.ContainsKey("own"))
+      {
+        _marker.QueueFree();
+        GetNode<Node3D>("Body").Visible = false;
+        _ownHighlight = ownHighlight;
+        _ownHighlight.Set("water_level", (float)PondTop);
+        _ownHighlight.Call("show_master", (int)Float("own", 3.0f));
+      }
+      else
+      {
+        ownHighlight.QueueFree();
+      }
+
       if (_args.TryGetValue("color", out var color))
       {
         GD.Load<GDScript>("res://Settings/settings_manager.gd").Call("get_instance").AsGodotObject()
@@ -118,7 +136,7 @@ namespace BestiaBehemothClient.Dev
       foreach (var (ground, tile) in Grounds)
       {
         LookAt(ground);
-        if (!_areaMarker.Visible)
+        if (!_areaMarker.Visible && _ownHighlight == null)
         {
           _marker.Set("pointed_at", TileOf(tile));
         }
@@ -134,6 +152,12 @@ namespace BestiaBehemothClient.Dev
           _areaMarker.Call("lay_again");
           await Frames(2);
           Save(outDir, ground, "area");
+          continue;
+        }
+
+        if (_ownHighlight != null)
+        {
+          Save(outDir, ground, "own");
           continue;
         }
 
@@ -173,6 +197,7 @@ namespace BestiaBehemothClient.Dev
       // Standing half in front of the mark, which has to pass behind it and not over it.
       GetNode<Node3D>("Body").Position = focus + new Vector3(0.45f, 0.9f, 0.7f);
       _areaMarker.Position = focus;
+      _ownHighlight?.Call("stand_at", focus);
     }
 
     private static Vector3 TileOf(Vector2I at) => new(at.X, (float)ElevationAt(at.X, at.Y), at.Y);

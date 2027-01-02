@@ -36,6 +36,36 @@ namespace BestiaBehemothClient.Tests
       return source;
     }
 
+    /// <summary>A river's level, passing the whole voxel at 41 in the middle of chunk 0.</summary>
+    private static double RiverLevel(int x, int y) => 40.96 + 0.03 * (x - Size / 2) - 0.02 * (y - Size / 2);
+
+    /// <summary>
+    /// A river eight voxels wide running across the grid's diagonal, between banks half a voxel over its water.
+    /// </summary>
+    /// <remarks>
+    /// The level passes through many fractions either side of a whole voxel, and with it what the water and a
+    /// bank's corner add up to, which decides how the mesher ends the sheet there.
+    /// </remarks>
+    private static FakeChunkSource River()
+    {
+      static double Ground(int x, int y)
+      {
+        var fromMiddle = Math.Abs(x - y + 3.0 * Math.Sin((x + y) / 9.0)) / Math.Sqrt(2.0);
+        return RiverLevel(x, y) + (fromMiddle < 4.0 ? -2.0 : 0.47 + 0.02 * (fromMiddle - 4.0));
+      }
+
+      var source = new FakeChunkSource();
+      for (var chunkY = -1; chunkY <= 1; chunkY++)
+      {
+        for (var chunkX = -1; chunkX <= 2; chunkX++)
+        {
+          source.Put(TerrainFixtures.Shore(chunkX, chunkY, Ground, RiverLevel));
+        }
+      }
+
+      return source;
+    }
+
     private static ChunkSurface Terrain(FakeChunkSource source, int chunkX) =>
       SurfaceNets.Build(source, new ChunkKey(chunkX, 0, 0), TerrainFixtures.Appearance(), 1.0f, ChunkWrap.None)
         .Terrain;
@@ -102,13 +132,18 @@ namespace BestiaBehemothClient.Tests
     /// of the sheet shows, the coast is drawn as that staircase rather than as the curve.
     /// </summary>
     [Fact]
-    public void The_bank_stands_over_every_edge_of_the_water_sheet()
+    public void The_bank_stands_over_every_edge_of_the_water_sheet() => AssertBankOverSheetEdges(Coast(), 2);
+
+    [Fact]
+    public void The_bank_stands_over_the_edge_of_a_river_at_every_level_it_runs_through() =>
+      AssertBankOverSheetEdges(River(), 1);
+
+    private static void AssertBankOverSheetEdges(FakeChunkSource source, int chunks)
     {
-      var source = Coast();
       var worst = float.MaxValue;
       var edges = 0;
 
-      for (var chunkX = 0; chunkX <= 1; chunkX++)
+      for (var chunkX = 0; chunkX < chunks; chunkX++)
       {
         var mesh = SurfaceNets.Build(
           source, new ChunkKey(chunkX, 0, 0), TerrainFixtures.Appearance(), 1.0f, ChunkWrap.None);
@@ -162,6 +197,39 @@ namespace BestiaBehemothClient.Tests
       Assert.True(open > Size * Size, $"only {open} samples of open water; the test proves nothing");
       Assert.True(carried <= uncarried + open / 2000,
         $"{carried} of {open} samples of open water are covered twice, against {uncarried} uncarried");
+    }
+
+    /// <summary>
+    /// Where a river's level passes a whole voxel the sheet moves up a cell, and must not fold over itself on the
+    /// way: a fold draws the water twice, as a dark sliver across the river.
+    /// </summary>
+    [Fact]
+    public void A_river_passing_a_whole_voxel_does_not_fold_over_open_water()
+    {
+      var mesh = SurfaceNets.Build(
+        River(), new ChunkKey(0, 0, 0), TerrainFixtures.Appearance(), 1.0f, ChunkWrap.None);
+      var sheet = mesh.Water;
+      float open = 0.0f, folded = 0.0f;
+
+      for (var i = 0; i < sheet.Indices.Length; i += 3)
+      {
+        var a = sheet.Vertices[sheet.Indices[i]];
+        var b = sheet.Vertices[sheet.Indices[i + 1]];
+        var c = sheet.Vertices[sheet.Indices[i + 2]];
+        var middle = (a + b + c) / 3.0f;
+        if (!(HeightUnder(mesh.Terrain, middle.X, middle.Z) < middle.Y))
+        {
+          continue;
+        }
+
+        // Wound clockwise seen from above, so a triangle facing up has a cross product pointing down.
+        var area = -(b - a).Cross(c - a).Y / 2.0f;
+        open += Math.Max(area, 0.0f);
+        folded += Math.Max(-area, 0.0f);
+      }
+
+      Assert.True(open > 4 * Size, $"only {open} square voxels of open water; the test proves nothing");
+      Assert.True(folded < 0.005f, $"{folded:F3} square voxels of the sheet are folded over open water");
     }
 
     /// <summary>

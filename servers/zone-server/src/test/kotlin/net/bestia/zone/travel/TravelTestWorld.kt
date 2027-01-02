@@ -10,6 +10,7 @@ import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.GroundTrample
 import net.bestia.zone.movement.ecs.MoveSystem
+import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.navigation.NavigationConfig
@@ -65,7 +66,7 @@ class TravelTestWorld(
   private val vicinityIndex = VicinityIndex()
   private val vicinity = VicinitySystem(chunkService, vicinityIndex, listOf(RouteSense(macroGraph, vicinityIndex, knowledge)))
 
-  val world = testWorld(systems = listOf(travel, MoveSystem({ 0L }, GroundTrample.NONE, walkQuery)))
+  val world = testWorld(systems = listOf(travel, MoveSystem({ walkQuery.surfaceAt(it) ?: 0L }, GroundTrample.NONE, walkQuery)))
   val journeys = JourneyService(travelConfig, AttackCancelService(), grid)
 
   fun bestiaAt(masterId: Long, position: Vec3L): EntityId {
@@ -85,6 +86,10 @@ class TravelTestWorld(
 
   fun positionOf(id: EntityId): Vec3L {
     return world.getOrThrow(id, Position::class).toVec3L()
+  }
+
+  fun isWalking(id: EntityId): Boolean {
+    return world.has(id, Path::class)
   }
 
   companion object {

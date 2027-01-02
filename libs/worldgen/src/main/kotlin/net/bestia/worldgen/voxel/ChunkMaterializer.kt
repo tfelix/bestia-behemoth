@@ -595,11 +595,14 @@ class ChunkMaterializer(
     // The coastline answers first where one claims this column: it knows how wide the strand is here and what
     // the shore is made of, which is a fact about this stretch of coast rather than about this one column's
     // slope. `shoreCoverAt` remains the answer inland, on a lake edge, and anywhere the trace found no line.
+    // It lays none on top of a river's bank: a steep lip of bare rock parts it from the water, however low
+    // the bank is. What a river piles up lies inside its channel.
+    val onRiverBank = !flooded && water == flowing && !rivers.isInChannel(worldX, worldY)
     val shore =
       if (moltenDepth > 0.0) null
       else shores.shoreAt(worldX, worldY)
         ?.let { SurfaceCover.shoreCover(it, top - water, temperature) }
-        ?: surface.shoreCoverAt(worldX, worldY, top - water, steepness, temperature)
+        ?: if (onRiverBank) null else surface.shoreCoverAt(worldX, worldY, top - water, steepness, temperature)
 
     // A dry strand is its own material all the way down, so digging one turns up more sand rather than the turf
     // the biome would otherwise have put under it. Only the dry strand: under water the bed's soil is buried and
@@ -1019,7 +1022,8 @@ class ChunkMaterializer(
     // 48: a lake reaches its real shore (`SurfaceSampler.standingWaterAt`) and no longer ends in a sheer wall of
     // water along the kilometre cells, so every column near a lake may fill differently.
     // Tombs and the like also stand out of the water and outside the town, and no house stands on a monument.
-    const val VERSION = 48
+    // 49: the strand keeps off the top of a river's bank, so columns beside rivers cap in their biome's cover.
+    const val VERSION = 49
 
     /**
      * Margin added to a chunk's bounds when querying features, in metres.

@@ -17,11 +17,14 @@ namespace BestiaBehemothClient.Game.World.Mesh
     private readonly record struct Position(long X, long Y, long Z);
 
     private readonly Dictionary<ChunkKey, List<long>> _piecesByColumn = new();
-    private readonly Dictionary<long, List<StructurePieces.Cell>> _cellsByPiece = new();
+    /// <param name="Base">The lowest voxel the piece fills or walls.</param>
+    private readonly record struct Piece(int Kind, long Base, List<StructurePieces.Cell> Cells);
+
+    private readonly Dictionary<long, Piece> _pieces = new();
     private readonly Dictionary<Position, List<long>> _piecesByCell = new();
     private readonly Dictionary<Position, (int Fill, int Edges, int Frames)> _merged = new();
 
-    public int PieceCount => _cellsByPiece.Count;
+    public int PieceCount => _pieces.Count;
 
     /// <summary>Puts a column's pieces in, replacing those it had.</summary>
     public void ReplaceColumn(ChunkKey column, IEnumerable<ChunkStaticEntitiesSMSG.Entry> entries)
@@ -39,7 +42,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
         // Entry.Position is in Godot's axis order: its z is the server's y, and its y is up.
         var cells = StructurePieces.Rasterize(
           entry.Kind, entry.Position.X, entry.Position.Z, entry.Position.Y, StructurePieces.QuarterTurnsOf(entry.Yaw));
-        Add(entry.EntityId, cells);
+        Add(entry.EntityId, new Piece(entry.Kind, entry.Position.Y, cells));
         pieces.Add(entry.EntityId);
       }
 
@@ -76,7 +79,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
     public void Clear()
     {
       _piecesByColumn.Clear();
-      _cellsByPiece.Clear();
+      _pieces.Clear();
       _piecesByCell.Clear();
       _merged.Clear();
     }
@@ -133,16 +136,43 @@ namespace BestiaBehemothClient.Game.World.Mesh
       return z + fill / 255.0;
     }
 
+    /// <summary>The voxel the piece that fills a cell was placed in, which is the cell's own for all but stairs.</summary>
+    public long BaseOf(long x, long y, long z) => FillerOf(x, y, z)?.Base ?? z;
+
+    /// <summary>The voxel the stairs filling a cell stand in, or null where no stairs are.</summary>
+    public long? StairsFootAt(long x, long y, long z) =>
+      FillerOf(x, y, z) is { Kind: StructurePieces.Stairs } stairs ? stairs.Base : null;
+
+    private Piece? FillerOf(long x, long y, long z)
+    {
+      var at = new Position(x, y, z);
+      if (!_piecesByCell.TryGetValue(at, out var pieces))
+      {
+        return null;
+      }
+
+      foreach (var id in pieces)
+      {
+        var piece = _pieces[id];
+        if (piece.Cells.Exists(cell => cell.Fill > 0 && cell.X == x && cell.Y == y && cell.Z == z))
+        {
+          return piece;
+        }
+      }
+
+      return null;
+    }
+
     /// <summary>Voxels a body fills from its feet up: a cell lower than this is the floor stood on, not a roof.</summary>
     public const int HeadClearance = 2;
 
     /// <summary>How far up a roof still counts: the server's <c>Roofs.REACH_METRES</c>.</summary>
-    private const int RoofReach = 4;
+    private const int RoofReach = 7;
 
-    private void Add(long piece, List<StructurePieces.Cell> cells)
+    private void Add(long id, Piece piece)
     {
-      _cellsByPiece[piece] = cells;
-      foreach (var cell in cells)
+      _pieces[id] = piece;
+      foreach (var cell in piece.Cells)
       {
         var at = new Position(cell.X, cell.Y, cell.Z);
         if (!_piecesByCell.TryGetValue(at, out var pieces))
@@ -151,19 +181,19 @@ namespace BestiaBehemothClient.Game.World.Mesh
           _piecesByCell[at] = pieces;
         }
 
-        pieces.Add(piece);
+        pieces.Add(id);
         Merge(at);
       }
     }
 
     private void RemovePiece(long piece)
     {
-      if (!_cellsByPiece.Remove(piece, out var cells))
+      if (!_pieces.Remove(piece, out var removed))
       {
         return;
       }
 
-      foreach (var cell in cells)
+      foreach (var cell in removed.Cells)
       {
         var at = new Position(cell.X, cell.Y, cell.Z);
         var pieces = _piecesByCell[at];
@@ -191,7 +221,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
       var frames = 0;
       foreach (var piece in pieces)
       {
-        foreach (var cell in _cellsByPiece[piece])
+        foreach (var cell in _pieces[piece].Cells)
         {
           if (cell.X != at.X || cell.Y != at.Y || cell.Z != at.Z)
           {

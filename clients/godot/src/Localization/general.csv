@@ -2385,6 +2385,12 @@ SETTINGS_MARKER_RED,Red,Rot
 SETTINGS_MARKER_TEAL,Teal,Türkis
 SETTINGS_MARKER_BLUE,Blue,Blau
 SETTINGS_MARKER_VIOLET,Violet,Violett
+SETTINGS_OWN_HIGHLIGHT,Highlight your character,Eigene Figur hervorheben
+SETTINGS_OWN_HIGHLIGHT_TIP,Makes the character you control easier to find when you zoom out.,"Macht die Figur, die du steuerst, leichter zu finden, wenn du herauszoomst."
+SETTINGS_OWN_HIGHLIGHT_BOTH,Ring and outline,Ring und Umriss
+SETTINGS_OWN_HIGHLIGHT_RING,Ring,Ring
+SETTINGS_OWN_HIGHLIGHT_OUTLINE,Outline,Umriss
+SETTINGS_OWN_HIGHLIGHT_OFF,Off,Aus
 SETTINGS_CHAT_FILTER,Filter bad words,Schimpfwörter filtern
 SETTINGS_CHAT_FILTER_TIP,"Masks bad words in chat, letters and the guild message. Lines already shown stay as they are.","Verdeckt Schimpfwörter im Chat, in Briefen und in der Gildennachricht. Bereits angezeigte Zeilen bleiben, wie sie sind."
 SETTINGS_CRASH_REPORTS,Send crash reports,Absturzberichte senden

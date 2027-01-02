@@ -436,7 +436,10 @@ namespace BestiaBehemothClient.Game.World
 
       node.Transform = new Transform3D(basis, GroundedPositionOf(entry));
       container.AddChild(node);
-      WeatherOverlay.Register(node, moving: false);
+      if (!appearance.Indoors && !appearance.KeptDry)
+      {
+        WeatherOverlay.Register(node, moving: false);
+      }
 
       // A child of the model, so it goes when the model does. The scale is uniform, so the box is sized in the
       // model's own units. A kind that leaves a stump is clicked at its trunk, as wide as that stump and

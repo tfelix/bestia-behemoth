@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://Game/VFX/AreaMarker/AreaMarker.tscn" id="5_area"]
 [ext_resource type="Script" path="res://Dev/MoveMarkerHarness/stage_area_marker.gd" id="6_stage"]
 
+[ext_resource type="PackedScene" path="res://Game/Entity/OwnHighlight/OwnHighlight.tscn" id="7_highlight"]
+[ext_resource type="Script" path="res://Dev/MoveMarkerHarness/stage_highlight.gd" id="8_stage"]
+
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.3
 height = 1.8
@@ -29,3 +32,6 @@ script = ExtResource("4_stage")
 
 [node name="AreaMarker" parent="." instance=ExtResource("5_area")]
 script = ExtResource("6_stage")
+
+[node name="OwnHighlight" parent="." instance=ExtResource("7_highlight")]
+script = ExtResource("8_stage")

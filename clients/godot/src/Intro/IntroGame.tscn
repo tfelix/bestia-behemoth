@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://45jpbbdakcsg" path="res://Dev/RenderDebug/RenderDebug.tscn" id="10_rdebug"]
 [ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="11_scry"]
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="12_skillfx"]
+[ext_resource type="PackedScene" path="res://Game/Entity/OwnHighlight/OwnHighlight.tscn" id="13_ownhl"]
 
 [node name="IntroGame" type="Node3D"]
 script = ExtResource("1_game")
@@ -37,6 +38,8 @@ script = ExtResource("12_skillfx")
 script = ExtResource("11_scry")
 
 [node name="MoveMarker" parent="." instance=ExtResource("5_msmrk")]
+
+[node name="OwnHighlight" parent="." instance=ExtResource("13_ownhl")]
 
 [node name="SelectionMarker" type="Sprite3D" parent="."]
 script = ExtResource("8_selmrk")

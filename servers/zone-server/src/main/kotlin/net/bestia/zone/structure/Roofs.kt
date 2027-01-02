@@ -8,7 +8,10 @@ fun interface Roofs {
   fun isRoofedAt(at: Vec3L): Boolean
 
   companion object {
-    /** A cover higher above the ground than this lets the storm in from the side. */
-    const val REACH_METRES = 4.0
+    /**
+     * A cover higher above the ground than this lets the storm in from the side. Two storeys and the voxel the feet may
+     * be rounded into: at the foot of the stairs nothing is overhead but the house's roof.
+     */
+    const val REACH_METRES = 7.0
   }
 }

@@ -42,6 +42,12 @@ static func tile_centre(tile: Vector3) -> Vector3:
 	return tile + CENTRE_OFFSET
 
 
+## Whether two heights are on different floors of a house. Less than the three metres between them, by what rounding takes
+## off.
+static func is_storey_apart(height: float, other: float) -> bool:
+	return absf(height - other) > 2.5
+
+
 ## [param godot] with its axes named the way the server, the chat commands and the player all name them.
 ##
 ## Display only. Godot is y-up and the server is z-up, so a Godot vector's height is its [code]y[/code]

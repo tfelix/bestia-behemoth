@@ -224,6 +224,11 @@ class RoutePlanner(
     return Math.hypot((b.x - a.x).toDouble(), (b.y - a.y).toDouble())
   }
 
+  /** Near enough to the journey's current waypoint, and on its storey. */
+  fun hasReachedTarget(journey: Journey, position: Vec3L): Boolean {
+    return isWithin(position, journey.target, ARRIVAL_TILES) && navigation.isOnStoreyOf(position, journey.target)
+  }
+
   /** The stop to walk at, passing every one already reached, or the waypoint itself after the last. */
   fun nextAim(journey: Journey, position: Vec3L): Vec3L {
     val plan = journey.plan ?: return journey.target
@@ -258,6 +263,8 @@ class RoutePlanner(
   }
 
   private companion object {
+    const val ARRIVAL_TILES = 1L
+
     /** A node stands on a road or a bridgehead, which may be occupied or gone; close is reached. */
     const val NODE_REACH = 4L
 
