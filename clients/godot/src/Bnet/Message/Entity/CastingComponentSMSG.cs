@@ -28,9 +28,18 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
 
     /// <summary>
     /// The tile <see cref="Area"/> is aimed at; zero when it lies around the caster. With <see cref="Work"/>, the
-    /// voxel worked on.
+    /// voxel or the station worked at.
     /// </summary>
     [Export] public Vector3 TargetPosition { get; set; }
+
+    [Export] public bool HasTarget { get; set; }
+
+    /// <summary>Whether the finished work has laid open a treasure.</summary>
+    [Export] public bool FoundTreasure { get; set; }
+
+    /// <summary>The name a kind of work has in GDScript, empty for none.</summary>
+    public static string NameOf(global::Protocol.CastWork work) =>
+      work == global::Protocol.CastWork.None ? "" : work.ToString().ToLowerInvariant();
 
     public static CastingComponentSMSG FromProto(ulong entityId, global::Protocol.CastingComponentSMSG proto)
     {
@@ -45,14 +54,11 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         SkillId = (int)proto.SkillId,
         Completed = proto.Outcome == global::Protocol.CastOutcome.CastCompleted,
         Area = SkillArea.FromProto(proto.Area),
-        Work = proto.Work switch
-        {
-          global::Protocol.CastWork.Digging => "digging",
-          global::Protocol.CastWork.Mining => "mining",
-          _ => ""
-        },
+        Work = NameOf(proto.Work),
         // Server z-up to Godot y-up.
-        TargetPosition = target != null ? new Vector3(target.X, target.Z, target.Y) : Vector3.Zero
+        TargetPosition = target != null ? new Vector3(target.X, target.Z, target.Y) : Vector3.Zero,
+        HasTarget = target != null,
+        FoundTreasure = proto.FoundTreasure
       };
     }
 

@@ -3,15 +3,99 @@
 [ext_resource type="Script" uid="uid://mj7o7ml2h0gd" path="res://Game/Entity/Visual/MasterVisual/master_visual.gd" id="1_biohp"]
 [ext_resource type="PackedScene" uid="uid://g1nu1oan0ehe" path="res://Game/Entity/NameTag/NameTag.tscn" id="4_nmtag"]
 [ext_resource type="PackedScene" uid="uid://doxvjridoygcr" path="res://Game/VFX/HealthBar/HealthBar.tscn" id="5_hpbar"]
+[ext_resource type="Script" path="res://Game/Entity/Work/work_motion.gd" id="6_motion"]
+[ext_resource type="PackedScene" path="res://Game/Item/Equipment/146_iron_hammer.tscn" id="7_hammer"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Work/Saw.tscn" id="7_saw"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mstpick"]
 radius = 0.8486328
 height = 2.0898926
 
+[sub_resource type="Resource" id="Motion_digging"]
+script = ExtResource("6_motion")
+clip = &"Digging"
+blows = Array[float]([0.45])
+speed = 1.4
+uses_worn_gear = true
+
+[sub_resource type="Resource" id="Motion_mining"]
+script = ExtResource("6_motion")
+clip = &"Pickaxing"
+blows = Array[float]([0.25, 2.12])
+speed = 1.4
+uses_worn_gear = true
+
+[sub_resource type="Resource" id="Motion_building"]
+script = ExtResource("6_motion")
+clip = &"Hammering"
+blows = Array[float]([0.27, 1.6])
+speed = 1.4
+tool = ExtResource("7_hammer")
+
+[sub_resource type="Resource" id="Motion_smithing"]
+script = ExtResource("6_motion")
+clip = &"Hammering"
+blows = Array[float]([0.27, 1.6])
+speed = 1.2
+tool = ExtResource("7_hammer")
+
+[sub_resource type="Resource" id="Motion_firing"]
+script = ExtResource("6_motion")
+clip = &"Working_A"
+blows = Array[float]([0.45])
+speed = 0.9
+
+[sub_resource type="Resource" id="Motion_sawing"]
+script = ExtResource("6_motion")
+clip = &"Sawing"
+blows = Array[float]([0.35])
+speed = 0.8
+tool = ExtResource("7_saw")
+
+[sub_resource type="Resource" id="Motion_cooking"]
+script = ExtResource("6_motion")
+clip = &"Working_A"
+blows = Array[float]([0.45])
+speed = 0.7
+
+[sub_resource type="Resource" id="Motion_brewing"]
+script = ExtResource("6_motion")
+clip = &"Working_A"
+blows = Array[float]([0.45])
+speed = 0.7
+
+[sub_resource type="Resource" id="Motion_cutting"]
+script = ExtResource("6_motion")
+clip = &"Working_C"
+blows = Array[float]([0.45, 1.45])
+
+[sub_resource type="Resource" id="Motion_enchanting"]
+script = ExtResource("6_motion")
+clip = &"Spell_Simple_Idle"
+blows = Array[float]([1.0])
+
+[sub_resource type="Resource" id="Motion_handiwork"]
+script = ExtResource("6_motion")
+clip = &"Working_C"
+blows = Array[float]([0.45, 1.45])
+
 [node name="MasterVisual" type="Node3D" unique_id=922268045 node_paths=PackedStringArray("pick_area")]
 script = ExtResource("1_biohp")
 default_click_action = 1
 pick_area = NodePath("Area3D")
+work_motions = Dictionary[int, ExtResource("6_motion")]({
+1: SubResource("Motion_digging"),
+2: SubResource("Motion_mining"),
+3: SubResource("Motion_building"),
+4: SubResource("Motion_smithing"),
+5: SubResource("Motion_firing"),
+6: SubResource("Motion_sawing"),
+7: SubResource("Motion_cooking"),
+8: SubResource("Motion_brewing"),
+9: SubResource("Motion_cutting"),
+10: SubResource("Motion_enchanting"),
+11: SubResource("Motion_handiwork")
+})
 
 [node name="ChatAnchor" type="Node3D" parent="." unique_id=946323673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.912204, 0)

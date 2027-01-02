@@ -11,6 +11,11 @@ const _CROWN_REACH := Vector3(0.28, 0.2, 0.28)
 const _CHIPS_METRES := 0.9
 const _TRUNK_METRES := 0.4
 
+## Rubble of a built thing, against the chips of one blow: how large per metre of its height, how much, and from where.
+const _RUBBLE_SIZE := 0.85
+const _RUBBLE_DENSITY := 2.5
+const _RUBBLE_REACH := Vector3(0.45, 0.3, 0.45)
+
 ## Debris by its name in PropAppearance.PropDebris.
 @export var debris: Dictionary[StringName, PackedScene] = {}
 @export var leaves: PackedScene
@@ -85,6 +90,9 @@ func _on_prop_gone(entity_id: int, picker: PropPicker, model: Node3D, is_named: 
 	var struck: Struck = _struck.get(entity_id)
 	_struck.erase(entity_id)
 	var is_broken := struck != null and Time.get_ticks_msec() - struck.at_msec < _STRUCK_MSEC
+	if picker.is_built and (is_broken or is_named):
+		_demolish(picker)
+		return
 	if not is_broken:
 		if is_named and picker.collectible:
 			_throw_debris(picker, picker.global_position)
@@ -97,6 +105,26 @@ func _on_prop_gone(entity_id: int, picker: PropPicker, model: Node3D, is_named: 
 		_burst_into_smoke(
 			Transform3D(Basis.IDENTITY, picker.global_position), picker.height_metres, picker.height_metres * 0.5
 		)
+
+
+func _demolish(picker: PropPicker) -> void:
+	var height := picker.height_metres
+	throw_rubble(picker.debris, picker.debris_colour, picker.global_position, height)
+	_burst_into_smoke(Transform3D(Basis.IDENTITY, picker.global_position), height, height * 0.5)
+
+
+## The remains of something [param height] tall that came down at [param at].
+func throw_rubble(kind: StringName, colour: Color, at: Vector3, height: float) -> void:
+	var scene: PackedScene = debris.get(kind)
+	if scene == null:
+		return
+	var burst: WorkBurst = scene.instantiate()
+	burst.size = clampf(_RUBBLE_SIZE * height, 0.7, 2.5)
+	burst.density = _RUBBLE_DENSITY
+	burst.reach = _RUBBLE_REACH * height / burst.size
+	burst.tint = colour
+	burst.position = at + Vector3.UP * height * 0.5
+	add_child(burst)
 
 
 func _shake(struck: Struck, model: Node3D, height: float) -> void:

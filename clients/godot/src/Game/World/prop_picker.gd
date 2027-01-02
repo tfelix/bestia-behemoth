@@ -45,6 +45,9 @@ var needs: StringName = &"none"
 ## How tall the prop stands, in metres.
 var height_metres: float = 0.0
 
+## Put up by somebody, so it comes down in rubble whatever takes it away.
+var is_built: bool = false
+
 ## What flies off it when it is struck or gathered, as a PropAppearance.PropDebris name, and in which colour.
 var debris: StringName = &"plant"
 var debris_colour: Color = Color.WHITE

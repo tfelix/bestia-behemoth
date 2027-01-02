@@ -23,9 +23,10 @@ data class CastingComponentSMSG(
   val outcome: CastOutcome = CastOutcome.CAST_INTERRUPTED,
   /** Null for a cast that hits no area. */
   val area: SkillArea? = null,
-  /** Where [area] is aimed, null when it is centred on the caster. For [work], the voxel worked on. */
+  /** Where [area] is aimed, null when it is centred on the caster. For [work], the voxel or the station worked at. */
   val targetPosition: Vec3L? = null,
   val work: CastWork = CastWork.CAST_WORK_NONE,
+  val foundTreasure: Boolean = false,
 ) : EntitySMSG {
 
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
@@ -36,6 +37,7 @@ data class CastingComponentSMSG(
       .setSkillId(skillId.toInt())
       .setOutcome(outcome)
       .setWork(work)
+      .setFoundTreasure(foundTreasure)
     area?.let { proto.setArea(it.toProto()) }
     targetPosition?.let { proto.setTargetPosition(Vec3OuterClass.Vec3.newBuilder().setX(it.x).setY(it.y).setZ(it.z)) }
 

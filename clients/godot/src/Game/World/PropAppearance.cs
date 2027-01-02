@@ -311,6 +311,7 @@ namespace BestiaBehemothClient.Game.World
           PropAction.Chop => PropDebris.Wood,
           PropAction.Break => PropDebris.Rock,
           PropAction.Mine => PropDebris.Crystal,
+          PropAction.Use => PropDebris.Wood,
           _ => PropDebris.Plant
         };
         init => _debris = value;
@@ -528,7 +529,7 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 1.4f, PlaceholderColour = new Color(0.42f, 0.36f, 0.34f), StructureHeight = 2f,
-        Action = PropAction.Use
+        Debris = PropDebris.Rock, Action = PropAction.Use
       }, // FURNACE
       new Kind
       {

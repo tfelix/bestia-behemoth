@@ -76,7 +76,7 @@ class StationWorkSystem(
   )
   override val writes: ComponentClassSet = setOf(
     ObtainItemIntent.CreateItemIntent::class, WorkAssignment::class, SimulationAnchor::class, WorkExpLedger::class,
-    GainExp::class,
+    GainExp::class, StationWorking::class,
   )
 
   private var secondsUntilSettling = 0f
@@ -86,7 +86,29 @@ class StationWorkSystem(
 
     // Collected first: finishing an item changes components of the worker.
     val assignments = world.query(WorkAssignment::class).map { id -> id to get<WorkAssignment>().structureId }
-    assignments.forEach { (workerId, structureId) -> workAt(world, workerId, structureId, deltaTime) }
+    assignments.forEach { (workerId, structureId) ->
+      workAt(world, workerId, structureId, deltaTime)
+      showWork(world, workerId, structures.of(structureId))
+    }
+
+    val quit = world.query(StationWorking::class).map { id -> id }.filterNot { world.has(it, WorkAssignment::class) }
+    quit.forEach { world.remove(it, StationWorking::class) }
+  }
+
+  /** Lets everybody in range see the worker busy, for as long as its queue really gets on. */
+  private fun showWork(world: World, workerId: EntityId, station: StructureEntry?) {
+    val shown = station?.takeIf { isGettingOn(world, workerId, it) }
+      ?.let { StationWorking(StationMotion.of(it.kind), it.position) }
+    val before = world.get(workerId, StationWorking::class)
+    if (shown == before) return
+
+    if (shown != null) world.add(workerId, shown) else world.remove(workerId, StationWorking::class)
+  }
+
+  private fun isGettingOn(world: World, workerId: EntityId, station: StructureEntry): Boolean {
+    return station.queue.isNotEmpty() &&
+        work.peek(station.id)?.pause == StationPause.NONE &&
+        workers.workerOf(world, station) == workerId
   }
 
   private fun settleMasters(world: World, deltaTime: Float) {

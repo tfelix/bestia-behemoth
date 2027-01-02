@@ -1,12 +1,76 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Entity/Work/entity_work.gd" id="1_work"]
-[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Sparks.tscn" id="2_sparks"]
-[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/SoilClods.tscn" id="3_soil"]
-[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/RockChips.tscn" id="4_rock"]
+[ext_resource type="Script" path="res://Game/Entity/Work/work_bits.gd" id="2_bits"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Sparks.tscn" id="Sparks"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Embers.tscn" id="Embers"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/SawDust.tscn" id="SawDust"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Steam.tscn" id="Steam"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Bubbles.tscn" id="Bubbles"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/CrystalChips.tscn" id="CrystalChips"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/Glitter.tscn" id="Glitter"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/SoilClods.tscn" id="SoilClods"]
+[ext_resource type="PackedScene" path="res://Game/VFX/WorkFx/RockChips.tscn" id="RockChips"]
+
+[sub_resource type="Resource" id="Bits_building"]
+script = ExtResource("2_bits")
+burst = ExtResource("Sparks")
+
+[sub_resource type="Resource" id="Bits_smithing"]
+script = ExtResource("2_bits")
+burst = ExtResource("Sparks")
+
+[sub_resource type="Resource" id="Bits_firing"]
+script = ExtResource("2_bits")
+burst = ExtResource("Embers")
+over_station = true
+height = 1.9
+
+[sub_resource type="Resource" id="Bits_sawing"]
+script = ExtResource("2_bits")
+burst = ExtResource("SawDust")
+height = 1.0
+tint = Color(0.8, 0.62, 0.4, 1)
+
+[sub_resource type="Resource" id="Bits_cooking"]
+script = ExtResource("2_bits")
+burst = ExtResource("Steam")
+over_station = true
+height = 0.7
+
+[sub_resource type="Resource" id="Bits_brewing"]
+script = ExtResource("2_bits")
+burst = ExtResource("Bubbles")
+over_station = true
+height = 1.3
+tint = Color(0.62, 0.9, 0.55, 1)
+
+[sub_resource type="Resource" id="Bits_cutting"]
+script = ExtResource("2_bits")
+burst = ExtResource("CrystalChips")
+height = 1.05
+size = 0.5
+tint = Color(0.7, 0.85, 1.0, 1)
+
+[sub_resource type="Resource" id="Bits_enchanting"]
+script = ExtResource("2_bits")
+burst = ExtResource("Glitter")
+over_station = true
+height = 1.5
+tint = Color(0.75, 0.6, 1.0, 1)
 
 [node name="Work" type="Node"]
 script = ExtResource("1_work")
-sparks = ExtResource("2_sparks")
-soil = ExtResource("3_soil")
-rock = ExtResource("4_rock")
+bits = Dictionary[int, ExtResource("2_bits")]({
+3: SubResource("Bits_building"),
+4: SubResource("Bits_smithing"),
+5: SubResource("Bits_firing"),
+6: SubResource("Bits_sawing"),
+7: SubResource("Bits_cooking"),
+8: SubResource("Bits_brewing"),
+9: SubResource("Bits_cutting"),
+10: SubResource("Bits_enchanting")
+})
+soil = ExtResource("SoilClods")
+rock = ExtResource("RockChips")
+glitter = ExtResource("Glitter")

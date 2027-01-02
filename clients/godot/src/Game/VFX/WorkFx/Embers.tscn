@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/work_burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://Game/VFX/Explosion/explosion_streak.gdshader" id="2_streak"]
+[ext_resource type="Shader" path="res://Game/VFX/WorkFx/comic_puff.gdshader" id="3_puff"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="Curve" id="Curve_swell"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0.15), 0.0000, 7.0000, 1, 1, Vector2(0.1, 0.85), 7.0000, 1.0000, 1, 1, Vector2(0.25, 1.0), 1.0000, 0.2000, 1, 1, Vector2(1, 1.15), 0.2000, 0.0000, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_swell"]
+width = 64
+curve = SubResource("Curve_swell")
+
+[sub_resource type="ShaderMaterial" id="Material_ember"]
+shader = ExtResource("2_streak")
+shader_parameter/belly = 0.5
+shader_parameter/fade_from = 0.5
+shader_parameter/energy = 1.6
+shader_parameter/edge_colour = Color(1, 0.45, 0.08, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_embers"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.5
+emission_shape = 3
+emission_box_extents = Vector3(0.25, 0.05, 0.25)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 0.9
+initial_velocity_max = 2.4
+gravity = Vector3(0, 0.6, 0)
+damping_min = 0.5
+damping_max = 1.2
+scale_min = 0.4
+scale_max = 0.9
+
+[sub_resource type="QuadMesh" id="Quad_ember"]
+material = SubResource("Material_ember")
+size = Vector2(0.05, 0.16)
+
+[sub_resource type="ShaderMaterial" id="Material_smoke"]
+shader = ExtResource("3_puff")
+shader_parameter/lit_colour = Color(0.62, 0.61, 0.62, 1)
+shader_parameter/shade_colour = Color(0.46, 0.45, 0.47, 1)
+shader_parameter/rim_colour = Color(0.34, 0.33, 0.36, 1)
+shader_parameter/rim_width = 0.16
+shader_parameter/dissolve_from = 0.2
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_smoke"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.3
+emission_shape = 3
+emission_box_extents = Vector3(0.15, 0.05, 0.15)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0.3, 0)
+damping_min = 0.2
+damping_max = 0.4
+scale_min = 0.3
+scale_max = 0.6
+scale_curve = SubResource("CurveTexture_swell")
+
+[sub_resource type="SphereMesh" id="Sphere_smoke"]
+material = SubResource("Material_smoke")
+radius = 0.32
+height = 0.64
+radial_segments = 18
+rings = 9
+
+[node name="Embers" type="Node3D"]
+script = ExtResource("1_burst")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 12
+lifetime = 1.1
+one_shot = true
+local_coords = true
+explosiveness = 0.5
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+cast_shadow = 0
+transform_align = 3
+process_material = SubResource("Motion_embers")
+draw_pass_1 = SubResource("Quad_ember")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 3
+lifetime = 1.5
+one_shot = true
+local_coords = true
+explosiveness = 0.4
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+cast_shadow = 0
+process_material = SubResource("Motion_smoke")
+draw_pass_1 = SubResource("Sphere_smoke")

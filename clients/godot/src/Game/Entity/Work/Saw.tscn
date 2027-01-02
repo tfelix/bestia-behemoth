@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.31, 0.19, 1)
+roughness = 0.9
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.5, 0.52, 0.57, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="BoxMesh" id="grip"]
+material = SubResource("wood")
+size = Vector3(0.09, 0.16, 0.035)
+
+[sub_resource type="PrismMesh" id="blade"]
+material = SubResource("iron")
+left_to_right = 0.0
+size = Vector3(0.13, 0.55, 0.008)
+
+[sub_resource type="BoxMesh" id="spine"]
+material = SubResource("iron")
+size = Vector3(0.03, 0.5, 0.012)
+
+[node name="Saw" type="Node3D"]
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("grip")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -0.03, -0.35, 0)
+mesh = SubResource("blade")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.03, -0.33, 0)
+mesh = SubResource("spine")

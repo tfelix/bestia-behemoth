@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
 [ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
 [ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/heal_leaves.tscn" id="3_heal_leaves"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/rock_debris.tscn" id="4_soil"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/earth.tres" id="5_earth"]
 
 [sub_resource type="Resource" id="Landing_1"]
 script = ExtResource("2_skill_fx_part")
@@ -11,6 +13,14 @@ at = 2
 height = 0
 size = 0.9
 
+[sub_resource type="Resource" id="Landing_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_soil")
+palette = ExtResource("5_earth")
+at = 2
+height = 0
+size = 1.1
+
 [resource]
 script = ExtResource("1_skill_fx")
-landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1")])
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1"), SubResource("Landing_2")])

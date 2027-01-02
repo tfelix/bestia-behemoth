@@ -1,5 +1,7 @@
 package net.bestia.zone.battle.ecs.skill
 
+import net.bestia.protocol.CastingComponentSmsgProto.CastWork
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.sync.SyncTargets
 import net.bestia.zone.sync.Countdown
 import net.bestia.zone.sync.Removable
@@ -44,6 +46,10 @@ class Crafting(
 
   /** Points on every random stat and socket chance, settled when the craft starts, see `ItemStatRoller`. */
   val rollChanceBonus: Int = 0,
+
+  /** What the crafter is seen doing, and the station it does it at, null without one. */
+  val work: CastWork = CastWork.CAST_WORK_HANDIWORK,
+  val station: Vec3L? = null,
 ) : Countdown(remainingSeconds), Removable {
 
   // A craft bar reports "still busy" rather than feeding a decision, so it beats at half the rate a
@@ -59,7 +65,9 @@ class Crafting(
       entityId = entityId,
       remainingSeconds = remainingSeconds.coerceAtLeast(0f),
       totalSeconds = totalSeconds,
-      removed = removed
+      removed = removed,
+      targetPosition = station,
+      work = work
     )
 
   // Bystanders see the bar too, so a smith at a forge is visibly busy - the same choice Casting makes.

@@ -1,5 +1,6 @@
 package net.bestia.zone.crafting.station
 
+import net.bestia.protocol.CastingComponentSmsgProto.CastWork
 import net.bestia.zone.bestia.diary.BestiaHappened
 import net.bestia.zone.bestia.diary.BestiaNews
 import net.bestia.zone.prop.station.QueueEntry
@@ -85,6 +86,35 @@ class StationWorkSystemTest {
     assertEquals(StationPause.WORKER_AWAY, work.of(STATION).pause)
     assertEquals(1f, work.of(STATION).seconds)
     assertEquals(mapOf(PLANK to 4), fixture.station.held)
+  }
+
+  @Test
+  fun `a worker is seen at work while the queue gets on, and no longer once it pauses`() {
+    val fixture = queued(amount = 2)
+    val owner = online(fixture, fixture.givenOwner(planks = 0))
+
+    system(fixture).update(fixture.world, 1f)
+    system(fixture).update(fixture.world, 1f)
+
+    val expected = StationWorking(CastWork.CAST_WORK_SAWING, fixture.station.position)
+    assertEquals(expected, fixture.world.get(owner, StationWorking::class))
+
+    fixture.world.add(owner, Position.fromVec3(Vec3L(20, 0, 0)))
+    system(fixture).update(fixture.world, 1f)
+
+    assertNull(fixture.world.get(owner, StationWorking::class))
+  }
+
+  @Test
+  fun `a worker whose queue is done is no longer seen at work`() {
+    val fixture = queued(amount = 1)
+    val owner = online(fixture, fixture.givenOwner(planks = 0))
+    system(fixture).update(fixture.world, 1f)
+
+    system(fixture).update(fixture.world, 4f)
+    system(fixture).update(fixture.world, 1f)
+
+    assertNull(fixture.world.get(owner, StationWorking::class))
   }
 
   @Test

@@ -7,8 +7,8 @@ using Godot;
 namespace BestiaBehemothClient.Dev
 {
   /// <summary>
-  /// Trees and a boulder, drawn by the game's own prop renderer, struck three times and then taken away the way the
-  /// server does it: a tree by sending its column again with a stump, a boulder by naming it.
+  /// Trees, a boulder and a forge, drawn by the game's own prop renderer, struck three times and then taken away the way the
+  /// server does it: a tree by sending its column again with a stump, the others by naming them.
   /// </summary>
   /// <remarks>
   /// <c>godot --path clients/godot/src --fixed-fps 60 res://Dev/WorkFxHarness/PropFellingHarness.tscn --
@@ -19,7 +19,9 @@ namespace BestiaBehemothClient.Dev
   {
     private const int Tree = 0;
     private const int Boulder = 33;
+    private const int Forge = 24;
     private const ulong BoulderId = 9;
+    private const ulong ForgeId = 10;
     private const double GoneAfter = 3.0;
     private const double RepeatAfter = 7.0;
 
@@ -66,7 +68,7 @@ namespace BestiaBehemothClient.Dev
       if (!_gone && _blows < 3 && _elapsed >= _blows)
       {
         _blows++;
-        foreach (var id in new ulong[] { 1, 2, 3, BoulderId })
+        foreach (var id in new ulong[] { 1, 2, 3, BoulderId, ForgeId })
         {
           Work.Call("strike", id, _renderer.PositionOf((long)id).AsVector3() + new Vector3(-1, 0, 0.3f), 0.2);
         }
@@ -76,6 +78,7 @@ namespace BestiaBehemothClient.Dev
       {
         _gone = true;
         _renderer.RemoveEntity(new ChunkKey(0, 0, 0), (long)BoulderId);
+        _renderer.RemoveEntity(new ChunkKey(0, 0, 0), (long)ForgeId);
         _renderer.Draw(new ChunkKey(0, 0, 0), Batch(areFelled: true, firstId: 101).Entries, replaces: true);
       }
 
@@ -129,6 +132,10 @@ namespace BestiaBehemothClient.Dev
         batch.Entries.Add(new global::Protocol.ChunkStaticEntitiesSMSG.Types.Entry
         {
           EntityId = BoulderId, Kind = Boulder, LocalX = 9, LocalY = 13, HeightDm = 14
+        });
+        batch.Entries.Add(new global::Protocol.ChunkStaticEntitiesSMSG.Types.Entry
+        {
+          EntityId = ForgeId, Kind = Forge, LocalX = 16, LocalY = 14, HeightDm = 20
         });
       }
 

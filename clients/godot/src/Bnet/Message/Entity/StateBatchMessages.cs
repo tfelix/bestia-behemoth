@@ -73,6 +73,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         case global::Protocol.ComponentDelta.ComponentOneofCase.MarkedPrey: return MarkedPreyComponentSMSG.FromProto(entityId, delta.MarkedPrey);
         case global::Protocol.ComponentDelta.ComponentOneofCase.ItemEnchantments: return ItemEnchantmentsComponentSMSG.FromProto(entityId, delta.ItemEnchantments);
         case global::Protocol.ComponentDelta.ComponentOneofCase.Builder: return BuilderComponentSMSG.FromProto(entityId, delta.Builder);
+        case global::Protocol.ComponentDelta.ComponentOneofCase.StationWork: return StationWorkComponentSMSG.FromProto(entityId, delta.StationWork);
         case global::Protocol.ComponentDelta.ComponentOneofCase.Fishing: return FishingComponentSMSG.FromProto(entityId, delta.Fishing);
         case global::Protocol.ComponentDelta.ComponentOneofCase.WarpMarks: return WarpMarksComponentSMSG.FromProto(entityId, delta.WarpMarks);
         default:

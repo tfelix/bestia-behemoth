@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/WorkFx/work_burst.gd" id="1_burst"]
+[ext_resource type="Shader" path="res://Game/VFX/WorkFx/comic_puff.gdshader" id="2_puff"]
+
+[sub_resource type="Gradient" id="Gradient_seed"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_seed"]
+gradient = SubResource("Gradient_seed")
+
+[sub_resource type="Curve" id="Curve_swell"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0.15), 0.0000, 7.0000, 1, 1, Vector2(0.1, 0.85), 7.0000, 1.0000, 1, 1, Vector2(0.25, 1.0), 1.0000, 0.2000, 1, 1, Vector2(1, 1.15), 0.2000, 0.0000, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_swell"]
+width = 64
+curve = SubResource("Curve_swell")
+
+[sub_resource type="ShaderMaterial" id="Material_steam"]
+shader = ExtResource("2_puff")
+shader_parameter/lit_colour = Color(0.97, 0.97, 0.98, 1)
+shader_parameter/shade_colour = Color(0.86, 0.87, 0.9, 1)
+shader_parameter/rim_colour = Color(0.72, 0.73, 0.77, 1)
+shader_parameter/rim_width = 0.16
+shader_parameter/dissolve_from = 0.2
+shader_parameter/glow = 0.4
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_steam"]
+color_initial_ramp = SubResource("GradientTexture1D_seed")
+lifetime_randomness = 0.3
+emission_shape = 3
+emission_box_extents = Vector3(0.18, 0.05, 0.18)
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0.3, 0)
+damping_min = 0.2
+damping_max = 0.5
+scale_min = 0.3
+scale_max = 0.6
+scale_curve = SubResource("CurveTexture_swell")
+
+[sub_resource type="SphereMesh" id="Sphere_steam"]
+material = SubResource("Material_steam")
+radius = 0.32
+height = 0.64
+radial_segments = 18
+rings = 9
+
+[node name="Steam" type="Node3D" node_paths=PackedStringArray("tinted")]
+script = ExtResource("1_burst")
+tinted = [NodePath("Puffs")]
+
+[node name="Puffs" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 5
+lifetime = 1.5
+one_shot = true
+local_coords = true
+explosiveness = 0.35
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+cast_shadow = 0
+process_material = SubResource("Motion_steam")
+draw_pass_1 = SubResource("Sphere_steam")

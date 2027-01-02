@@ -1007,6 +1007,7 @@ namespace BestiaBehemothClient.Game.World
       area.Set("name_key", appearance.NameKey ?? "");
       area.Set("needs", PropAppearance.NeedName(appearance.Needs));
       area.Set("height_metres", entry.Height);
+      area.Set("is_built", appearance.StructureHeight > 0f);
       area.Set("debris", PropAppearance.DebrisName(appearance.Debris));
       area.Set("debris_colour", appearance.PlaceholderColour);
       area.Set("nearest_wall_tiles", entry.HasFootprint ? Mathf.Min(entry.HalfLength, entry.HalfWidth) : 0f);

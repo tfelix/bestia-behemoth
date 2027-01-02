@@ -44,7 +44,9 @@ import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.Campfire
 import net.bestia.zone.crafting.recycle.ItemRecycling
 import net.bestia.zone.crafting.recycle.RecycleYield
+import net.bestia.zone.crafting.station.StationMotion
 import net.bestia.zone.crafting.station.StationStateSender
+import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import java.time.Clock
 import net.bestia.zone.crafting.ecs.KnownRecipes
@@ -292,10 +294,11 @@ class CraftingService(
       return OpError.CRAFT_NOT_POSSIBLE
     }
 
-    recipe.station?.let { station ->
+    val stationId = recipe.station?.let { station ->
       val position = world.get(entityId, Position::class)?.toVec3L() ?: return OpError.CRAFT_NOT_POSSIBLE
-      if (structures.stationNear(world, position, station) == null) return OpError.CRAFT_NOT_POSSIBLE
+      val stationId = structures.stationNear(world, position, station) ?: return OpError.CRAFT_NOT_POSSIBLE
       customs.stationWorked(world, masterEntityId, position)
+      stationId
     }
 
     val inventory = world.get(entityId, Inventory::class) ?: return OpError.CRAFT_NOT_POSSIBLE
@@ -325,6 +328,8 @@ class CraftingService(
         // A failed upgrade or slot cut can destroy its target, so only a recipe that makes something repeats.
         remainingRepeats = if (recipe.needsTarget) 0 else repeats.coerceIn(0, MAX_REPEATS),
         rollChanceBonus = GloriaGrace.rollChanceBonusOf(world, entityId),
+        work = StationMotion.of(recipe.station),
+        station = stationId?.let { world.get(it, PropPose::class)?.position },
       )
     )
 
