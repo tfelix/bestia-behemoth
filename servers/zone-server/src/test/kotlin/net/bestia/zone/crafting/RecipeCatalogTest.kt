@@ -8,9 +8,7 @@ import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.boot.RecipeImporterBootRunner
 import net.bestia.zone.skill.ecs.KnownSkills
-import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
-import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.skill.persistence.SkillRepository
 import net.bestia.zone.skill.skillIdsOf
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -39,12 +37,8 @@ class RecipeCatalogTest {
     val items = identifiers("items.yml", "items", "item-db-name")
     val skills = identifiers("skills.yml", "skills", "identifier")
 
-    every { itemRepository.findByIdentifier(any()) } answers {
-      items[firstArg()]?.let { id -> mockk<Item>().also { every { it.id } returns id } }
-    }
-    every { skillRepository.findByIdentifier(any()) } answers {
-      skills[firstArg()]?.let { id -> mockk<Skill>().also { every { it.id } returns id } }
-    }
+    every { itemRepository.findAll() } returns itemRows(items)
+    every { skillRepository.findAll() } returns skillRows(skills)
   }
 
   private fun load() = RecipeImporterBootRunner(itemRepository, skillRepository, registry).run()

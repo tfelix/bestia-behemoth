@@ -59,29 +59,30 @@ class MasterSkillTreeImporterBootRunner(
     val resource = ClassPathResource("master_skill_tree.yml")
     val dto = resource.inputStream.use { objectMapper.readValue(it, MasterSkillTreeYmlDto::class.java) }
 
-    val nodes = dto.skills.map { toNode(it) }
+    val skillIds = skillRepository.findAll().associate { it.identifier to it.id }
+    val nodes = dto.skills.map { toNode(it, skillIds) }
     masterSkillTreeRegistry.load(nodes)
 
     LOG.info { "Master skill tree loaded: ${nodes.size} nodes" }
   }
 
-  private fun toNode(dto: MasterSkillTreeYmlDto.NodeDto): MasterSkillTreeNode {
-    val skill = skillRepository.findByIdentifier(dto.skill)
+  private fun toNode(dto: MasterSkillTreeYmlDto.NodeDto, skillIds: Map<String, Long>): MasterSkillTreeNode {
+    val skillId = skillIds[dto.skill]
       ?: error("Master skill tree references unknown skill '${dto.skill}'")
 
     val prerequisites = dto.prerequisites.map { prerequisite ->
-      val prerequisiteSkill = skillRepository.findByIdentifier(prerequisite.skill)
+      val prerequisiteSkillId = skillIds[prerequisite.skill]
         ?: error("Master skill tree node '${dto.skill}' references unknown prerequisite skill '${prerequisite.skill}'")
 
       MasterSkillPrerequisite(
-        prerequisiteSkillId = prerequisiteSkill.id,
+        prerequisiteSkillId = prerequisiteSkillId,
         requiredLevel = prerequisite.level
       )
     }
 
     return MasterSkillTreeNode(
-      skillId = skill.id,
-      identifier = skill.identifier,
+      skillId = skillId,
+      identifier = dto.skill,
       maxLevel = dto.maxLevel,
       tree = dto.tree,
       subTree = dto.subTree,

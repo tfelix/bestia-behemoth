@@ -18,6 +18,8 @@ class NodeRegistration(
   private val zone: ZoneConfig,
   private val config: ClusterConfig,
   private val pause: (Duration) -> Unit = { Thread.sleep(it.toMillis()) },
+  private val firstLook: FirstLookAtNode? = null,
+  private val nanoTime: () -> Long = System::nanoTime,
 ) {
 
   @Volatile
@@ -66,12 +68,24 @@ class NodeRegistration(
   }
 
   private fun watchForLife(seen: ClusterNodeStore.NodeRow) {
-    LOG.info {
-      "Zone node $nodeId is still registered. Watching for ${config.takeoverObservation} whether it is alive."
+    val remaining = config.takeoverObservation - stoodStillFor(seen)
+    if (remaining <= Duration.ZERO) {
+      LOG.info { "Zone node $nodeId is still registered, but its heartbeat stood still during this boot" }
+      return
     }
-    pause(config.takeoverObservation)
+
+    LOG.info { "Zone node $nodeId is still registered. Watching for $remaining whether it is alive." }
+    pause(remaining)
 
     if (store.find(nodeId) != seen) throw NodeIdInUseException(nodeId)
+  }
+
+  /** Zero when the row changed since the first look: then the watch starts anew. */
+  private fun stoodStillFor(seen: ClusterNodeStore.NodeRow): Duration {
+    val first = firstLook?.sighting
+    if (first == null || first.row != seen) return Duration.ZERO
+
+    return Duration.ofNanos(nanoTime() - first.atNanos)
   }
 
   fun heartbeat() {

@@ -44,30 +44,28 @@ class GuildSkillTreeImporterBootRunner(
       objectMapper.readValue(it, GuildSkillTreeYmlDto::class.java)
     }
 
-    val nodes = dto.skills.map { toNode(it) }
+    val skillIds = skillRepository.findAll().associate { it.identifier to it.id }
+    val nodes = dto.skills.map { toNode(it, skillIds) }
     guildSkillTree.load(nodes)
 
     LOG.info { "Guild skill tree loaded: ${nodes.size} nodes" }
   }
 
-  private fun toNode(dto: GuildSkillTreeYmlDto.NodeDto): GuildSkillNode {
+  private fun toNode(dto: GuildSkillTreeYmlDto.NodeDto, skillIds: Map<String, Long>): GuildSkillNode {
     val prerequisites = dto.prerequisites.map { prerequisite ->
-      GuildSkillNode.Prerequisite(skillId = skillIdOf(prerequisite.skill), level = prerequisite.level)
+      GuildSkillNode.Prerequisite(skillId = skillIdOf(prerequisite.skill, skillIds), level = prerequisite.level)
     }
 
     return GuildSkillNode(
-      skillId = skillIdOf(dto.skill),
+      skillId = skillIdOf(dto.skill, skillIds),
       identifier = dto.skill,
       maxLevel = dto.maxLevel,
       prerequisites = prerequisites,
     )
   }
 
-  private fun skillIdOf(identifier: String): Long {
-    val skill = skillRepository.findByIdentifier(identifier)
-      ?: error("$FILE references unknown skill '$identifier'")
-
-    return skill.id
+  private fun skillIdOf(identifier: String, skillIds: Map<String, Long>): Long {
+    return skillIds[identifier] ?: error("$FILE references unknown skill '$identifier'")
   }
 
   companion object {

@@ -3,6 +3,7 @@ package net.bestia.zone.boot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.worldgen.climate.WeatherKind
 import net.bestia.zone.battle.BestiaKind
 import net.bestia.zone.bestia.GoreStyle
 import net.bestia.zone.bestia.persistence.Bestia
@@ -10,6 +11,7 @@ import net.bestia.zone.bestia.persistence.BestiaRepository
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MobMoveSpeedImportTest {
 
@@ -19,7 +21,7 @@ class MobMoveSpeedImportTest {
   }
   private val importer = MobImporterBootRunner(
     mockk(relaxed = true) { every { findByIdentifier(any()) } returns null },
-    mockk(relaxed = true),
+    mockk { every { findAll() } returns emptyList() },
     mockk(relaxed = true),
     bestiaRepository,
   )
@@ -48,6 +50,17 @@ class MobMoveSpeedImportTest {
     assertEquals(1, result.updated)
     assertEquals(2.0f, bogsnail.moveSpeed)
     verify { bestiaRepository.save(bogsnail) }
+  }
+
+  @Test
+  fun `weather tastes are stored in one fixed order`() {
+    every { bestiaRepository.findAll() } returns emptyList()
+
+    importer.import()
+
+    val tastes = saved.flatMap { listOf(it.weatherLikes, it.weatherDislikes) }.map { it.split(',') }.filter { it.size > 1 }
+    assertTrue(tastes.size > 10, "only ${tastes.size} species name several kinds of weather")
+    assertEquals(tastes.map { names -> names.sortedBy { WeatherKind.valueOf(it) } }, tastes)
   }
 
   @Test

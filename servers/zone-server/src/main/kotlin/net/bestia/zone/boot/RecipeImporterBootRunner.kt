@@ -75,29 +75,35 @@ class RecipeImporterBootRunner(
 
   override fun run(vararg args: String?) {
     val objectMapper = ObjectMapper(YAMLFactory()).apply { registerKotlinModule() }
+    val itemIds = itemRepository.findAll().associate { it.identifier to it.id }
+    val skillIds = skillRepository.findAll().associate { it.identifier to it.id }
 
     val recipes = resources
       .filter { ClassPathResource(it).exists() }
       .flatMap { resource ->
         ClassPathResource(resource).inputStream.use { objectMapper.readValue(it, RecipesYmlFile::class.java) }.recipes
       }
-      .map { toRecipe(it) }
+      .map { toRecipe(it, itemIds, skillIds) }
     recipeRegistry.load(recipes)
 
     LOG.info { "Recipe import finished: ${recipes.size} recipes loaded" }
   }
 
-  private fun toRecipe(dto: RecipesYmlFile.RecipeDto): Recipe {
-    val skill = skillRepository.findByIdentifier(dto.skill.skill)
+  private fun toRecipe(
+    dto: RecipesYmlFile.RecipeDto,
+    itemIds: Map<String, Long>,
+    skillIds: Map<String, Long>,
+  ): Recipe {
+    val skillId = skillIds[dto.skill.skill]
       ?: error("Recipe '${dto.identifier}' requires unknown skill '${dto.skill.skill}'")
 
     return Recipe(
       id = dto.id,
       identifier = dto.identifier,
       effect = effectOf(dto),
-      output = dto.output?.let { toStack(dto.identifier, it) },
-      inputs = dto.inputs.map { toStack(dto.identifier, it) },
-      requiredSkillId = skill.id,
+      output = dto.output?.let { toStack(dto.identifier, it, itemIds) },
+      inputs = dto.inputs.map { toStack(dto.identifier, it, itemIds) },
+      requiredSkillId = skillId,
       requiredSkillLevel = dto.skill.level,
       station = dto.station?.let { stationOf(dto.identifier, it) },
       craftSeconds = dto.craftSeconds,
@@ -106,11 +112,15 @@ class RecipeImporterBootRunner(
     )
   }
 
-  private fun toStack(recipeIdentifier: String, dto: RecipesYmlFile.StackDto): Recipe.ItemStack {
-    val item = itemRepository.findByIdentifier(dto.item)
+  private fun toStack(
+    recipeIdentifier: String,
+    dto: RecipesYmlFile.StackDto,
+    itemIds: Map<String, Long>,
+  ): Recipe.ItemStack {
+    val itemId = itemIds[dto.item]
       ?: error("Recipe '$recipeIdentifier' references unknown item '${dto.item}'")
 
-    return Recipe.ItemStack(itemId = item.id, amount = dto.amount)
+    return Recipe.ItemStack(itemId = itemId, amount = dto.amount)
   }
 
   private fun effectOf(dto: RecipesYmlFile.RecipeDto): RecipeEffect =
