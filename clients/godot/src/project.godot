@@ -18,6 +18,7 @@ config/name="Bestia Behemoth Client"
 run/main_scene="uid://dl02wrbq4cv2l"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="uid://c5nohux7vun7"
+config/windows_native_icon="res://app_icon.ico"
 
 [audio]
 
