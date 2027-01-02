@@ -45,6 +45,13 @@ const _QUALITY_LABELS := {
 	GraphicsSettings.Quality.HIGH: "SETTINGS_QUALITY_HIGH",
 }
 
+const _OWN_HIGHLIGHT_LABELS := {
+	OwnHighlight.Style.RING_AND_OUTLINE: "SETTINGS_OWN_HIGHLIGHT_BOTH",
+	OwnHighlight.Style.RING: "SETTINGS_OWN_HIGHLIGHT_RING",
+	OwnHighlight.Style.OUTLINE: "SETTINGS_OWN_HIGHLIGHT_OUTLINE",
+	OwnHighlight.Style.OFF: "SETTINGS_OWN_HIGHLIGHT_OFF",
+}
+
 var _back_button: Button
 
 
@@ -209,6 +216,18 @@ func _build_video_tab() -> Control:
 
 	grid.add_child(_name_label("SETTINGS_MARKER_COLOR"))
 	grid.add_child(_marker_color_picker(settings))
+
+	grid.add_child(_name_label("SETTINGS_OWN_HIGHLIGHT"))
+	var own_highlight := _picker()
+	own_highlight.tooltip_text = "SETTINGS_OWN_HIGHLIGHT_TIP"
+	for style in _OWN_HIGHLIGHT_LABELS:
+		own_highlight.add_item(_OWN_HIGHLIGHT_LABELS[style], style)
+	own_highlight.select(own_highlight.get_item_index(settings.own_highlight))
+	own_highlight.item_selected.connect(func(index: int) -> void:
+		settings.own_highlight = own_highlight.get_item_id(index)
+		SettingsManager.save()
+	)
+	grid.add_child(own_highlight)
 	return tab
 
 

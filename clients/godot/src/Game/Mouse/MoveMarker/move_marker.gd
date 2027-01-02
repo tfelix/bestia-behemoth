@@ -1,5 +1,5 @@
 class_name MoveMarker
-extends Node3D
+extends GroundMarker
 
 ## Shows where a click on the ground walks to: brackets around the tile under the mouse, a ring that closes on the
 ## tile a walk was ordered to, and a small ring that stays there until the walk is over.
@@ -16,9 +16,7 @@ const _RING_FROM_METRES := 2.4
 const _RING_TO_METRES := 0.6
 const _GOAL_METRES := 0.72
 
-## Seen from farther away than this the marks grow, or a zoomed-out camera would shrink their lines to nothing. The
-## brackets grow the least, since they stand for one tile.
-const _TRUE_SIZE_METRES := 18.0
+## How much the marks grow with the distance. The brackets grow the least, since they stand for one tile.
 const _BRACKETS_GROWTH := 0.5
 const _RING_GROWTH := 0.85
 
@@ -102,14 +100,6 @@ func _draw_goal_ring(shade: Color, delta: float) -> void:
 	_goal_ring.paint(_GOAL_METRES * _growth(_goal_ring, _RING_GROWTH), shade, _goal_shown)
 
 
-## How many times its true size [param mark] is drawn. A [param share] of 1 keeps it the same size on screen.
-func _growth(mark: GroundMark, share: float) -> float:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return 1.0
-	return pow(maxf(1.0, camera.global_position.distance_to(mark.global_position) / _TRUE_SIZE_METRES), share)
-
-
 func _follow_orders(delta: float) -> void:
 	_order_age += delta
 
@@ -175,35 +165,6 @@ func _can_walk_to(tile: Vector3) -> bool:
 		return true
 
 	return stream.CanReach(walker.get_logical_position(), tile)
-
-
-## [param at] moved up or down onto the ground there. A click's height is that of the spot hit, not of its tile's middle.
-func _on_ground(at: Vector3) -> Vector3:
-	return Vector3(at.x, _ground_y(at), at.z)
-
-
-## How far the ground around [param at] rises per metre along x and z.
-func _slope_at(at: Vector3) -> Vector2:
-	return Vector2(
-		_ground_y(at + Vector3(0.5, 0, 0)) - _ground_y(at - Vector3(0.5, 0, 0)),
-		_ground_y(at + Vector3(0, 0, 0.5)) - _ground_y(at - Vector3(0, 0, 0.5))
-	)
-
-
-func _ground_y(at: Vector3) -> float:
-	var stream: Node = ConnectionManager.chunk_stream
-	var height: float = stream.GroundYAt(at.x, at.z, at.y) if stream != null else NAN
-	return at.y if is_nan(height) else height
-
-
-## The height of the built floor or the water over [param ground], or NAN where it is bare.
-func _cover_top(ground: Vector3) -> float:
-	var stream: Node = ConnectionManager.chunk_stream
-	if stream == null:
-		return NAN
-
-	var floor_top: float = stream.BuiltFloorYAt(ground)
-	return stream.WaterTopYAt(ground.x, ground.z, ground.y) if is_nan(floor_top) else floor_top
 
 
 func _walker() -> Entity:

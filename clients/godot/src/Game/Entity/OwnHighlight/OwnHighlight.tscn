@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/OwnHighlight/own_highlight.gd" id="1_highlight"]
+[ext_resource type="Shader" path="res://Game/Entity/OwnHighlight/outline.gdshader" id="2_outline"]
+[ext_resource type="PackedScene" path="res://Game/Mouse/MoveMarker/GroundMark.tscn" id="3_mark"]
+[ext_resource type="Texture2D" path="res://Game/Entity/OwnHighlight/ring.svg" id="4_ring"]
+[ext_resource type="Shader" path="res://Game/Entity/OwnHighlight/outline_mask.gdshader" id="5_mask"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+render_priority = -11
+shader = ExtResource("2_outline")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mask"]
+render_priority = -12
+next_pass = SubResource("ShaderMaterial_outline")
+shader = ExtResource("5_mask")
+
+[node name="OwnHighlight" type="Node3D"]
+script = ExtResource("1_highlight")
+outline = SubResource("ShaderMaterial_mask")
+
+[node name="Ring" parent="." instance=ExtResource("3_mark")]
+visible = false
+picture = ExtResource("4_ring")

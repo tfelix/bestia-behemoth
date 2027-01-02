@@ -106,6 +106,9 @@ const FORMAT_VERSION := 1
 ## A name out of [member GamePalette.move_marker_colors], drawn by [MoveMarker].
 @export var move_marker_color: String = "gold"
 
+## An [enum OwnHighlight.Style], what marks the player's own body when zoomed out.
+@export var own_highlight: int = OwnHighlight.Style.RING_AND_OUTLINE
+
 @export_group("Language")
 
 ## A locale code such as "de", applied by [LanguageSettings]. Empty follows the system's language.

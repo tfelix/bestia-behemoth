@@ -48,6 +48,10 @@ static var _current: GamePalette
 ## text [code]SETTINGS_MARKER_<NAME>[/code].
 @export var move_marker_colors: Dictionary[String, Color] = {}
 
+@export_group("Own body")
+## The ring under the body the player drives, seen when zoomed out.
+@export var own_ring := Color(0.97, 0.94, 0.84)
+
 
 static func current() -> GamePalette:
 	if _current == null:
