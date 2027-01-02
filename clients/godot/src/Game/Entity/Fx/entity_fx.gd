@@ -160,6 +160,20 @@ func body_scale() -> float:
 	return maxf(size.y / _MASTER_HEIGHT, maxf(size.x, size.z) / _MASTER_WIDTH)
 
 
+## Null until a body is bound, and once it is gone.
+func visual() -> Visual:
+	return _visual if is_instance_valid(_visual) else null
+
+
+## The meshes the effects are drawn on, which is the whole body with its hair and gear.
+func meshes() -> Array[GeometryInstance3D]:
+	return _meshes.filter(is_instance_valid)
+
+
+func is_dissolved() -> bool:
+	return _driven.get(&"fx_dissolve", 0.0) > 0.0
+
+
 func is_playing() -> bool:
 	return not _layers.is_empty()
 
