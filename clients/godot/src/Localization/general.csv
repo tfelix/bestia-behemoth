@@ -2508,7 +2508,7 @@ MASTER_SELECT_DELETE_PROMPT,Type %s below to confirm.,Gib zur Bestätigung unten
 MASTER_SELECT_DELETING,Deleting %s ...,%s wird gelöscht ...
 MASTER_SELECT_EMPTY_SLOT,< Empty >,< Leer >
 MASTER_SELECT_SLOT,Slot %s,Platz %s
-MASTER_SELECT_LEVEL,Lv. %s,St. %s
+MASTER_SELECT_LEVEL,Level %s,Stufe %s
 MASTER_SELECT_ERROR_NOT_OWNED,That character is no longer available.,Dieser Charakter ist nicht mehr verfügbar.
 MASTER_SELECT_ERROR_NAME_MISMATCH,The name did not match. The character was not deleted.,Der Name stimmte nicht überein. Der Charakter wurde nicht gelöscht.
 MASTER_SELECT_ERROR_IN_USE,That character is still in the world. Please try again in a moment.,Dieser Charakter ist noch in der Welt. Bitte versuche es gleich noch einmal.

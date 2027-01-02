@@ -1,16 +1,16 @@
-[gd_scene load_steps=4 format=3 uid="uid://dy8byfwofun6c"]
+[gd_scene format=3 uid="uid://dy8byfwofun6c"]
 
 [ext_resource type="Script" uid="uid://dhi8u236he6jh" path="res://Menu/MasterSelect/MasterInfo/master_info.gd" id="1_kpukv"]
 [ext_resource type="PackedScene" uid="uid://cycbux25m2as5" path="res://Menu/MasterSelect/MasterInfo/MasterProfileImage/MasterProfileImage.tscn" id="2_5yp0s"]
-[ext_resource type="LabelSettings" uid="uid://k7yxyg5xi86r" path="res://Menu/Shared/muted_text_label_settings.tres" id="3_5ufew"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/map-pin.svg" id="3_pin"]
 
 [node name="MasterInfo" type="Control" unique_id=1570766094]
-custom_minimum_size = Vector2(200, 350)
-custom_maximum_size = Vector2(200, 350)
+custom_minimum_size = Vector2(220, 420)
+custom_maximum_size = Vector2(220, 420)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 200.0
-offset_bottom = 350.0
+offset_right = 220.0
+offset_bottom = 420.0
 mouse_default_cursor_shape = 2
 script = ExtResource("1_kpukv")
 
@@ -19,6 +19,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -27,36 +31,57 @@ theme_override_constants/separation = 4
 [node name="MasterProfileImage" parent="VBoxContainer" unique_id=741905923 instance=ExtResource("2_5yp0s")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
-expand_mode = 3
 mouse_filter = 2
 
 [node name="MasterName" type="Label" parent="VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_type_variation = &"Heading"
 text = "Name"
 horizontal_alignment = 1
 
-[node name="Level" type="Label" parent="VBoxContainer"]
-unique_name_in_owner = true
+[node name="Facts" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
-text = "Lv. 1"
-label_settings = ExtResource("3_5ufew")
-horizontal_alignment = 1
+theme_override_constants/separation = 4
+alignment = 1
 
-[node name="GridRef" type="Label" parent="VBoxContainer"]
+[node name="Level" type="Label" parent="VBoxContainer/Facts"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_type_variation = &"AccentSmallLabel"
+text = "Level 1"
+
+[node name="Gap" type="Control" parent="VBoxContainer/Facts"]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pin" type="TextureRect" parent="VBoxContainer/Facts"]
+modulate = Color(1, 1, 1, 0.6)
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_pin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GridRef" type="Label" parent="VBoxContainer/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
 text = "A1 000 000"
-label_settings = ExtResource("3_5ufew")
-horizontal_alignment = 1
 
 [node name="DeleteButton" type="Button" parent="VBoxContainer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 10
 text = "MASTER_SELECT_DELETE"
 
 [node name="Highlight" type="Panel" parent="."]
