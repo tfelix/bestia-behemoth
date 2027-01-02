@@ -2,11 +2,13 @@ extends TextureRect
 
 @onready var _viewport: SubViewport = $PortraitViewport
 @onready var _master_visual: MasterVisual = $PortraitViewport/MasterProfile/MasterVisual
+@onready var _backdrop: PortraitBackdrop = %Backdrop
 
 
 ## Dresses the visual as the master looks in the world. A visual nobody dressed has no body and shows nothing but
 ## the backdrop.
 func load_master(master: MasterInfo) -> void:
+	_backdrop.scatter_for(master.Slot)
 	var look := MasterVisualComponentSMSG.new()
 	look.Body = master.BodyType
 	look.Face = master.Face

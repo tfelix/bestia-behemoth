@@ -1,37 +1,44 @@
-[gd_scene load_steps=6 format=3 uid="uid://cycbux25m2as5"]
+[gd_scene format=3 uid="uid://cycbux25m2as5"]
 
 [ext_resource type="Script" uid="uid://ci3n7kl1ekwb" path="res://Menu/MasterSelect/MasterInfo/MasterProfileImage/master_profile_image.gd" id="1_gci1q"]
 [ext_resource type="PackedScene" uid="uid://lv2fhhdrpcii" path="res://Game/Entity/Visual/MasterVisual/MasterVisual.tscn" id="2_dklve"]
+[ext_resource type="PackedScene" path="res://Menu/MasterSelect/PortraitBackdrop/PortraitBackdrop.tscn" id="3_backdrop"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_hf55m"]
 viewport_path = NodePath("PortraitViewport")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hf55m"]
-albedo_color = Color(0.8474744, 0.84747446, 0.84747446, 1)
-emission_enabled = true
-emission = Color(0.8992584, 0.8992584, 0.8992584, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_gci1q"]
-material = SubResource("StandardMaterial3D_hf55m")
-size = Vector2(10, 10)
-subdivide_width = 5
-subdivide_depth = 5
-
 [sub_resource type="Environment" id="Environment_portrait"]
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.78, 0.8, 0.78, 1)
+ambient_light_energy = 0.45
 
 [node name="MasterProfileImage" type="TextureRect"]
-offset_right = 40.0
-offset_bottom = 40.0
+custom_minimum_size = Vector2(200, 300)
+offset_right = 200.0
+offset_bottom = 300.0
 texture = SubResource("ViewportTexture_hf55m")
+expand_mode = 1
+stretch_mode = 5
 script = ExtResource("1_gci1q")
+
+[node name="Backdrop" parent="." instance=ExtResource("3_backdrop")]
+unique_name_in_owner = true
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="PortraitViewport" type="SubViewport" parent="."]
 own_world_3d = true
+transparent_bg = true
 msaa_3d = 1
-size = Vector2i(200, 300)
+size = Vector2i(400, 600)
 render_target_update_mode = 1
 
 [node name="MasterProfile" type="Node3D" parent="PortraitViewport"]
@@ -42,18 +49,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 2.35)
 environment = SubResource("Environment_portrait")
 fov = 50.0
 
-[node name="Background" type="MeshInstance3D" parent="PortraitViewport/MasterProfile"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9105343, -3.2554116)
-mesh = SubResource("QuadMesh_gci1q")
+[node name="KeyLight" type="DirectionalLight3D" parent="PortraitViewport/MasterProfile"]
+rotation_degrees = Vector3(-35, -35, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 0.85
+shadow_enabled = true
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="PortraitViewport/MasterProfile"]
-transform = Transform3D(0.40162477, 0.63154244, -0.66321355, -0.3271371, 0.77534145, 0.54021007, 0.8553825, 0, 0.51799726, -3.528058, 0, 2.2842603)
+[node name="RimLightLeft" type="SpotLight3D" parent="PortraitViewport/MasterProfile"]
+position = Vector3(-1.7, 1.7, -1.9)
+rotation_degrees = Vector3(-15.4, -138.2, 0)
+light_color = Color(0.49, 0.91, 0.77, 1)
+light_energy = 5.0
+spot_range = 5.0
+spot_angle = 35.0
 
-[node name="RimLight" type="SpotLight3D" parent="PortraitViewport/MasterProfile"]
-transform = Transform3D(-0.7835199, 0, 0.6213666, 0, 1, 0, -0.6213666, 0, -0.7835199, 1.9327126, 1.4045181, -2.535157)
-light_energy = 2.0
-spot_range = 4.0
-spot_angle = 33.32798
+[node name="RimLightRight" type="SpotLight3D" parent="PortraitViewport/MasterProfile"]
+position = Vector3(1.7, 1.7, -1.9)
+rotation_degrees = Vector3(-15.4, 138.2, 0)
+light_color = Color(0.49, 0.91, 0.77, 1)
+light_energy = 5.0
+spot_range = 5.0
+spot_angle = 35.0
 
 [node name="MasterVisual" parent="PortraitViewport/MasterProfile" instance=ExtResource("2_dklve")]
 blinks = false

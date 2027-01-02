@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Menu/MasterSelect/PortraitBackdrop/portrait_backdrop.gd" id="1_backdrop"]
+[ext_resource type="Shader" path="res://Menu/MasterSelect/PortraitBackdrop/portrait_backdrop.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Material_glow"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+
+[node name="PortraitBackdrop" type="ColorRect"]
+material = SubResource("Material_glow")
+mouse_filter = 2
+script = ExtResource("1_backdrop")
