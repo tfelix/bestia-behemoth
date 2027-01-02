@@ -21,7 +21,9 @@ import net.bestia.zone.battle.gear.ArmorType
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.EquipmentSlots
 import net.bestia.zone.bestia.persistence.LootItem
+import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.skill.persistence.SkillRepository
+import net.bestia.worldgen.climate.WeatherKind
 import net.bestia.zone.weather.WeatherTaste
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -431,11 +433,16 @@ class MobImporterBootRunner(
   }
 
   private fun weatherLikesOf(dto: MobYmlDto): String {
-    return dto.weather?.likes.orEmpty().joinToString(",")
+    return namesOf(dto.weather?.likes)
   }
 
   private fun weatherDislikesOf(dto: MobYmlDto): String {
-    return dto.weather?.dislikes.orEmpty().joinToString(",")
+    return namesOf(dto.weather?.dislikes)
+  }
+
+  /** Sorted, because the order of a set of enums differs from one JVM to the next and would look like an edit. */
+  private fun namesOf(kinds: Set<WeatherKind>?): String {
+    return kinds.orEmpty().sorted().joinToString(",")
   }
 
   private fun parseEquipSlotMask(dto: MobYmlDto): Int {
@@ -483,13 +490,16 @@ class MobImporterBootRunner(
    */
   override fun postImport(entities: List<Bestia>) {
     val learnsetByIdentifier = loaded.associate { it.identifier to it.learnset }
-    entities.forEach { bestia -> syncLearnset(bestia, learnsetByIdentifier[bestia.identifier].orEmpty()) }
+    val skillByIdentifier = skillRepository.findAll().associateBy { it.identifier }
+    entities.forEach { bestia ->
+      syncLearnset(bestia, learnsetByIdentifier[bestia.identifier].orEmpty(), skillByIdentifier)
+    }
   }
 
   /** Replaces the stored learnset of [bestia] when it differs from [wanted]. An unknown skill fails the boot. */
-  fun syncLearnset(bestia: Bestia, wanted: List<MobYmlDto.LearnedAttack>) {
+  fun syncLearnset(bestia: Bestia, wanted: List<MobYmlDto.LearnedAttack>, skillByIdentifier: Map<String, Skill>) {
     val skills = wanted.map { attack ->
-      val skill = skillRepository.findByIdentifier(attack.skill)
+      val skill = skillByIdentifier[attack.skill]
         ?: throw IllegalArgumentException("Mob '${bestia.identifier}' learns unknown skill '${attack.skill}'")
       BestiaSkill(bestia, skill, attack.level, attack.active)
     }

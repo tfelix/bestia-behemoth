@@ -12,9 +12,7 @@ import net.bestia.zone.boot.StarterKitImporterBootRunner
 import net.bestia.zone.crafting.discovery.BlueprintPoints
 import net.bestia.zone.crafting.discovery.CraftVector
 import net.bestia.zone.crafting.discovery.MaterialAxes
-import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
-import net.bestia.zone.skill.persistence.Skill
 import net.bestia.zone.skill.persistence.SkillRepository
 import org.springframework.core.io.ClassPathResource
 
@@ -52,12 +50,8 @@ class CraftingCatalog(includeGear: Boolean = true) {
     skillIdByName = skills
     val itemRepository = mockk<ItemRepository>()
     val skillRepository = mockk<SkillRepository>()
-    every { itemRepository.findByIdentifier(any()) } answers {
-      itemByName[firstArg()]?.let { dto -> mockk<Item>().also { every { it.id } returns dto.id } }
-    }
-    every { skillRepository.findByIdentifier(any()) } answers {
-      skills[firstArg()]?.let { id -> mockk<Skill>().also { every { it.id } returns id } }
-    }
+    every { itemRepository.findAll() } returns itemRows(itemByName.mapValues { it.value.id })
+    every { skillRepository.findAll() } returns skillRows(skills)
 
     RecipeImporterBootRunner(itemRepository, skillRepository, recipes).apply {
       if (!includeGear) resources = listOf(RecipeImporterBootRunner.RECIPES_RESOURCE)

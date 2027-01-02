@@ -1,5 +1,7 @@
 package net.bestia.zone.cluster
 
+import io.mockk.every
+import io.mockk.mockk
 import net.bestia.zone.cluster.ClusterNodeStore.NodeRow
 import net.bestia.zone.cluster.ClusterNodeStore.RunningNode
 import net.bestia.zone.cluster.link.LinkConfig
@@ -16,10 +18,22 @@ class NodeRegistrationTest {
   private val store = RowsInMemory()
   private var duringTheWatch: () -> Unit = {}
 
+  private var firstLook: FirstLookAtNode? = null
+  private val watched = mutableListOf<Duration>()
+  private var now = 0L
+
   private fun node(config: ClusterConfig = ClusterConfig()): NodeRegistration {
     val zone = ZoneConfig(bestiaBaseSlotCount = 1, bestiaMaxSlotCount = 1, jwtAuthSecretKey = "secret", shardId = NODE)
 
-    return NodeRegistration(store, zone, config, pause = { duringTheWatch() })
+    return NodeRegistration(
+      store, zone, config,
+      pause = {
+        watched += it
+        duringTheWatch()
+      },
+      firstLook = firstLook,
+      nanoTime = { now },
+    )
   }
 
   private class RowsInMemory : ClusterNodeStore {
@@ -102,6 +116,47 @@ class NodeRegistrationTest {
     val restarted = node().also { it.claim() }
 
     assertEquals(2, restarted.incarnation)
+  }
+
+  @Test
+  fun `a row that stood still since the first look long enough needs no watch`() {
+    node().claim()
+    lookAtRowNow()
+    now += Duration.ofSeconds(6).toNanos()
+
+    val restarted = node().also { it.claim() }
+
+    assertEquals(2, restarted.incarnation)
+    assertEquals(emptyList(), watched)
+  }
+
+  @Test
+  fun `a first look shortly before the claim shortens the watch`() {
+    node().claim()
+    lookAtRowNow()
+    now += Duration.ofSeconds(4).toNanos()
+
+    node().claim()
+
+    assertEquals(listOf(Duration.ofSeconds(2)), watched)
+  }
+
+  @Test
+  fun `a heartbeat since the first look starts the whole watch anew`() {
+    val live = node().also { it.claim() }
+    lookAtRowNow()
+    now += Duration.ofSeconds(60).toNanos()
+    live.heartbeat()
+    duringTheWatch = { live.heartbeat() }
+
+    assertFailsWith<NodeIdInUseException> { node().claim() }
+
+    assertEquals(listOf(ClusterConfig().takeoverObservation), watched)
+  }
+
+  private fun lookAtRowNow() {
+    val sighting = FirstLookAtNode.Sighting(store.rows.getValue(NODE), now)
+    firstLook = mockk { every { this@mockk.sighting } returns sighting }
   }
 
   @Test
