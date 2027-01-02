@@ -1,5 +1,6 @@
 package net.bestia.zone.structure.prefab
 
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.core.ChunkPos
@@ -134,27 +135,30 @@ class StairwellTest {
       every { normalise(any()) } answers { firstArg() }
     }
 
-    return Remembered(ChunkWalkQuery(service))
+    return Remembered(ChunkWalkQuery(service)) { clearMocks(service, answers = false) }
   }
 
-  /** Asks [walk] each question once: the mock under it records every call, and a search would fill the heap. */
-  private class Remembered(private val walk: LocalWalkQuery) : LocalWalkQuery {
+  /**
+   * Asks [walk] each question once and calls [forgetCalls] after it: the mock under it records every call, and the
+   * searches of all houses would fill the heap.
+   */
+  private class Remembered(private val walk: LocalWalkQuery, private val forgetCalls: () -> Unit) : LocalWalkQuery {
 
     private val steps = HashMap<Pair<Vec3L, Vec3L>, Boolean>()
     private val surfaces = HashMap<Vec3L, Long?>()
 
     override fun canStep(from: Vec3L, to: Vec3L): Boolean {
-      return steps.getOrPut(from to to) { walk.canStep(from, to) }
+      return steps.getOrPut(from to to) { walk.canStep(from, to).also { forgetCalls() } }
     }
 
     override fun surfaceAt(position: Vec3L): Long? {
-      if (position !in surfaces) surfaces[position] = walk.surfaceAt(position)
+      if (position !in surfaces) surfaces[position] = walk.surfaceAt(position).also { forgetCalls() }
 
       return surfaces[position]
     }
 
     override fun isResident(position: Vec3L): Boolean {
-      return walk.isResident(position)
+      return walk.isResident(position).also { forgetCalls() }
     }
   }
 
