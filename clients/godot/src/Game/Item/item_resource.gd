@@ -85,6 +85,9 @@ const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual
 ## Whether wearing this item hides the hair, so a full helmet cannot clip through it.
 @export var hides_hair: bool = false
 
+## Whether the legs of this garment fall over the boots, which then show no shaft, see [method MasterBody.wear].
+@export var wide_legs: bool = false
+
 ## Whether a Potion Pitcher may throw this item at an ally. Mirrors the server's RestorativeScript.isPotion, which
 ## ClientPotionsTest pins.
 @export var is_potion: bool = false

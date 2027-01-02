@@ -146,3 +146,37 @@ blender -b --factory-startup --python tools/client/build_novice_dress.py
 It writes `novice_dress_<body>.glb` and `novice_dress_<body>_albedo.png` to
 `clients/godot/src/Game/Master/Gear/NoviceDress/`. Where the cloth ends on a body is in `FITS`, its colours in
 `COLOURS`. Then run `godot --headless --import`.
+
+## client/build_novice_armor.py
+
+Builds the rest of the novice outfit for both bodies: the padded shirt with its wooden staves, belts and trousers, the
+boots, and the leather helmet. It shares its cloth and paint tools with the dress in `clothkit.py`. Same requirements
+as above:
+
+```bash
+blender -b --factory-startup --python tools/client/build_novice_armor.py [-- male|female [shirt|boots|helmet]]
+```
+
+Each piece writes `<name>_<body>.glb` and `<name>_<body>_albedo.png` to its folder in
+`clients/godot/src/Game/Master/Gear/`. Heights in the script are those of the male body and are fitted to the female
+one by its bones. The boots carry a shape `under_trousers`, a slim shaft for garments with `wide_legs`.
+
+## client/build_novice_arms.py
+
+Builds the novice knife and shield to `clients/godot/src/Game/Item/Equipment/`. Both use the shared palette from
+`build_equipment_palette.py`, so run that one first after adding a colour.
+
+```bash
+blender -b --factory-startup --python tools/client/build_novice_arms.py
+```
+
+## client/build_skin_covers.py
+
+Works out which skin each worn piece hides and writes it to `<piece>_<body>_covers.png` beside the model. The client
+leaves that skin out. Run it again after every change to a piece or a body, it takes a few seconds:
+
+```bash
+blender -b --factory-startup --python tools/client/build_skin_covers.py [-- male|female]
+```
+
+The skill `equipment-models` describes the whole way of a piece of equipment into the game.

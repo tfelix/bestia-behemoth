@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WornPiece" format=3]
+
+[ext_resource type="Script" path="res://Game/Master/Gear/worn_piece.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Game/Master/Gear/NoviceBoots/novice_boots_male.glb" id="2_model"]
+[ext_resource type="Image" path="res://Game/Master/Gear/NoviceBoots/novice_boots_male_covers.png" id="3_covers"]
+
+[resource]
+script = ExtResource("1_script")
+model = ExtResource("2_model")
+covers = ExtResource("3_covers")

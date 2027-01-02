@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cfm7pfhjoe5a7"
+path="res://.godot/imported/novice_armor_male_covers.png-54ea65a7cbe374f1aca6e7d0d8223437.image"
+
+[deps]
+
+source_file="res://Game/Master/Gear/NoviceArmor/novice_armor_male_covers.png"
+dest_files=["res://.godot/imported/novice_armor_male_covers.png-54ea65a7cbe374f1aca6e7d0d8223437.image"]
+
+[params]
+

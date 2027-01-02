@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bauyn1j6dmyon"
+path="res://.godot/imported/novice_helmet_female_covers.png-e6f650ef717a8a5005274ea3edea26a7.image"
+
+[deps]
+
+source_file="res://Game/Master/Gear/NoviceHelmet/novice_helmet_female_covers.png"
+dest_files=["res://.godot/imported/novice_helmet_female_covers.png-e6f650ef717a8a5005274ea3edea26a7.image"]
+
+[params]
+
