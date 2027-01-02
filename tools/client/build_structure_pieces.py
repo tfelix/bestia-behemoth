@@ -9,7 +9,8 @@ clients/godot/src/Game/World/Prefabs/Pieces/:
   the piece's first cell, y is up, and the outside of a wall faces +x
 - structure_pieces_albedo.webp and structure_pieces_normal.webp, the kit's textures as layers stacked on each other
 
-Every mesh has one surface and the texture layer in its second UV, so all pieces share one material.
+Every mesh has one surface, so all pieces share one material. The second UV is the texture layer and the quarter of the
+piece, which is what the weather reaches or not.
 """
 import math
 import struct
@@ -24,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 KIT = raw_assets_root(REPO_ROOT) / "third_party" / "quaternius_medieval-village-megakit_standard" / "glTF"
 OUT = REPO_ROOT / "clients" / "godot" / "src" / "Game" / "World" / "Prefabs" / "Pieces"
 
-# The order is the layer index. RoofShell and structure_piece.gdshader know it too.
+# The order is the layer index. RoofShell and StructurePieceModels know it too.
 PLASTER, WOOD, BRICK, TILES, GLASS = range(5)
 LAYER_TEXTURES = ["T_Plaster", "T_WoodTrim", "T_Brick", "T_RoundTiles", None]
 LAYER_SIZE = 1024
@@ -299,12 +300,25 @@ def build_models():
     }
 
 
+# Where the x+ and the z+ half of a piece begin: between the two faces of a wall, and between its two cells.
+WALL_MIDDLE = (0.4, 0.5)
+MIDDLES = {
+    "wall": WALL_MIDDLE, "wall_window": WALL_MIDDLE, "doorway": WALL_MIDDLE, "doorway_shut": WALL_MIDDLE,
+    "floor": (0.5, 0.5), "roof": (0.5, 0.5), "stairs": (2.5, 0.0), "post": (0.0, 0.0)}
+
+
+def quarter_of(name, position):
+    """PieceSky.CellOfQuarter says which cell each of them belongs to."""
+    middle_x, middle_z = MIDDLES[name]
+    return (position[0] > middle_x) + 2 * (position[2] > middle_z)
+
+
 def write_glb(models, path):
     glb = GlbWriter("build_structure_pieces.py")
     for name, model in models.items():
         index_of, vertices, indices = {}, [], []
         for position, normal, uv, layer in model.corners:
-            vertex = tuple(round(x, 5) for x in (*position, *normal, *uv, layer, 0))
+            vertex = tuple(round(x, 5) for x in (*position, *normal, *uv, layer, quarter_of(name, position)))
             if vertex not in index_of:
                 index_of[vertex] = len(vertices)
                 vertices.append(vertex)

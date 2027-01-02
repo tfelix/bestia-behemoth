@@ -1,13 +1,14 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://Game/World/Props/WardStone/ward_stone_albedo.png" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://Game/World/Props/WardStone/ward_stone_light.png" id="2_light"]
+[ext_resource type="Shader" path="res://Game/World/Shader/prop.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://Game/World/Props/WardStone/ward_stone_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://Game/World/Props/WardStone/ward_stone_light.png" id="3_light"]
 
 [resource]
 resource_name = "ward_stone"
-albedo_texture = ExtResource("1_albedo")
-metallic_specular = 0.2
-roughness = 0.95
-emission_enabled = true
-emission_energy_multiplier = 1.2
-emission_texture = ExtResource("2_light")
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/emission_texture = ExtResource("3_light")
+shader_parameter/emission_energy = 1.2
+shader_parameter/roughness = 0.95
+shader_parameter/specular = 0.2

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/World/Shader/prop.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "prop_metal"
+shader = ExtResource("1_shader")
+shader_parameter/metallic = 0.4
+shader_parameter/roughness = 0.35

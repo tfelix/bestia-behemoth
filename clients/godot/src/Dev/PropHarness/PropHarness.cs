@@ -12,7 +12,8 @@ namespace BestiaBehemothClient.Dev
   /// </summary>
   /// <remarks>
   /// <c>DISPLAY=:0 godot --path clients/godot/src --resolution 1600x900 res://Dev/PropHarness/PropHarness.tscn
-  /// -- --kind=128 [--height=2.2] [--variant=0] [--hour=13] [--distance=9] [--frames=200] [--out=/tmp/prop.png]</c>.
+  /// -- --kind=128 [--height=2.2] [--variant=0] [--hour=13] [--distance=9] [--frames=200]
+  /// [--wet=1] [--snow] [--out=/tmp/prop.png]</c>.
   /// <c>--kind</c> is the row in <see cref="PropAppearance"/>, the <c>StaticEntityKind</c> ordinal.
   /// </remarks>
   public partial class PropHarness : Node3D
@@ -49,7 +50,8 @@ namespace BestiaBehemothClient.Dev
       {
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(outPath);
-        GD.Print($"[prop-harness] wrote {outPath}");
+        var draws = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+        GD.Print($"[prop-harness] wrote {outPath}: {draws} draws, shadows included");
         GetTree().Quit();
       }
     }
@@ -95,15 +97,7 @@ namespace BestiaBehemothClient.Dev
         NightStartHour = 22
       });
 
-      var weather = connection.Get("weather").As<WeatherState>();
-      if (weather != null)
-      {
-        weather.DebugOverrideEnabled = true;
-        weather.DebugKind = 0;
-        weather.DebugCloudCover = 0.0f;
-        weather.DebugWindSpeed = 0.0f;
-        weather.SkySeconds = 0.2f;
-      }
+      HarnessWeather.Apply(this, _args);
     }
 
     private void BuildStage()

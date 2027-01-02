@@ -142,6 +142,7 @@ namespace BestiaBehemothClient.Game.World
         }
 
         value.Configure(Store, WorldInfo);
+        value.Structures = _structures;
 
         // A new renderer has drawn nothing, whatever the last one was given. Cleared before the replay so the
         // "already drawn" guard in ApplyStatics cannot skip a column on behalf of a renderer that is gone.

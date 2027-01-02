@@ -1,44 +1,39 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="bronze"]
-albedo_color = Color(0.62, 0.44, 0.22, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="fire"]
-albedo_color = Color(1.0, 0.55, 0.15, 1)
-roughness = 0.9
-emission_enabled = true
-emission = Color(1.0, 0.55, 0.15, 1)
-emission_energy_multiplier = 2.0
+[ext_resource type="Material" path="res://Game/World/Props/prop.tres" id="prop"]
 
 [sub_resource type="CylinderMesh" id="stand"]
-material = SubResource("bronze")
+material = ExtResource("prop")
 top_radius = 0.1
 bottom_radius = 0.2
 height = 0.7
 
 [sub_resource type="CylinderMesh" id="bowl"]
-material = SubResource("bronze")
+material = ExtResource("prop")
 top_radius = 0.45
 bottom_radius = 0.25
 height = 0.25
 
 [sub_resource type="SphereMesh" id="flame"]
-material = SubResource("fire")
+material = ExtResource("prop")
 radius = 0.25
 height = 0.4
 
 [node name="TempleBrazier" type="Node3D"]
 
 [node name="Stand" type="MeshInstance3D" parent="."]
+instance_shader_parameters/prop_colour = Color(0.62, 0.44, 0.22, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 mesh = SubResource("stand")
 
 [node name="Bowl" type="MeshInstance3D" parent="."]
+instance_shader_parameters/prop_colour = Color(0.62, 0.44, 0.22, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 mesh = SubResource("bowl")
 
 [node name="Flame" type="MeshInstance3D" parent="."]
+instance_shader_parameters/prop_colour = Color(1.0, 0.55, 0.15, 1)
+instance_shader_parameters/prop_glow = 2.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 mesh = SubResource("flame")
 

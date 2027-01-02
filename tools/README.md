@@ -133,8 +133,8 @@ Builds the furniture (bed, chest, table, bookcase and more, see `MODELS`) from t
 python3 tools/client/build_furniture.py
 ```
 
-It writes the models and their textures to `clients/godot/src/Game/World/Props/Furniture/`. Then run
-`godot --headless --import`.
+It writes the models and their textures to `clients/godot/src/Game/World/Props/Furniture/`. Every model is one surface
+with the one material `furniture.tres`, whose textures are layers. Then run `godot --headless --import`.
 
 ## client/build_bed_clips.py
 
