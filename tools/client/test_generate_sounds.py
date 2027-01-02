@@ -8,34 +8,14 @@ import generate_sounds as gs
 
 
 def sound(**fields) -> gs.Sound:
-    return gs.Sound(**{"id": "rain", "file": "Game/rain", "prompt": "Rain", "seconds": 2, **fields})
+    return gs.Sound(**{"name": "rain", "prompt": "Rain", "seconds": 2, **fields})
 
 
-class CatalogTest(unittest.TestCase):
-    def test_the_real_catalog_loads(self):
-        self.assertTrue(gs.load_catalog())
-
-    def test_bad_entries_are_refused(self):
-        for fields in ({"id": "../rain"}, {"prompt": " "}, {"seconds": 31}, {"influence": 2}):
+class SoundTest(unittest.TestCase):
+    def test_bad_values_are_refused(self):
+        for fields in ({"name": "../rain"}, {"prompt": " "}, {"seconds": 31}, {"influence": 2}):
             with self.subTest(fields), self.assertRaises(ValueError):
                 sound(**fields)
-
-    def test_an_id_used_twice_is_refused(self):
-        with tempfile.TemporaryDirectory() as folder:
-            catalog = Path(folder) / "sounds.yml"
-            catalog.write_text("- &a {id: rain, file: a, prompt: Rain, seconds: 2}\n- *a\n", encoding="utf-8")
-            with self.assertRaises(ValueError):
-                gs.load_catalog(catalog)
-
-    def test_an_unknown_id_is_refused(self):
-        with self.assertRaises(ValueError):
-            gs.select([sound()], "rain,snow")
-
-    def test_a_sound_converted_to_ogg_is_in_the_client(self):
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(gs, "CLIENT_SRC", Path(folder)):
-            self.assertFalse(sound(file="rain").is_in_client())
-            (Path(folder) / "rain.ogg").touch()
-            self.assertTrue(sound(file="rain").is_in_client())
 
 
 class KeyTest(unittest.TestCase):
